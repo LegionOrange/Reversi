@@ -105,6 +105,7 @@ export function hasAnyMove(board, color) {
 }
 
 export function isGameOver(board) {
+  if (countDiscs(board).empty === 0) return true;
   return !hasAnyMove(board, BLACK) && !hasAnyMove(board, WHITE);
 }
 

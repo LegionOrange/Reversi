@@ -84,9 +84,10 @@ export function loadSettings() {
       theme: 'classic',
       color: 1,
       camera: 'player',
+      lang: 'en',
     });
   } catch {
-    return { difficulty: 'hard', theme: 'classic', color: 1, camera: 'player' };
+    return { difficulty: 'hard', theme: 'classic', color: 1, camera: 'player', lang: 'en' };
   }
 }
 
