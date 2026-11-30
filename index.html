@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d17" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reversi 3D" />
+  <title>Reversi 3D</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D-bräde"></canvas>
+
+    <header id="hud" class="hidden-until-start">
+      <div class="score-chip" id="chip-black" title="Svart">
+        <span class="disc-dot black"></span><span id="score-black">2</span>
+      </div>
+      <div id="turn-pill"><span id="turn-dot" class="disc-dot black"></span><span id="turn-text">Svarts tur</span></div>
+      <div class="score-chip" id="chip-white" title="Vit">
+        <span class="disc-dot white"></span><span id="score-white">2</span>
+      </div>
+    </header>
+
+    <nav id="camera-bar" class="hidden-until-start" aria-label="Kameravinkel">
+      <button class="cam-btn" data-cam="top" title="Ovanifrån">⬆️</button>
+      <button class="cam-btn" data-cam="player" title="Spelarvy">🧍</button>
+      <button class="cam-btn" data-cam="opponent" title="Motståndarvy">👤</button>
+      <button class="cam-btn" data-cam="sweep" title="Svepande kamera">🎥</button>
+    </nav>
+
+    <div id="banner" class="hidden"></div>
+    <div id="toast" class="hidden"></div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>REVERSI <span class="accent">3D</span></h1>
+        <p class="subtitle">Othello mot datorn — välj svårighet, tema och färg</p>
+
+        <h2>Svårighet</h2>
+        <div class="card-row" id="difficulty-row">
+          <button class="card" data-difficulty="easy"><b>Lätt</b><span>slumpmässiga drag</span></button>
+          <button class="card" data-difficulty="medium"><b>Medel</b><span>taktisk, djup 3</span></button>
+          <button class="card selected" data-difficulty="hard"><b>Svår</b><span>minimax, djup 12</span></button>
+          <button class="card" data-difficulty="impossible"><b>Omöjlig</b><span>löst slutspel</span></button>
+        </div>
+
+        <h2>Tema</h2>
+        <div class="card-row" id="theme-row">
+          <button class="card theme-classic selected" data-theme="classic"><b>Classic</b><span>trä & filt</span></button>
+          <button class="card theme-cyberpunk" data-theme="cyberpunk"><b>Cyberpunk</b><span>neonstad</span></button>
+          <button class="card theme-tron" data-theme="tron"><b>Tron</b><span>glödande rutnät</span></button>
+          <button class="card theme-mistral" data-theme="mistral"><b>Mistral</b><span>pixel power</span></button>
+        </div>
+
+        <h2>Din färg</h2>
+        <div class="card-row" id="color-row">
+          <button class="card selected" data-color="1"><span class="disc-dot black"></span><b>Svart</b><span>börjar</span></button>
+          <button class="card" data-color="2"><span class="disc-dot white"></span><b>Vit</b><span>andra</span></button>
+        </div>
+
+        <button id="btn-start" class="primary">▶ Starta spelet</button>
+        <div class="row-buttons">
+          <button id="btn-leaderboard" class="ghost">🏆 Poänglista</button>
+          <button id="btn-install" class="ghost hidden">📲 Lägg till på hemskärmen</button>
+        </div>
+        <p class="hint">Dra på brädet för att snurra kameran • två fingrar för zoom • tryck på en ruta för att lägga</p>
+      </div>
+    </div>
+
+    <div id="gameover" class="overlay hidden">
+      <div class="panel">
+        <h1 id="go-title">Spelet slut!</h1>
+        <p id="go-score" class="go-score">32 – 32</p>
+        <p id="go-detail" class="subtitle"></p>
+        <label class="name-label" for="go-name">Ditt namn i poänglistan</label>
+        <input id="go-name" type="text" maxlength="16" placeholder="Spelare" autocomplete="off" />
+        <button id="btn-save-score" class="primary">💾 Spara resultat</button>
+        <div class="row-buttons">
+          <button id="btn-again" class="ghost">🔁 Spela igen</button>
+          <button id="btn-go-menu" class="ghost">☰ Meny</button>
+          <button id="btn-go-board" class="ghost">🏆 Poänglista</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="leaderboard" class="overlay hidden">
+      <div class="panel">
+        <h1>🏆 Poänglista</h1>
+        <p class="subtitle">Lokalt på denna enhet</p>
+        <div class="card-row" id="lb-filter">
+          <button class="card small selected" data-lb="all"><b>Alla</b></button>
+          <button class="card small" data-lb="easy"><b>Lätt</b></button>
+          <button class="card small" data-lb="medium"><b>Medel</b></button>
+          <button class="card small" data-lb="hard"><b>Svår</b></button>
+          <button class="card small" data-lb="impossible"><b>Omöjlig</b></button>
+        </div>
+        <table id="lb-table">
+          <thead><tr><th>#</th><th>Namn</th><th>Nivå</th><th>Tema</th><th>Resultat</th><th>Datum</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="lb-empty" class="hint hidden">Inga resultat ännu — spela ett parti!</p>
+        <div class="row-buttons">
+          <button id="btn-lb-close" class="primary">Stäng</button>
+          <button id="btn-lb-clear" class="ghost danger">Rensa lista</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="btn-quick-menu" class="fab hidden-until-start" title="Meny">☰</button>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
