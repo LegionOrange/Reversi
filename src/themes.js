@@ -2,6 +2,7 @@ export const THEMES = {
   classic: {
     label: 'Classic',
     accent: 0xd9a441,
+    icon: '🎱',
     accentCss: '#d9a441',
     panelCss: 'rgba(18,22,16,0.86)', textCss: '#e8eaf6', mutedCss: '#9aa3c0',
     bg: 0x1a2418,
@@ -48,6 +49,7 @@ export const THEMES = {
   western: {
     label: 'Västern',
     accent: 0xff9a3c,
+    icon: '🤠',
     accentCss: '#ff9a3c',
     panelCss: 'rgba(30,17,8,0.9)', textCss: '#f5e9d8', mutedCss: '#c9b295',
     bg: 0x1c0f06,
@@ -94,6 +96,7 @@ export const THEMES = {
   cyberpunk: {
     label: 'Cyberpunk',
     accent: 0xff2d78,
+    icon: '🌃',
     accentCss: '#ff2d78',
     panelCss: 'rgba(13,9,28,0.9)', textCss: '#e8eaf6', mutedCss: '#9aa3c0',
     bg: 0x0a0616,
@@ -140,6 +143,7 @@ export const THEMES = {
   tron: {
     label: 'Tron',
     accent: 0x00e5ff,
+    icon: '🌀',
     accentCss: '#00e5ff',
     panelCss: 'rgba(2,9,15,0.9)', textCss: '#dffbff', mutedCss: '#7fa8b8',
     bg: 0x010409,
@@ -186,6 +190,7 @@ export const THEMES = {
   mistral: {
     label: 'Mistral',
     accent: 0xff8205,
+    icon: '🟧',
     accentCss: '#ff8205',
     panelCss: 'rgba(24,12,3,0.9)', textCss: '#f5e9d8', mutedCss: '#c9a895',
     bg: 0x120a02,
@@ -232,6 +237,7 @@ export const THEMES = {
   glass: {
     label: 'Glass',
     accent: 0x7dd3fc,
+    icon: '🪟',
     accentCss: '#7dd3fc',
     panelCss: 'rgba(243,247,252,0.85)', textCss: '#1e293b', mutedCss: '#64748b',
     bg: 0xdfe6f0,

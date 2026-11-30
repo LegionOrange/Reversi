@@ -50,6 +50,8 @@ function applyCssTheme(name) {
   root.style.setProperty('--muted', t.mutedCss);
   $('#meta-theme-color').setAttribute('content', '#' + t.bg.toString(16).padStart(6, '0'));
   document.body.dataset.theme = name;
+  const icon = $('#turn-icon');
+  if (icon) icon.textContent = t.icon;
 }
 
 function setTheme(name, animate = true) {

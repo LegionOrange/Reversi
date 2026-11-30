@@ -406,12 +406,25 @@ export function createView(canvas, opts = {}) {
     e.rotation.y = rotY;
     world.add(e);
   }
+  const capGeo = new THREE.SphereGeometry(0.15, 12, 8);
+  for (const [cx, cz] of [[-4.85, -4.85], [4.85, -4.85], [-4.85, 4.85], [4.85, 4.85]]) {
+    const c = new THREE.Mesh(capGeo, edgeMat);
+    c.position.set(cx, 0.16, cz);
+    world.add(c);
+  }
 
   const tableMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, roughness: 0.95, metalness: 0 });
   const table = new THREE.Mesh(new THREE.BoxGeometry(15, 0.8, 15), tableMat);
   table.position.y = -0.75;
   table.receiveShadow = true;
   world.add(table);
+  const legGeo = new THREE.BoxGeometry(0.55, 0.32, 0.55);
+  for (const [lx, lz] of [[-4.4, -4.4], [4.4, -4.4], [-4.4, 4.4], [4.4, 4.4]]) {
+    const leg = new THREE.Mesh(legGeo, tableMat);
+    leg.position.set(lx, -1.29, lz);
+    leg.castShadow = true;
+    world.add(leg);
+  }
   const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 1.5, 24), tableMat);
   pedestal.position.y = -1.9;
   world.add(pedestal);
@@ -424,6 +437,16 @@ export function createView(canvas, opts = {}) {
   roundTable.receiveShadow = true;
   roundTable.visible = false;
   world.add(roundTable);
+  const roundFeet = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.5;
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.55, 10), roundSideMat);
+    foot.position.set(Math.cos(a) * 5.2, -1.175, Math.sin(a) * 5.2);
+    foot.castShadow = true;
+    roundFeet.add(foot);
+  }
+  roundFeet.visible = false;
+  world.add(roundFeet);
 
   const glassTopMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, transmission: 1, thickness: 0.5, roughness: 0.05, ior: 1.45,
@@ -586,6 +609,12 @@ export function createView(canvas, opts = {}) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 9, 0.2), trimMat);
     p.position.set(px, 4.5, pz);
     room.add(p);
+  }
+  for (const [px, pz, ry] of [[0, -14, 0], [0, 14, 0], [-14, 0, Math.PI / 2], [14, 0, Math.PI / 2]]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(46, 0.55, 0.14), trimMat);
+    b.position.set(px, -1.17, pz);
+    b.rotation.y = ry;
+    room.add(b);
   }
 
   const scenery = { western: new THREE.Group(), bar: new THREE.Group() };
@@ -889,6 +918,89 @@ export function createView(canvas, opts = {}) {
     }
   }
 
+  {
+    const g = props.classic;
+    const frame1 = propBox(2.2, 1.6, 0.1, 0x6b4a2a);
+    frame1.position.set(0, 3.9, -13.9);
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.3), new THREE.MeshStandardMaterial({
+      map: makeCanvasTex(128, (ctx, s) => {
+        const gr = ctx.createLinearGradient(0, 0, 0, s);
+        gr.addColorStop(0, '#7fb069');
+        gr.addColorStop(1, '#2e5d34');
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, s, s);
+        ctx.fillStyle = '#e8d9a8';
+        ctx.beginPath();
+        ctx.arc(s / 2, s / 2, s / 4, 0, Math.PI * 2);
+        ctx.fill();
+      }, 1),
+      roughness: 0.9,
+    }));
+    art.position.set(0, 3.9, -13.83);
+    g.add(frame1, art);
+
+    const gw = props.western;
+    for (const dz of [-1.15, 1.15]) {
+      const post = propBox(0.2, 3.5, 0.2, 0x4a2e14);
+      post.position.set(13.9, 0.3, 3 + dz);
+      gw.add(post);
+    }
+    const lintel = propBox(0.2, 0.3, 2.5, 0x4a2e14);
+    lintel.position.set(13.9, 2.1, 3);
+    gw.add(lintel);
+    const posterMat2 = new THREE.MeshStandardMaterial({
+      map: makeTextTexture('WANTED', { w: 128, h: 170, fg: '#3a2412', bg: '#cbb894', font: 'bold 30px Georgia, serif', sub: 'ALIVE ONLY' }),
+      roughness: 0.9,
+    });
+    const poster2 = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.9), posterMat2);
+    poster2.position.set(13.9, 3.6, -2);
+    poster2.rotation.y = -Math.PI / 2;
+    gw.add(poster2);
+
+    const gb = props.cyberpunk;
+    for (const [z, r] of [[-6, 0.11], [-5.4, 0.15], [-4.7, 0.07]]) {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 9, 10), new THREE.MeshStandardMaterial({ color: 0x1a2030, metalness: 0.85, roughness: 0.35 }));
+      pipe.position.set(-13.85, 3, z);
+      gb.add(pipe);
+    }
+    const floorNeon = propBox(0.07, 0.06, 40, 0xff2d78, { emissive: 0xff2d78, ei: 2.4, rough: 0.3 });
+    floorNeon.position.set(13.92, -1.42, 0);
+    gb.add(floorNeon);
+
+    const gt = props.tron;
+    for (let i = 0; i < 9; i++) {
+      const line = propBox(0.045, 9, 0.045, 0x00e5ff, { emissive: 0x00e5ff, ei: 1.6, rough: 0.4 });
+      line.position.set(-12 + i * 3, 3, -13.95);
+      gt.add(line);
+    }
+
+    const gm = props.mistral;
+    const mcols = [0xffd800, 0xff8205, 0xfa500f, 0xffaf00];
+    for (let i = 0; i < 6; i++) {
+      const sq = propBox(0.55, 0.55, 0.06, 0x2a1608, { emissive: mcols[i % 4], ei: 1.8 });
+      sq.position.set(-8 + i * 3.2, 2.6 + (i % 3) * 1.4, -13.95);
+      gm.add(sq);
+    }
+
+    const gg = props.glass;
+    const sconceCols = [0xf0abfc, 0x7dd3fc, 0xa7f3d0, 0xfde68a];
+    const sconcePos = [[-13.9, 3.4, -4], [13.9, 3.4, -4], [-13.9, 3.4, 4], [13.9, 3.4, 4]];
+    sconcePos.forEach(([x, y, z], i) => {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: sconceCols[i], emissiveIntensity: 2.6, roughness: 0.3 }));
+      orb.position.set(x, y, z);
+      gg.add(orb);
+      const li = new THREE.PointLight(sconceCols[i], 20, 20, 1.7);
+      li.position.set(x * 0.7, y + 0.6, z * 0.7);
+      gg.add(li);
+    });
+    for (const [x, z] of [[4, 4], [-4, -4]]) {
+      const spot = new THREE.SpotLight(0xffffff, 55, 32, 0.65, 0.55, 1.2);
+      spot.position.set(x, 8.2, z);
+      spot.target.position.set(0, 0, 0);
+      gg.add(spot, spot.target);
+    }
+  }
+
   const TEX = {
     classic: { floor: planksTex('#4a3520'), wall: planksTex('#9c8b70') },
     western: { floor: speckleTex('#6b4a26'), wall: planksTex('#2e1c0e') },
@@ -1046,6 +1158,16 @@ export function createView(canvas, opts = {}) {
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); downInfo = null; });
 
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.r = THREE.MathUtils.clamp(cam.r * (1 + e.deltaY * 0.0011), 5.5, 22);
+    if (autoRotate) {
+      autoRotate = false;
+      camMode = 'custom';
+      opts.onCameraChange?.(camMode);
+    }
+  }, { passive: false });
+
   let lastHoverCell = -1;
   function setHover(cell) {
     if (cell >= 0) {
@@ -1136,6 +1258,7 @@ export function createView(canvas, opts = {}) {
     wallMat.transparent = !!t.roomGlass;
     table.visible = !t.roundTable;
     roundTable.visible = !!t.roundTable && !t.glassTop;
+    roundFeet.visible = !!t.roundTable && !t.glassTop;
     glassTop.visible = !!t.glassTop;
     underGlow.visible = !!t.glassTop;
     tileMatA.transparent = tileMatB.transparent = !!t.glassTiles;
