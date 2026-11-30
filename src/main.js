@@ -116,7 +116,10 @@ function updateHud() {
   ui.setTurn(turn, turn === humanColor ? 'Din tur' : 'Datorns tur', isHuman);
 }
 
+let passTimer = null;
+
 async function playTurn() {
+  if (gameOver) return;
   if (isGameOver(board)) {
     endGame();
     return;
@@ -125,7 +128,8 @@ async function playTurn() {
   if (moves.length === 0) {
     ui.banner(`${ui.colorName(turn)} har inga giltiga drag — passerar!`);
     turn = opponent(turn);
-    setTimeout(playTurn, 1200);
+    clearTimeout(passTimer);
+    passTimer = setTimeout(playTurn, 1200);
     return;
   }
   updateHud();
@@ -185,6 +189,7 @@ function startGame() {
   $('#gameover').classList.add('hidden');
   document.body.classList.add('playing');
 
+  clearTimeout(passTimer);
   board = createInitialBoard();
   turn = BLACK;
   gameOver = false;
@@ -203,6 +208,7 @@ function endGame() {
   gameOver = true;
   gameInProgress = false;
   busy = false;
+  clearTimeout(passTimer);
   view.clearMarkers();
   view.setInputEnabled(false);
   updateHud();

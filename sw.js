@@ -1,4 +1,4 @@
-const CACHE = 'reversi3d-v6';
+const CACHE = 'reversi3d-v7';
 const ASSETS = [
   './',
   './index.html',
