@@ -1,6 +1,6 @@
 {
-  "name": "Reversi 3D",
-  "short_name": "Reversi 3D",
+  "name": "Reversi",
+  "short_name": "Reversi",
   "description": "3D Othello/Reversi vs the computer with themes, camera angles and a local leaderboard.",
   "lang": "en",
   "start_url": "./index.html",

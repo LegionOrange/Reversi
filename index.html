@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Reversi 3D" />
-  <title>Reversi 3D</title>
+  <meta name="apple-mobile-web-app-title" content="Reversi" />
+  <title>Reversi</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -21,22 +21,23 @@
   <div id="app">
     <canvas id="scene" aria-label="3D-bräde"></canvas>
     <canvas id="scene2d" class="hidden" aria-label="2D-bräde"></canvas>
+    <div id="vignette"></div>
 
     <header id="hud" class="hidden-until-start">
       <div class="score-chip" id="chip-black" title="Svart">
         <span class="disc-dot black"></span><span id="score-black">2</span>
       </div>
-      <div id="turn-pill"><span id="turn-icon">🎱</span><span id="turn-dot" class="disc-dot black"></span><span id="turn-text"></span></div>
+      <div id="turn-pill"><span id="turn-icon"></span><span id="turn-dot" class="disc-dot black"></span><span id="turn-text"></span></div>
       <div class="score-chip" id="chip-white" title="Vit">
         <span class="disc-dot white"></span><span id="score-white">2</span>
       </div>
     </header>
 
     <nav id="camera-bar" class="hidden-until-start" aria-label="Kameravinkel">
-      <button class="cam-btn" data-cam="top" data-i18n-title="cam_top" title="Top view">⬆️</button>
-      <button class="cam-btn" data-cam="player" data-i18n-title="cam_player" title="Player view">🧍</button>
-      <button class="cam-btn" data-cam="opponent" data-i18n-title="cam_opponent" title="Opponent view">👤</button>
-      <button class="cam-btn" data-cam="sweep" data-i18n-title="cam_sweep" title="Cinematic sweep">🎥</button>
+      <button class="cam-btn" data-cam="top" data-i18n-title="cam_top" title="Top view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/><rect x="5" y="15" width="14" height="5" rx="1.5"/></svg></button>
+      <button class="cam-btn" data-cam="player" data-i18n-title="cam_player" title="Player view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19c1-3.4 3.6-5 6.5-5s5.5 1.6 6.5 5"/></svg></button>
+      <button class="cam-btn" data-cam="opponent" data-i18n-title="cam_opponent" title="Opponent view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19c1-3.4 3.6-5 6.5-5s5.5 1.6 6.5 5"/><path d="M19 3l3 3m0-3l-3 3"/></svg></button>
+      <button class="cam-btn" data-cam="sweep" data-i18n-title="cam_sweep" title="Cinematic sweep"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></button>
     </nav>
 
     <div id="banner" class="hidden"></div>
@@ -44,7 +45,7 @@
 
     <div id="menu" class="overlay">
       <div class="panel">
-        <h1>REVERSI <span class="accent">3D</span></h1>
+        <h1>REVERSI<span class="accent">.</span></h1>
 
         <h2 data-i18n="difficulty"></h2>
         <div class="card-row" id="difficulty-row">
@@ -61,7 +62,6 @@
           <button class="card theme-cyberpunk" data-theme="cyberpunk"><b>Cyberpunk</b><span data-i18n="th_cyberpunk_sub"></span></button>
           <button class="card theme-tron" data-theme="tron"><b>Tron</b><span data-i18n="th_tron_sub"></span></button>
           <button class="card theme-mistral" data-theme="mistral"><b>Mistral</b><span data-i18n="th_mistral_sub"></span></button>
-          <button class="card theme-glass" data-theme="glass"><b>Glass</b><span data-i18n="th_glass_sub"></span></button>
           <button class="card theme-2d" data-theme="2d"><b>2D</b><span data-i18n="th_2d_sub"></span></button>
         </div>
 
@@ -74,9 +74,9 @@
         <button id="btn-resume" class="ghost hidden" style="width:100%; margin-top:18px;" data-i18n="resume"></button>
         <button id="btn-start" class="primary" data-i18n="start"></button>
         <div class="row-buttons">
-          <button id="btn-leaderboard" class="ghost" data-i18n="leaderboard"></button>
-          <button id="btn-install" class="ghost hidden" data-i18n="install"></button>
-          <button id="btn-lang" class="ghost">🌐 SV</button>
+          <button id="btn-leaderboard" class="ghost" data-i18n="leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M8 4h8v4a4 4 0 0 1-8 0V4z'/><path d='M8 5H5a3 3 0 0 0 3 4M16 5h3a3 3 0 0 1-3 4'/><path d='M12 12v3M8 19h8M10 15h4l1 4H9l1-4z'/></svg></button>
+          <button id="btn-install" class="ghost hidden" data-i18n="install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 4v10m0 0 4-4m-4 4-4-4'/><path d='M5 19h14'/></svg></button>
+          <button id="btn-lang" class="ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='8.5'/><path d='M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z'/></svg><span id="lang-label">SV</span></button>
         </div>
       </div>
     </div>
@@ -120,8 +120,8 @@
       </div>
     </div>
 
-    <button id="btn-quick-menu" class="fab hidden-until-start" title="Meny">☰</button>
-    <button id="btn-rage" class="fab rage hidden-until-start hidden" data-i18n-title="rage_tip" title="Rage quit">😡<span id="rage-progress"></span></button>
+    <button id="btn-quick-menu" class="fab hidden-until-start" data-i18n-title="go_menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 7h16M4 12h16M4 17h16'/></svg></button>
+    <button id="btn-rage" class="fab rage hidden-until-start hidden" data-i18n-title="rage_tip" title="Rage quit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M13 2 4 14h6l-1 8 9-12h-6l1-8z' fill='currentColor' stroke='none'/></svg><span id="rage-progress"></span></button>
   </div>
   <script type="module" src="./src/main.js"></script>
 </body>

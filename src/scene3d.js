@@ -196,48 +196,6 @@ function cellPos(i) { return { x: cellX(colOf(i)), z: cellZ(rowOf(i)) }; }
 
 function wait(ms) { return new Promise((res) => setTimeout(res, ms)); }
 
-class Puffs {
-  constructor(scene, tex, n = 14) {
-    this.items = [];
-    for (let i = 0; i < n; i++) {
-      const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xffffff });
-      const s = new THREE.Sprite(m);
-      s.visible = false;
-      scene.add(s);
-      this.items.push({ s, life: 0, max: 1, x: 0, y: 0, z: 0 });
-    }
-    this.cursor = 0;
-  }
-  spawn(x, y, z, tint = 0xffffff) {
-    const it = this.items[this.cursor];
-    this.cursor = (this.cursor + 1) % this.items.length;
-    it.s.visible = true;
-    it.s.material.color.set(tint);
-    it.s.material.opacity = 0.16;
-    it.s.position.set(x, y, z);
-    it.s.scale.set(0.5, 0.5, 1);
-    it.life = it.max = 1.4;
-    it.x = x; it.y = y; it.z = z;
-  }
-  update(dt) {
-    for (const it of this.items) {
-      if (it.life <= 0) continue;
-      it.life -= dt;
-      if (it.life <= 0) {
-        it.s.visible = false;
-        it.s.material.opacity = 0;
-        continue;
-      }
-      const k = 1 - it.life / it.max;
-      it.s.position.y = it.y + k * 1.1;
-      it.s.position.x = it.x + Math.sin(k * 5) * 0.15;
-      const sc = 0.5 + k * 1.6;
-      it.s.scale.set(sc, sc, 1);
-      it.s.material.opacity = 0.16 * (1 - k);
-    }
-  }
-}
-
 class Particles {
   constructor(scene, max = 500) {
     this.max = max;
@@ -343,6 +301,10 @@ export function createView(canvas, opts = {}) {
   const fill = new THREE.DirectionalLight(0x88aaff, 0.55);
   fill.position.set(-6, 7, 6);
   scene.add(fill);
+  const key = new THREE.SpotLight(0xffffff, 42, 45, 0.75, 0.55, 1.3);
+  key.position.set(5, 11, 6);
+  key.target.position.set(0, 0, 0);
+  scene.add(key, key.target);
 
   scene.fog = new THREE.Fog(0x1a2418, 18, 42);
   scene.background = new THREE.Color(0x1a2418);
@@ -447,59 +409,6 @@ export function createView(canvas, opts = {}) {
   }
   roundFeet.visible = false;
   world.add(roundFeet);
-
-  const glassTopMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, transmission: 1, thickness: 0.5, roughness: 0.05, ior: 1.45,
-    transparent: true, opacity: 0.92, clearcoat: 1, clearcoatRoughness: 0.08,
-  });
-  const glassTop = new THREE.Mesh(new THREE.CylinderGeometry(6.38, 6.38, 0.07, 48), glassTopMat);
-  glassTop.position.y = -0.23;
-  glassTop.visible = false;
-  world.add(glassTop);
-
-  const underGlow = new THREE.Group();
-  {
-    const cols = [0xf0abfc, 0x7dd3fc, 0xa7f3d0, 0xfde68a, 0xc4b5fd, 0xfda4af];
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const orb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.28, 16, 12),
-        new THREE.MeshStandardMaterial({ color: 0x111111, emissive: cols[i], emissiveIntensity: 2.4, roughness: 0.4 })
-      );
-      orb.position.set(Math.cos(a) * 2.3, -0.5, Math.sin(a) * 2.3);
-      underGlow.add(orb);
-    }
-    const l1 = new THREE.PointLight(0xf0abfc, 34, 14, 1.6);
-    l1.position.set(1.6, -0.78, 0.4);
-    const l2 = new THREE.PointLight(0x7dd3fc, 34, 14, 1.6);
-    l2.position.set(-1.6, -0.78, -0.4);
-    underGlow.add(l1, l2);
-  }
-  underGlow.visible = false;
-  world.add(underGlow);
-
-  const gridMat = new THREE.LineBasicMaterial({ color: 0x1c4a2c, transparent: true, opacity: 0.4 });
-  {
-    const pts = [];
-    for (let k = 0; k <= SIZE; k++) {
-      const p = -4 + k * CELL;
-      pts.push(new THREE.Vector3(p, TILE_TOP_Y + 0.004, -4), new THREE.Vector3(p, TILE_TOP_Y + 0.004, 4));
-      pts.push(new THREE.Vector3(-4, TILE_TOP_Y + 0.004, p), new THREE.Vector3(4, TILE_TOP_Y + 0.004, p));
-    }
-    const g = new THREE.BufferGeometry().setFromPoints(pts);
-    const lines = new THREE.LineSegments(g, gridMat);
-    world.add(lines);
-  }
-
-  const labelMats = [];
-  function addLabel(text, x, z) {
-    const s = makeLabelSprite(text);
-    s.position.set(x, 0.2, z);
-    world.add(s);
-    labelMats.push(s.material);
-  }
-  for (let c = 0; c < SIZE; c++) addLabel('ABCDEFGH'[c], cellX(c), -4.62);
-  for (let r = 0; r < SIZE; r++) addLabel(String(r + 1), -4.62, cellZ(r));
 
   const discGeo = new THREE.CylinderGeometry(0.4, 0.43, 0.15, 36);
   const sideMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.35, metalness: 0.25, emissive: 0x000000, emissiveIntensity: 1 });
@@ -937,25 +846,6 @@ export function createView(canvas, opts = {}) {
     }
   }
   {
-    const g = addPropGroup('glass');
-    addRug(g, '#eef2f8', '#c7d6ea');
-    const cols = [0xf0abfc, 0x7dd3fc, 0xa7f3d0, 0xfde68a];
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + 0.8;
-      const r = 8.8 + i * 0.9;
-      const prism = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.5 + i * 0.12, 0),
-        new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.4, roughness: 0.05, ior: 1.45, transparent: true, opacity: 0.95, emissive: cols[i], emissiveIntensity: 0.25 })
-      );
-      prism.position.set(Math.cos(a) * r, 3.1 + i * 0.7, Math.sin(a) * r);
-      prism.userData.baseY = prism.position.y;
-      prism.userData.ph = i * 1.7;
-      g.add(prism);
-      g.userData.floaters.push(prism);
-    }
-  }
-
-  {
     const g = props.classic;
     const frame1 = propBox(2.2, 1.6, 0.1, 0x6b4a2a);
     frame1.position.set(0, 3.9, -13.9);
@@ -1019,23 +909,6 @@ export function createView(canvas, opts = {}) {
       gm.add(sq);
     }
 
-    const gg = props.glass;
-    const sconceCols = [0xf0abfc, 0x7dd3fc, 0xa7f3d0, 0xfde68a];
-    const sconcePos = [[-13.9, 3.4, -4], [13.9, 3.4, -4], [-13.9, 3.4, 4], [13.9, 3.4, 4]];
-    sconcePos.forEach(([x, y, z], i) => {
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: sconceCols[i], emissiveIntensity: 2.6, roughness: 0.3 }));
-      orb.position.set(x, y, z);
-      gg.add(orb);
-      const li = new THREE.PointLight(sconceCols[i], 20, 20, 1.7);
-      li.position.set(x * 0.7, y + 0.6, z * 0.7);
-      gg.add(li);
-    });
-    for (const [x, z] of [[4, 4], [-4, -4]]) {
-      const spot = new THREE.SpotLight(0xffffff, 55, 32, 0.65, 0.55, 1.2);
-      spot.position.set(x, 8.2, z);
-      spot.target.position.set(0, 0, 0);
-      gg.add(spot, spot.target);
-    }
   }
 
   const TEX = {
@@ -1048,19 +921,6 @@ export function createView(canvas, opts = {}) {
 
   const particles = new Particles(scene, 500);
   const pixelTex = makePixelTexture();
-  const softTex = (() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
-    g.addColorStop(0, 'rgba(255,255,255,0.85)');
-    g.addColorStop(0.6, 'rgba(255,255,255,0.35)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  })();
-  const puffs = new Puffs(scene, softTex, 16);
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -1205,7 +1065,6 @@ export function createView(canvas, opts = {}) {
     }
   }, { passive: false });
 
-  let lastHoverCell = -1;
   function setHover(cell) {
     if (cell >= 0) {
       const { x, z } = cellPos(cell);
@@ -1213,14 +1072,9 @@ export function createView(canvas, opts = {}) {
       hoverMesh.position.z = z;
       hoverMesh.visible = true;
       hoverMat.opacity = 0.35;
-      if (theme.smokeHover && cell !== lastHoverCell) {
-        const tint = theme.particle[(Math.random() * theme.particle.length) | 0];
-        puffs.spawn(x, TILE_TOP_Y + 0.12, z, tint);
-      }
     } else {
       hoverMesh.visible = false;
     }
-    lastHoverCell = cell;
   }
 
   let theme = THEMES.classic;
@@ -1244,6 +1098,7 @@ export function createView(canvas, opts = {}) {
     registerColor(hemi, 'groundColor', t.hemiGround);
     registerColor(sun, 'color', t.sunColor);
     registerColor(fill, 'color', t.fillColor);
+    registerColor(key, 'color', t.keyColor ?? 0xffffff);
     registerColor(tileMatA, 'color', t.tileTop);
     registerColor(tileMatB, 'color', t.tileAlt);
     registerColor(frameMat, 'color', t.frame);
@@ -1266,6 +1121,7 @@ export function createView(canvas, opts = {}) {
       { get: () => hemi.intensity, set: (v) => { hemi.intensity = v; }, target: t.hemiIntensity },
       { get: () => sun.intensity, set: (v) => { sun.intensity = v; }, target: t.sunIntensity },
       { get: () => fill.intensity, set: (v) => { fill.intensity = v; }, target: t.fillIntensity },
+      { get: () => key.intensity, set: (v) => { key.intensity = v; }, target: t.keyIntensity ?? 42 },
       { get: () => edgeMat.emissiveIntensity, set: (v) => { edgeMat.emissiveIntensity = v; }, target: t === THEMES.classic ? 0 : 1.4 },
       { get: () => sideMat.emissiveIntensity, set: (v) => { sideMat.emissiveIntensity = v; }, target: t.discEmissive },
       { get: () => renderer.toneMappingExposure, set: (v) => { renderer.toneMappingExposure = v; }, target: t.exposure },
@@ -1275,9 +1131,9 @@ export function createView(canvas, opts = {}) {
       { get: () => roundSideMat.metalness, set: (v) => { roundSideMat.metalness = v; }, target: t.scenery === 'bar' ? 0.95 : 0.1 },
       { get: () => roundSideMat.roughness, set: (v) => { roundSideMat.roughness = v; }, target: t.scenery === 'bar' ? 0.22 : 0.45 },
       { get: () => amb.intensity, set: (v) => { amb.intensity = v; }, target: t.ambIntensity ?? 0.25 },
-      { get: () => tileMatA.opacity, set: (v) => { tileMatA.opacity = tileMatB.opacity = v; }, target: t.glassTiles ? 0.72 : 1 },
-      { get: () => tileMatA.roughness, set: (v) => { tileMatA.roughness = tileMatB.roughness = v; }, target: t.glassTiles ? 0.12 : 0.85 },
-      { get: () => frameMat.opacity, set: (v) => { frameMat.opacity = v; }, target: t.glassTiles ? 0.38 : 1 },
+      { get: () => tileMatA.opacity, set: (v) => { tileMatA.opacity = tileMatB.opacity = v; }, target: 1 },
+      { get: () => tileMatA.roughness, set: (v) => { tileMatA.roughness = tileMatB.roughness = v; }, target: 0.85 },
+      { get: () => frameMat.opacity, set: (v) => { frameMat.opacity = v; }, target: 1 },
       { get: () => scene.environmentIntensity, set: (v) => { scene.environmentIntensity = v; }, target: t.envIntensity ?? 0.5 },
     ];
 
@@ -1294,14 +1150,8 @@ export function createView(canvas, opts = {}) {
     roomFloor.visible = true;
     wallMat.transparent = !!t.roomGlass;
     table.visible = !t.roundTable;
-    roundTable.visible = !!t.roundTable && !t.glassTop;
-    roundFeet.visible = !!t.roundTable && !t.glassTop;
-    glassTop.visible = !!t.glassTop;
-    underGlow.visible = !!t.glassTop;
-    tileMatA.transparent = tileMatB.transparent = !!t.glassTiles;
-    tileMatA.depthWrite = tileMatB.depthWrite = !t.glassTiles;
-    frameMat.transparent = !!t.glassTiles;
-    frameMat.depthWrite = !t.glassTiles;
+    roundTable.visible = !!t.roundTable;
+    roundFeet.visible = !!t.roundTable;
     scenery.western.visible = false;
     scenery.bar.visible = false;
     for (const k in props) props[k].visible = false;
@@ -1657,7 +1507,6 @@ export function createView(canvas, opts = {}) {
     }
     if (camShake > 0) camShake = Math.max(0, camShake - dt * 1.1);
     particles.update(dt);
-    puffs.update(dt);
     updateScenery(dt);
     applyCamera();
     renderer.render(scene, camera);

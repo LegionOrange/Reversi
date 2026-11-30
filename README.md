@@ -1,12 +1,12 @@
-# Reversi 3D
+# Reversi
 
-3D Othello/Reversi för iPhone (optimerat för iPhone 17 Pro) — byggd med [Three.js](https://threejs.org), installeras på hemskärmen som PWA.
+Othello/Reversi för iPhone (optimerat för iPhone 17 Pro) — byggd med [Three.js](https://threejs.org), installeras på hemskärmen som PWA.
 
 ## Funktioner
 
-- **3D-bräde** med animerade brickor: dropp vid placering, flip-animationer när brickor vänds, partikelexplosioner, pulserande markörer för giltiga drag
+- Bräde med animerade brickor: dropp vid placering, flip-animationer när brickor vänds, partikelexplosioner, pulserande markörer för giltiga drag
 - **Datormotståndare med 4 svårigheter**: Lätt (slump), Medel (djup 3), Svår (iterativ fördjupning, alpha-beta), Omöjlig (tidsbegränsad sökning + exakt slutspelslösning). AI körs i en Web Worker så UI aldrig låser sig
-- **7 teman** (inkl. **2D Light** — ren Canvas2D utan WebGL för låg prestanda), varje med eget rum/sceneri: **Classic** (trä/filt), **Västern** (salong: kvällssol genom fönster, WANTED-affischer, buffelhorn, svajande kristallkrona, cigarrök, bardisk med glödande flaskor, runt mahogny-pokerbord med grön filt, ben/sten-brickor), **Cyberpunk** (neonbar: blinkande neonskyltar, glitchande skärmar, regn utanför glasväggar, krombardisk, runt stålbord med holografisk ring), **Tron** (glödande rutnät), **Mistral** (pixel power), **Glass** (Liquid Glass: genomskinligt glasbord med pastell-ljus under, frostade glasrutor, lätt rök vid hover) — byts med mjuk färgövergång
+- **6 teman** (inkl. **2D Light** — ren Canvas2D utan WebGL för låg prestanda), varje med eget rum/sceneri: **Classic** (trä/filt), **Västern** (salong: kvällssol genom fönster, WANTED-affischer, buffelhorn, svajande kristallkrona, cigarrök, bardisk med glödande flaskor, runt mahogny-pokerbord med grön filt, ben/sten-brickor), **Cyberpunk** (neonbar: blinkande neonskyltar, glitchande skärmar, regn utanför glasväggar, krombardisk, runt stålbord med holografisk ring), **Tron** (glödande rutnät), **Mistral** (pixel power) — byts med mjuk färgövergång
 - **Kameravinklar**: ovanifrån, spelarvy, motståndarvy, svepande auto-rotation — plus dra för att snurra och nyp för zoom
 - **Lokal poänglista** (localStorage) med namn, svårighet, tema och resultat
 - **PWA**: manifest + service worker + ikoner → "Lägg till på hemskärmen" i Safari; fungerar offline
@@ -48,6 +48,7 @@ src/othello.js      ren spellogik (testbar utan DOM)
 src/ai.js           minimax/alpha-beta + svårigheter
 src/ai-worker.js    Web Worker för AI
 src/scene3d.js      Three.js-scen: bräde, brickor, partiklar, kamera
+DESIGN.md           designdokument (krav + jämförelse)
 src/themes.js       temadefinitioner
 src/tween.js        tween/easing-motor
 src/store.js        poänglista + inställningar (localStorage)
