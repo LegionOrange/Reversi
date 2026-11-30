@@ -35,6 +35,9 @@ export const THEMES = {
     skyline: false,
     grid: false,
     labelColor: 0xe8dcc0,
+    roomFloor: 0x4a3520,
+    roomWall: 0x9c8b70,
+    roomGlass: false,
   },
   cyberpunk: {
     label: 'Cyberpunk',
@@ -72,6 +75,12 @@ export const THEMES = {
     skyline: true,
     grid: false,
     labelColor: 0x00e5ff,
+    roomFloor: 0x020608,
+    roomWall: 0x030a12,
+    roomGlass: false,
+    roomFloor: 0x0a0714,
+    roomWall: 0x0d0a1a,
+    roomGlass: true,
   },
   tron: {
     label: 'Tron',
@@ -147,6 +156,9 @@ export const THEMES = {
     grid: false,
     pixel: true,
     labelColor: 0xffd800,
+    roomFloor: 0x241206,
+    roomWall: 0x1a0d04,
+    roomGlass: false,
   },
 };
 
