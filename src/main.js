@@ -164,6 +164,10 @@ async function doMove(cell, color) {
   await view.playMove(cell, color, res.flips);
   updateHud();
   turn = opponent(color);
+  if (isGameOver(board)) {
+    endGame();
+    return;
+  }
   await playTurn();
 }
 
