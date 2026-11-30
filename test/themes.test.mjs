@@ -9,7 +9,7 @@ const REQUIRED = [
 ];
 
 test('fem teman finns registrerade', () => {
-  assert.deepEqual(THEME_ORDER, ['classic', 'western', 'cyberpunk', 'tron', 'mistral', 'glass']);
+  assert.deepEqual(THEME_ORDER, ['classic', 'western', 'cyberpunk', 'tron', 'mistral', 'glass', '2d']);
 });
 
 test('alla teman har nödvändiga fält', () => {

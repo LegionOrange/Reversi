@@ -5,6 +5,7 @@ import {
 } from './othello.js';
 import { chooseMove } from './ai.js';
 import { createView } from './scene3d.js';
+import { createView2D } from './view2d.js';
 import { THEMES, THEME_ORDER } from './themes.js';
 import * as store from './store.js';
 import { t, getLang, setLang } from './i18n.js';
@@ -12,16 +13,25 @@ import * as ui from './ui.js';
 
 const { $, $$ } = ui;
 
-const ACCENT2 = { classic: '#f0c869', western: '#ffb46b', cyberpunk: '#00e5ff', tron: '#ff2d78', mistral: '#ffd800', glass: '#7dd3fc' };
+const ACCENT2 = { classic: '#f0c869', western: '#ffb46b', cyberpunk: '#00e5ff', tron: '#ff2d78', mistral: '#ffd800', glass: '#7dd3fc', '2d': '#a7f3d0' };
 const AI_TIME = { easy: 60, medium: 300, hard: 900, impossible: 2200 };
 
 const settings = store.loadSettings();
 
-const view = createView($('#scene'), {
+const viewOpts = {
   onCellClick: (cell) => onCellClick(cell),
   onCellHover: () => {},
   onCameraChange: (mode) => {
     $$('.cam-btn').forEach((b) => b.classList.toggle('active', b.dataset.cam === mode));
+  },
+};
+let view3d = null;
+let view2d = null;
+let activeView = null;
+const view = new Proxy({}, {
+  get: (_, p) => {
+    const v = activeView ? activeView[p] : undefined;
+    return typeof v === 'function' ? v.bind(activeView) : v;
   },
 });
 
@@ -56,11 +66,33 @@ function applyCssTheme(name) {
 
 function setTheme(name, animate = true) {
   if (!THEMES[name]) return;
-  view.setTheme(name, animate);
   applyCssTheme(name);
   settings.theme = name;
   store.saveSettings(settings);
   ui.selectCard('#theme-row', name, 'theme');
+  const cam = settings.camera || 'player';
+  if (name === '2d') {
+    if (!view2d) view2d = createView2D($('#scene2d'), viewOpts);
+    if (view3d) view3d.stop();
+    $('#scene').classList.add('hidden');
+    $('#scene2d').classList.remove('hidden');
+    activeView = view2d;
+    view2d.resize();
+    view2d.setBoard(board);
+    view2d.start();
+    view2d.goToPreset(cam === 'sweep' ? 'top' : cam);
+  } else {
+    if (!view3d) view3d = createView($('#scene'), viewOpts);
+    if (view2d) view2d.stop();
+    $('#scene2d').classList.add('hidden');
+    $('#scene').classList.remove('hidden');
+    activeView = view3d;
+    view3d.resize();
+    view3d.setTheme(name, animate);
+    view3d.setBoard(board);
+    view3d.start();
+    view3d.goToPreset(cam);
+  }
 }
 
 /* ---------- AI via Web Worker (fallback: huvudtråd) ---------- */
