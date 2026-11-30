@@ -533,7 +533,7 @@ export function createView(canvas, opts = {}) {
     mesh.position.z = z;
     mesh.visible = true;
     const endRot = color === BLACK ? 0 : Math.PI;
-    mesh.material = [sideMat, color === BLACK ? blackFace : whiteFace, color === BLACK ? whiteFace : blackFace];
+    mesh.material = [sideMat, blackFace, whiteFace];
     if (!animate) {
       mesh.userData.rot = endRot;
       mesh.rotation.x = endRot;
@@ -617,7 +617,7 @@ export function createView(canvas, opts = {}) {
         discs[i].userData.rot = v === BLACK ? 0 : Math.PI;
         discs[i].rotation.x = discs[i].userData.rot;
         discs[i].position.y = DISC_Y;
-        discs[i].material = [sideMat, v === BLACK ? blackFace : whiteFace, v === BLACK ? whiteFace : blackFace];
+        discs[i].material = [sideMat, blackFace, whiteFace];
       }
     }
   }
