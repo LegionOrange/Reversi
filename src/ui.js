@@ -64,7 +64,7 @@ export function renderLeaderboard(entries, currentName) {
   entries.forEach((e, i) => {
     const tr = document.createElement('tr');
     if (e.name && e.name === currentName) tr.className = 'you';
-    const res = e.result === 'win' ? t('res_win') : e.result === 'loss' ? t('res_loss') : t('res_draw');
+    const res = (e.rageQuit ? '😡 ' : '') + (e.result === 'win' ? t('res_win') : e.result === 'loss' ? t('res_loss') : t('res_draw'));
     const resCls = e.result === 'win' ? 'res-win' : e.result === 'loss' ? 'res-loss' : 'res-draw';
     tr.innerHTML = '';
     const cells = [

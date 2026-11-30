@@ -45,6 +45,9 @@ function applyCssTheme(name) {
   root.style.setProperty('--accent', t.accentCss);
   root.style.setProperty('--accent-2', ACCENT2[name] || t.accentCss);
   root.style.setProperty('--bg', '#' + t.bg.toString(16).padStart(6, '0'));
+  root.style.setProperty('--panel', t.panelCss);
+  root.style.setProperty('--text', t.textCss);
+  root.style.setProperty('--muted', t.mutedCss);
   $('#meta-theme-color').setAttribute('content', '#' + t.bg.toString(16).padStart(6, '0'));
   document.body.dataset.theme = name;
 }
@@ -115,6 +118,24 @@ function updateHud() {
   ui.setScores(black, white);
   const isHuman = turn === humanColor;
   ui.setTurn(turn, turn === humanColor ? t('turn_you') : t('turn_ai'), isHuman);
+  const human = humanColor === BLACK ? black : white;
+  const ai = humanColor === BLACK ? white : black;
+  const losingBadly = gameInProgress && !gameOver && ai - human >= 8;
+  $('#btn-rage').classList.toggle('hidden', !losingBadly);
+}
+
+let rageQuitted = false;
+
+async function rageQuit() {
+  if (gameOver || !gameInProgress) return;
+  rageQuitted = true;
+  store.addRageQuit();
+  busy = true;
+  view.setInputEnabled(false);
+  ui.banner(t('rage_banner'), true);
+  view.rageQuitBurst();
+  await new Promise((r) => setTimeout(r, 1600));
+  endGame();
 }
 
 let passTimer = null;
@@ -182,6 +203,7 @@ function onCellClick(cell) {
 }
 
 function startGame() {
+  rageQuitted = false;
   humanColor = ui.getCardValue('#color-row', 'color') === '2' ? WHITE : BLACK;
   difficulty = ui.getCardValue('#difficulty-row', 'difficulty') || 'hard';
   const theme = ui.getCardValue('#theme-row', 'theme') || 'classic';
@@ -226,11 +248,12 @@ function endGame() {
 
   const humanWon = w === humanColor;
   const draw = w === EMPTY;
-  $('#go-title').textContent = draw ? t('go_draw') : humanWon ? t('go_won') : t('go_lost');
+  $('#go-title').textContent = rageQuitted ? t('go_rage') : draw ? t('go_draw') : humanWon ? t('go_won') : t('go_lost');
   $('#go-score').textContent = `${human} – ${ai}`;
   $('#go-detail').textContent =
     `${ui.colorName(humanColor)} ${human} – ${ai} ${ui.colorName(opponent(humanColor))} • ` +
-    `${t('level')}: ${ui.difficultyLabel(difficulty)} • ${t('theme_lbl')}: ${ui.themeLabel(view.getTheme())}`;
+    `${t('level')}: ${ui.difficultyLabel(difficulty)} • ${t('theme_lbl')}: ${ui.themeLabel(view.getTheme())}` +
+    (rageQuitted ? ` • ${t('rage_count', { n: store.getRageQuits() })}` : '');
   $('#go-name').value = store.getPlayerName();
   const saveBtn = $('#btn-save-score');
   saveBtn.disabled = false;
@@ -251,6 +274,7 @@ function saveScore(player, ai, manual) {
     playerColor: humanColor,
     player,
     ai,
+    rageQuit: rageQuitted,
   });
   if (manual) ui.toast(t('saved'));
   const saveBtn = $('#btn-save-score');
@@ -292,6 +316,7 @@ function wire() {
   $('#btn-start').addEventListener('click', startGame);
   $('#btn-leaderboard').addEventListener('click', openLeaderboard);
   $('#btn-quick-menu').addEventListener('click', showMenu);
+  $('#btn-rage').addEventListener('click', rageQuit);
   const langBtn = $('#btn-lang');
   const paintLangBtn = () => { langBtn.textContent = '🌐 ' + (getLang() === 'en' ? 'SV' : 'EN'); };
   paintLangBtn();
