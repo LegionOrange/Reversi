@@ -1158,6 +1158,16 @@ export function createView(canvas, opts = {}) {
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); downInfo = null; });
 
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.r = THREE.MathUtils.clamp(cam.r * (1 + e.deltaY * 0.0011), 5.5, 22);
+    if (autoRotate) {
+      autoRotate = false;
+      camMode = 'custom';
+      opts.onCameraChange?.(camMode);
+    }
+  }, { passive: false });
+
   let lastHoverCell = -1;
   function setHover(cell) {
     if (cell >= 0) {
