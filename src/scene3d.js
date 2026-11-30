@@ -347,6 +347,24 @@ export function createView(canvas, opts = {}) {
   scene.fog = new THREE.Fog(0x1a2418, 18, 42);
   scene.background = new THREE.Color(0x1a2418);
 
+  {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0xffffff })));
+    const strip = (color, w, h, x, y, z, ry) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color }));
+      m.position.set(x, y, z);
+      m.rotation.y = ry;
+      envScene.add(m);
+    };
+    strip(0xbfe3ff, 30, 30, 0, 20, 0, 0);
+    strip(0xfff1d6, 30, 20, -20, 5, 0, Math.PI / 2);
+    strip(0xffd9ec, 30, 20, 20, 5, 0, -Math.PI / 2);
+    strip(0xd8ffe9, 30, 20, 0, 5, -20, 0);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
+  }
+
   const world = new THREE.Group();
   scene.add(world);
   const discsGroup = new THREE.Group();
@@ -425,13 +443,13 @@ export function createView(canvas, opts = {}) {
         new THREE.SphereGeometry(0.28, 16, 12),
         new THREE.MeshStandardMaterial({ color: 0x111111, emissive: cols[i], emissiveIntensity: 2.4, roughness: 0.4 })
       );
-      orb.position.set(Math.cos(a) * 2.3, -0.72, Math.sin(a) * 2.3);
+      orb.position.set(Math.cos(a) * 2.3, -0.5, Math.sin(a) * 2.3);
       underGlow.add(orb);
     }
     const l1 = new THREE.PointLight(0xf0abfc, 34, 14, 1.6);
-    l1.position.set(1.6, -1.0, 0.4);
+    l1.position.set(1.6, -0.78, 0.4);
     const l2 = new THREE.PointLight(0x7dd3fc, 34, 14, 1.6);
-    l2.position.set(-1.6, -1.0, -0.4);
+    l2.position.set(-1.6, -0.78, -0.4);
     underGlow.add(l1, l2);
   }
   underGlow.visible = false;
@@ -935,6 +953,8 @@ export function createView(canvas, opts = {}) {
       { get: () => amb.intensity, set: (v) => { amb.intensity = v; }, target: t.ambIntensity ?? 0.25 },
       { get: () => tileMatA.opacity, set: (v) => { tileMatA.opacity = tileMatB.opacity = v; }, target: t.glassTiles ? 0.72 : 1 },
       { get: () => tileMatA.roughness, set: (v) => { tileMatA.roughness = tileMatB.roughness = v; }, target: t.glassTiles ? 0.12 : 0.85 },
+      { get: () => frameMat.opacity, set: (v) => { frameMat.opacity = v; }, target: t.glassTiles ? 0.38 : 1 },
+      { get: () => scene.environmentIntensity, set: (v) => { scene.environmentIntensity = v; }, target: t.envIntensity ?? 0.5 },
     ];
 
     const usePixel = !!t.pixel;
@@ -950,11 +970,13 @@ export function createView(canvas, opts = {}) {
     roomFloor.visible = t.scenery !== 'tron';
     wallMat.transparent = !!t.roomGlass;
     table.visible = !t.roundTable;
-    roundTable.visible = !!t.roundTable;
+    roundTable.visible = !!t.roundTable && !t.glassTop;
     glassTop.visible = !!t.glassTop;
     underGlow.visible = !!t.glassTop;
     tileMatA.transparent = tileMatB.transparent = !!t.glassTiles;
     tileMatA.depthWrite = tileMatB.depthWrite = !t.glassTiles;
+    frameMat.transparent = !!t.glassTiles;
+    frameMat.depthWrite = !t.glassTiles;
     scenery.western.visible = t.scenery === 'western';
     scenery.bar.visible = t.scenery === 'bar';
     registerColor(floorMat, 'color', t.roomFloor);
