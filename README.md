@@ -1,6 +1,6 @@
 # Reversi 3D
 
-3D Othello/Reversi för iPhone (optimerat för iPhone 17 Pro) — byggd med [Three.js](https://threejs.org), installeras på hemskärmen som PWA.
+3D Othello/Reversi  — byggd med [Three.js](https://threejs.org), installeras på hemskärmen som PWA.
 
 ## Funktioner
 
