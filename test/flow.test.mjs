@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 import {
   BLACK, WHITE, createInitialBoard, applyMove, validMoves, isGameOver, opponent, finalScore,
 } from '../src/othello.js';
@@ -37,5 +40,21 @@ test('hela partier avslutas alltid (speglar playTurn-logiken i main.js)', () => 
     const fs = finalScore(board);
     assert.ok(fs.winner === BLACK || fs.winner === WHITE || fs.black === fs.white);
     assert.ok(fs.black + fs.white >= 4);
+  }
+});
+
+test('main.js importerar alla symboler den använder från othello.js (regression: EMPTY saknades)', () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const src = readFileSync(join(here, '..', 'src', 'main.js'), 'utf8');
+  const importBlock = src.match(/import\s*{([^}]*)}\s*from\s*'\.\/othello\.js'/s)[1];
+  const imported = importBlock.split(',').map((s) => s.trim());
+  for (const name of ['BLACK', 'WHITE', 'EMPTY', 'isGameOver', 'finalScore', 'applyMove', 'validMoves']) {
+    assert.ok(imported.includes(name), `main.js saknar import av ${name}`);
+  }
+  for (const m of src.matchAll(/\b([A-Z][A-Z_]{2,})\b/g)) {
+    const sym = m[1];
+    if (['BLACK', 'WHITE', 'EMPTY'].includes(sym)) {
+      assert.ok(imported.includes(sym), `main.js använder ${sym} men importerar den inte`);
+    }
   }
 });

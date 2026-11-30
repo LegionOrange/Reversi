@@ -1,5 +1,5 @@
 import {
-  BLACK, WHITE,
+  BLACK, WHITE, EMPTY,
   createInitialBoard, applyMove, validMoves, isValidMove,
   isGameOver, winner, countDiscs, finalScore, opponent,
 } from './othello.js';
@@ -385,6 +385,10 @@ function init() {
   view.setInputEnabled(false);
   view.setBoard(board);
   view.start();
+
+  setInterval(() => {
+    if (gameInProgress && !gameOver && !busy && isGameOver(board)) endGame();
+  }, 1500);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
