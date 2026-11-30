@@ -5,7 +5,7 @@ import { THEMES, THEME_ORDER } from '../src/themes.js';
 const REQUIRED = [
   'label', 'accentCss', 'bg', 'fog', 'tileTop', 'tileAlt', 'frame', 'frameEdge',
   'discBlack', 'discWhite', 'discSide', 'particle', 'scenery', 'roomFloor', 'roomWall',
-  'roomGlass', 'labelColor', 'tableRim', 'tableFelt', 'roundTable', 'exposure', 'panelCss', 'textCss', 'mutedCss', 'envIntensity',
+  'roomGlass', 'labelColor', 'tableRim', 'tableFelt', 'roundTable', 'exposure', 'panelCss', 'textCss', 'mutedCss', 'envIntensity', 'icon',
 ];
 
 test('fem teman finns registrerade', () => {
