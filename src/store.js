@@ -1,0 +1,99 @@
+const LB_KEY = 'reversi3d.leaderboard.v1';
+const NAME_KEY = 'reversi3d.playerName';
+const SETTINGS_KEY = 'reversi3d.settings.v1';
+
+function safeParse(json, fallback) {
+  try {
+    const v = JSON.parse(json);
+    return v == null ? fallback : v;
+  } catch {
+    return fallback;
+  }
+}
+
+export function loadLeaderboard() {
+  try {
+    const arr = safeParse(localStorage.getItem(LB_KEY), []);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLeaderboard(list) {
+  try {
+    localStorage.setItem(LB_KEY, JSON.stringify(list));
+  } catch {
+    /* localStorage otillgänglig */
+  }
+}
+
+export function resultOf(entry) {
+  if (entry.player > entry.ai) return 'win';
+  if (entry.player < entry.ai) return 'loss';
+  return 'draw';
+}
+
+export function addScore(entry) {
+  const list = loadLeaderboard();
+  const full = { ...entry, result: resultOf(entry), date: entry.date ?? new Date().toISOString() };
+  list.push(full);
+  list.sort((a, b) => {
+    const ra = a.result === 'win' ? 0 : a.result === 'draw' ? 1 : 2;
+    const rb = b.result === 'win' ? 0 : b.result === 'draw' ? 1 : 2;
+    if (ra !== rb) return ra - rb;
+    const ma = a.player - a.ai;
+    const mb = b.player - b.ai;
+    if (mb !== ma) return mb - ma;
+    return b.player - a.player;
+  });
+  saveLeaderboard(list.slice(0, 200));
+  return full;
+}
+
+export function topScores(difficulty, n = 10) {
+  const list = loadLeaderboard();
+  const filtered = difficulty === 'all' ? list : list.filter((e) => e.difficulty === difficulty);
+  return filtered.slice(0, n);
+}
+
+export function clearLeaderboard() {
+  saveLeaderboard([]);
+}
+
+export function getPlayerName() {
+  try {
+    return localStorage.getItem(NAME_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setPlayerName(name) {
+  try {
+    localStorage.setItem(NAME_KEY, name);
+  } catch {
+    /* ignoreras */
+  }
+}
+
+export function loadSettings() {
+  try {
+    return safeParse(localStorage.getItem(SETTINGS_KEY), {
+      difficulty: 'hard',
+      theme: 'classic',
+      color: 1,
+      camera: 'player',
+    });
+  } catch {
+    return { difficulty: 'hard', theme: 'classic', color: 1, camera: 'player' };
+  }
+}
+
+export function saveSettings(s) {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  } catch {
+    /* ignoreras */
+  }
+}
