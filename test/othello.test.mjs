@@ -71,6 +71,17 @@ test('hasAnyMove och isGameOver på tomt bräde', () => {
   assert.equal(isGameOver(empty), true);
 });
 
+test('fullt bräde (alla 64 brickor ute) innebär alltid slut på spelet', () => {
+  const full = new Array(CELLS).fill(BLACK);
+  assert.equal(countDiscs(full).empty, 0);
+  assert.equal(isGameOver(full), true);
+  assert.equal(finalScore(full).winner, BLACK);
+  assert.equal(finalScore(full).black, 64);
+  const mixed = new Array(CELLS).fill(EMPTY);
+  for (let i = 0; i < CELLS; i++) mixed[i] = i % 2 === 0 ? BLACK : WHITE;
+  assert.equal(isGameOver(mixed), true);
+});
+
 test('finalScore ger tomma rutor till vinnaren (WOF-regel)', () => {
   const b = new Array(CELLS).fill(EMPTY);
   b[idx(0, 0)] = BLACK;

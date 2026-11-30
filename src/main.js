@@ -7,6 +7,7 @@ import { chooseMove } from './ai.js';
 import { createView } from './scene3d.js';
 import { THEMES, THEME_ORDER } from './themes.js';
 import * as store from './store.js';
+import { t, getLang, setLang } from './i18n.js';
 import * as ui from './ui.js';
 
 const { $, $$ } = ui;
@@ -113,7 +114,7 @@ function updateHud() {
   const { black, white } = countDiscs(board);
   ui.setScores(black, white);
   const isHuman = turn === humanColor;
-  ui.setTurn(turn, turn === humanColor ? 'Din tur' : 'Datorns tur', isHuman);
+  ui.setTurn(turn, turn === humanColor ? t('turn_you') : t('turn_ai'), isHuman);
 }
 
 let passTimer = null;
@@ -126,7 +127,7 @@ async function playTurn() {
   }
   const moves = validMoves(board, turn);
   if (moves.length === 0) {
-    ui.banner(`${ui.colorName(turn)} har inga giltiga drag — passerar!`);
+    ui.banner(t('passes', { color: ui.colorName(turn) }));
     turn = opponent(turn);
     clearTimeout(passTimer);
     passTimer = setTimeout(playTurn, 1200);
@@ -141,7 +142,7 @@ async function playTurn() {
     busy = true;
     view.clearMarkers();
     view.setInputEnabled(false);
-    ui.banner('Datorn tänker…', true);
+    ui.banner(t('thinking'), true);
     await new Promise((r) => setTimeout(r, 450));
     const move = await requestAiMove(board, turn, difficulty);
     ui.hideBanner();
@@ -174,7 +175,7 @@ async function doMove(cell, color) {
 function onCellClick(cell) {
   if (busy || gameOver || turn !== humanColor) return;
   if (!isValidMove(board, cell, turn)) {
-    ui.toast('Ogiltigt drag — du måste vända minst en motståndarbricka');
+    ui.toast(t('invalid'));
     return;
   }
   doMove(cell, turn);
@@ -205,7 +206,7 @@ function startGame() {
     updateHud();
     playTurn();
   });
-  ui.toast(`${ui.difficultyLabel(difficulty)} • ${ui.themeLabel(theme)} • Du är ${ui.colorName(humanColor).toLowerCase()}`);
+  ui.toast(`${t('level')}: ${ui.difficultyLabel(difficulty)} • ${t('theme_lbl')}: ${ui.themeLabel(theme)} • ${ui.colorName(humanColor)}`);
 }
 
 function endGame() {
@@ -225,15 +226,15 @@ function endGame() {
 
   const humanWon = w === humanColor;
   const draw = w === EMPTY;
-  $('#go-title').textContent = draw ? '🤝 Oavgjort!' : humanWon ? '🏆 Du vann!' : '😞 Datorn vann';
+  $('#go-title').textContent = draw ? t('go_draw') : humanWon ? t('go_won') : t('go_lost');
   $('#go-score').textContent = `${human} – ${ai}`;
   $('#go-detail').textContent =
     `${ui.colorName(humanColor)} ${human} – ${ai} ${ui.colorName(opponent(humanColor))} • ` +
-    `Nivå: ${ui.difficultyLabel(difficulty)} • Tema: ${ui.themeLabel(view.getTheme())}`;
+    `${t('level')}: ${ui.difficultyLabel(difficulty)} • ${t('theme_lbl')}: ${ui.themeLabel(view.getTheme())}`;
   $('#go-name').value = store.getPlayerName();
   const saveBtn = $('#btn-save-score');
   saveBtn.disabled = false;
-  saveBtn.textContent = '💾 Spara resultat';
+  saveBtn.textContent = t('go_save');
 
   $('#gameover').classList.remove('hidden');
 
@@ -241,7 +242,7 @@ function endGame() {
 }
 
 function saveScore(player, ai, manual) {
-  const name = ($('#go-name').value || '').trim() || 'Spelare';
+  const name = ($('#go-name').value || '').trim() || t('player');
   store.setPlayerName(name);
   store.addScore({
     name,
@@ -251,10 +252,10 @@ function saveScore(player, ai, manual) {
     player,
     ai,
   });
-  if (manual) ui.toast('Resultat sparat i poänglistan! 🏆');
+  if (manual) ui.toast(t('saved'));
   const saveBtn = $('#btn-save-score');
   saveBtn.disabled = true;
-  saveBtn.textContent = '✅ Sparat';
+  saveBtn.textContent = t('go_saved');
 }
 
 /* ---------- Poänglista ---------- */
@@ -291,6 +292,17 @@ function wire() {
   $('#btn-start').addEventListener('click', startGame);
   $('#btn-leaderboard').addEventListener('click', openLeaderboard);
   $('#btn-quick-menu').addEventListener('click', showMenu);
+  const langBtn = $('#btn-lang');
+  const paintLangBtn = () => { langBtn.textContent = '🌐 ' + (getLang() === 'en' ? 'SV' : 'EN'); };
+  paintLangBtn();
+  langBtn.addEventListener('click', () => {
+    const next = getLang() === 'en' ? 'sv' : 'en';
+    settings.lang = next;
+    store.saveSettings(settings);
+    setLang(next);
+    paintLangBtn();
+    updateHud();
+  });
   $('#btn-resume').addEventListener('click', () => $('#menu').classList.add('hidden'));
 
   $('#btn-again').addEventListener('click', startGame);
@@ -320,7 +332,7 @@ function wire() {
   );
   $('#btn-lb-close').addEventListener('click', () => $('#leaderboard').classList.add('hidden'));
   $('#btn-lb-clear').addEventListener('click', () => {
-    if (confirm('Rensa hela den lokala poänglistan?')) {
+    if (confirm(t('lb_clear_confirm'))) {
       store.clearLeaderboard();
       renderLb();
     }
@@ -342,7 +354,7 @@ function wire() {
   });
   $('#btn-install').addEventListener('click', async () => {
     if (!deferredPrompt) {
-      ui.toast('Öppna dela-menyn i Safari och välj "Lägg till på hemskärmen" 📲');
+      ui.toast(t('install_hint'));
       return;
     }
     deferredPrompt.prompt();
@@ -362,6 +374,7 @@ function wire() {
 }
 
 function init() {
+  setLang(settings.lang || 'en');
   ui.selectCard('#difficulty-row', settings.difficulty, 'difficulty');
   ui.selectCard('#theme-row', settings.theme, 'theme');
   ui.selectCard('#color-row', settings.color, 'color');

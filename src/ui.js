@@ -1,4 +1,4 @@
-import { DIFFICULTY_LABELS } from './ai.js';
+import { t, locale } from './i18n.js';
 import { THEMES } from './themes.js';
 import { BLACK, WHITE } from './othello.js';
 
@@ -40,18 +40,18 @@ export function setTurn(color, text, myTurn) {
 }
 
 export function difficultyLabel(d) {
-  return DIFFICULTY_LABELS[d] || d;
+  return t('diff_' + d) || d;
 }
 export function themeLabel(t) {
   return THEMES[t]?.label || t;
 }
 export function colorName(c) {
-  return c === BLACK ? 'Svart' : 'Vit';
+  return c === BLACK ? t('black') : t('white');
 }
 
 export function fmtDate(iso) {
   try {
-    return new Date(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+    return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   } catch {
     return '';
   }
@@ -64,12 +64,12 @@ export function renderLeaderboard(entries, currentName) {
   entries.forEach((e, i) => {
     const tr = document.createElement('tr');
     if (e.name && e.name === currentName) tr.className = 'you';
-    const res = e.result === 'win' ? 'Vinst' : e.result === 'loss' ? 'Förlust' : 'Oavgjort';
+    const res = e.result === 'win' ? t('res_win') : e.result === 'loss' ? t('res_loss') : t('res_draw');
     const resCls = e.result === 'win' ? 'res-win' : e.result === 'loss' ? 'res-loss' : 'res-draw';
     tr.innerHTML = '';
     const cells = [
       String(i + 1),
-      escapeHtml(e.name || 'Spelare'),
+      escapeHtml(e.name || t('player')),
       difficultyLabel(e.difficulty),
       themeLabel(e.theme),
       `${e.player}–${e.ai} <span class="${resCls}">${res}</span>`,
