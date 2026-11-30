@@ -6,7 +6,7 @@
 
 - **3D-bräde** med animerade brickor: dropp vid placering, flip-animationer när brickor vänds, partikelexplosioner, pulserande markörer för giltiga drag
 - **Datormotståndare med 4 svårigheter**: Lätt (slump), Medel (djup 3), Svår (iterativ fördjupning, alpha-beta), Omöjlig (tidsbegränsad sökning + exakt slutspelslösning). AI körs i en Web Worker så UI aldrig låser sig
-- **3 teman**: Classic (trä/filt), Cyberpunk (neonstad), Tron (glödande rutnät) — byts med mjuk färgövergång
+- **4 teman**: Classic (trä/filt), Cyberpunk (neonstad), Tron (glödande rutnät), Mistral (pixel power — fyrkantiga partiklar, kantiga markörer, Mistral-färger) — byts med mjuk färgövergång
 - **Kameravinklar**: ovanifrån, spelarvy, motståndarvy, svepande auto-rotation — plus dra för att snurra och nyp för zoom
 - **Lokal poänglista** (localStorage) med namn, svårighet, tema och resultat
 - **PWA**: manifest + service worker + ikoner → "Lägg till på hemskärmen" i Safari; fungerar offline

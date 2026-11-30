@@ -236,7 +236,7 @@ h2 {
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
-#theme-row { grid-template-columns: repeat(3, 1fr); }
+#theme-row { grid-template-columns: repeat(4, 1fr); }
 #color-row { grid-template-columns: repeat(2, 1fr); }
 #lb-filter { grid-template-columns: repeat(5, 1fr); }
 
@@ -267,6 +267,18 @@ h2 {
 .theme-classic { background: linear-gradient(160deg, rgba(62, 42, 20, 0.55), rgba(20, 14, 8, 0.55)); }
 .theme-cyberpunk { background: linear-gradient(160deg, rgba(255, 0, 128, 0.22), rgba(0, 229, 255, 0.16)); }
 .theme-tron { background: linear-gradient(160deg, rgba(0, 229, 255, 0.2), rgba(10, 10, 30, 0.6)); }
+.theme-mistral { background: linear-gradient(160deg, rgba(255, 216, 0, 0.3), rgba(250, 80, 15, 0.35) 60%, rgba(225, 5, 0, 0.4)); }
+
+body[data-theme="mistral"] h1 {
+  font-family: "Courier New", ui-monospace, monospace;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 #e10500, 6px 6px 0 rgba(0, 0, 0, 0.45);
+}
+body[data-theme="mistral"] .card,
+body[data-theme="mistral"] .primary,
+body[data-theme="mistral"] .panel { border-radius: 4px; }
+body[data-theme="mistral"] .primary { box-shadow: 5px 5px 0 rgba(225, 5, 0, 0.55); }
 
 .primary {
   width: 100%;
@@ -327,7 +339,7 @@ h2 {
 .res-draw { color: #facc15; font-weight: 700; }
 
 @media (max-width: 380px) {
-  .card-row { grid-template-columns: repeat(2, 1fr); }
+  .card-row, #theme-row { grid-template-columns: repeat(2, 1fr); }
   #lb-filter { grid-template-columns: repeat(5, 1fr); }
   h1 { font-size: 26px; }
 }

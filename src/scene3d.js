@@ -15,6 +15,32 @@ const CAM_PRESETS = {
 };
 
 function cellX(c) { return (c - (SIZE - 1) / 2) * CELL; }
+
+function makeSquareRing(outer, inner) {
+  const s = new THREE.Shape();
+  s.moveTo(-outer, -outer);
+  s.lineTo(outer, -outer);
+  s.lineTo(outer, outer);
+  s.lineTo(-outer, outer);
+  s.closePath();
+  const hole = new THREE.Path();
+  hole.moveTo(-inner, -inner);
+  hole.lineTo(-inner, inner);
+  hole.lineTo(inner, inner);
+  hole.lineTo(inner, -inner);
+  hole.closePath();
+  s.holes.push(hole);
+  return new THREE.ShapeGeometry(s);
+}
+
+function makePixelTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(3, 3, 10, 10);
+  return new THREE.CanvasTexture(c);
+}
 function cellZ(r) { return (r - (SIZE - 1) / 2) * CELL; }
 function cellPos(i) { return { x: cellX(colOf(i)), z: cellZ(rowOf(i)) }; }
 
@@ -66,6 +92,12 @@ class Particles {
       this.col[i * 3 + 1] = this.tmpColor.g;
       this.col[i * 3 + 2] = this.tmpColor.b;
     }
+  }
+
+  setPixel(on, tex) {
+    this.points.material.map = on ? tex : null;
+    this.points.material.size = on ? 0.17 : 0.11;
+    this.points.material.needsUpdate = true;
   }
 
   update(dt) {
@@ -205,6 +237,7 @@ export function createView(canvas, opts = {}) {
 
   const markerMat = new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
   const markerGeo = new THREE.RingGeometry(0.26, 0.35, 28);
+  const markerGeoPixel = makeSquareRing(0.36, 0.26);
   const markers = [];
   for (let i = 0; i < SIZE * SIZE; i++) {
     const m = new THREE.Mesh(markerGeo, markerMat);
@@ -223,7 +256,9 @@ export function createView(canvas, opts = {}) {
   fxGroup.add(hoverMesh);
 
   const lastMat = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
-  const lastMesh = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.5, 32), lastMat);
+  const lastRingGeo = new THREE.RingGeometry(0.44, 0.5, 32);
+  const lastSquareGeo = makeSquareRing(0.5, 0.44);
+  const lastMesh = new THREE.Mesh(lastRingGeo, lastMat);
   lastMesh.rotation.x = -Math.PI / 2;
   lastMesh.position.y = TILE_TOP_Y + 0.012;
   lastMesh.visible = false;
@@ -264,6 +299,7 @@ export function createView(canvas, opts = {}) {
   backdrop.add(tronGrid2);
 
   const particles = new Particles(scene, 500);
+  const pixelTex = makePixelTexture();
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -449,8 +485,13 @@ export function createView(canvas, opts = {}) {
       { get: () => edgeMat.emissiveIntensity, set: (v) => { edgeMat.emissiveIntensity = v; }, target: t === THEMES.classic ? 0 : 1.4 },
       { get: () => sideMat.emissiveIntensity, set: (v) => { sideMat.emissiveIntensity = v; }, target: t.discEmissive },
       { get: () => renderer.toneMappingExposure, set: (v) => { renderer.toneMappingExposure = v; }, target: t.exposure },
-      { get: () => gridMat.opacity, set: (v) => { gridMat.opacity = v; }, target: t.grid ? 0.55 : 0.28 },
+      { get: () => gridMat.opacity, set: (v) => { gridMat.opacity = v; }, target: t.grid ? 0.55 : t.pixel ? 0.5 : 0.28 },
     ];
+
+    const usePixel = !!t.pixel;
+    for (const m of markers) m.geometry = usePixel ? markerGeoPixel : markerGeo;
+    lastMesh.geometry = usePixel ? lastSquareGeo : lastRingGeo;
+    particles.setPixel(usePixel, pixelTex);
 
     sun.position.set(...t.sunPos);
 

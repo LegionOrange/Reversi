@@ -11,7 +11,7 @@ import * as ui from './ui.js';
 
 const { $, $$ } = ui;
 
-const ACCENT2 = { classic: '#f0c869', cyberpunk: '#00e5ff', tron: '#ff2d78' };
+const ACCENT2 = { classic: '#f0c869', cyberpunk: '#00e5ff', tron: '#ff2d78', mistral: '#ffd800' };
 const AI_TIME = { easy: 60, medium: 300, hard: 900, impossible: 2200 };
 
 const settings = store.loadSettings();
@@ -39,6 +39,7 @@ function applyCssTheme(name) {
   root.style.setProperty('--accent-2', ACCENT2[name] || t.accentCss);
   root.style.setProperty('--bg', '#' + t.bg.toString(16).padStart(6, '0'));
   $('#meta-theme-color').setAttribute('content', '#' + t.bg.toString(16).padStart(6, '0'));
+  document.body.dataset.theme = name;
 }
 
 function setTheme(name, animate = true) {
