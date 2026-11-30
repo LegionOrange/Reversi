@@ -730,6 +730,165 @@ export function createView(canvas, opts = {}) {
     scenery.rain = rain;
   }
 
+  function surfaceNoiseTex() {
+    return makeCanvasTex(128, (ctx, s) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 1800; i++) {
+        const v = 230 + Math.random() * 25;
+        ctx.fillStyle = `rgb(${v | 0},${v | 0},${v | 0})`;
+        ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
+      }
+    }, 2);
+  }
+  const surfaceNoise = surfaceNoiseTex();
+  tableMat.map = surfaceNoise;
+  feltTopMat.map = surfaceNoise;
+  roundSideMat.map = surfaceNoise;
+
+  function rugTex(base, ring) {
+    return makeCanvasTex(256, (ctx, s) => {
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, s, s);
+      for (let r = s / 2 - 4; r > 12; r -= 16) {
+        ctx.strokeStyle = (r / 16) % 2 < 1 ? ring : base;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(s / 2, s / 2, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }, 1);
+  }
+
+  const props = {};
+  const propsRoot = new THREE.Group();
+  backdrop.add(propsRoot);
+  function addPropGroup(name) {
+    const g = new THREE.Group();
+    g.userData.floaters = [];
+    props[name] = g;
+    propsRoot.add(g);
+    return g;
+  }
+  function propBox(w, h, d, color, opts = {}) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({
+      color, roughness: opts.rough ?? 0.8, metalness: opts.metal ?? 0,
+      emissive: opts.emissive ?? 0x000000, emissiveIntensity: opts.ei ?? 1,
+    }));
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  }
+  function addRug(g, base, ring) {
+    const r = new THREE.Mesh(new THREE.CircleGeometry(7.4, 40), new THREE.MeshStandardMaterial({ map: rugTex(base, ring), roughness: 0.95 }));
+    r.rotation.x = -Math.PI / 2;
+    r.position.y = -1.44;
+    r.receiveShadow = true;
+    g.add(r);
+  }
+  {
+    const g = addPropGroup('classic');
+    addRug(g, '#5a1f1f', '#8a3a2a');
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.7, 12), new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.9 }));
+    pot.position.set(-8.6, -1.1, 7.6);
+    pot.castShadow = true;
+    g.add(pot);
+    for (let i = 0; i < 3; i++) {
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.5 - i * 0.12, 1.6 - i * 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x2f7a3d, roughness: 0.9 }));
+      leaf.position.set(-8.6, -0.2 + i * 0.45, 7.6);
+      g.add(leaf);
+    }
+    const c1 = propBox(1.3, 1.3, 1.3, 0x6b4a2a);
+    c1.position.set(9.2, -0.8, -6.4);
+    const c2 = propBox(0.9, 0.9, 0.9, 0x7d5a33);
+    c2.position.set(9.0, -0.05, -5.2);
+    g.add(c1, c2);
+  }
+  {
+    const g = addPropGroup('western');
+    addRug(g, '#7a5a2e', '#c9a44b');
+    for (const [x, z] of [[8.6, 6.6], [9.4, 5.5]]) {
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.05, 14), new THREE.MeshStandardMaterial({ color: 0x5a3a1a, roughness: 0.75 }));
+      barrel.position.set(x, -0.92, z);
+      barrel.castShadow = true;
+      g.add(barrel);
+      for (const by of [-1.25, -0.6]) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.04, 6, 18), new THREE.MeshStandardMaterial({ color: 0x2a2a2a, metalness: 0.8, roughness: 0.4 }));
+        band.rotation.x = Math.PI / 2;
+        band.position.set(x, by, z);
+        g.add(band);
+      }
+    }
+    const crate = propBox(1.25, 1.25, 1.25, 0x6b4a26);
+    crate.position.set(-9, -0.82, -7);
+    crate.rotation.y = 0.4;
+    g.add(crate);
+    const cactus = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 1.7, 10), new THREE.MeshStandardMaterial({ color: 0x3d7a3a, roughness: 0.9 }));
+    cactus.position.set(-8.6, -0.6, 8.6);
+    cactus.castShadow = true;
+    g.add(cactus);
+  }
+  {
+    const g = addPropGroup('cyberpunk');
+    addRug(g, '#0d0a1a', '#ff2d78');
+    const cableMat = new THREE.MeshStandardMaterial({ color: 0x11141f, roughness: 0.5, metalness: 0.6 });
+    for (const [y, z] of [[-1.32, -13.7], [-1.18, -13.75]]) {
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 24, 8), cableMat);
+      cable.rotation.z = Math.PI / 2;
+      cable.position.set(0, y, z);
+      g.add(cable);
+    }
+    const strip = propBox(9, 0.09, 0.06, 0x00e5ff, { emissive: 0x00e5ff, ei: 2.2, rough: 0.3 });
+    strip.position.set(0, 6.95, -13.9);
+    g.add(strip);
+    const crate = propBox(1.4, 1.0, 1.0, 0x141b2e, { emissive: 0xff2d78, ei: 0.7 });
+    crate.position.set(9.4, -0.95, 6.8);
+    crate.rotation.y = -0.3;
+    g.add(crate);
+  }
+  {
+    const g = addPropGroup('tron');
+    const cols = [0x00e5ff, 0xff2d78];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.4;
+      const r = 8.5 + (i % 3) * 1.6;
+      const shard = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 + (i % 3) * 0.25, 0), new THREE.MeshBasicMaterial({ color: cols[i % 2], wireframe: true, transparent: true, opacity: 0.7 }));
+      shard.position.set(Math.cos(a) * r, 2.6 + (i % 4) * 1.1, Math.sin(a) * r);
+      shard.userData.baseY = shard.position.y;
+      shard.userData.ph = i * 1.3;
+      g.add(shard);
+      g.userData.floaters.push(shard);
+    }
+  }
+  {
+    const g = addPropGroup('mistral');
+    addRug(g, '#1a0d04', '#ff8205');
+    const sizes = [[1.6, 9.2, -6.8], [1.1, 9.6, -5.6], [0.75, 8.9, -5.0]];
+    for (const [sz, x, z] of sizes) {
+      const b = propBox(sz, sz, sz, 0x2a1608, { emissive: 0xff8205, ei: 0.55, rough: 0.6 });
+      b.position.set(x, -1.45 + sz / 2 + (sz === 1.6 ? 0 : sz === 1.1 ? 1.6 : 2.7), z);
+      g.add(b);
+    }
+  }
+  {
+    const g = addPropGroup('glass');
+    addRug(g, '#eef2f8', '#c7d6ea');
+    const cols = [0xf0abfc, 0x7dd3fc, 0xa7f3d0, 0xfde68a];
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.8;
+      const r = 8.8 + i * 0.9;
+      const prism = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.5 + i * 0.12, 0),
+        new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.4, roughness: 0.05, ior: 1.45, transparent: true, opacity: 0.95, emissive: cols[i], emissiveIntensity: 0.25 })
+      );
+      prism.position.set(Math.cos(a) * r, 3.1 + i * 0.7, Math.sin(a) * r);
+      prism.userData.baseY = prism.position.y;
+      prism.userData.ph = i * 1.7;
+      g.add(prism);
+      g.userData.floaters.push(prism);
+    }
+  }
+
   const TEX = {
     classic: { floor: planksTex('#4a3520'), wall: planksTex('#9c8b70') },
     western: { floor: speckleTex('#6b4a26'), wall: planksTex('#2e1c0e') },
@@ -979,6 +1138,8 @@ export function createView(canvas, opts = {}) {
     frameMat.depthWrite = !t.glassTiles;
     scenery.western.visible = t.scenery === 'western';
     scenery.bar.visible = t.scenery === 'bar';
+    for (const k in props) props[k].visible = k === name;
+    activeFloaters = props[name]?.userData.floaters || [];
     registerColor(floorMat, 'color', t.roomFloor);
     registerColor(wallMat, 'color', t.roomWall);
     registerColor(trimMat, 'color', t.frameEdge);
@@ -1168,6 +1329,7 @@ export function createView(canvas, opts = {}) {
   let lastT = 0;
   let animTime = 0;
   let lastScreenDraw = 0;
+  let activeFloaters = [];
 
   function drawNoise(sc) {
     const ctx = sc.ctx;
@@ -1183,6 +1345,11 @@ export function createView(canvas, opts = {}) {
   }
 
   function updateScenery(dt) {
+    for (const f of activeFloaters) {
+      f.rotation.y += dt * 0.4;
+      f.rotation.x += dt * 0.13;
+      f.position.y = f.userData.baseY + Math.sin(animTime * 0.8 + f.userData.ph) * 0.25;
+    }
     if (scenery.western.visible) {
       scenery.chandelier.rotation.z = Math.sin(animTime * 0.9) * 0.045;
       scenery.chandelier.rotation.x = Math.cos(animTime * 0.7) * 0.03;

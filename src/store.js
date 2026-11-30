@@ -1,6 +1,7 @@
 const LB_KEY = 'reversi3d.leaderboard.v1';
 const NAME_KEY = 'reversi3d.playerName';
 const SETTINGS_KEY = 'reversi3d.settings.v1';
+const RAGE_KEY = 'reversi3d.ragequits';
 
 function safeParse(json, fallback) {
   try {
@@ -59,6 +60,23 @@ export function topScores(difficulty, n = 10) {
 
 export function clearLeaderboard() {
   saveLeaderboard([]);
+}
+
+export function getRageQuits() {
+  try {
+    return Number(localStorage.getItem(RAGE_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function addRageQuit() {
+  try {
+    localStorage.setItem(RAGE_KEY, String(getRageQuits() + 1));
+  } catch {
+    /* ignoreras */
+  }
+  return getRageQuits();
 }
 
 export function getPlayerName() {
