@@ -115,6 +115,13 @@ export function winner(board) {
   return EMPTY;
 }
 
+export function finalScore(board) {
+  const { black, white, empty } = countDiscs(board);
+  if (black > white) return { black: black + empty, white, winner: BLACK };
+  if (white > black) return { black, white: white + empty, winner: WHITE };
+  return { black, white, winner: EMPTY };
+}
+
 export function playRandomGame(rng = Math.random) {
   let board = createInitialBoard();
   let color = BLACK;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   EMPTY, BLACK, WHITE, CELLS,
   createInitialBoard, cloneBoard, getFlips, isValidMove, validMoves,
-  applyMove, countDiscs, hasAnyMove, isGameOver, winner, idx, playRandomGame,
+  applyMove, countDiscs, hasAnyMove, isGameOver, winner, finalScore, idx, playRandomGame,
 } from '../src/othello.js';
 
 test('startposition har 4 brickor i mitten', () => {
@@ -69,4 +69,19 @@ test('hasAnyMove och isGameOver på tomt bräde', () => {
   const empty = new Array(CELLS).fill(EMPTY);
   assert.equal(hasAnyMove(empty, BLACK), false);
   assert.equal(isGameOver(empty), true);
+});
+
+test('finalScore ger tomma rutor till vinnaren (WOF-regel)', () => {
+  const b = new Array(CELLS).fill(EMPTY);
+  b[idx(0, 0)] = BLACK;
+  b[idx(0, 1)] = BLACK;
+  b[idx(1, 0)] = WHITE;
+  const s = finalScore(b);
+  assert.equal(s.winner, BLACK);
+  assert.equal(s.black, 2 + 61);
+  assert.equal(s.white, 1);
+  const tie = new Array(CELLS).fill(EMPTY);
+  tie[idx(0, 0)] = BLACK;
+  tie[idx(0, 1)] = WHITE;
+  assert.equal(finalScore(tie).winner, EMPTY);
 });

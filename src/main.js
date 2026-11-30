@@ -1,7 +1,7 @@
 import {
   BLACK, WHITE,
   createInitialBoard, applyMove, validMoves, isValidMove,
-  isGameOver, winner, countDiscs, opponent,
+  isGameOver, winner, countDiscs, finalScore, opponent,
 } from './othello.js';
 import { chooseMove } from './ai.js';
 import { createView } from './scene3d.js';
@@ -198,10 +198,10 @@ function endGame() {
   view.clearMarkers();
   view.setInputEnabled(false);
   updateHud();
-  const w = winner(board);
-  const { black, white } = countDiscs(board);
-  const human = humanColor === BLACK ? black : white;
-  const ai = humanColor === BLACK ? white : black;
+  const fs = finalScore(board);
+  const w = fs.winner;
+  const human = humanColor === BLACK ? fs.black : fs.white;
+  const ai = humanColor === BLACK ? fs.white : fs.black;
 
   if (w === humanColor) view.celebrate(humanColor);
 
@@ -284,9 +284,9 @@ function wire() {
     openLeaderboard();
   });
   $('#btn-save-score').addEventListener('click', () => {
-    const { black, white } = countDiscs(board);
-    const human = humanColor === BLACK ? black : white;
-    const ai = humanColor === BLACK ? white : black;
+    const fs = finalScore(board);
+    const human = humanColor === BLACK ? fs.black : fs.white;
+    const ai = humanColor === BLACK ? fs.white : fs.black;
     saveScore(human, ai, true);
   });
   $('#go-name').addEventListener('change', () => {

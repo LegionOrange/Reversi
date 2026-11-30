@@ -41,6 +41,23 @@ function makePixelTexture() {
   ctx.fillRect(3, 3, 10, 10);
   return new THREE.CanvasTexture(c);
 }
+
+function makeLabelSprite(text) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.font = 'bold 38px -apple-system, "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.85)';
+  ctx.shadowBlur = 7;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(text, 32, 35);
+  const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.85, depthWrite: false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(0.38, 0.38, 1);
+  return s;
+}
 function cellZ(r) { return (r - (SIZE - 1) / 2) * CELL; }
 function cellPos(i) { return { x: cellX(colOf(i)), z: cellZ(rowOf(i)) }; }
 
@@ -216,6 +233,16 @@ export function createView(canvas, opts = {}) {
     const lines = new THREE.LineSegments(g, gridMat);
     world.add(lines);
   }
+
+  const labelMats = [];
+  function addLabel(text, x, z) {
+    const s = makeLabelSprite(text);
+    s.position.set(x, 0.2, z);
+    world.add(s);
+    labelMats.push(s.material);
+  }
+  for (let c = 0; c < SIZE; c++) addLabel('ABCDEFGH'[c], cellX(c), -4.62);
+  for (let r = 0; r < SIZE; r++) addLabel(String(r + 1), -4.62, cellZ(r));
 
   const discGeo = new THREE.CylinderGeometry(0.4, 0.43, 0.15, 36);
   const sideMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.35, metalness: 0.25, emissive: 0x000000, emissiveIntensity: 1 });
@@ -475,6 +502,7 @@ export function createView(canvas, opts = {}) {
     registerColor(whiteFace, 'color', t.discWhite);
     registerColor(sideMat, 'color', t.discSide);
     registerColor(sideMat, 'emissive', t.discSide);
+    for (const m of labelMats) registerColor(m, 'color', t.labelColor ?? 0xffffff);
 
     const scalarTargets = [
       { get: () => scene.fog.near, set: (v) => { scene.fog.near = v; }, target: t.fogNear },

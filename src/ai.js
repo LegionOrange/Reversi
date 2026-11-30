@@ -25,6 +25,13 @@ const W = [
 
 const CORNERS = new Set([idx(0, 0), idx(0, 7), idx(7, 0), idx(7, 7)]);
 
+const CORNER_NEIGHBORS = [
+  { corner: idx(0, 0), x: idx(1, 1), c: [idx(0, 1), idx(1, 0)], stable: [idx(0, 1), idx(1, 0), idx(1, 1)] },
+  { corner: idx(0, 7), x: idx(1, 6), c: [idx(0, 6), idx(1, 7)], stable: [idx(0, 6), idx(1, 7), idx(1, 6)] },
+  { corner: idx(7, 0), x: idx(6, 1), c: [idx(6, 0), idx(7, 1)], stable: [idx(6, 0), idx(7, 1), idx(6, 1)] },
+  { corner: idx(7, 7), x: idx(6, 6), c: [idx(6, 7), idx(7, 6)], stable: [idx(6, 7), idx(7, 6), idx(6, 6)] },
+];
+
 function mobility(board, color) {
   return validMoves(board, color).length;
 }
@@ -44,11 +51,29 @@ export function evaluate(board, color) {
 
   let myCorners = 0;
   let oppCorners = 0;
+  let stable = 0;
+  let oppStable = 0;
   for (const c of CORNERS) {
     if (board[c] === color) myCorners++;
     else if (board[c] === opp) oppCorners++;
   }
   score += 25 * (myCorners - oppCorners);
+
+  for (const n of CORNER_NEIGHBORS) {
+    if (board[n.corner] === color) {
+      for (const s of n.stable) if (board[s] === color) stable++;
+    } else if (board[n.corner] === opp) {
+      for (const s of n.stable) if (board[s] === opp) oppStable++;
+    } else {
+      if (board[n.x] === color) score -= 40;
+      if (board[n.x] === opp) score += 40;
+      for (const cc of n.c) {
+        if (board[cc] === color) score -= 10;
+        else if (board[cc] === opp) score += 10;
+      }
+    }
+  }
+  score += 8 * (stable - oppStable);
 
   const myMob = mobility(board, color);
   const oppMob = mobility(board, opp);

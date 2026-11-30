@@ -34,6 +34,7 @@ export const THEMES = {
     exposure: 1.05,
     skyline: false,
     grid: false,
+    labelColor: 0xe8dcc0,
   },
   cyberpunk: {
     label: 'Cyberpunk',
@@ -70,6 +71,7 @@ export const THEMES = {
     exposure: 1.15,
     skyline: true,
     grid: false,
+    labelColor: 0x00e5ff,
   },
   tron: {
     label: 'Tron',
@@ -106,6 +108,7 @@ export const THEMES = {
     exposure: 1.2,
     skyline: false,
     grid: true,
+    labelColor: 0x00e5ff,
   },
   mistral: {
     label: 'Mistral',
@@ -143,6 +146,7 @@ export const THEMES = {
     skyline: false,
     grid: false,
     pixel: true,
+    labelColor: 0xffd800,
   },
 };
 

@@ -50,3 +50,24 @@ test('evaluate är symmetrisk', () => {
   assert.ok(evaluate(b, BLACK) === -evaluate(b, WHITE));
   assert.ok(evaluate(b, BLACK) + evaluate(b, WHITE) === 0);
 });
+
+test('X-ruta med tomt hörn straffas hårdare än statisk vikt', () => {
+  const withX = createInitialBoard();
+  withX[idx(1, 1)] = BLACK;
+  const withoutX = createInitialBoard();
+  const diff = evaluate(withX, BLACK) - evaluate(withoutX, BLACK);
+  assert.ok(diff < -50 - 20, `X-ruta bör ge extra straff, diff=${diff}`);
+});
+
+test('stabila brickor vid eget hörn ger bonus', () => {
+  const b = createInitialBoard();
+  b[idx(0, 0)] = BLACK;
+  b[idx(0, 1)] = BLACK;
+  b[idx(1, 0)] = BLACK;
+  const withCorner = evaluate(b, BLACK);
+  const b2 = createInitialBoard();
+  b2[idx(0, 1)] = BLACK;
+  b2[idx(1, 0)] = BLACK;
+  const withoutCorner = evaluate(b2, BLACK);
+  assert.ok(withCorner > withoutCorner, 'hörna + stabila brickor ska värderas högre');
+});

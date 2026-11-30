@@ -14,7 +14,7 @@
 
 ## Regler
 
-Standard Othello/Reversi: 8×8-bräde, svart börjar, ett drag måste vända minst en motståndarbricka. Om en spelare saknar giltiga drag passar turen. Spelet är slut när båda saknar drag — flest brickor vinner. [Wikipedia](https://sv.wikipedia.org/wiki/Othello_(spel))
+Enligt Svenska Othelloförbundet ([svenskothello.com](https://svenskothello.com/index.php/spelregler/)) och [Wikipedia](https://sv.wikipedia.org/wiki/Othello_(spel)): 8×8-bräde, svart börjar alltid, startläge svart på E4/D5 och vitt på D4/E5. Ett drag måste lägga brickan på en tom ruta så att minst en motståndarbricka stängs in i någon av de 8 riktningarna (ingen kedjereaktion inom samma drag) — alla instängda brickor vänds. Saknar en spelare giltiga drag passar turen. Spelet är slut när ingen kan spela; då tillfaller tomma rutor vinnaren och flest brickor vinner. Brädet är märkt med koordinater A–H / 1–8. AI:ns evaluering följer förbundets strategi: hörnbonus, stabila brickor vid eget hörn, mobilitet, samt extra straff för X-/C-rutor när hörnet är tomt.
 
 ## Köra lokalt
 
