@@ -928,6 +928,12 @@ export function createView(canvas, opts = {}) {
       cam.ty + cam.r * Math.cos(cam.phi),
       cam.tz + cam.r * sp * Math.cos(cam.theta)
     );
+    if (camShake > 0) {
+      const sh = camShake * 0.14;
+      camera.position.x += (Math.random() - 0.5) * sh;
+      camera.position.y += (Math.random() - 0.5) * sh;
+      camera.position.z += (Math.random() - 0.5) * sh;
+    }
     camera.lookAt(cam.tx, cam.ty, cam.tz);
   }
 
@@ -1252,7 +1258,35 @@ export function createView(canvas, opts = {}) {
     await wait(120);
   }
 
+  const flyers = [];
+  let camShake = 0;
+
+  function rageQuitBurst() {
+    camShake = 0.7;
+    clearMarkers();
+    setHover(-1);
+    for (const mesh of discs) {
+      if (!mesh.visible) continue;
+      const { x, z } = cellPos(mesh.userData.cell);
+      const a = Math.atan2(z, x) + (Math.random() - 0.5) * 1.4;
+      const sp = 4 + Math.random() * 5.5;
+      flyers.push({
+        mesh,
+        vx: Math.cos(a) * sp,
+        vy: 6.5 + Math.random() * 7,
+        vz: Math.sin(a) * sp,
+        wx: (Math.random() - 0.5) * 14,
+        wy: (Math.random() - 0.5) * 14,
+        wz: (Math.random() - 0.5) * 14,
+        life: 2.8,
+      });
+      particles.spawn(x, DISC_Y + 0.2, z, theme.particle, 12, 4);
+    }
+  }
+
   function newGame() {
+    flyers.length = 0;
+    camShake = 0;
     for (const m of discs) {
       m.visible = false;
       m.userData.rot = 0;
@@ -1401,6 +1435,22 @@ export function createView(canvas, opts = {}) {
       const s = 1 + Math.sin(animTime * 3) * 0.06;
       lastMesh.scale.set(s, s, 1);
     }
+    for (let i = flyers.length - 1; i >= 0; i--) {
+      const f = flyers[i];
+      f.life -= dt;
+      f.vy -= 9.8 * dt;
+      f.mesh.position.x += f.vx * dt;
+      f.mesh.position.y += f.vy * dt;
+      f.mesh.position.z += f.vz * dt;
+      f.mesh.rotation.x += f.wx * dt;
+      f.mesh.rotation.y += f.wy * dt;
+      f.mesh.rotation.z += f.wz * dt;
+      if (f.life <= 0 || f.mesh.position.y < -1.5) {
+        f.mesh.visible = false;
+        flyers.splice(i, 1);
+      }
+    }
+    if (camShake > 0) camShake = Math.max(0, camShake - dt * 1.1);
     particles.update(dt);
     puffs.update(dt);
     updateScenery(dt);
@@ -1437,6 +1487,7 @@ export function createView(canvas, opts = {}) {
     setHover,
     burstAt,
     celebrate,
+    rageQuitBurst,
     goToPreset,
     getCameraMode: () => camMode,
     setInputEnabled: (v) => { inputEnabled = v; if (!v) setHover(-1); },

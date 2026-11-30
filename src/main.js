@@ -126,11 +126,15 @@ function updateHud() {
 
 let rageQuitted = false;
 
-function rageQuit() {
+async function rageQuit() {
   if (gameOver || !gameInProgress) return;
   rageQuitted = true;
   store.addRageQuit();
+  busy = true;
+  view.setInputEnabled(false);
   ui.banner(t('rage_banner'), true);
+  view.rageQuitBurst();
+  await new Promise((r) => setTimeout(r, 1600));
   endGame();
 }
 
