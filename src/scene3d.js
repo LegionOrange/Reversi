@@ -296,7 +296,9 @@ export function createView(canvas, opts = {}) {
   sun.shadow.bias = -0.0005;
   scene.add(sun);
   scene.add(sun.target);
-  const fill = new THREE.PointLight(0x88aaff, 12, 40, 1.8);
+  const amb = new THREE.AmbientLight(0xffffff, 0.28);
+  scene.add(amb);
+  const fill = new THREE.DirectionalLight(0x88aaff, 0.55);
   fill.position.set(-6, 7, 6);
   scene.add(fill);
 
@@ -549,7 +551,7 @@ export function createView(canvas, opts = {}) {
     chandelier.position.set(0, 6.6, 0);
     g.add(chandelier);
     scenery.chandelier = chandelier;
-    const chandLight = new THREE.PointLight(0xffc46b, 26, 26, 1.7);
+    const chandLight = new THREE.PointLight(0xffc46b, 60, 30, 1.5);
     chandLight.position.set(0, 6.2, 0);
     g.add(chandLight);
     const counter = new THREE.Mesh(new THREE.BoxGeometry(7, 1.15, 1.7), woodMat);
@@ -839,6 +841,7 @@ export function createView(canvas, opts = {}) {
       { get: () => trimMat.emissiveIntensity, set: (v) => { trimMat.emissiveIntensity = v; }, target: t === THEMES.classic ? 0.12 : 1.3 },
       { get: () => roundSideMat.metalness, set: (v) => { roundSideMat.metalness = v; }, target: t.scenery === 'bar' ? 0.95 : 0.1 },
       { get: () => roundSideMat.roughness, set: (v) => { roundSideMat.roughness = v; }, target: t.scenery === 'bar' ? 0.22 : 0.45 },
+      { get: () => amb.intensity, set: (v) => { amb.intensity = v; }, target: t.ambIntensity ?? 0.25 },
     ];
 
     const usePixel = !!t.pixel;
