@@ -107,7 +107,12 @@ export function createView2D(canvas, opts = {}) {
         }
       },
     });
-    burstAt(i, 16);
+    const r = rowOf(i);
+    const c = colOf(i);
+    const isCorner = (r === 0 || r === 7) && (c === 0 || c === 7);
+    const isEdge = r === 0 || r === 7 || c === 0 || c === 7;
+    burstAt(i, isCorner ? 42 : isEdge ? 28 : 16, isCorner ? 280 : 190);
+    if (flips.length >= 5) burstAt(idx(3, 3), 34, 320);
     const jobs = flips.map((f, k) =>
       (async () => {
         await wait(k * 75);

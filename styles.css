@@ -67,9 +67,9 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-radius: 999px;
-  padding: 7px 14px;
-  font-weight: 700;
-  font-size: 17px;
+  padding: 11px 20px;
+  font-weight: 800;
+  font-size: 23px;
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .score-chip.active {
@@ -78,7 +78,7 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
 }
 
 .disc-dot {
-  width: 16px; height: 16px;
+  width: 21px; height: 21px;
   border-radius: 50%;
   display: inline-block;
   flex: none;
@@ -98,8 +98,8 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 13px;
+  padding: 11px 18px;
+  font-size: 16px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -108,7 +108,7 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
 /* ---------- Kamera-knappar ---------- */
 #camera-bar {
   position: absolute;
-  bottom: calc(var(--safe-bottom) + 14px);
+  top: calc(var(--safe-top) + 72px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -117,7 +117,7 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
   z-index: 10;
 }
 .cam-btn {
-  width: 44px; height: 44px;
+  width: 48px; height: 48px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--panel);
@@ -162,7 +162,7 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
 /* ---------- Banner & toast ---------- */
 #banner {
   position: absolute;
-  top: calc(var(--safe-top) + 118px);
+  top: calc(var(--safe-top) + 132px);
   left: 50%;
   transform: translateX(-50%);
   background: var(--panel);
@@ -205,7 +205,7 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
   inset: 0;
   z-index: 40;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   background: rgba(5, 6, 12, 0.55);
   backdrop-filter: blur(10px);
@@ -217,12 +217,11 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
 .panel {
   width: 100%;
   max-width: 430px;
-  max-height: 82dvh;
+  max-height: 92dvh;
   overflow-y: auto;
   background: var(--panel);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-bottom: none;
-  border-radius: 24px 24px 0 0;
+  border-radius: 24px;
   padding: 22px 20px calc(20px + var(--safe-bottom));
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
   animation: panel-in 0.4s cubic-bezier(0.2, 1.2, 0.3, 1);
