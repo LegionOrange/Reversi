@@ -196,6 +196,48 @@ function cellPos(i) { return { x: cellX(colOf(i)), z: cellZ(rowOf(i)) }; }
 
 function wait(ms) { return new Promise((res) => setTimeout(res, ms)); }
 
+class Puffs {
+  constructor(scene, tex, n = 14) {
+    this.items = [];
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xffffff });
+      const s = new THREE.Sprite(m);
+      s.visible = false;
+      scene.add(s);
+      this.items.push({ s, life: 0, max: 1, x: 0, y: 0, z: 0 });
+    }
+    this.cursor = 0;
+  }
+  spawn(x, y, z, tint = 0xffffff) {
+    const it = this.items[this.cursor];
+    this.cursor = (this.cursor + 1) % this.items.length;
+    it.s.visible = true;
+    it.s.material.color.set(tint);
+    it.s.material.opacity = 0.16;
+    it.s.position.set(x, y, z);
+    it.s.scale.set(0.5, 0.5, 1);
+    it.life = it.max = 1.4;
+    it.x = x; it.y = y; it.z = z;
+  }
+  update(dt) {
+    for (const it of this.items) {
+      if (it.life <= 0) continue;
+      it.life -= dt;
+      if (it.life <= 0) {
+        it.s.visible = false;
+        it.s.material.opacity = 0;
+        continue;
+      }
+      const k = 1 - it.life / it.max;
+      it.s.position.y = it.y + k * 1.1;
+      it.s.position.x = it.x + Math.sin(k * 5) * 0.15;
+      const sc = 0.5 + k * 1.6;
+      it.s.scale.set(sc, sc, 1);
+      it.s.material.opacity = 0.16 * (1 - k);
+    }
+  }
+}
+
 class Particles {
   constructor(scene, max = 500) {
     this.max = max;
@@ -364,6 +406,36 @@ export function createView(canvas, opts = {}) {
   roundTable.receiveShadow = true;
   roundTable.visible = false;
   world.add(roundTable);
+
+  const glassTopMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, transmission: 1, thickness: 0.5, roughness: 0.05, ior: 1.45,
+    transparent: true, opacity: 0.92, clearcoat: 1, clearcoatRoughness: 0.08,
+  });
+  const glassTop = new THREE.Mesh(new THREE.CylinderGeometry(6.38, 6.38, 0.07, 48), glassTopMat);
+  glassTop.position.y = -0.23;
+  glassTop.visible = false;
+  world.add(glassTop);
+
+  const underGlow = new THREE.Group();
+  {
+    const cols = [0xf0abfc, 0x7dd3fc, 0xa7f3d0, 0xfde68a, 0xc4b5fd, 0xfda4af];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 16, 12),
+        new THREE.MeshStandardMaterial({ color: 0x111111, emissive: cols[i], emissiveIntensity: 2.4, roughness: 0.4 })
+      );
+      orb.position.set(Math.cos(a) * 2.3, -0.72, Math.sin(a) * 2.3);
+      underGlow.add(orb);
+    }
+    const l1 = new THREE.PointLight(0xf0abfc, 34, 14, 1.6);
+    l1.position.set(1.6, -1.0, 0.4);
+    const l2 = new THREE.PointLight(0x7dd3fc, 34, 14, 1.6);
+    l2.position.set(-1.6, -1.0, -0.4);
+    underGlow.add(l1, l2);
+  }
+  underGlow.visible = false;
+  world.add(underGlow);
 
   const gridMat = new THREE.LineBasicMaterial({ color: 0x1c4a2c, transparent: true, opacity: 0.4 });
   {
@@ -650,6 +722,19 @@ export function createView(canvas, opts = {}) {
 
   const particles = new Particles(scene, 500);
   const pixelTex = makePixelTexture();
+  const softTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    g.addColorStop(0, 'rgba(255,255,255,0.85)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0.35)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const puffs = new Puffs(scene, softTex, 16);
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -778,6 +863,7 @@ export function createView(canvas, opts = {}) {
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); downInfo = null; });
 
+  let lastHoverCell = -1;
   function setHover(cell) {
     if (cell >= 0) {
       const { x, z } = cellPos(cell);
@@ -785,9 +871,14 @@ export function createView(canvas, opts = {}) {
       hoverMesh.position.z = z;
       hoverMesh.visible = true;
       hoverMat.opacity = 0.35;
+      if (theme.smokeHover && cell !== lastHoverCell) {
+        const tint = theme.particle[(Math.random() * theme.particle.length) | 0];
+        puffs.spawn(x, TILE_TOP_Y + 0.12, z, tint);
+      }
     } else {
       hoverMesh.visible = false;
     }
+    lastHoverCell = cell;
   }
 
   let theme = THEMES.classic;
@@ -842,6 +933,8 @@ export function createView(canvas, opts = {}) {
       { get: () => roundSideMat.metalness, set: (v) => { roundSideMat.metalness = v; }, target: t.scenery === 'bar' ? 0.95 : 0.1 },
       { get: () => roundSideMat.roughness, set: (v) => { roundSideMat.roughness = v; }, target: t.scenery === 'bar' ? 0.22 : 0.45 },
       { get: () => amb.intensity, set: (v) => { amb.intensity = v; }, target: t.ambIntensity ?? 0.25 },
+      { get: () => tileMatA.opacity, set: (v) => { tileMatA.opacity = tileMatB.opacity = v; }, target: t.glassTiles ? 0.72 : 1 },
+      { get: () => tileMatA.roughness, set: (v) => { tileMatA.roughness = tileMatB.roughness = v; }, target: t.glassTiles ? 0.12 : 0.85 },
     ];
 
     const usePixel = !!t.pixel;
@@ -858,6 +951,10 @@ export function createView(canvas, opts = {}) {
     wallMat.transparent = !!t.roomGlass;
     table.visible = !t.roundTable;
     roundTable.visible = !!t.roundTable;
+    glassTop.visible = !!t.glassTop;
+    underGlow.visible = !!t.glassTop;
+    tileMatA.transparent = tileMatB.transparent = !!t.glassTiles;
+    tileMatA.depthWrite = tileMatB.depthWrite = !t.glassTiles;
     scenery.western.visible = t.scenery === 'western';
     scenery.bar.visible = t.scenery === 'bar';
     registerColor(floorMat, 'color', t.roomFloor);
@@ -1116,6 +1213,7 @@ export function createView(canvas, opts = {}) {
       lastMesh.scale.set(s, s, 1);
     }
     particles.update(dt);
+    puffs.update(dt);
     updateScenery(dt);
     applyCamera();
     renderer.render(scene, camera);

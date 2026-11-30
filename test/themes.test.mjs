@@ -9,7 +9,7 @@ const REQUIRED = [
 ];
 
 test('fem teman finns registrerade', () => {
-  assert.deepEqual(THEME_ORDER, ['classic', 'western', 'cyberpunk', 'tron', 'mistral']);
+  assert.deepEqual(THEME_ORDER, ['classic', 'western', 'cyberpunk', 'tron', 'mistral', 'glass']);
 });
 
 test('alla teman har nödvändiga fält', () => {
@@ -28,4 +28,7 @@ test('sceneries är giltiga och western/bar har rundat bord', () => {
   assert.equal(THEMES.western.scenery, 'western');
   assert.equal(THEMES.cyberpunk.scenery, 'bar');
   assert.equal(THEMES.cyberpunk.roomGlass, true);
+  assert.equal(THEMES.glass.glassTop, true);
+  assert.equal(THEMES.glass.smokeHover, true);
+  assert.equal(THEMES.glass.glassTiles, true);
 });
