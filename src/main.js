@@ -11,7 +11,7 @@ import * as ui from './ui.js';
 
 const { $, $$ } = ui;
 
-const ACCENT2 = { classic: '#f0c869', cyberpunk: '#00e5ff', tron: '#ff2d78', mistral: '#ffd800' };
+const ACCENT2 = { classic: '#f0c869', western: '#ffb46b', cyberpunk: '#00e5ff', tron: '#ff2d78', mistral: '#ffd800' };
 const AI_TIME = { easy: 60, medium: 300, hard: 900, impossible: 2200 };
 
 const settings = store.loadSettings();

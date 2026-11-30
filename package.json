@@ -5,7 +5,7 @@
   "type": "module",
   "description": "3D Othello/Reversi för iPhone (PWA) med Three.js, AI-svårigheter, teman och lokal poänglista",
   "scripts": {
-    "test": "node --test test/othello.test.mjs test/ai.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "icons": "node tools/make-icons.mjs",
     "serve": "node tools/serve.mjs"
   }

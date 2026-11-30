@@ -42,6 +42,30 @@ function makePixelTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+function makeTextTexture(text, { w = 256, h = 128, fg = '#ffffff', bg = '', font = 'bold 44px Georgia, serif', sub = '' } = {}) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  if (bg) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.fillStyle = fg;
+  ctx.font = font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = fg;
+  ctx.shadowBlur = 16;
+  ctx.fillText(text, w / 2, sub ? h / 2 - 16 : h / 2);
+  if (sub) {
+    ctx.font = 'bold 20px Georgia, serif';
+    ctx.shadowBlur = 6;
+    ctx.fillText(sub, w / 2, h / 2 + 24);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
 function makeLabelSprite(text) {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -221,6 +245,15 @@ export function createView(canvas, opts = {}) {
   pedestal.position.y = -1.9;
   world.add(pedestal);
 
+  const roundSideMat = new THREE.MeshStandardMaterial({ color: 0x5a3016, roughness: 0.45, metalness: 0.1 });
+  const feltTopMat = new THREE.MeshStandardMaterial({ color: 0x1e6b3c, roughness: 0.95 });
+  const roundTable = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 5.8, 0.7, 40), [roundSideMat, feltTopMat, roundSideMat]);
+  roundTable.position.y = -0.55;
+  roundTable.castShadow = true;
+  roundTable.receiveShadow = true;
+  roundTable.visible = false;
+  world.add(roundTable);
+
   const gridMat = new THREE.LineBasicMaterial({ color: 0x1c4a2c, transparent: true, opacity: 0.4 });
   {
     const pts = [];
@@ -352,6 +385,148 @@ export function createView(canvas, opts = {}) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 9, 0.2), trimMat);
     p.position.set(px, 4.5, pz);
     room.add(p);
+  }
+
+  const scenery = { western: new THREE.Group(), bar: new THREE.Group() };
+  backdrop.add(scenery.western, scenery.bar);
+  {
+    const g = scenery.western;
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x3a2412, roughness: 0.85 });
+    scenery.wGlow = [];
+    for (const wx of [-5, 5]) {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 4.6, 0.25), woodMat);
+      frame.position.set(wx, 4.2, -13.85);
+      g.add(frame);
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xff9a3c });
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 4.0), glowMat);
+      pane.position.set(wx, 4.2, -14.02);
+      g.add(pane);
+      scenery.wGlow.push(glowMat);
+      const barV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.0, 0.12), woodMat);
+      barV.position.set(wx, 4.2, -13.78);
+      g.add(barV);
+      const barH = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.14, 0.12), woodMat);
+      barH.position.set(wx, 4.2, -13.78);
+      g.add(barH);
+    }
+    const posterTex = makeTextTexture('WANTED', { w: 128, h: 170, fg: '#3a2412', bg: '#d8c9a3', font: 'bold 30px Georgia, serif', sub: 'DEAD OR ALIVE' });
+    const posterMat = new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.9 });
+    for (const [px, pz, ry] of [[-9, -13.85, 0], [9, -13.85, 0], [-13.85, 1, Math.PI / 2]]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.0), posterMat);
+      p.position.set(px, 3.8, pz);
+      p.rotation.y = ry;
+      g.add(p);
+    }
+    const hornMat = new THREE.MeshStandardMaterial({ color: 0xd8c9a3, roughness: 0.6 });
+    for (const [px, pz, ry] of [[-13.85, -6, Math.PI / 2], [13.85, -6, -Math.PI / 2]]) {
+      const horn = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.13, 8, 18, Math.PI), hornMat);
+      horn.position.set(px, 5.2, pz);
+      horn.rotation.y = ry;
+      horn.rotation.z = Math.PI;
+      g.add(horn);
+    }
+    const chandelier = new THREE.Group();
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x8a6a2a, metalness: 0.8, roughness: 0.3, emissive: 0xffc46b, emissiveIntensity: 1.1 });
+    chandelier.add(new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.09, 8, 28), ringMat));
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.35, 8), new THREE.MeshStandardMaterial({ color: 0xf2e8c9, emissive: 0xffd9a0, emissiveIntensity: 2 }));
+      candle.position.set(Math.cos(a) * 1.15, 0.15, Math.sin(a) * 1.15);
+      chandelier.add(candle);
+    }
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.6, 6), woodMat);
+    chain.position.y = 2.5;
+    chandelier.add(chain);
+    chandelier.position.set(0, 6.6, 0);
+    g.add(chandelier);
+    scenery.chandelier = chandelier;
+    const chandLight = new THREE.PointLight(0xffc46b, 26, 26, 1.7);
+    chandLight.position.set(0, 6.2, 0);
+    g.add(chandLight);
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(7, 1.15, 1.7), woodMat);
+    counter.position.set(9.5, -0.88, -9);
+    counter.castShadow = true;
+    g.add(counter);
+    const bottleColors = [0xffb46b, 0x7ddc6a, 0xff9a3c, 0xc9a44b, 0x8fd18a, 0xe0b34b];
+    for (let i = 0; i < 6; i++) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.45, 10), new THREE.MeshStandardMaterial({ color: 0x223018, emissive: bottleColors[i], emissiveIntensity: 0.7, roughness: 0.2, transparent: true, opacity: 0.9 }));
+      b.position.set(7 + i * 1.1, -0.08, -9);
+      g.add(b);
+    }
+    const smokeCanvas = document.createElement('canvas');
+    smokeCanvas.width = smokeCanvas.height = 128;
+    const sctx = smokeCanvas.getContext('2d');
+    const grad = sctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(200,190,175,0.55)');
+    grad.addColorStop(1, 'rgba(200,190,175,0)');
+    sctx.fillStyle = grad;
+    sctx.fillRect(0, 0, 128, 128);
+    const smokeTex = new THREE.CanvasTexture(smokeCanvas);
+    scenery.smoke = [];
+    for (let i = 0; i < 7; i++) {
+      const m = new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0.08, depthWrite: false });
+      const s = new THREE.Sprite(m);
+      const sc = 3 + Math.random() * 3;
+      s.scale.set(sc, sc, 1);
+      s.position.set(-6 + Math.random() * 12, 5.2 + Math.random() * 2, -6 + Math.random() * 12);
+      g.add(s);
+      scenery.smoke.push({ sprite: s, speed: 0.12 + Math.random() * 0.2, phase: Math.random() * 9 });
+    }
+  }
+  {
+    const g = scenery.bar;
+    const neon1 = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.4), new THREE.MeshBasicMaterial({ map: makeTextTexture('NEON BAR', { fg: '#00e5ff', font: 'bold 52px Arial, sans-serif' }), transparent: true }));
+    neon1.position.set(-4.5, 5.6, -13.9);
+    g.add(neon1);
+    const blinkMat = new THREE.MeshBasicMaterial({ map: makeTextTexture('MINDRE STÖRNING', { fg: '#ff2d78', font: 'bold 38px Arial, sans-serif' }), transparent: true });
+    const neon2 = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 1.1), blinkMat);
+    neon2.position.set(5, 5.6, -13.9);
+    g.add(neon2);
+    scenery.neonBlink = blinkMat;
+    scenery.screens = [];
+    for (const [px, pz, ry] of [[-13.9, -4, Math.PI / 2], [13.9, 3, -Math.PI / 2]]) {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 100;
+      const tex = new THREE.CanvasTexture(c);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.1), new THREE.MeshBasicMaterial({ map: tex }));
+      scr.position.set(px, 4.4, pz);
+      scr.rotation.y = ry;
+      g.add(scr);
+      scenery.screens.push({ canvas: c, ctx: c.getContext('2d'), tex });
+    }
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0x9aa6b5, metalness: 1.0, roughness: 0.22 });
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.15, 7), chromeMat);
+    counter.position.set(-9.5, -0.88, 8);
+    counter.castShadow = true;
+    g.add(counter);
+    const neonBottle = [0x00e5ff, 0xff2d78, 0x7dff5a, 0xffe95a, 0xb967ff];
+    for (let i = 0; i < 5; i++) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.45, 10), new THREE.MeshStandardMaterial({ color: 0x101820, emissive: neonBottle[i], emissiveIntensity: 0.9, roughness: 0.2, transparent: true, opacity: 0.9 }));
+      b.position.set(-9.5, -0.08, 5.5 + i * 1.1);
+      g.add(b);
+    }
+    const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.8 });
+    const tableRing = new THREE.Mesh(new THREE.TorusGeometry(6.35, 0.05, 8, 48), ringMat2);
+    tableRing.rotation.x = Math.PI / 2;
+    tableRing.position.y = -0.19;
+    g.add(tableRing);
+    scenery.tableRing = tableRing;
+    const RN = 220;
+    const rpos = new Float32Array(RN * 6);
+    for (let i = 0; i < RN; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 15 + Math.random() * 14;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      const y = Math.random() * 12;
+      rpos.set([x, y, z, x, y - 0.55, z], i * 6);
+    }
+    const rgeo = new THREE.BufferGeometry();
+    rgeo.setAttribute('position', new THREE.BufferAttribute(rpos, 3));
+    const rain = new THREE.LineSegments(rgeo, new THREE.LineBasicMaterial({ color: 0x6fd8ff, transparent: true, opacity: 0.35 }));
+    g.add(rain);
+    scenery.rain = rain;
   }
 
   const particles = new Particles(scene, 500);
@@ -542,9 +717,11 @@ export function createView(canvas, opts = {}) {
       { get: () => edgeMat.emissiveIntensity, set: (v) => { edgeMat.emissiveIntensity = v; }, target: t === THEMES.classic ? 0 : 1.4 },
       { get: () => sideMat.emissiveIntensity, set: (v) => { sideMat.emissiveIntensity = v; }, target: t.discEmissive },
       { get: () => renderer.toneMappingExposure, set: (v) => { renderer.toneMappingExposure = v; }, target: t.exposure },
-      { get: () => gridMat.opacity, set: (v) => { gridMat.opacity = v; }, target: t.grid ? 0.55 : t.pixel ? 0.5 : 0.28 },
+      { get: () => gridMat.opacity, set: (v) => { gridMat.opacity = v; }, target: t.scenery === 'tron' ? 0.55 : t.pixel ? 0.5 : 0.28 },
       { get: () => wallMat.opacity, set: (v) => { wallMat.opacity = v; }, target: t.roomGlass ? 0.18 : 1 },
       { get: () => trimMat.emissiveIntensity, set: (v) => { trimMat.emissiveIntensity = v; }, target: t === THEMES.classic ? 0.12 : 1.3 },
+      { get: () => roundSideMat.metalness, set: (v) => { roundSideMat.metalness = v; }, target: t.scenery === 'bar' ? 0.95 : 0.1 },
+      { get: () => roundSideMat.roughness, set: (v) => { roundSideMat.roughness = v; }, target: t.scenery === 'bar' ? 0.22 : 0.45 },
     ];
 
     const usePixel = !!t.pixel;
@@ -554,15 +731,22 @@ export function createView(canvas, opts = {}) {
 
     sun.position.set(...t.sunPos);
 
-    skyline.visible = !!t.skyline;
-    tronGrid.visible = !!t.grid;
-    tronGrid2.visible = !!t.grid;
-    roomFloor.visible = !t.grid;
+    skyline.visible = t.scenery === 'skyline';
+    tronGrid.visible = t.scenery === 'tron';
+    tronGrid2.visible = t.scenery === 'tron';
+    roomFloor.visible = t.scenery !== 'tron';
     wallMat.transparent = !!t.roomGlass;
+    table.visible = !t.roundTable;
+    roundTable.visible = !!t.roundTable;
+    scenery.western.visible = t.scenery === 'western';
+    scenery.bar.visible = t.scenery === 'bar';
     registerColor(floorMat, 'color', t.roomFloor);
     registerColor(wallMat, 'color', t.roomWall);
     registerColor(trimMat, 'color', t.frameEdge);
     registerColor(trimMat, 'emissive', t.frameEdge);
+    registerColor(roundSideMat, 'color', t.tableRim);
+    registerColor(feltTopMat, 'color', t.tableFelt);
+    for (const m of scenery.wGlow) m.color.set(t.scenery === 'western' ? 0xff9a3c : 0x0a0616);
 
     markerMat.blending = t === THEMES.classic ? THREE.NormalBlending : THREE.AdditiveBlending;
     lastMat.blending = markerMat.blending;
@@ -731,6 +915,53 @@ export function createView(canvas, opts = {}) {
   let running = false;
   let lastT = 0;
   let animTime = 0;
+  let lastScreenDraw = 0;
+
+  function drawNoise(sc) {
+    const ctx = sc.ctx;
+    ctx.fillStyle = '#05070f';
+    ctx.fillRect(0, 0, sc.canvas.width, sc.canvas.height);
+    for (let i = 0; i < 22; i++) {
+      ctx.fillStyle = ['#00e5ff', '#ff2d78', '#b967ff', '#7dff5a'][(Math.random() * 4) | 0];
+      ctx.globalAlpha = 0.25 + Math.random() * 0.6;
+      ctx.fillRect(Math.random() * sc.canvas.width, Math.random() * sc.canvas.height, Math.random() * 60 + 8, 2 + Math.random() * 3);
+    }
+    ctx.globalAlpha = 1;
+    sc.tex.needsUpdate = true;
+  }
+
+  function updateScenery(dt) {
+    if (scenery.western.visible) {
+      scenery.chandelier.rotation.z = Math.sin(animTime * 0.9) * 0.045;
+      scenery.chandelier.rotation.x = Math.cos(animTime * 0.7) * 0.03;
+      for (const s of scenery.smoke) {
+        s.sprite.position.y += dt * s.speed;
+        s.sprite.position.x += Math.sin(animTime * 0.25 + s.phase) * dt * 0.25;
+        if (s.sprite.position.y > 7.8) s.sprite.position.y = 5.2;
+        s.sprite.material.opacity = 0.05 + 0.045 * (0.5 + 0.5 * Math.sin(animTime * 0.6 + s.phase));
+      }
+      for (const m of scenery.wGlow) m.color.setHSL(0.075, 0.95, 0.52 + 0.07 * Math.sin(animTime * 0.5));
+    }
+    if (scenery.bar.visible) {
+      scenery.neonBlink.opacity = Math.sin(animTime * 9) > -0.75 ? 1 : 0.12;
+      const rs = 1 + Math.sin(animTime * 2.4) * 0.02;
+      scenery.tableRing.scale.set(rs, rs, 1);
+      scenery.tableRing.material.opacity = 0.55 + 0.4 * Math.sin(animTime * 2.4);
+      const pos = scenery.rain.geometry.attributes.position;
+      const n = pos.count;
+      for (let i = 0; i < n; i++) {
+        let y = pos.getY(i * 2) - dt * (7 + (i % 5));
+        if (y < 0) y = 12;
+        pos.setY(i * 2, y);
+        pos.setY(i * 2 + 1, y - 0.55);
+      }
+      pos.needsUpdate = true;
+      if (animTime - lastScreenDraw > 0.15) {
+        lastScreenDraw = animTime;
+        for (const sc of scenery.screens) drawNoise(sc);
+      }
+    }
+  }
 
   function loop(t) {
     if (!running) return;
@@ -752,6 +983,7 @@ export function createView(canvas, opts = {}) {
       lastMesh.scale.set(s, s, 1);
     }
     particles.update(dt);
+    updateScenery(dt);
     applyCamera();
     renderer.render(scene, camera);
   }
