@@ -350,7 +350,46 @@ function wire() {
   $('#btn-start').addEventListener('click', startGame);
   $('#btn-leaderboard').addEventListener('click', openLeaderboard);
   $('#btn-quick-menu').addEventListener('click', showMenu);
-  $('#btn-rage').addEventListener('click', rageQuit);
+
+  const RAGE_HOLD_MS = 3000;
+  let rageHoldFrame = null;
+  let rageHoldStart = 0;
+  let rageVibTimer = null;
+  const rageBtn = $('#btn-rage');
+  const rageProg = $('#rage-progress');
+  function rageCancelHold() {
+    if (rageHoldFrame) cancelAnimationFrame(rageHoldFrame);
+    if (rageVibTimer) clearInterval(rageVibTimer);
+    rageHoldFrame = null;
+    rageVibTimer = null;
+    rageBtn.style.transform = '';
+    if (rageProg) rageProg.style.width = '0%';
+  }
+  function rageStartHold(e) {
+    if (gameOver || !gameInProgress) return;
+    e.preventDefault();
+    rageCancelHold();
+    rageHoldStart = performance.now();
+    const step = () => {
+      const k = Math.min(1, (performance.now() - rageHoldStart) / RAGE_HOLD_MS);
+      if (rageProg) rageProg.style.width = k * 100 + '%';
+      rageBtn.style.transform = `scale(${1 + k * 0.28})`;
+      if (k >= 1) {
+        rageCancelHold();
+        if (navigator.vibrate) navigator.vibrate([120, 60, 240]);
+        rageQuit();
+        return;
+      }
+      rageHoldFrame = requestAnimationFrame(step);
+    };
+    rageHoldFrame = requestAnimationFrame(step);
+    if (navigator.vibrate) rageVibTimer = setInterval(() => navigator.vibrate(45), 160);
+  }
+  rageBtn.addEventListener('pointerdown', rageStartHold);
+  rageBtn.addEventListener('pointerup', rageCancelHold);
+  rageBtn.addEventListener('pointerleave', rageCancelHold);
+  rageBtn.addEventListener('pointercancel', rageCancelHold);
+  rageBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   const langBtn = $('#btn-lang');
   const paintLangBtn = () => { langBtn.textContent = '🌐 ' + (getLang() === 'en' ? 'SV' : 'EN'); };
   paintLangBtn();

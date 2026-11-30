@@ -548,6 +548,40 @@ export function createView(canvas, opts = {}) {
   lastMesh.visible = false;
   fxGroup.add(lastMesh);
 
+  const shockPool = [];
+  for (let i = 0; i < 10; i++) {
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(0.42, 0.52, 40),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = TILE_TOP_Y + 0.02;
+    m.visible = false;
+    fxGroup.add(m);
+    shockPool.push(m);
+  }
+
+  function shockwave(i, colorHex) {
+    const m = shockPool.find((x) => !x.visible) || shockPool[0];
+    const { x, z } = cellPos(i);
+    m.position.x = x;
+    m.position.z = z;
+    m.material.color.set(colorHex);
+    m.visible = true;
+    tweenP({
+      dur: 0.6,
+      ease: Ease.linear,
+      onUpdate: (k, raw) => {
+        const sc = 0.3 + 2.1 * Ease.outCubic(raw);
+        m.scale.set(sc, sc, 1);
+        m.material.opacity = 0.9 * (1 - raw);
+      },
+      onComplete: () => {
+        m.visible = false;
+      },
+    });
+  }
+
   const skyline = new THREE.Group();
   {
     const neon = [0x00e5ff, 0xff2d78, 0xb967ff, 0x7df9ff];
@@ -584,6 +618,8 @@ export function createView(canvas, opts = {}) {
 
   const room = new THREE.Group();
   backdrop.add(room);
+  const roomShell = new THREE.Group();
+  room.add(roomShell);
   const floorMat = new THREE.MeshStandardMaterial({ color: 0x4a3520, roughness: 0.9, metalness: 0.05 });
   const roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), floorMat);
   roomFloor.rotation.x = -Math.PI / 2;
@@ -596,25 +632,25 @@ export function createView(canvas, opts = {}) {
     const w = new THREE.Mesh(wallGeo, wallMat);
     w.position.set(px, 3.0, pz);
     w.rotation.y = ry;
-    room.add(w);
+    roomShell.add(w);
   }
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.5, metalness: 0.2, emissive: 0x000000, emissiveIntensity: 1 });
   for (const [px, pz, ry] of [[0, -14, 0], [0, 14, 0], [-14, 0, Math.PI / 2], [14, 0, Math.PI / 2]]) {
     const t = new THREE.Mesh(new THREE.BoxGeometry(46, 0.14, 0.14), trimMat);
     t.position.set(px, 7.4, pz);
     t.rotation.y = ry;
-    room.add(t);
+    roomShell.add(t);
   }
   for (const [px, pz] of [[-14, -14], [14, -14], [-14, 14], [14, 14]]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 9, 0.2), trimMat);
     p.position.set(px, 4.5, pz);
-    room.add(p);
+    roomShell.add(p);
   }
   for (const [px, pz, ry] of [[0, -14, 0], [0, 14, 0], [-14, 0, Math.PI / 2], [14, 0, Math.PI / 2]]) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(46, 0.55, 0.14), trimMat);
     b.position.set(px, -1.17, pz);
     b.rotation.y = ry;
-    room.add(b);
+    roomShell.add(b);
   }
 
   const scenery = { western: new THREE.Group(), bar: new THREE.Group() };
@@ -791,6 +827,7 @@ export function createView(canvas, opts = {}) {
 
   const props = {};
   const propsRoot = new THREE.Group();
+  propsRoot.visible = false;
   backdrop.add(propsRoot);
   function addPropGroup(name) {
     const g = new THREE.Group();
@@ -1251,10 +1288,10 @@ export function createView(canvas, opts = {}) {
 
     sun.position.set(...t.sunPos);
 
-    skyline.visible = t.scenery === 'skyline';
-    tronGrid.visible = t.scenery === 'tron';
-    tronGrid2.visible = t.scenery === 'tron';
-    roomFloor.visible = t.scenery !== 'tron';
+    skyline.visible = false;
+    tronGrid.visible = false;
+    tronGrid2.visible = false;
+    roomFloor.visible = true;
     wallMat.transparent = !!t.roomGlass;
     table.visible = !t.roundTable;
     roundTable.visible = !!t.roundTable && !t.glassTop;
@@ -1265,10 +1302,11 @@ export function createView(canvas, opts = {}) {
     tileMatA.depthWrite = tileMatB.depthWrite = !t.glassTiles;
     frameMat.transparent = !!t.glassTiles;
     frameMat.depthWrite = !t.glassTiles;
-    scenery.western.visible = t.scenery === 'western';
-    scenery.bar.visible = t.scenery === 'bar';
-    for (const k in props) props[k].visible = k === name;
-    activeFloaters = props[name]?.userData.floaters || [];
+    scenery.western.visible = false;
+    scenery.bar.visible = false;
+    for (const k in props) props[k].visible = false;
+    activeFloaters = [];
+    roomShell.visible = false;
     registerColor(floorMat, 'color', t.roomFloor);
     registerColor(wallMat, 'color', t.roomWall);
     registerColor(trimMat, 'color', t.frameEdge);
@@ -1370,11 +1408,29 @@ export function createView(canvas, opts = {}) {
 
   async function playMove(i, color, flips) {
     await placeDisc(i, color);
-    burstAt(i, theme.particle, 20);
+    const r = rowOf(i);
+    const c = colOf(i);
+    const isCorner = (r === 0 || r === 7) && (c === 0 || c === 7);
+    const isEdge = r === 0 || r === 7 || c === 0 || c === 7;
+    if (isCorner) {
+      shockwave(i, 0xffd700);
+      burstAt(i, theme.particle, 44);
+      camShake = Math.max(camShake, 0.2);
+    } else if (isEdge) {
+      shockwave(i, theme.lastMove);
+      burstAt(i, theme.particle, 28);
+    } else {
+      burstAt(i, theme.particle, 20);
+    }
+    const combo = flips.length >= 5;
+    if (combo) {
+      shockwave(idx(3, 3), theme.marker);
+      camShake = Math.max(camShake, 0.32);
+    }
     await wait(90);
     for (let k = 0; k < flips.length; k++) {
       const f = flips[k];
-      setTimeout(() => burstAt(f, theme.particle, 12), k * 70);
+      setTimeout(() => burstAt(f, theme.particle, combo ? 22 : 12), k * 70);
       flipDisc(f);
       await wait(80);
     }
