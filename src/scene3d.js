@@ -66,6 +66,115 @@ function makeTextTexture(text, { w = 256, h = 128, fg = '#ffffff', bg = '', font
   return new THREE.CanvasTexture(c);
 }
 
+function makeCanvasTex(size, draw, repeat = 4) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat, repeat);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, ((n >> 16) & 255) * f));
+  const g = Math.min(255, Math.max(0, ((n >> 8) & 255) * f));
+  const b = Math.min(255, Math.max(0, (n & 255) * f));
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+
+function planksTex(base) {
+  return makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, s, s);
+    const rows = 6;
+    for (let r = 0; r < rows; r++) {
+      const y = (r * s) / rows;
+      ctx.fillStyle = shade(base, 0.88 + Math.random() * 0.24);
+      ctx.fillRect(0, y + 1, s, s / rows - 2);
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(s, y);
+      ctx.stroke();
+      for (let i = 0; i < 26; i++) {
+        ctx.strokeStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.1})`;
+        ctx.lineWidth = 1;
+        const gy = y + 2 + Math.random() * (s / rows - 4);
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        for (let x = 0; x <= s; x += 16) ctx.lineTo(x, gy + Math.sin(x * 0.05 + r) * 2);
+        ctx.stroke();
+      }
+      const seam = Math.random() * s;
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(seam, y);
+      ctx.lineTo(seam, y + s / rows);
+      ctx.stroke();
+    }
+  }, 5);
+}
+
+function speckleTex(base) {
+  return makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 2600; i++) {
+      const f = 0.75 + Math.random() * 0.5;
+      ctx.fillStyle = shade(base, f);
+      ctx.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 3, 1 + Math.random() * 2);
+    }
+  }, 5);
+}
+
+function panelsTex(base, accent) {
+  return makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, s, s);
+    const n = 4;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const x = (i * s) / n;
+        const y = (j * s) / n;
+        ctx.fillStyle = shade(base, 0.9 + ((i + j) % 2) * 0.12);
+        ctx.fillRect(x + 3, y + 3, s / n - 6, s / n - 6);
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 1, y + 1, s / n - 2, s / n - 2);
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.5;
+        ctx.fillRect(x + 8, y + 8, 3, 3);
+        ctx.fillRect(x + s / n - 11, y + s / n - 11, 3, 3);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }, 4);
+}
+
+function blocksTex(base) {
+  return makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, s, s);
+    const n = 4;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const x = (i * s) / n + 2;
+        const y = (j * s) / n + 2;
+        ctx.fillStyle = shade(base, 0.85 + Math.random() * 0.3);
+        ctx.fillRect(x, y, s / n - 4, s / n - 4);
+        ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, s / n - 4, s / n - 4);
+      }
+    }
+  }, 4);
+}
+
 function makeLabelSprite(text) {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -529,6 +638,14 @@ export function createView(canvas, opts = {}) {
     scenery.rain = rain;
   }
 
+  const TEX = {
+    classic: { floor: planksTex('#4a3520'), wall: planksTex('#9c8b70') },
+    western: { floor: speckleTex('#6b4a26'), wall: planksTex('#2e1c0e') },
+    cyberpunk: { floor: panelsTex('#0a0714', '#00e5ff'), wall: panelsTex('#0d0a1a', '#ff2d78') },
+    tron: { floor: null, wall: panelsTex('#030a12', '#00e5ff') },
+    mistral: { floor: blocksTex('#241206'), wall: blocksTex('#1a0d04') },
+  };
+
   const particles = new Particles(scene, 500);
   const pixelTex = makePixelTexture();
 
@@ -747,6 +864,11 @@ export function createView(canvas, opts = {}) {
     registerColor(roundSideMat, 'color', t.tableRim);
     registerColor(feltTopMat, 'color', t.tableFelt);
     for (const m of scenery.wGlow) m.color.set(t.scenery === 'western' ? 0xff9a3c : 0x0a0616);
+    const tex = TEX[name] || TEX.classic;
+    floorMat.map = tex.floor;
+    wallMat.map = tex.wall;
+    floorMat.needsUpdate = true;
+    wallMat.needsUpdate = true;
 
     markerMat.blending = t === THEMES.classic ? THREE.NormalBlending : THREE.AdditiveBlending;
     lastMat.blending = markerMat.blending;
@@ -771,7 +893,15 @@ export function createView(canvas, opts = {}) {
 
   function tweenP(opts) {
     return new Promise((resolve) => {
-      tweens.add({ ...opts, onComplete: () => { opts.onComplete?.(); resolve(); } });
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        opts.onComplete?.();
+        resolve();
+      };
+      tweens.add({ ...opts, onComplete: done });
+      setTimeout(done, (opts.dur ?? 0.5) * 1000 + 2500);
     });
   }
 
