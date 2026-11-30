@@ -217,8 +217,8 @@ export function createView(canvas, opts = {}) {
   table.position.y = -0.75;
   table.receiveShadow = true;
   world.add(table);
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 3.2, 24), tableMat);
-  pedestal.position.y = -2.6;
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 1.5, 24), tableMat);
+  pedestal.position.y = -1.9;
   world.add(pedestal);
 
   const gridMat = new THREE.LineBasicMaterial({ color: 0x1c4a2c, transparent: true, opacity: 0.4 });
@@ -315,15 +315,44 @@ export function createView(canvas, opts = {}) {
   backdrop.add(skyline);
 
   const tronGrid = new THREE.GridHelper(70, 70, 0x00e5ff, 0x0a3a4a);
-  tronGrid.position.y = -1.35;
+  tronGrid.position.y = -1.44;
   tronGrid.material.transparent = true;
   tronGrid.material.opacity = 0.4;
   backdrop.add(tronGrid);
   const tronGrid2 = new THREE.GridHelper(70, 14, 0xff2d78, 0x123048);
-  tronGrid2.position.y = -1.34;
+  tronGrid2.position.y = -1.43;
   tronGrid2.material.transparent = true;
   tronGrid2.material.opacity = 0.18;
   backdrop.add(tronGrid2);
+
+  const room = new THREE.Group();
+  backdrop.add(room);
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x4a3520, roughness: 0.9, metalness: 0.05 });
+  const roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), floorMat);
+  roomFloor.rotation.x = -Math.PI / 2;
+  roomFloor.position.y = -1.45;
+  roomFloor.receiveShadow = true;
+  room.add(roomFloor);
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x9c8b70, roughness: 0.95, metalness: 0 });
+  const wallGeo = new THREE.PlaneGeometry(46, 9);
+  for (const [px, pz, ry] of [[0, -14, 0], [0, 14, Math.PI], [-14, 0, Math.PI / 2], [14, 0, -Math.PI / 2]]) {
+    const w = new THREE.Mesh(wallGeo, wallMat);
+    w.position.set(px, 3.0, pz);
+    w.rotation.y = ry;
+    room.add(w);
+  }
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.5, metalness: 0.2, emissive: 0x000000, emissiveIntensity: 1 });
+  for (const [px, pz, ry] of [[0, -14, 0], [0, 14, 0], [-14, 0, Math.PI / 2], [14, 0, Math.PI / 2]]) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(46, 0.14, 0.14), trimMat);
+    t.position.set(px, 7.4, pz);
+    t.rotation.y = ry;
+    room.add(t);
+  }
+  for (const [px, pz] of [[-14, -14], [14, -14], [-14, 14], [14, 14]]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 9, 0.2), trimMat);
+    p.position.set(px, 4.5, pz);
+    room.add(p);
+  }
 
   const particles = new Particles(scene, 500);
   const pixelTex = makePixelTexture();
@@ -514,6 +543,8 @@ export function createView(canvas, opts = {}) {
       { get: () => sideMat.emissiveIntensity, set: (v) => { sideMat.emissiveIntensity = v; }, target: t.discEmissive },
       { get: () => renderer.toneMappingExposure, set: (v) => { renderer.toneMappingExposure = v; }, target: t.exposure },
       { get: () => gridMat.opacity, set: (v) => { gridMat.opacity = v; }, target: t.grid ? 0.55 : t.pixel ? 0.5 : 0.28 },
+      { get: () => wallMat.opacity, set: (v) => { wallMat.opacity = v; }, target: t.roomGlass ? 0.18 : 1 },
+      { get: () => trimMat.emissiveIntensity, set: (v) => { trimMat.emissiveIntensity = v; }, target: t === THEMES.classic ? 0.12 : 1.3 },
     ];
 
     const usePixel = !!t.pixel;
@@ -526,6 +557,12 @@ export function createView(canvas, opts = {}) {
     skyline.visible = !!t.skyline;
     tronGrid.visible = !!t.grid;
     tronGrid2.visible = !!t.grid;
+    roomFloor.visible = !t.grid;
+    wallMat.transparent = !!t.roomGlass;
+    registerColor(floorMat, 'color', t.roomFloor);
+    registerColor(wallMat, 'color', t.roomWall);
+    registerColor(trimMat, 'color', t.frameEdge);
+    registerColor(trimMat, 'emissive', t.frameEdge);
 
     markerMat.blending = t === THEMES.classic ? THREE.NormalBlending : THREE.AdditiveBlending;
     lastMat.blending = markerMat.blending;

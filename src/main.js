@@ -30,6 +30,12 @@ let humanColor = settings.color === WHITE ? WHITE : BLACK;
 let difficulty = settings.difficulty;
 let busy = false;
 let gameOver = true;
+let gameInProgress = false;
+
+function showMenu() {
+  $('#btn-resume').classList.toggle('hidden', !(gameInProgress && !gameOver));
+  $('#menu').classList.remove('hidden');
+}
 
 function applyCssTheme(name) {
   const t = THEMES[name];
@@ -182,6 +188,7 @@ function startGame() {
   board = createInitialBoard();
   turn = BLACK;
   gameOver = false;
+  gameInProgress = true;
   busy = true;
   view.setInputEnabled(false);
   view.clearMarkers();
@@ -194,6 +201,7 @@ function startGame() {
 
 function endGame() {
   gameOver = true;
+  gameInProgress = false;
   busy = false;
   view.clearMarkers();
   view.setInputEnabled(false);
@@ -272,12 +280,13 @@ function wire() {
 
   $('#btn-start').addEventListener('click', startGame);
   $('#btn-leaderboard').addEventListener('click', openLeaderboard);
-  $('#btn-quick-menu').addEventListener('click', () => $('#menu').classList.remove('hidden'));
+  $('#btn-quick-menu').addEventListener('click', showMenu);
+  $('#btn-resume').addEventListener('click', () => $('#menu').classList.add('hidden'));
 
   $('#btn-again').addEventListener('click', startGame);
   $('#btn-go-menu').addEventListener('click', () => {
     $('#gameover').classList.add('hidden');
-    $('#menu').classList.remove('hidden');
+    showMenu();
   });
   $('#btn-go-board').addEventListener('click', () => {
     $('#gameover').classList.add('hidden');
