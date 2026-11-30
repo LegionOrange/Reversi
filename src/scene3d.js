@@ -1027,6 +1027,8 @@ export function createView(canvas, opts = {}) {
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  const boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TILE_TOP_Y);
+  const pickPt = new THREE.Vector3();
 
   const cam = { r: CAM_PRESETS.player.r, phi: CAM_PRESETS.player.phi, theta: CAM_PRESETS.player.theta, tx: 0, ty: 0, tz: 0 };
   let camMode = 'player';
@@ -1092,11 +1094,9 @@ export function createView(canvas, opts = {}) {
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(tiles, false);
     if (hits.length > 0) return hits[0].object.userData.cell;
-    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TILE_TOP_Y);
-    const pt = new THREE.Vector3();
-    if (raycaster.ray.intersectPlane(plane, pt)) {
-      const c = Math.round(pt.x / CELL + (SIZE - 1) / 2);
-      const r = Math.round(pt.z / CELL + (SIZE - 1) / 2);
+    if (raycaster.ray.intersectPlane(boardPlane, pickPt)) {
+      const c = Math.round(pickPt.x / CELL + (SIZE - 1) / 2);
+      const r = Math.round(pickPt.z / CELL + (SIZE - 1) / 2);
       if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) return idx(r, c);
     }
     return -1;
@@ -1487,6 +1487,22 @@ export function createView(canvas, opts = {}) {
   let animTime = 0;
   let lastScreenDraw = 0;
   let activeFloaters = [];
+  let quality = 2;
+  let fpsAcc = 0;
+  let fpsN = 0;
+
+  function applyQuality() {
+    if (quality === 1) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    } else if (quality === 0) {
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = false;
+      scene.traverse((o) => {
+        if (o.material) o.material.needsUpdate = true;
+      });
+    }
+    resize();
+  }
 
   function drawNoise(sc) {
     const ctx = sc.ctx;
@@ -1545,6 +1561,16 @@ export function createView(canvas, opts = {}) {
     const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
     lastT = t;
     animTime += dt;
+    fpsAcc += dt;
+    fpsN++;
+    if (fpsAcc >= 2) {
+      if (fpsAcc / fpsN > 0.028 && quality > 0) {
+        quality--;
+        applyQuality();
+      }
+      fpsAcc = 0;
+      fpsN = 0;
+    }
     if (autoRotate) cam.theta += dt * 0.18;
     tweens.update(dt);
     for (const m of markers) {

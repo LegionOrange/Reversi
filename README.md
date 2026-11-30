@@ -6,7 +6,7 @@
 
 - **3D-bräde** med animerade brickor: dropp vid placering, flip-animationer när brickor vänds, partikelexplosioner, pulserande markörer för giltiga drag
 - **Datormotståndare med 4 svårigheter**: Lätt (slump), Medel (djup 3), Svår (iterativ fördjupning, alpha-beta), Omöjlig (tidsbegränsad sökning + exakt slutspelslösning). AI körs i en Web Worker så UI aldrig låser sig
-- **5 teman**, varje med eget rum/sceneri: **Classic** (trä/filt), **Västern** (salong: kvällssol genom fönster, WANTED-affischer, buffelhorn, svajande kristallkrona, cigarrök, bardisk med glödande flaskor, runt mahogny-pokerbord med grön filt, ben/sten-brickor), **Cyberpunk** (neonbar: blinkande neonskyltar, glitchande skärmar, regn utanför glasväggar, krombardisk, runt stålbord med holografisk ring), **Tron** (glödande rutnät), **Mistral** (pixel power), **Glass** (Liquid Glass: genomskinligt glasbord med pastell-ljus under, frostade glasrutor, lätt rök vid hover) — byts med mjuk färgövergång
+- **7 teman** (inkl. **2D Light** — ren Canvas2D utan WebGL för låg prestanda), varje med eget rum/sceneri: **Classic** (trä/filt), **Västern** (salong: kvällssol genom fönster, WANTED-affischer, buffelhorn, svajande kristallkrona, cigarrök, bardisk med glödande flaskor, runt mahogny-pokerbord med grön filt, ben/sten-brickor), **Cyberpunk** (neonbar: blinkande neonskyltar, glitchande skärmar, regn utanför glasväggar, krombardisk, runt stålbord med holografisk ring), **Tron** (glödande rutnät), **Mistral** (pixel power), **Glass** (Liquid Glass: genomskinligt glasbord med pastell-ljus under, frostade glasrutor, lätt rök vid hover) — byts med mjuk färgövergång
 - **Kameravinklar**: ovanifrån, spelarvy, motståndarvy, svepande auto-rotation — plus dra för att snurra och nyp för zoom
 - **Lokal poänglista** (localStorage) med namn, svårighet, tema och resultat
 - **PWA**: manifest + service worker + ikoner → "Lägg till på hemskärmen" i Safari; fungerar offline
@@ -15,6 +15,12 @@
 ## Regler
 
 Enligt Svenska Othelloförbundet ([svenskothello.com](https://svenskothello.com/index.php/spelregler/)) och [Wikipedia](https://sv.wikipedia.org/wiki/Othello_(spel)): 8×8-bräde, svart börjar alltid, startläge svart på E4/D5 och vitt på D4/E5. Ett drag måste lägga brickan på en tom ruta så att minst en motståndarbricka stängs in i någon av de 8 riktningarna (ingen kedjereaktion inom samma drag) — alla instängda brickor vänds. Saknar en spelare giltiga drag passar turen. Spelet är slut när ingen kan spela; då tillfaller tomma rutor vinnaren och flest brickor vinner. Brädet är märkt med koordinater A–H / 1–8. AI:ns evaluering följer förbundets strategi: hörnbonus, stabila brickor vid eget hörn, mobilitet, samt extra straff för X-/C-rutor när hörnet är tomt.
+
+## Prestanda
+- Adaptiv kvalitet i 3D: pixelratio sänks och skuggor stängs av automatiskt om bildfrekvensen sjunker
+- AI körs i Web Worker (blockerar aldrig UI)
+- 2D Light-temat kör helt utan WebGL (Canvas2D, dpr=1)
+- Raytcast-plan och partikel-system utan per-frame-allokeringar
 
 ## Köra lokalt
 
