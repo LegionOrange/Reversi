@@ -95,17 +95,14 @@ export function setPlayerName(name) {
   }
 }
 
+const DEFAULT_SETTINGS = { difficulty: 'hard', theme: 'classic', color: 1, camera: 'player', lang: 'en' };
+
 export function loadSettings() {
   try {
-    return safeParse(localStorage.getItem(SETTINGS_KEY), {
-      difficulty: 'hard',
-      theme: 'classic',
-      color: 1,
-      camera: 'player',
-      lang: 'en',
-    });
+    const s = safeParse(localStorage.getItem(SETTINGS_KEY), DEFAULT_SETTINGS);
+    return { ...DEFAULT_SETTINGS, ...s };
   } catch {
-    return { difficulty: 'hard', theme: 'classic', color: 1, camera: 'player', lang: 'en' };
+    return { ...DEFAULT_SETTINGS };
   }
 }
 
