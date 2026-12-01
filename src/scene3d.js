@@ -358,6 +358,17 @@ export function createView(canvas, opts = {}) {
   frame.receiveShadow = true;
   world.add(frame);
 
+  const gridPts = [];
+  for (let i = 0; i <= 8; i++) {
+    const p = -4 + i;
+    gridPts.push(new THREE.Vector3(p, 0, -4), new THREE.Vector3(p, 0, 4));
+    gridPts.push(new THREE.Vector3(-4, 0, p), new THREE.Vector3(4, 0, p));
+  }
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x1e5a34, transparent: true, opacity: 0.28 });
+  const gridLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gridPts), gridMat);
+  gridLines.position.y = TILE_TOP_Y + 0.005;
+  world.add(gridLines);
+
   const edgeMat = new THREE.MeshStandardMaterial({
     color: 0x8a6238, roughness: 0.4, metalness: 0.3, emissive: 0x000000, emissiveIntensity: 1,
   });
@@ -373,6 +384,21 @@ export function createView(canvas, opts = {}) {
     const c = new THREE.Mesh(capGeo, edgeMat);
     c.position.set(cx, 0.16, cz);
     world.add(c);
+  }
+
+  const labelMats = [];
+  const cols = 'ABCDEFGH';
+  for (let c = 0; c < SIZE; c++) {
+    const s = makeLabelSprite(cols[c]);
+    s.position.set(cellX(c), TILE_TOP_Y + 0.02, 4.42);
+    world.add(s);
+    labelMats.push(s.material);
+  }
+  for (let r = 0; r < SIZE; r++) {
+    const s = makeLabelSprite(String(r + 1));
+    s.position.set(-4.42, TILE_TOP_Y + 0.02, cellZ(r));
+    world.add(s);
+    labelMats.push(s.material);
   }
 
   const tableMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, roughness: 0.95, metalness: 0 });
