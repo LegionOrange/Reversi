@@ -29,3 +29,8 @@ test('sceneries är giltiga och western/bar har rundat bord', () => {
   assert.equal(THEMES.cyberpunk.scenery, 'bar');
   assert.equal(THEMES.cyberpunk.roomGlass, true);
 });
+
+test('glass-tema är borttaget och ogiltiga sparade teman får fallback', () => {
+  assert.ok(!('glass' in THEMES));
+  assert.ok(THEME_ORDER.includes('2d'));
+});

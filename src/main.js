@@ -30,7 +30,8 @@ let view2d = null;
 let activeView = null;
 const view = new Proxy({}, {
   get: (_, p) => {
-    const v = activeView ? activeView[p] : undefined;
+    if (!activeView) return () => {};
+    const v = activeView[p];
     return typeof v === 'function' ? v.bind(activeView) : v;
   },
 });
@@ -65,7 +66,7 @@ function applyCssTheme(name) {
 }
 
 function setTheme(name, animate = true) {
-  if (!THEMES[name]) return;
+  if (!THEMES[name]) name = 'classic';
   applyCssTheme(name);
   settings.theme = name;
   store.saveSettings(settings);
