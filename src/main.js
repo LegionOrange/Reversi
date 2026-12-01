@@ -97,6 +97,7 @@ function setTheme(name, animate = true) {
   }
   if (name !== '2d' && !view3d) name = '2d';
   applyCssTheme(name);
+  document.body.dataset.view = name === '2d' ? '2d' : '3d';
   settings.theme = name;
   store.saveSettings(settings);
   ui.selectCard('#theme-row', name, 'theme');
@@ -475,6 +476,7 @@ function wire() {
 
   $$('.cam-btn').forEach((b) =>
     b.addEventListener('click', () => {
+      if (document.body.dataset.view === '2d') return;
       view.goToPreset(b.dataset.cam);
       settings.camera = b.dataset.cam;
       store.saveSettings(settings);
