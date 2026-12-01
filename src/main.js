@@ -67,6 +67,15 @@ function applyCssTheme(name) {
 
 function setTheme(name, animate = true) {
   if (!THEMES[name]) name = 'classic';
+  if (name !== '2d' && !view3d) {
+    try {
+      view3d = createView($('#scene'), viewOpts);
+    } catch (e) {
+      console.error('3D-vy kunde inte skapas, faller tillbaka till 2D:', e);
+      name = '2d';
+    }
+  }
+  if (name !== '2d' && !view3d) name = '2d';
   applyCssTheme(name);
   settings.theme = name;
   store.saveSettings(settings);
@@ -477,13 +486,22 @@ function init() {
   ui.selectCard('#difficulty-row', settings.difficulty, 'difficulty');
   ui.selectCard('#theme-row', settings.theme, 'theme');
   ui.selectCard('#color-row', settings.color, 'color');
-  setTheme(settings.theme, false);
-  view.goToPreset(settings.camera in { top: 1, player: 1, opponent: 1, sweep: 1 } ? settings.camera : 'player');
+  try {
+    setTheme(settings.theme, false);
+  } catch (e) {
+    console.error('setTheme misslyckades, försöker 2D:', e);
+    try { setTheme('2d', false); } catch (e2) { console.error(e2); }
+  }
   wire();
   updateHud();
-  view.setInputEnabled(false);
-  view.setBoard(board);
-  view.start();
+  try {
+    view.goToPreset(settings.camera in { top: 1, player: 1, opponent: 1, sweep: 1 } ? settings.camera : 'player');
+    view.setInputEnabled(false);
+    view.setBoard(board);
+    view.start();
+  } catch (e) {
+    console.error('vy kunde inte startas:', e);
+  }
 
   setInterval(() => {
     if (gameInProgress && !gameOver && !busy && isGameOver(board)) endGame();
