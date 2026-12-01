@@ -96,6 +96,7 @@ function setTheme(name, animate = true) {
     }
   }
   if (name !== '2d' && !view3d) name = '2d';
+  if (name !== '2d') mark3dCards(true);
   applyCssTheme(name);
   document.body.dataset.view = name === '2d' ? '2d' : '3d';
   settings.theme = name;
@@ -522,7 +523,7 @@ function init() {
     window.__showErr?.('init: ' + (e && e.message ? e.message : e));
     try { setTheme('2d', false); } catch (e2) { console.error(e2); }
   }
-  mark3dCards(!!view3d);
+  mark3dCards(webgl2ok());
   wire();
   updateHud();
   try {
