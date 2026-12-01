@@ -13,6 +13,22 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
+  <script>
+    window.__errs = [];
+    function __showErr(m) {
+      window.__errs.push(String(m));
+      var d = document.getElementById('errbox');
+      if (!d && document.body) {
+        d = document.createElement('div');
+        d.id = 'errbox';
+        d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b91c1c;color:#fff;font:11px/1.4 monospace;padding:5px 8px;white-space:pre-wrap;pointer-events:none;';
+        document.body.appendChild(d);
+      }
+      if (d) d.textContent = window.__errs.slice(-4).join('\n');
+    }
+    window.addEventListener('error', function (e) { __showErr((e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+    window.addEventListener('unhandledrejection', function (e) { __showErr('rejection: ' + (e.reason && e.reason.message || e.reason)); });
+  </script>
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.js" } }
   </script>
