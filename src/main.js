@@ -18,6 +18,23 @@ const AI_TIME = { easy: 60, medium: 300, hard: 900, impossible: 2200 };
 
 const settings = store.loadSettings();
 
+function webgl2ok() {
+  try {
+    const c = document.createElement('canvas');
+    return !!c.getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
+function mark3dCards(ok) {
+  $$('#theme-row .card').forEach((c) => {
+    if (c.dataset.theme === '2d') return;
+    c.classList.toggle('off', !ok);
+    c.title = ok ? '' : '3D requires WebGL2 (enable it / disable Low Power Mode)';
+  });
+}
+
 const viewOpts = {
   onCellClick: (cell) => onCellClick(cell),
   onCellHover: () => {},
@@ -69,10 +86,13 @@ function setTheme(name, animate = true) {
   if (!THEMES[name]) name = 'classic';
   if (name !== '2d' && !view3d) {
     try {
+      if (!webgl2ok()) throw new Error('WebGL2 stöds inte/är avstängt på denna enhet (t.ex. lågenergiläge)');
       view3d = createView($('#scene'), viewOpts);
     } catch (e) {
       console.error('3D-vy kunde inte skapas, faller tillbaka till 2D:', e);
+      window.__showErr?.('3D ej tillgänglig: ' + (e && e.message ? e.message : e));
       name = '2d';
+      mark3dCards(false);
     }
   }
   if (name !== '2d' && !view3d) name = '2d';
@@ -347,7 +367,14 @@ function wire() {
     })
   );
   $$('#theme-row .card').forEach((c) =>
-    c.addEventListener('click', () => setTheme(c.dataset.theme, true))
+    c.addEventListener('click', () => {
+      try {
+        setTheme(c.dataset.theme, true);
+      } catch (e) {
+        console.error(e);
+        window.__showErr?.('theme: ' + (e && e.message ? e.message : e));
+      }
+    })
   );
   $$('#color-row .card').forEach((c) =>
     c.addEventListener('click', () => {
@@ -490,8 +517,10 @@ function init() {
     setTheme(settings.theme, false);
   } catch (e) {
     console.error('setTheme misslyckades, försöker 2D:', e);
+    window.__showErr?.('init: ' + (e && e.message ? e.message : e));
     try { setTheme('2d', false); } catch (e2) { console.error(e2); }
   }
+  mark3dCards(!!view3d);
   wire();
   updateHud();
   try {
