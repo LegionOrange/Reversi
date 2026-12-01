@@ -13,7 +13,7 @@ import * as ui from './ui.js';
 
 const { $, $$ } = ui;
 
-const ACCENT2 = { classic: '#f0c869', western: '#ffb46b', cyberpunk: '#00e5ff', tron: '#ff2d78', mistral: '#ffd800', glass: '#7dd3fc', '2d': '#a7f3d0' };
+const ACCENT2 = { classic: '#f0c869', western: '#ffb46b', cyberpunk: '#00e5ff', tron: '#ff2d78', mistral: '#ffd800', '2d': '#a7f3d0' };
 const AI_TIME = { easy: 60, medium: 300, hard: 900, impossible: 2200 };
 
 const settings = store.loadSettings();
@@ -61,7 +61,7 @@ function applyCssTheme(name) {
   $('#meta-theme-color').setAttribute('content', '#' + t.bg.toString(16).padStart(6, '0'));
   document.body.dataset.theme = name;
   const icon = $('#turn-icon');
-  if (icon) icon.textContent = t.icon;
+  if (icon) icon.style.background = `linear-gradient(135deg, ${t.accentCss}, ${ACCENT2[name] || t.accentCss})`;
 }
 
 function setTheme(name, animate = true) {
@@ -391,7 +391,7 @@ function wire() {
   rageBtn.addEventListener('pointercancel', rageCancelHold);
   rageBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   const langBtn = $('#btn-lang');
-  const paintLangBtn = () => { langBtn.textContent = '🌐 ' + (getLang() === 'en' ? 'SV' : 'EN'); };
+  const paintLangBtn = () => { $('#lang-label').textContent = getLang() === 'en' ? 'SV' : 'EN'; };
   paintLangBtn();
   langBtn.addEventListener('click', () => {
     const next = getLang() === 'en' ? 'sv' : 'en';
