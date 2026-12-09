@@ -10,6 +10,8 @@ import { THEMES, THEME_ORDER } from './themes.js';
 import * as store from './store.js';
 import { t, getLang, setLang } from './i18n.js';
 import * as ui from './ui.js';
+import * as mp from './mp.js';
+import { tokenFromUrl } from './mpcodec.js';
 
 const { $, $$ } = ui;
 
@@ -60,6 +62,19 @@ let difficulty = settings.difficulty;
 let busy = false;
 let gameOver = true;
 let gameInProgress = false;
+
+/* Multiplayer-lage */
+let mode = 'ai'; // 'ai' | 'mp'
+let mpSession = null;
+let mpInvite = null; // vagrendes inbjudan (vard)
+let mpOpponent = '';
+let mpOpponentResigned = false;
+let mpRematchSent = false;
+let mpRematchReceived = false;
+let mpHelloSeen = false;
+let mpRole = null; // 'host' | 'guest'
+let mpIncomingLink = null; // inbjudningslank ur adressfaltet vid oppning
+let mpHostColor = BLACK;
 
 function showMenu() {
   $('#btn-resume').classList.toggle('hidden', !(gameInProgress && !gameOver));
@@ -183,7 +198,10 @@ function updateHud() {
   const { black, white } = countDiscs(board);
   ui.setScores(black, white);
   const isHuman = turn === humanColor;
-  ui.setTurn(turn, turn === humanColor ? t('turn_you') : t('turn_ai'), isHuman);
+  const turnText = mode === 'mp'
+    ? (isHuman ? t('turn_you') : t('turn_mp', { name: mpOpponent }))
+    : (isHuman ? t('turn_you') : t('turn_ai'));
+  ui.setTurn(turn, turnText, isHuman);
   const human = humanColor === BLACK ? black : white;
   const ai = humanColor === BLACK ? white : black;
   const losingBadly = gameInProgress && !gameOver && ai - human >= 8;
@@ -196,6 +214,7 @@ async function rageQuit() {
   if (gameOver || !gameInProgress) return;
   rageQuitted = true;
   store.addRageQuit();
+  if (mode === 'mp' && mpSession) mpSession.send({ t: 'resign' });
   busy = true;
   view.setInputEnabled(false);
   ui.banner(t('rage_banner'), true);
@@ -225,6 +244,11 @@ async function playTurn() {
     busy = false;
     view.setValidMoves(moves);
     view.setInputEnabled(true);
+  } else if (mode === 'mp') {
+    busy = true;
+    view.clearMarkers();
+    view.setInputEnabled(false);
+    ui.banner(t('turn_mp', { name: mpOpponent }), true);
   } else {
     busy = true;
     view.clearMarkers();
@@ -242,12 +266,15 @@ async function playTurn() {
   }
 }
 
-async function doMove(cell, color) {
+async function doMove(cell, color, opts = {}) {
   busy = true;
   view.setInputEnabled(false);
   view.clearMarkers();
   const res = applyMove(board, cell, color);
   board = res.board;
+  if (!opts.remote && mode === 'mp' && mpSession) {
+    mpSession.send({ t: 'move', cell });
+  }
   view.setLastMove(cell);
   await view.playMove(cell, color, res.flips);
   updateHud();
@@ -257,6 +284,10 @@ async function doMove(cell, color) {
     return;
   }
   await playTurn();
+  if (mode === 'mp' && !gameOver && turn !== humanColor && mpMoveQueue.length) {
+    const next = mpMoveQueue.shift();
+    mpApplyRemote(next);
+  }
 }
 
 function onCellClick(cell) {
@@ -269,6 +300,9 @@ function onCellClick(cell) {
 }
 
 function startGame() {
+  mpCloseSession();
+  mode = 'ai';
+  mpOpponent = '';
   rageQuitted = false;
   humanColor = ui.getCardValue('#color-row', 'color') === '2' ? WHITE : BLACK;
   difficulty = ui.getCardValue('#difficulty-row', 'difficulty') || 'hard';
@@ -312,14 +346,31 @@ function endGame() {
 
   if (w === humanColor) view.celebrate(humanColor);
 
-  const humanWon = w === humanColor;
-  const draw = w === EMPTY;
-  $('#go-title').textContent = rageQuitted ? t('go_rage') : draw ? t('go_draw') : humanWon ? t('go_won') : t('go_lost');
+  const humanWon = mpOpponentResigned ? true : w === humanColor;
+  const draw = !mpOpponentResigned && w === EMPTY;
+  let title;
+  if (mode === 'mp') {
+    title = mpOpponentResigned
+      ? t('mp_resigned', { name: mpOpponent })
+      : draw
+        ? t('go_draw')
+        : humanWon
+          ? t('go_won')
+          : t('mp_lost', { name: mpOpponent });
+  } else {
+    title = rageQuitted ? t('go_rage') : draw ? t('go_draw') : humanWon ? t('go_won') : t('go_lost');
+  }
+  $('#go-title').textContent = title;
   $('#go-score').textContent = `${human} – ${ai}`;
+  const levelPart = mode === 'mp'
+    ? `${t('mp')}: ${mpOpponent}`
+    : `${t('level')}: ${ui.difficultyLabel(difficulty)}`;
   $('#go-detail').textContent =
     `${ui.colorName(humanColor)} ${human} – ${ai} ${ui.colorName(opponent(humanColor))} • ` +
-    `${t('level')}: ${ui.difficultyLabel(difficulty)} • ${t('theme_lbl')}: ${ui.themeLabel(view.getTheme())}` +
-    (rageQuitted ? ` • ${t('rage_count', { n: store.getRageQuits() })}` : '');
+    `${levelPart} • ${t('theme_lbl')}: ${ui.themeLabel(view.getTheme())}` +
+    (rageQuitted && mode !== 'mp' ? ` • ${t('rage_count', { n: store.getRageQuits() })}` : '');
+  $('#btn-again').textContent = mode === 'mp' ? t('mp_rematch') : t('go_again');
+  $('#btn-again').disabled = false;
   $('#go-name').value = store.getPlayerName();
   const saveBtn = $('#btn-save-score');
   saveBtn.disabled = false;
@@ -335,7 +386,8 @@ function saveScore(player, ai, manual) {
   store.setPlayerName(name);
   store.addScore({
     name,
-    difficulty,
+    difficulty: mode === 'mp' ? 'human' : difficulty,
+    opponent: mode === 'mp' ? mpOpponent : '',
     theme: view.getTheme(),
     playerColor: humanColor,
     player,
@@ -346,6 +398,313 @@ function saveScore(player, ai, manual) {
   const saveBtn = $('#btn-save-score');
   saveBtn.disabled = true;
   saveBtn.textContent = t('go_saved');
+}
+
+/* ---------- Multiplayer (P2P via WebRTC) ---------- */
+let mpMoveQueue = [];
+let mpApplyingRemote = false;
+
+async function mpApplyRemote(cell) {
+  if (mpApplyingRemote) {
+    mpMoveQueue.push(cell);
+    return;
+  }
+  if (mode !== 'mp' || gameOver || turn === humanColor || !isValidMove(board, cell, turn)) return;
+  mpApplyingRemote = true;
+  try {
+    ui.hideBanner();
+    await doMove(cell, turn, { remote: true });
+  } finally {
+    mpApplyingRemote = false;
+    if (mpMoveQueue.length) {
+      const next = mpMoveQueue.shift();
+      mpApplyRemote(next);
+    }
+  }
+}
+
+function mpMyName() {
+  const n = ($('#mp-name')?.value || '').trim() || store.getPlayerName() || t('player');
+  store.setPlayerName(n);
+  return n;
+}
+
+function mpClearQueue() {
+  mpMoveQueue = [];
+  mpApplyingRemote = false;
+}
+
+function mpCloseSession() {
+  mpClearQueue();
+  if (mpInvite?.session) {
+    mpInvite.session.close();
+    mpInvite = null;
+  }
+  if (mpSession) {
+    const s = mpSession;
+    mpSession = null;
+    s.close();
+  }
+}
+
+function mpOnClose() {
+  if (!mpSession) return; // stangd av oss sjalva
+  mpSession = null;
+  mpInvite = null;
+  if (mode === 'mp' && !gameOver) {
+    mode = 'ai';
+    gameOver = true;
+    gameInProgress = false;
+    busy = false;
+    clearTimeout(passTimer);
+    view.clearMarkers();
+    view.setInputEnabled(false);
+    ui.hideBanner();
+    ui.banner(t('mp_conn_lost'), true);
+    setTimeout(() => {
+      ui.hideBanner();
+      ui.toast(t('mp_opponent_left'), 4200);
+      showMenu();
+    }, 1400);
+  } else {
+    ui.toast(t('mp_conn_lost'), 3600);
+  }
+}
+
+function mpOnOpen() {
+  // Varden skickar hello forst (med sin farg), gaster svarar och startar.
+  if (mpRole === 'host') {
+    mpSession.send({ t: 'hello', name: mpMyName(), color: mpHostColor });
+    humanColor = mpHostColor;
+  }
+  // gastern startar nar hello tagits emot (se mpOnMessage)
+}
+
+function mpOnMessage(msg) {
+  if (msg.t === 'hello') {
+    mpOpponent = String(msg.name || t('player')).slice(0, 16);
+    if (mpRole === 'guest') {
+      humanColor = opponent(msg.color === BLACK ? BLACK : WHITE);
+      mpSession.send({ t: 'hello', name: mpMyName() });
+      mpStartGame();
+    } else if (!mpHelloSeen) {
+      mpHelloSeen = true;
+      mpStartGame();
+    }
+    return;
+  }
+  if (msg.t === 'move') {
+    // Eget drag animeras fortfarande? Koo draget och applicera nar flodet ar klart,
+    // annars desynkroniseras bradet (regressionstest finns i test/mp.test.mjs).
+    if (mode !== 'mp' || gameOver) return;
+    if (turn === humanColor || mpApplyingRemote) {
+      mpMoveQueue.push(msg.cell);
+      return;
+    }
+    mpApplyRemote(msg.cell);
+    return;
+  }
+  if (msg.t === 'resign') {
+    if (mode === 'mp' && !gameOver) {
+      mpOpponentResigned = true;
+      endGame();
+    }
+    return;
+  }
+  if (msg.t === 'rematch') {
+    if (mode !== 'mp' || gameOver !== true) return;
+    if (mpRematchSent) {
+      mpStartRematch();
+    } else {
+      mpRematchReceived = true;
+      ui.toast(t('mp_rematch_ask', { name: mpOpponent }), 3600);
+    }
+    return;
+  }
+}
+
+function mpStartGame() {
+  mode = 'mp';
+  mpRematchSent = false;
+  mpRematchReceived = false;
+  mpHelloSeen = true;
+  rageQuitted = false;
+  mpOpponentResigned = false;
+  settings.color = humanColor;
+  store.saveSettings(settings);
+
+  $('#menu').classList.add('hidden');
+  $('#mp').classList.add('hidden');
+  $('#gameover').classList.add('hidden');
+  document.body.classList.add('playing');
+
+  clearTimeout(passTimer);
+  board = createInitialBoard();
+  turn = BLACK;
+  gameOver = false;
+  gameInProgress = true;
+  busy = true;
+  view.setInputEnabled(false);
+  view.clearMarkers();
+  ui.hideBanner();
+  view.newGame().then(() => {
+    updateHud();
+    playTurn();
+  });
+  ui.banner(t('mp_connected') + ' • ' + mpOpponent);
+}
+
+function mpRequestRematch() {
+  if (!mpSession || !mpSession.open) {
+    mode = 'ai';
+    startGame();
+    return;
+  }
+  if (mpRematchReceived) {
+    mpSession.send({ t: 'rematch' }); // bekratta tillbaka sa den vantande sidan startar
+    mpStartRematch();
+    return;
+  }
+  mpRematchSent = true;
+  $('#btn-again').disabled = true;
+  $('#btn-again').textContent = t('mp_rematch_wait', { name: mpOpponent });
+  mpSession.send({ t: 'rematch' });
+}
+
+function mpStartRematch() {
+  mpRematchSent = false;
+  mpRematchReceived = false;
+  rageQuitted = false;
+  mpOpponentResigned = false;
+  humanColor = opponent(humanColor); // fargerna vaxlas varje revansch, likadant hos motstandaren
+  settings.color = humanColor;
+  store.saveSettings(settings);
+  $('#gameover').classList.add('hidden');
+  ui.hideBanner();
+  clearTimeout(passTimer);
+  board = createInitialBoard();
+  turn = BLACK;
+  gameOver = false;
+  gameInProgress = true;
+  busy = true;
+  view.setInputEnabled(false);
+  view.clearMarkers();
+  view.newGame().then(() => {
+    updateHud();
+    playTurn();
+  });
+  ui.banner(t('mp_connected') + ' • ' + ui.colorName(humanColor));
+}
+
+/* ---------- Multiplayer-granssnitt ---------- */
+function openMp() {
+  $('#mp-name').value = store.getPlayerName();
+  mpShowStep('mp-choice');
+  $('#mp').classList.remove('hidden');
+}
+
+function mpShowStep(id) {
+  ['mp-choice', 'mp-host-step', 'mp-guest-step'].forEach((s) =>
+    $('#' + s).classList.toggle('hidden', s !== id)
+  );
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
+function mpShareLink(url) {
+  if (navigator.share) {
+    navigator.share({ title: 'Reversi', text: t('mp_share_text'), url }).catch(() => {});
+  } else {
+    ui.toast(t('mp_link_hint'));
+  }
+}
+
+async function mpCreateInvite() {
+  if (!mp.supported()) {
+    ui.toast(t('mp_unsupported'), 4000);
+    return;
+  }
+  mpCloseSession();
+  mpRole = 'host';
+  mpHelloSeen = false;
+  mpHostColor = ui.getCardValue('#mp-color-row', 'color') === '2' ? WHITE : BLACK;
+  const createBtn = $('#btn-mp-create');
+  createBtn.disabled = true;
+  try {
+    mpInvite = await mp.createInvite({ onOpen: mpOnOpen, onMessage: mpOnMessage, onClose: mpOnClose });
+    mpSession = mpInvite.session;
+    $('#mp-invite-link').value = mpInvite.inviteLink;
+    $('#mp-reply-in').value = '';
+    mpShowStep('mp-host-step');
+  } catch (e) {
+    console.error('kunde inte skapa inbjudan:', e);
+    window.__showErr?.('mp: ' + (e && e.message ? e.message : e));
+    ui.toast(t('mp_unsupported'), 4000);
+    mpCloseSession();
+    mpRole = null;
+  } finally {
+    createBtn.disabled = false;
+  }
+}
+
+async function mpConnectReply() {
+  if (!mpInvite) return;
+  const link = $('#mp-reply-in').value.trim();
+  try {
+    await mpInvite.acceptAnswer(link);
+  } catch {
+    ui.toast(t('mp_bad_link'), 3600);
+  }
+}
+
+async function mpJoinFromLink(link) {
+  if (!mp.supported()) {
+    ui.toast(t('mp_unsupported'), 4000);
+    return;
+  }
+  if (!link || !tokenFromUrl(link)) {
+    ui.toast(t('mp_bad_link'), 3600);
+    return;
+  }
+  mpCloseSession();
+  mpRole = 'guest';
+  mpHelloSeen = false;
+  const replyBtn = $('#btn-mp-reply');
+  replyBtn.disabled = true;
+  try {
+    const joined = await mp.acceptInvite(link, { onOpen: mpOnOpen, onMessage: mpOnMessage, onClose: mpOnClose });
+    mpSession = joined.session;
+    $('#mp-reply-link').value = joined.replyLink;
+    $('#mp-reply-out').classList.remove('hidden');
+    replyBtn.classList.add('hidden');
+    mpShowStep('mp-guest-step');
+  } catch (e) {
+    console.error('kunde inte gora med via lanken:', e);
+    ui.toast(t('mp_bad_link'), 3600);
+    mpCloseSession();
+    mpRole = null;
+  } finally {
+    replyBtn.disabled = false;
+  }
 }
 
 /* ---------- Poänglista ---------- */
@@ -442,7 +801,10 @@ function wire() {
   });
   $('#btn-resume').addEventListener('click', () => $('#menu').classList.add('hidden'));
 
-  $('#btn-again').addEventListener('click', startGame);
+  $('#btn-again').addEventListener('click', () => {
+    if (mode === 'mp') mpRequestRematch();
+    else startGame();
+  });
   $('#btn-go-menu').addEventListener('click', () => {
     $('#gameover').classList.add('hidden');
     showMenu();
@@ -474,6 +836,58 @@ function wire() {
       renderLb();
     }
   });
+
+  /* ---------- Multiplayer ---------- */
+  $('#btn-mp').addEventListener('click', openMp);
+  $$('#mp-color-row .card').forEach((c) =>
+    c.addEventListener('click', () => {
+      ui.selectCard('#mp-color-row', c.dataset.color, 'color');
+      mpHostColor = c.dataset.color === '2' ? WHITE : BLACK;
+    })
+  );
+  $('#btn-mp-create').addEventListener('click', mpCreateInvite);
+  $('#btn-mp-join').addEventListener('click', () => {
+    const link = $('#mp-join-link').value.trim();
+    if (!link) {
+      ui.toast(t('mp_bad_link'), 3600);
+      return;
+    }
+    mpJoinFromLink(link);
+  });
+  $('#btn-mp-connect').addEventListener('click', mpConnectReply);
+  $('#btn-mp-copy-invite').addEventListener('click', async () => {
+    if (await copyText($('#mp-invite-link').value)) ui.toast(t('mp_copied'));
+  });
+  $('#btn-mp-copy-reply').addEventListener('click', async () => {
+    if (await copyText($('#mp-reply-link').value)) ui.toast(t('mp_copied'));
+  });
+  $('#btn-mp-share-invite').addEventListener('click', () => mpShareLink($('#mp-invite-link').value));
+  $('#btn-mp-share-reply').addEventListener('click', () => mpShareLink($('#mp-reply-link').value));
+  $('#btn-mp-reply').addEventListener('click', () => {
+    if (!mpIncomingLink) return;
+    mpJoinFromLink(mpIncomingLink);
+  });
+  const mpCancel = () => {
+    mpCloseSession();
+    mpRole = null;
+    mpSession = null;
+    $('#mp').classList.add('hidden');
+  };
+  $('#btn-mp-cancel').addEventListener('click', mpCancel);
+  $('#btn-mp-cancel-guest').addEventListener('click', mpCancel);
+  $('#mp-reply-in').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      mpConnectReply();
+    }
+  });
+  $('#mp-join-link').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('#btn-mp-join').click();
+    }
+  });
+  $('#mp-name').addEventListener('change', () => store.setPlayerName($('#mp-name').value.trim()));
 
   $$('.cam-btn').forEach((b) =>
     b.addEventListener('click', () => {
@@ -538,6 +952,16 @@ function init() {
   setInterval(() => {
     if (gameInProgress && !gameOver && !busy && isGameOver(board)) endGame();
   }, 1500);
+
+  // Oppnades appen via en inbjudningslank? Visa gastflodet direkt.
+  const incoming = tokenFromUrl(location.href);
+  if (incoming) {
+    mpIncomingLink = location.href;
+    $('#mp-name').value = store.getPlayerName();
+    mpShowStep('mp-guest-step');
+    $('#mp').classList.remove('hidden');
+    $('#menu').classList.add('hidden');
+  }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
