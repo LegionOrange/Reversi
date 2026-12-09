@@ -20,6 +20,10 @@ Ett rent, fokuserat Othello/Reversi där brädet är hela scenen. Teman ger stä
 | fghdev Othello (Play) | hints, realtidspoäng, mörkt läge, reklamfritt | delad skärm 2P saknar AI-balans |
 | webbaserade Reversi (t.ex. AI App Lab) | "öppna och spela direkt", lättviktig | ofta enfärgad, svag feedback |
 
+**Multiplayer-krav (tillagt dec 2026):**
+8. **Privat inbjudan utan plattform** — ingen inloggning, ingen server, ingen matchmaker. Inbjudan är en länk man skickar via valfri meddelandetjänst (SDP packas i länkens hash); partiet kopplas direkt mellan enheterna (WebRTC, krypterad datakanal). Den som bjuder in väljer färg. Alla spelare når spelet via samma PWA-länk.
+9. **Respekt för offline-först** — multiplayer är ett frivilligt läge bredvid AI-spelet; hela appen fungerar fortsatt offline, och motståndarpartier sparas i samma lokala poänglista (nivån "Människa").
+
 **Vår differentiering:** teman (Classic/Västern/Cyberpunk/Tron/Mistral/2D Light), fysiska effekter (hörn/combo/rage quit), lokal poänglista, tvåspråkighet, PWA som installeras på hemskärmen — med zen-fokus på brädet.
 
 ## Ikonprincip

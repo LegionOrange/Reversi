@@ -319,7 +319,7 @@ h2 {
 }
 #theme-row { grid-template-columns: repeat(4, 1fr); }
 #color-row { grid-template-columns: repeat(2, 1fr); }
-#lb-filter { grid-template-columns: repeat(5, 1fr); }
+#lb-filter { grid-template-columns: repeat(6, 1fr); }
 
 .card {
   display: flex;
@@ -431,9 +431,59 @@ body[data-theme="mistral"] .primary { box-shadow: 5px 5px 0 rgba(225, 5, 0, 0.55
 .res-loss { color: #f87171; font-weight: 700; }
 .res-draw { color: #facc15; font-weight: 700; }
 
+/* ---------- Multiplayer ---------- */
+#mp .panel { max-height: 88dvh; overflow-y: auto; }
+#mp .hint { margin-top: 10px; }
+#mp h2 { margin-top: 16px; }
+#mp-name {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+#mp-name:focus { border-color: var(--accent); }
+.link-field-wrap { display: flex; gap: 8px; margin-top: 12px; }
+.link-field-wrap input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.link-field-wrap input:focus { border-color: var(--accent); }
+.mp-link {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.5;
+  font-family: ui-monospace, Menlo, monospace;
+  word-break: break-all;
+  outline: none;
+  resize: none;
+  margin-top: 10px;
+}
+#mp-invite-link { margin-top: 0; }
+#mp-reply-in { min-height: 64px; }
+#mp-reply-in:focus { border-color: var(--accent); }
+#mp-reply-out .row-buttons { justify-content: center; }
+#btn-mp-reply { margin-top: 14px; }
+#mp-choice .primary { margin-top: 14px; }
+
 @media (max-width: 380px) {
   .card-row { grid-template-columns: repeat(2, 1fr); }
   #theme-row { grid-template-columns: repeat(3, 1fr); }
-  #lb-filter { grid-template-columns: repeat(5, 1fr); }
+  #lb-filter { grid-template-columns: repeat(6, 1fr); }
   h1 { font-size: 26px; }
 }
