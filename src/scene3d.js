@@ -274,8 +274,13 @@ class Particles {
 
 export function createView(canvas, opts = {}) {
   const tweens = new TweenManager();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    window.__showErr?.('WebGL context lost — ladda om appen');
+  });
+  canvas.addEventListener('webglcontextrestored', () => window.location.reload());
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -416,6 +421,29 @@ export function createView(canvas, opts = {}) {
   const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 1.5, 24), tableMat);
   pedestal.position.y = -1.9;
   world.add(pedestal);
+
+  const poolCanvas = document.createElement('canvas');
+  poolCanvas.width = poolCanvas.height = 256;
+  {
+    const pctx = poolCanvas.getContext('2d');
+    const grad = pctx.createRadialGradient(128, 128, 8, 128, 128, 128);
+    grad.addColorStop(0, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(0.55, 'rgba(255,255,255,0.32)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    pctx.fillStyle = grad;
+    pctx.fillRect(0, 0, 256, 256);
+  }
+  const poolMat = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(poolCanvas),
+    transparent: true,
+    opacity: 0.4,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const lightPool = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 13.5), poolMat);
+  lightPool.rotation.x = -Math.PI / 2;
+  lightPool.position.y = -0.34;
+  world.add(lightPool);
 
   const roundSideMat = new THREE.MeshStandardMaterial({ color: 0x5a3016, roughness: 0.45, metalness: 0.1 });
   const feltTopMat = new THREE.MeshStandardMaterial({ color: 0x1e6b3c, roughness: 0.95 });
@@ -1037,13 +1065,18 @@ export function createView(canvas, opts = {}) {
     }
   });
 
+  let hoverQueued = false;
   canvas.addEventListener('pointermove', (e) => {
     const prev = pointers.get(e.pointerId);
     if (!prev) {
-      if (e.pointerType === 'mouse' && inputEnabled) {
-        const cell = pickCell(e);
-        setHover(cell);
-        opts.onCellHover?.(cell);
+      if (e.pointerType === 'mouse' && inputEnabled && !hoverQueued) {
+        hoverQueued = true;
+        requestAnimationFrame(() => {
+          hoverQueued = false;
+          const cell = pickCell(e);
+          setHover(cell);
+          opts.onCellHover?.(cell);
+        });
       }
       return;
     }
@@ -1176,6 +1209,8 @@ export function createView(canvas, opts = {}) {
     roomFloor.visible = true;
     wallMat.transparent = !!t.roomGlass;
     table.visible = !t.roundTable;
+    lightPool.position.y = t.roundTable ? -0.19 : -0.34;
+    registerColor(poolMat, 'color', t.poolColor ?? 0xffe9c4);
     roundTable.visible = !!t.roundTable;
     roundFeet.visible = !!t.roundTable;
     scenery.western.visible = false;

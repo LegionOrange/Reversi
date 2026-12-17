@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { packInvite, unpackInvite, inviteLink, tokenFromUrl } from '../src/mpcodec.js';
@@ -79,8 +79,11 @@ test('main.js + index.html: multiplayer ar kopplad (regression)', () => {
   assert.ok(html.includes('id="mp"'), 'index.html har multiplayer-overlay');
   assert.ok(html.includes('id="mp-invite-link"'), 'index.html visar inbjudningslanken');
   assert.ok(html.includes('id="mp-reply-link"'), 'index.html visar svarslanken');
-  assert.ok(swSrc.includes('reversi3d-v28'), 'sw.js har ny cachenyckel');
-  assert.ok(swSrc.includes('./src/mp.js') && swSrc.includes('./src/mpcodec.js'), 'sw cachar mp-filerna');
+  assert.ok(/const CACHE = 'reversi3d-v\d+';/.test(swSrc), 'sw.js har versionerad cachenyckel');
+  const srcFiles = readdirSync(join(here, '..', 'src')).filter((f) => f.endsWith('.js'));
+  for (const f of srcFiles) {
+    assert.ok(swSrc.includes(`./src/${f}`), `sw.js cachar src/${f}`);
+  }
 
   // i18n-paritet: alla mp-nycklar maste finnas i bade en och sv
   const langs = { en: i18n.indexOf('  en: {'), sv: i18n.indexOf('  sv: {') };
