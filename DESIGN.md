@@ -28,3 +28,15 @@ Ett rent, fokuserat Othello/Reversi där brädet är hela scenen. Teman ger stä
 
 ## Ikonprincip
 Stilrena linje-ikoner (inline SVG, currentColor) — inga emojis i gränssnittet. Temats accent färgar aktiv ikon/ring.
+
+## UX-research 2026-12 (mobile game GUI + WebGL-prestanda)
+
+Fyra parallella research-spår (HUD best practices, schackappar som lichess/chessground, reversi-appar, iOS WebGL-prestanda) gav följande principer, och så här tillämpas de här:
+
+- **Minimal HUD, bara kritisk info, hörn/kanter** — vi har poäng + tur uppe, kontroller nere; stabil bredd (ingen layout-shift).
+- **Score bar / fördelning direkt i HUD** — nytt: tunn `disc-bar` under HUD som visar svart/vit-fördelning, animerad, fast bredd.
+- **Tydlig "motståndaren tänker"-indikator** — tur-pillen pulserar (`thinking`) när AI/mp räknar, utöver bannern.
+- **Touch targets minst 44px** — kameraknappar höjda till minst 44px; alla knappar följer safe-area.
+- **Feedback på varje interaktion ("juice")** — haptik (`navigator.vibrate`) vid placerat drag (12ms) och ogiltigt drag (25ms).
+- **Inte bara färg** — tur visas med både bricka + text; resultat i topplistan med text, inte bara färg.
+- **iOS WebGL-prestanda** — `powerPreference:'high-performance'`, DPR cap 1.75 (adaptivt ner till 1), skuggkarta 1024, `webglcontextlost`-hanterare, hover-raycast throttlad till rAF, `backdrop-filter` sänkt 14px→9px (dyr över live-canvas i iOS), ljusfläck under brädet som billig "light pool" utan extra ljus.

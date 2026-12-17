@@ -197,11 +197,15 @@ function requestAiMove(b, color, diff) {
 function updateHud() {
   const { black, white } = countDiscs(board);
   ui.setScores(black, white);
+  const total = black + white;
+  const fill = $('#disc-bar-fill');
+  if (fill) fill.style.width = total > 0 ? (black / total) * 100 + '%' : '50%';
   const isHuman = turn === humanColor;
   const turnText = mode === 'mp'
     ? (isHuman ? t('turn_you') : t('turn_mp', { name: mpOpponent }))
     : (isHuman ? t('turn_you') : t('turn_ai'));
   ui.setTurn(turn, turnText, isHuman);
+  $('#turn-pill').classList.toggle('thinking', busy && !isHuman);
   const human = humanColor === BLACK ? black : white;
   const ai = humanColor === BLACK ? white : black;
   const losingBadly = gameInProgress && !gameOver && ai - human >= 8;
@@ -239,20 +243,22 @@ async function playTurn() {
     passTimer = setTimeout(playTurn, 1200);
     return;
   }
-  updateHud();
   if (turn === humanColor) {
     busy = false;
+    updateHud();
     view.setValidMoves(moves);
     view.setInputEnabled(true);
   } else if (mode === 'mp') {
     busy = true;
     view.clearMarkers();
     view.setInputEnabled(false);
+    updateHud();
     ui.banner(t('turn_mp', { name: mpOpponent }), true);
   } else {
     busy = true;
     view.clearMarkers();
     view.setInputEnabled(false);
+    updateHud();
     ui.banner(t('thinking'), true);
     await new Promise((r) => setTimeout(r, 450));
     const move = await requestAiMove(board, turn, difficulty);
@@ -277,6 +283,7 @@ async function doMove(cell, color, opts = {}) {
   }
   view.setLastMove(cell);
   await view.playMove(cell, color, res.flips);
+  if (navigator.vibrate) navigator.vibrate(12);
   updateHud();
   turn = opponent(color);
   if (isGameOver(board)) {
@@ -293,6 +300,7 @@ async function doMove(cell, color, opts = {}) {
 function onCellClick(cell) {
   if (busy || gameOver || turn !== humanColor) return;
   if (!isValidMove(board, cell, turn)) {
+    if (navigator.vibrate) navigator.vibrate(25);
     ui.toast(t('invalid'));
     return;
   }
