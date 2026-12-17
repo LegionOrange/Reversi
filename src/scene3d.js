@@ -488,6 +488,19 @@ export function createView(canvas, opts = {}) {
   lightPool.position.y = -0.34;
   world.add(lightPool);
 
+  const DUST_N = 90;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(DUST_N * 3);
+  for (let i = 0; i < DUST_N; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 22;
+    dustPos[i * 3 + 1] = Math.random() * 7 - 0.5;
+    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({ color: 0xffe9c4, size: 0.05, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  world.add(dust);
+
   const roundSideMat = new THREE.MeshStandardMaterial({ color: 0x5a3016, roughness: 0.45, metalness: 0.1 });
   const feltTopMat = new THREE.MeshStandardMaterial({ color: 0x1e6b3c, roughness: 0.95 });
   const roundTable = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 5.8, 0.7, 40), [roundSideMat, feltTopMat, roundSideMat]);
@@ -1276,6 +1289,7 @@ export function createView(canvas, opts = {}) {
     table.visible = !t.roundTable;
     lightPool.position.y = t.roundTable ? -0.19 : -0.34;
     registerColor(poolMat, 'color', t.poolColor ?? 0xffe9c4);
+    registerColor(dustMat, 'color', t.poolColor ?? 0xffe9c4);
     roundTable.visible = !!t.roundTable;
     roundFeet.visible = !!t.roundTable;
     scenery.western.visible = false;
@@ -1615,6 +1629,16 @@ export function createView(canvas, opts = {}) {
     if (lastMesh.visible) {
       const s = 1 + Math.sin(animTime * 3) * 0.06;
       lastMesh.scale.set(s, s, 1);
+    }
+    {
+      const dp = dustGeo.attributes.position;
+      for (let i = 0; i < DUST_N; i++) {
+        let y = dp.getY(i) + dt * 0.12;
+        if (y > 6.5) y = -0.5;
+        dp.setY(i, y);
+        dp.setX(i, dp.getX(i) + Math.sin(animTime * 0.7 + i * 1.7) * dt * 0.06);
+      }
+      dp.needsUpdate = true;
     }
     for (let i = flyers.length - 1; i >= 0; i--) {
       const f = flyers[i];

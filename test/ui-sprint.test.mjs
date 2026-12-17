@@ -36,3 +36,15 @@ test('scene3d: etiketter depth-testar och brickor har clearcoat + textur', () =>
   assert.ok(scene.includes('MeshPhysicalMaterial'), 'premium-brickor saknas');
   assert.ok(scene.includes('makeWoodTexture') && scene.includes('makeNoiseTexture'), 'procedurala texturer saknas');
 });
+
+test('undo-knapp, draghistorik och dammpartiklar finns', () => {
+  assert.ok(html.includes('id="btn-undo"'), 'btn-undo saknas');
+  assert.ok(html.includes('id="move-history"'), 'move-history saknas');
+  assert.ok(scene.includes('DUST_N'), 'dust-partiklar saknas');
+  const main = readFileSync(join(root, 'src', 'main.js'), 'utf8');
+  assert.ok(main.includes('function undoMove('), 'undoMove saknas');
+  assert.ok(main.includes('history.push'), 'historik sparas inte');
+  for (const k of ['undo:', 'undo_tip:', 'go_stats:']) {
+    assert.ok(i18n.includes('    ' + k), `i18n saknar ${k}`);
+  }
+});

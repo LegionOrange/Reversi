@@ -241,6 +241,37 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   cursor: pointer;
 }
 
+.fab.undo {
+  left: auto;
+  right: calc(var(--safe-right) + 68px);
+}
+
+/* ---------- Draghistorik i menyn ---------- */
+#move-history {
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-top: 14px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  scrollbar-width: none;
+}
+#move-history::-webkit-scrollbar { display: none; }
+.mv-chip {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.mv-chip.mv-b { border: 1px solid rgba(0, 0, 0, 0.6); background: #17171d; }
+.mv-chip.mv-w { border: 1px solid rgba(255, 255, 255, 0.5); background: #e8e5da; color: #111; }
+
 .fab.rage {
   left: auto;
   right: calc(var(--safe-right) + 10px);
