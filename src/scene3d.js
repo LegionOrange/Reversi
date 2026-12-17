@@ -1110,6 +1110,43 @@ export function createView(canvas, opts = {}) {
   let autoRotate = false;
   let inputEnabled = true;
 
+  // Räkna ut kameravinkelns avstånd så att HELA spelplanen (med ram) alltid syns,
+  // oavsett skärmformat/portrait/landscape. Tar hänsyn till HUD överst och knappar underst.
+  const FIT_CORNER = 4.85; // halva brädets bredd inkl. träram (BoxGeometry 9.6)
+  const FIT_MARGIN = 1.06;
+  const _fitCam = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+  const _fitV = new THREE.Vector3();
+  const _fitUp = new THREE.Vector3();
+  const _fitRight = new THREE.Vector3();
+  function fitRadius(name) {
+    const p = CAM_PRESETS[name] || CAM_PRESETS.player;
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    const aspect = Math.max(0.3, w / h);
+    const tanY = Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.62, 1 - 130 / h); // marginal för HUD + knapprad
+    const tanX = Math.tan((camera.fov * Math.PI) / 360) * aspect;
+    const sp = Math.sin(p.phi);
+    _fitCam.fov = camera.fov;
+    _fitCam.aspect = aspect;
+    _fitCam.position.set(10 * sp * Math.sin(p.theta), 10 * Math.cos(p.phi), 10 * sp * Math.cos(p.theta));
+    _fitCam.lookAt(0, 0, 0);
+    _fitCam.updateMatrixWorld();
+    _fitUp.set(0, 1, 0).applyQuaternion(_fitCam.quaternion);
+    _fitRight.set(1, 0, 0).applyQuaternion(_fitCam.quaternion);
+    const ux = _fitCam.position.x / 10, uy = _fitCam.position.y / 10, uz = _fitCam.position.z / 10;
+    let req = 0;
+    for (const cx of [-FIT_CORNER, FIT_CORNER]) {
+      for (const cz of [-FIT_CORNER, FIT_CORNER]) {
+        _fitV.set(cx, 0.25, cz);
+        const Cu = _fitV.x * ux + _fitV.y * uy + _fitV.z * uz;
+        const upLen = Math.abs(_fitV.x * _fitUp.x + _fitV.y * _fitUp.y + _fitV.z * _fitUp.z);
+        const rightLen = Math.abs(_fitV.x * _fitRight.x + _fitV.y * _fitRight.y + _fitV.z * _fitRight.z);
+        req = Math.max(req, upLen / tanY + Cu, rightLen / tanX + Cu);
+      }
+    }
+    return Math.max(p.r, req * FIT_MARGIN);
+  }
+
   function applyCamera() {
     const sp = Math.sin(cam.phi);
     camera.position.set(
@@ -1135,7 +1172,7 @@ export function createView(canvas, opts = {}) {
     while (thetaTarget - cam.theta > Math.PI) thetaTarget -= Math.PI * 2;
     while (thetaTarget - cam.theta < -Math.PI) thetaTarget += Math.PI * 2;
     const from = { ...cam };
-    const to = { r: p.r, phi: p.phi, theta: thetaTarget, tx: 0, ty: 0, tz: 0 };
+    const to = { r: fitRadius(name), phi: p.phi, theta: thetaTarget, tx: 0, ty: 0, tz: 0 };
     tweens.add({
       dur: 1.15,
       ease: Ease.inOutCubic,
@@ -1309,8 +1346,8 @@ export function createView(canvas, opts = {}) {
     for (const m of labelMats) registerColor(m, 'color', t.labelColor ?? 0xffffff);
 
     const scalarTargets = [
-      { get: () => scene.fog.near, set: (v) => { scene.fog.near = v; }, target: t.fogNear },
-      { get: () => scene.fog.far, set: (v) => { scene.fog.far = v; }, target: t.fogFar },
+      { get: () => scene.fog.near, set: (v) => { scene.fog.near = v; }, target: Math.max(t.fogNear, fitRadius(camMode) + 1.5) },
+      { get: () => scene.fog.far, set: (v) => { scene.fog.far = v; }, target: Math.max(t.fogFar, fitRadius(camMode) + 28) },
       { get: () => hemi.intensity, set: (v) => { hemi.intensity = v; }, target: t.hemiIntensity },
       { get: () => sun.intensity, set: (v) => { sun.intensity = v; }, target: t.sunIntensity },
       { get: () => fill.intensity, set: (v) => { fill.intensity = v; }, target: t.fillIntensity },
@@ -1588,7 +1625,16 @@ export function createView(canvas, opts = {}) {
     const h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Vid smal/portrait-skärm: vidga synfältet något så planen inte hamnar alltför långt bort
+    camera.fov = camera.aspect < 0.8 ? Math.min(60, 45 + (0.8 - camera.aspect) * 20) : 45;
     camera.updateProjectionMatrix();
+    // Anpassa avståndet så hela planen syns även efter rotationsbyte/storleksändring
+    cam.r = fitRadius(camMode);
+    // Håll dimman bakom planen även när kameran står långt bort (smal skärm)
+    if (scene.fog) {
+      scene.fog.near = Math.max(scene.fog.near, cam.r + 1.5);
+      scene.fog.far = Math.max(scene.fog.far, cam.r + 28);
+    }
   }
 
   let running = false;
@@ -1812,3 +1858,4 @@ export function createView(canvas, opts = {}) {
     countDiscs,
   };
 }
+
