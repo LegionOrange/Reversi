@@ -28,6 +28,7 @@ html, body {
 #app {
   position: fixed;
   inset: 0;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
@@ -351,6 +352,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   z-index: 40;
   display: flex;
   align-items: center;
+  align-items: safe center; /* innehåll högre än skärmen: scrolla från toppen i stället för att beskära */
   justify-content: center;
   background: rgba(5, 6, 12, 0.55);
   backdrop-filter: blur(10px);
@@ -362,7 +364,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .panel {
   width: 100%;
   max-width: 430px;
-  max-height: 92dvh;
+  max-height: 92vh; /* fallback för webbläsare utan dvh-stöd */
   overflow-y: auto;
   background: var(--panel);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -374,6 +376,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 @keyframes panel-in {
   from { opacity: 0; transform: translateY(24px) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* dvh där det stöds — ger korrekt höjd på mobil med dynamiska verktygsfält */
+@supports (max-height: 92dvh) {
+  .panel { max-height: 92dvh; }
 }
 
 h1 {
@@ -560,7 +566,7 @@ body[data-theme="mistral"] .primary { box-shadow: 5px 5px 0 rgba(225, 5, 0, 0.55
 .res-draw { color: #facc15; font-weight: 700; }
 
 /* ---------- Multiplayer ---------- */
-#mp .panel { max-height: 88dvh; overflow-y: auto; }
+#mp .panel { max-height: 88vh; max-height: 88dvh; overflow-y: auto; }
 #mp .hint { margin-top: 10px; }
 #mp h2 { margin-top: 16px; }
 #mp-name {
@@ -639,6 +645,7 @@ body[data-theme="mistral"] .primary { box-shadow: 5px 5px 0 rgba(225, 5, 0, 0.55
     top: calc(var(--safe-top) + 130px);
     right: calc(var(--safe-right) + 14px);
     width: 150px;
+    max-height: 55vh;
     max-height: 55dvh;
     overflow-y: auto;
     background: var(--panel);
@@ -675,6 +682,11 @@ body[data-theme="mistral"] .primary { box-shadow: 5px 5px 0 rgba(225, 5, 0, 0.55
 @media (min-width: 769px) {
   .panel { max-width: 520px; }
   .overlay { padding: 32px; }
+  /* Kompakt menylayout på dator: bredsida panel och temakort i en rad */
+  #menu .panel { max-width: 720px; padding: 20px 26px 22px; }
+  #theme-row { grid-template-columns: repeat(6, 1fr); }
+  #menu h1 { font-size: 34px; }
+  #menu h2 { margin: 12px 0 6px; }
 }
 
 /* Hög kontrast */
