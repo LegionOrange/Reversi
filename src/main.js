@@ -1,9 +1,10 @@
 import {
   BLACK, WHITE, EMPTY,
   createInitialBoard, applyMove, validMoves, isValidMove,
-  isGameOver, winner, countDiscs, finalScore, opponent,
+  isGameOver, winner, countDiscs, finalScore, opponent, squareName,
 } from './othello.js';
 import { chooseMove } from './ai.js';
+import { sfx, setMuted } from './sfx.js';
 import { createView } from './scene3d.js';
 import { createView2D } from './view2d.js';
 import { THEMES, THEME_ORDER } from './themes.js';
@@ -206,6 +207,7 @@ function updateHud() {
     : (isHuman ? t('turn_you') : t('turn_ai'));
   ui.setTurn(turn, turnText, isHuman);
   $('#turn-pill').classList.toggle('thinking', busy && !isHuman);
+  $('#btn-hint').classList.toggle('hidden', !(gameInProgress && !gameOver && !busy && turn === humanColor));
   const human = humanColor === BLACK ? black : white;
   const ai = humanColor === BLACK ? white : black;
   const losingBadly = gameInProgress && !gameOver && ai - human >= 8;
@@ -222,12 +224,14 @@ async function rageQuit() {
   busy = true;
   view.setInputEnabled(false);
   ui.banner(t('rage_banner'), true);
+  sfx.rage();
   view.rageQuitBurst();
   await new Promise((r) => setTimeout(r, 1600));
   endGame();
 }
 
 let passTimer = null;
+let hintTimer = null;
 
 async function playTurn() {
   if (gameOver) return;
@@ -238,6 +242,7 @@ async function playTurn() {
   const moves = validMoves(board, turn);
   if (moves.length === 0) {
     ui.banner(t('passes', { color: ui.colorName(turn) }));
+    sfx.pass();
     turn = opponent(turn);
     clearTimeout(passTimer);
     passTimer = setTimeout(playTurn, 1200);
@@ -284,6 +289,8 @@ async function doMove(cell, color, opts = {}) {
   view.setLastMove(cell);
   await view.playMove(cell, color, res.flips);
   if (navigator.vibrate) navigator.vibrate(12);
+  sfx.place();
+  if (res.flips.length) sfx.flip(res.flips.length);
   updateHud();
   turn = opponent(color);
   if (isGameOver(board)) {
@@ -301,6 +308,7 @@ function onCellClick(cell) {
   if (busy || gameOver || turn !== humanColor) return;
   if (!isValidMove(board, cell, turn)) {
     if (navigator.vibrate) navigator.vibrate(25);
+    sfx.invalid();
     ui.toast(t('invalid'));
     return;
   }
@@ -369,6 +377,10 @@ function endGame() {
     title = rageQuitted ? t('go_rage') : draw ? t('go_draw') : humanWon ? t('go_won') : t('go_lost');
   }
   $('#go-title').textContent = title;
+  if (rageQuitted) sfx.rage();
+  else if (draw) sfx.draw();
+  else if (humanWon) sfx.win();
+  else sfx.lose();
   $('#go-score').textContent = `${human} – ${ai}`;
   const levelPart = mode === 'mp'
     ? `${t('mp')}: ${mpOpponent}`
@@ -799,6 +811,35 @@ function wire() {
   const langBtn = $('#btn-lang');
   const paintLangBtn = () => { $('#lang-label').textContent = getLang() === 'en' ? 'SV' : 'EN'; };
   paintLangBtn();
+  const soundBtn = $('#btn-sound');
+  const paintSoundBtn = () => {
+    soundBtn.classList.toggle('muted', settings.sound === false);
+    soundBtn.title = t(settings.sound === false ? 'sound_off' : 'sound_on');
+    $('#sound-label').textContent = settings.sound === false ? 'OFF' : 'ON';
+  };
+  paintSoundBtn();
+  soundBtn.addEventListener('click', () => {
+    settings.sound = settings.sound === false;
+    store.saveSettings(settings);
+    setMuted(!settings.sound);
+    paintSoundBtn();
+    if (settings.sound) sfx.click();
+  });
+  $('#btn-hint').addEventListener('click', () => {
+    if (busy || gameOver || !gameInProgress || turn !== humanColor) return;
+    const moves = validMoves(board, turn);
+    if (!moves.length) { ui.toast(t('hint_none')); return; }
+    const cell = chooseMove(board, turn, 'medium', { timeMs: 250 });
+    if (cell < 0) { ui.toast(t('hint_none')); return; }
+    sfx.click();
+    ui.toast(t('hint_move', { sq: squareName(cell) }), 2600);
+    view.setHover(cell);
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => view.setHover(-1), 2600);
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button') && settings.sound) sfx.click();
+  });
   langBtn.addEventListener('click', () => {
     const next = getLang() === 'en' ? 'sv' : 'en';
     settings.lang = next;
@@ -935,6 +976,7 @@ function wire() {
 
 function init() {
   setLang(settings.lang || 'en');
+  setMuted(settings.sound === false);
   ui.selectCard('#difficulty-row', settings.difficulty, 'difficulty');
   ui.selectCard('#theme-row', settings.theme, 'theme');
   ui.selectCard('#color-row', settings.color, 'color');

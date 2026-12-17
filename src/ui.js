@@ -27,8 +27,17 @@ export function hideBanner() {
 }
 
 export function setScores(black, white) {
-  $('#score-black').textContent = black;
-  $('#score-white').textContent = white;
+  bumpIfChanged($('#score-black'), $('#chip-black'), black);
+  bumpIfChanged($('#score-white'), $('#chip-white'), white);
+}
+
+function bumpIfChanged(el, chip, v) {
+  if (el.textContent !== String(v)) {
+    el.textContent = v;
+    chip.classList.remove('bump');
+    void chip.offsetWidth;
+    chip.classList.add('bump');
+  }
 }
 
 export function setTurn(color, text, myTurn) {

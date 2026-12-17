@@ -194,6 +194,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ---------- Tips-knapp (centrerad fab) ---------- */
+.fab.hint {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.fab.hint:active { transform: translateX(-50%) scale(0.9); }
+
+/* ---------- Poängbump vid ändring ---------- */
+.score-chip.bump { animation: chip-bump 0.35s ease; }
+@keyframes chip-bump { 30% { transform: scale(1.14); } }
+
+/* ---------- Ljud-knapp: växla vågor/kryss ---------- */
+#btn-sound.muted .snd-waves { display: none; }
+#btn-sound.muted .snd-off { display: inline !important; }
+#sound-label { font-size: 11px; font-weight: 700; }
 .cam-btn {
   width: clamp(44px, 11.5vw, 48px);
   height: clamp(44px, 11.5vw, 48px);
