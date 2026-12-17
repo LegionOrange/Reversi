@@ -611,3 +611,73 @@ body[data-theme="mistral"] .primary { box-shadow: 5px 5px 0 rgba(225, 5, 0, 0.55
   #lb-filter { grid-template-columns: repeat(6, 1fr); }
   h1 { font-size: 26px; }
 }
+
+/* ---------- Del 2: responsivt + a11y ---------- */
+.dont-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 10px; cursor: pointer; }
+.setting-select {
+  width: 100%;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 15px;
+}
+.setting-select option { color: #111; }
+
+/* Sidopanel för draghistorik på bred skärm */
+#move-panel { display: none; }
+@media (min-width: 900px) {
+  #move-panel {
+    display: block;
+    position: absolute;
+    top: calc(var(--safe-top) + 130px);
+    right: calc(var(--safe-right) + 14px);
+    width: 150px;
+    max-height: 55dvh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 12px;
+    z-index: 10;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+  #move-panel h2 { margin: 0 0 8px; }
+  #move-history-side { display: flex; flex-direction: column; flex-wrap: wrap; gap: 5px; max-height: 46dvh; overflow-y: auto; }
+  #move-history-side .mv-chip { width: 100%; text-align: center; }
+}
+
+/* Små mobiler */
+@media (max-width: 360px) {
+  .score-chip { padding: 9px 10px; font-size: 17px; }
+  #turn-text { min-width: 7em; }
+  .panel { padding: 18px 14px calc(16px + var(--safe-bottom)); }
+}
+
+/* Liggande läge på små höjder: komprimera topp */
+@media (orientation: landscape) and (max-height: 540px) {
+  #hud { top: calc(var(--safe-top) + 6px); }
+  .score-chip { padding: 7px 12px; font-size: 17px; }
+  #turn-pill { padding: 7px 12px; font-size: 13px; }
+  #camera-bar { top: calc(var(--safe-top) + 52px); }
+  .cam-btn { width: 40px; height: 40px; }
+  .fab { bottom: calc(var(--safe-bottom) + 10px); width: 40px; height: 40px; }
+}
+
+/* Stora skärmar: större paneler */
+@media (min-width: 769px) {
+  .panel { max-width: 520px; }
+  .overlay { padding: 32px; }
+}
+
+/* Hög kontrast */
+body.high-contrast .panel,
+body.high-contrast .score-chip,
+body.high-contrast #turn-pill,
+body.high-contrast .cam-btn,
+body.high-contrast .fab,
+body.high-contrast .card { border-color: rgba(255, 255, 255, 0.55) !important; }
+body.high-contrast #disc-bar { border-color: rgba(255, 255, 255, 0.8); }

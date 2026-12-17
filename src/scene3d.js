@@ -521,7 +521,8 @@ export function createView(canvas, opts = {}) {
   lightPool.position.y = -0.34;
   world.add(lightPool);
 
-  const DUST_N = 90;
+  const isDesktopEarly = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches && Math.min(window.innerWidth, window.innerHeight) > 600);
+  const DUST_N = isDesktopEarly ? 160 : 90;
   const dustGeo = new THREE.BufferGeometry();
   const dustPos = new Float32Array(DUST_N * 3);
   for (let i = 0; i < DUST_N; i++) {
@@ -1238,6 +1239,11 @@ export function createView(canvas, opts = {}) {
     }
   }
   canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('dblclick', (e) => {
+    if (!inputEnabled) return;
+    const cell = pickCell(e);
+    if (cell >= 0) opts.onCellClick?.(cell);
+  });
   canvas.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); downInfo = null; });
 
   canvas.addEventListener('wheel', (e) => {
@@ -1339,7 +1345,7 @@ export function createView(canvas, opts = {}) {
     tronGrid2.visible = false;
     roomFloor.visible = true;
     wallMat.transparent = !!t.roomGlass;
-    const reflectOn = !!t.reflect && quality === 2;
+    const reflectOn = reflectEnabled(t) && quality === 2;
     table.visible = !t.roundTable && !reflectOn;
     roundTable.visible = !!t.roundTable && !reflectOn;
     reflector.visible = reflectOn;
@@ -1462,7 +1468,7 @@ export function createView(canvas, opts = {}) {
     if (isCorner) {
       shockwave(i, 0xffd700);
       burstAt(i, theme.particle, 44);
-      camShake = Math.max(camShake, 0.2);
+      camShakeAdd(0.2);
     } else if (isEdge) {
       shockwave(i, theme.lastMove);
       burstAt(i, theme.particle, 28);
@@ -1472,7 +1478,7 @@ export function createView(canvas, opts = {}) {
     const combo = flips.length >= 5;
     if (combo) {
       shockwave(idx(3, 3), theme.marker);
-      camShake = Math.max(camShake, 0.32);
+      camShakeAdd(0.32);
     }
     await wait(90);
     for (let k = 0; k < flips.length; k++) {
@@ -1604,14 +1610,29 @@ export function createView(canvas, opts = {}) {
     }
   }
 
+  const isDesktop = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches && Math.min(window.innerWidth, window.innerHeight) > 600);
   let quality = detectQuality();
+  let reflectMode = 'auto';
+  let reducedMotion = false;
   let fpsAcc = 0;
   let fpsN = 0;
 
+  function reflectEnabled(t) {
+    if (!t) return false;
+    if (reflectMode === 'on') return true;
+    if (reflectMode === 'off') return false;
+    return !!t.reflect;
+  }
+
   function applyQuality() {
-    const pr = quality === 2 ? 1.75 : quality === 1 ? 1.5 : 1;
+    const pr = quality === 2 ? (isDesktop ? 2 : 1.75) : quality === 1 ? 1.5 : 1;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pr));
     renderer.shadowMap.enabled = quality > 0;
+    const wantShadow = quality === 2 && isDesktop ? 2048 : 1024;
+    if (sun.shadow.mapSize.x !== wantShadow) {
+      sun.shadow.mapSize.set(wantShadow, wantShadow);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    }
     if (!renderer.shadowMap.enabled) {
       scene.traverse((o) => {
         if (o.material) o.material.needsUpdate = true;
@@ -1619,7 +1640,7 @@ export function createView(canvas, opts = {}) {
     }
     rim.visible = quality === 2;
     if (theme) {
-      const reflectOn = !!theme.reflect && quality === 2;
+      const reflectOn = reflectEnabled(theme) && quality === 2;
       reflector.visible = reflectOn;
       table.visible = !theme.roundTable && !reflectOn;
       roundTable.visible = !!theme.roundTable && !reflectOn;
@@ -1629,6 +1650,14 @@ export function createView(canvas, opts = {}) {
     resize();
   }
   applyQuality();
+
+  function setQuality(q) {
+    quality = q === 'auto' ? detectQuality() : (q === 'high' ? 2 : q === 'med' ? 1 : q === 'low' ? 0 : quality);
+    applyQuality();
+  }
+  function setReflectMode(m) { reflectMode = m; applyQuality(); if (theme) applyTheme(themeName, false); }
+  function setReducedMotion(b) { reducedMotion = !!b; }
+  function camShakeAdd(v) { if (!reducedMotion) camShake = Math.max(camShake, v); }
 
   function drawNoise(sc) {
     const ctx = sc.ctx;
@@ -1775,6 +1804,10 @@ export function createView(canvas, opts = {}) {
     goToPreset,
     getCameraMode: () => camMode,
     setInputEnabled: (v) => { inputEnabled = v; if (!v) setHover(-1); },
+    setQuality,
+    setReflectMode,
+    setReducedMotion,
+    isDesktop: () => isDesktop,
     cellPos,
     countDiscs,
   };

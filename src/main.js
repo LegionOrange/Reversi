@@ -65,7 +65,7 @@ let gameOver = true;
 let gameInProgress = false;
 
 /* Multiplayer-lage */
-let mode = 'ai'; // 'ai' | 'mp'
+let mode = 'ai'; // 'ai' | 'mp' | 'local' | 'demo'
 let mpSession = null;
 let mpInvite = null; // vagrendes inbjudan (vard)
 let mpOpponent = '';
@@ -196,17 +196,22 @@ function updateHud() {
   const total = black + white;
   const fill = $('#disc-bar-fill');
   if (fill) fill.style.width = total > 0 ? (black / total) * 100 + '%' : '50%';
-  const isHuman = turn === humanColor;
+  const isHuman = mode === 'local' ? true : turn === humanColor;
   const turnText = mode === 'mp'
-    ? (isHuman ? t('turn_you') : t('turn_mp', { name: mpOpponent }))
-    : (isHuman ? t('turn_you') : t('turn_ai'));
-  ui.setTurn(turn, turnText, isHuman);
-  $('#turn-pill').classList.toggle('thinking', busy && !isHuman);
-  $('#btn-hint').classList.toggle('hidden', !(gameInProgress && !gameOver && !busy && turn === humanColor));
-  $('#btn-undo').classList.toggle('hidden', !(mode === 'ai' && gameInProgress && !gameOver && !busy && turn === humanColor && history.length > 0));
+    ? (turn === humanColor ? t('turn_you') : t('turn_mp', { name: mpOpponent }))
+    : mode === 'local'
+      ? ui.colorName(turn)
+      : mode === 'demo'
+        ? t('demo')
+        : (isHuman ? t('turn_you') : t('turn_ai'));
+  ui.setTurn(turn, turnText, isHuman && mode !== 'demo');
+  $('#turn-pill').classList.toggle('thinking', busy && !(isHuman && mode !== 'demo'));
+  const canAct = gameInProgress && !gameOver && !busy && mode !== 'demo' && (mode === 'local' || turn === humanColor);
+  $('#btn-hint').classList.toggle('hidden', !canAct);
+  $('#btn-undo').classList.toggle('hidden', !((mode === 'ai' || mode === 'local') && canAct && history.length > 0));
   const human = humanColor === BLACK ? black : white;
   const ai = humanColor === BLACK ? white : black;
-  const losingBadly = gameInProgress && !gameOver && ai - human >= 8;
+  const losingBadly = mode === 'ai' && gameInProgress && !gameOver && ai - human >= 8;
   $('#btn-rage').classList.toggle('hidden', !losingBadly);
 }
 
@@ -236,20 +241,43 @@ function renderMoveHistory() {
   if (!el) return;
   el.classList.toggle('hidden', history.length === 0);
   el.innerHTML = '';
+  const side = $('#move-history-side');
+  if (side) side.innerHTML = '';
   history.forEach((h, i) => {
     const chip = document.createElement('span');
     chip.className = 'mv-chip ' + (h.mover === BLACK ? 'mv-b' : 'mv-w');
     chip.textContent = (i % 2 === 0 ? (i / 2 + 1) + '.' : '') + squareName(h.cell);
     el.appendChild(chip);
+    if (side) side.appendChild(chip.cloneNode(true));
   });
   el.scrollLeft = el.scrollWidth;
 }
 
+let reviewIdx = 0;
+function paintReview() {
+  const el = $('#go-review');
+  if (!el || !history.length) { if (el) el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.textContent = t('review', { i: reviewIdx, n: history.length });
+}
+function reviewStep(d) {
+  if (!gameOver || !history.length) return;
+  reviewIdx = Math.max(0, Math.min(history.length, reviewIdx + d));
+  view.setBoard(reviewIdx === 0 ? createInitialBoard() : history[reviewIdx - 1].board);
+  paintReview();
+  sfx.click();
+}
+
 function undoMove() {
-  if (mode !== 'ai' || !gameInProgress || gameOver || busy || turn !== humanColor || !history.length) return;
+  if ((mode !== 'ai' && mode !== 'local') || !gameInProgress || gameOver || busy || !history.length) return;
+  if (mode === 'ai' && turn !== humanColor) return;
   let s;
-  do { s = history.pop(); } while (history.length && s.mover !== humanColor);
-  if (!s || s.mover !== humanColor) { if (s) history.push(s); return; }
+  if (mode === 'local') {
+    s = history.pop();
+  } else {
+    do { s = history.pop(); } while (history.length && s.mover !== humanColor);
+    if (!s || s.mover !== humanColor) { if (s) history.push(s); return; }
+  }
   board = s.board;
   turn = humanColor;
   sfx.click();
@@ -284,7 +312,7 @@ async function playTurn() {
     passTimer = setTimeout(playTurn, 1200);
     return;
   }
-  if (turn === humanColor) {
+  if (mode === 'local' || (mode === 'ai' && turn === humanColor)) {
     busy = false;
     updateHud();
     view.setValidMoves(moves);
@@ -317,7 +345,7 @@ async function doMove(cell, color, opts = {}) {
   busy = true;
   view.setInputEnabled(false);
   view.clearMarkers();
-  if (mode === 'ai') history.push({ board: cloneBoard(board), mover: color, cell });
+  if (mode === 'ai' || mode === 'local' || mode === 'demo') history.push({ board: cloneBoard(board), mover: color, cell });
   const res = applyMove(board, cell, color);
   board = res.board;
   if (!opts.remote && mode === 'mp' && mpSession) {
@@ -355,7 +383,7 @@ function onCellClick(cell) {
 
 function startGame() {
   mpCloseSession();
-  mode = 'ai';
+  mode = ui.getCardValue('#mode-row', 'mode') || 'ai';
   mpOpponent = '';
   rageQuitted = false;
   history.length = 0;
@@ -403,10 +431,12 @@ function endGame() {
 
   if (w === humanColor) view.celebrate(humanColor);
 
-  const humanWon = mpOpponentResigned ? true : w === humanColor;
+  const humanWon = mode === 'local' || mode === 'demo' ? w !== EMPTY : mpOpponentResigned ? true : w === humanColor;
   const draw = !mpOpponentResigned && w === EMPTY;
   let title;
-  if (mode === 'mp') {
+  if (mode === 'local' || mode === 'demo') {
+    title = draw ? t('go_draw') : t('go_wins', { color: ui.colorName(w) });
+  } else if (mode === 'mp') {
     title = mpOpponentResigned
       ? t('mp_resigned', { name: mpOpponent })
       : draw
@@ -418,6 +448,11 @@ function endGame() {
     title = rageQuitted ? t('go_rage') : draw ? t('go_draw') : humanWon ? t('go_won') : t('go_lost');
   }
   $('#go-title').textContent = title;
+  reviewIdx = history.length;
+  const hasRev = history.length > 0;
+  $('#btn-rev-prev').classList.toggle('hidden', !hasRev);
+  $('#btn-rev-next').classList.toggle('hidden', !hasRev);
+  paintReview();
   if (rageQuitted) sfx.rage();
   else if (draw) sfx.draw();
   else if (humanWon) sfx.win();
@@ -993,6 +1028,78 @@ function wire() {
     })
   );
 
+  // Lägeskort (1P / 2P / demo)
+  $$('#mode-row .card').forEach((c) =>
+    c.addEventListener('click', () => {
+      ui.selectCard('#mode-row', c.dataset.mode, 'mode');
+    })
+  );
+
+  // Tangentbord: 1-4 kamera, H tips, U ångra, M meny, L topplista, Enter start, Esc stäng, pilar revy
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === 'Escape') {
+      for (const id of ['#rules', '#leaderboard', '#settings', '#mp']) $(id).classList.add('hidden');
+      if (!$('#menu').classList.contains('hidden') && gameInProgress && !gameOver) $('#menu').classList.add('hidden');
+      return;
+    }
+    if (gameOver && !$('#gameover').classList.contains('hidden') && history.length) {
+      if (e.key === 'ArrowLeft') reviewStep(-1);
+      if (e.key === 'ArrowRight') reviewStep(1);
+      if (e.key.startsWith('Arrow')) e.preventDefault();
+      return;
+    }
+    const k = e.key.toLowerCase();
+    if (k >= '1' && k <= '4') {
+      const cams = ['top', 'player', 'opponent', 'sweep'];
+      const c = cams[+k - 1];
+      view.goToPreset(c);
+      settings.camera = c;
+      store.saveSettings(settings);
+    } else if (k === 'h') $('#btn-hint').click();
+    else if (k === 'u') $('#btn-undo').click();
+    else if (k === 'l') { if ($('#menu').classList.contains('hidden')) showMenu(); $('#btn-leaderboard').click(); }
+    else if (k === 'm') { if ($('#menu').classList.contains('hidden')) showMenu(); else $('#menu').classList.add('hidden'); }
+    else if (k === 'enter' && !$('#menu').classList.contains('hidden')) $('#btn-start').click();
+  });
+
+  // Revy-knappar
+  $('#btn-rev-prev').addEventListener('click', () => reviewStep(-1));
+  $('#btn-rev-next').addEventListener('click', () => reviewStep(1));
+
+  // Regler: "visa inte igen"
+  $('#btn-rules-close').addEventListener('click', () => {
+    if ($('#rules-dont').checked) {
+      settings.seenRules = true;
+      store.saveSettings(settings);
+    }
+  });
+
+  // Inställningar
+  $('#btn-settings').addEventListener('click', () => { sfx.click(); paintSettings(); $('#settings').classList.remove('hidden'); });
+  $('#btn-settings-close').addEventListener('click', () => { sfx.click(); $('#settings').classList.add('hidden'); });
+  $('#set-quality').addEventListener('change', (e) => {
+    settings.quality = e.target.value;
+    store.saveSettings(settings);
+    view.setQuality(settings.quality === 'auto' ? 'auto' : settings.quality === 'high' ? 2 : settings.quality === 'med' ? 1 : 0);
+  });
+  $('#set-reflect').addEventListener('change', (e) => {
+    settings.reflect = e.target.value;
+    store.saveSettings(settings);
+    view.setReflectMode(settings.reflect);
+  });
+  $('#set-text').addEventListener('change', (e) => {
+    settings.textSize = +e.target.value;
+    store.saveSettings(settings);
+    document.documentElement.style.zoom = String(settings.textSize / 100);
+  });
+  $('#set-motion').addEventListener('change', (e) => {
+    settings.motion = !e.target.checked;
+    store.saveSettings(settings);
+    view.setReducedMotion(!settings.motion);
+  });
+
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -1020,12 +1127,37 @@ function wire() {
   });
 }
 
+function paintSettings() {
+  $('#set-quality').value = settings.quality || 'auto';
+  $('#set-reflect').value = settings.reflect || 'auto';
+  $('#set-text').value = String(settings.textSize || 100);
+  $('#set-motion').checked = !(settings.motion !== false);
+}
+
+function applyRuntimeSettings() {
+  view.setQuality(settings.quality === 'auto' ? 'auto' : settings.quality === 'high' ? 2 : settings.quality === 'med' ? 1 : 0);
+  view.setReflectMode(settings.reflect || 'auto');
+  const prm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  view.setReducedMotion(settings.motion === false || !!prm);
+  document.documentElement.style.zoom = String((settings.textSize || 100) / 100);
+  if (window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches) document.body.classList.add('high-contrast');
+}
+
 function init() {
+  // URL-parametrar: ?theme=tron&diff=hard&lang=sv&color=2
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('theme') && THEMES[q.get('theme')]) settings.theme = q.get('theme');
+    if (/^(easy|medium|hard|impossible)$/.test(q.get('diff') || '')) settings.difficulty = q.get('diff');
+    if (q.get('lang') === 'sv' || q.get('lang') === 'en') settings.lang = q.get('lang');
+    if (q.get('color') === '1' || q.get('color') === '2') settings.color = +q.get('color');
+  } catch { /* ignoreras */ }
   setLang(settings.lang || 'en');
   setMuted(settings.sound === false);
   ui.selectCard('#difficulty-row', settings.difficulty, 'difficulty');
   ui.selectCard('#theme-row', settings.theme, 'theme');
   ui.selectCard('#color-row', settings.color, 'color');
+  ui.selectCard('#mode-row', 'ai', 'mode');
   try {
     setTheme(settings.theme, false);
   } catch (e) {
@@ -1036,6 +1168,19 @@ function init() {
   mark3dCards(webgl2ok());
   wire();
   updateHud();
+  applyRuntimeSettings();
+
+  // Första gången: visa regler automatiskt
+  if (!settings.seenRules) $('#rules').classList.remove('hidden');
+
+  // Resize vid rotation/visualViewport
+  window.addEventListener('resize', () => { try { view.resize(); } catch {} });
+  window.addEventListener('orientationchange', () => setTimeout(() => { try { view.resize(); } catch {} }, 250));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { try { view.resize(); } catch {} });
+
+  // Online/offline-indikator
+  window.addEventListener('offline', () => ui.toast(t('offline'), 3000));
+  window.addEventListener('online', () => ui.toast(t('online'), 2000));
   try {
     view.goToPreset(settings.camera in { top: 1, player: 1, opponent: 1, sweep: 1 } ? settings.camera : 'player');
     view.setInputEnabled(false);
@@ -1066,6 +1211,20 @@ function init() {
   }
 
   if ('serviceWorker' in navigator) {
+    let updatePending = false;
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data && e.data.t === 'sw-activated' && e.data.cache) {
+        try {
+          const last = localStorage.getItem('reversi3d.lastCache');
+          if (last && last !== e.data.cache) {
+            updatePending = true;
+            ui.banner(t('update_avail'), true);
+          }
+          localStorage.setItem('reversi3d.lastCache', e.data.cache);
+        } catch { /* ignoreras */ }
+      }
+    });
+    $('#banner').addEventListener('click', () => { if (updatePending) location.reload(); });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
