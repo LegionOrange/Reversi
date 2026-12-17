@@ -98,6 +98,7 @@ export const THEMES = {
   cyberpunk: {
     label: 'Cyberpunk',
     accent: 0xff2d78,
+    reflect: true,
     keyColor: 0xff9de2,
     keyIntensity: 55,
     accentCss: '#ff2d78',
@@ -146,6 +147,7 @@ export const THEMES = {
   tron: {
     label: 'Tron',
     accent: 0x00e5ff,
+    reflect: true,
     keyColor: 0x9beaff,
     keyIntensity: 48,
     accentCss: '#00e5ff',

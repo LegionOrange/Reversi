@@ -54,7 +54,7 @@ body.playing .hidden-until-start { opacity: 1; pointer-events: auto; }
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: clamp(6px, 2vw, 10px);
   z-index: 10;
   pointer-events: none;
@@ -165,17 +165,16 @@ body[data-view='2d'] #camera-bar { display: none; }
 
 /* ---------- Disc-fördelning (stabil bredd, animerad) ---------- */
 #disc-bar {
-  position: absolute;
-  top: calc(var(--safe-top) + 64px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(58vw, 240px);
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: min(58vw, 240px);
   height: 5px;
+  margin-top: 6px;
   border-radius: 999px;
   background: radial-gradient(circle at 35% 30%, #ffffff, #c9ccd8 75%);
   border: 1px solid rgba(0, 0, 0, 0.45);
   overflow: hidden;
-  z-index: 10;
   pointer-events: none;
 }
 #disc-bar-fill {

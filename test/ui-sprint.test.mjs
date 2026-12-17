@@ -48,3 +48,17 @@ test('undo-knapp, draghistorik och dammpartiklar finns', () => {
     assert.ok(i18n.includes('    ' + k), `i18n saknar ${k}`);
   }
 });
+
+test('AAA-faser: InstancedMesh-rutor, Reflector (High/reflect-tema), disc-bar i header, sw cachar Reflector', () => {
+  assert.ok(scene.includes('InstancedMesh'), 'rutor är inte instansierade');
+  assert.ok(scene.includes("from '../vendor/Reflector.js'"), 'Reflector ej importerad');
+  assert.ok(scene.includes('detectQuality'), 'GPU/quality-detektion saknas');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  assert.ok(sw.includes('./vendor/Reflector.js'), 'sw cachar inte Reflector.js');
+  const themes = readFileSync(join(root, 'src', 'themes.js'), 'utf8');
+  assert.ok(/tron:[\s\S]*?reflect: true/.test(themes), 'tron saknar reflect');
+  assert.ok(/cyberpunk:[\s\S]*?reflect: true/.test(themes), 'cyberpunk saknar reflect');
+  const hudStart = html.indexOf('id="hud"');
+  const hudEnd = html.indexOf('</header>', hudStart);
+  assert.ok(html.indexOf('id="disc-bar"') > hudStart && html.indexOf('id="disc-bar"') < hudEnd, 'disc-bar ligger inte i header');
+});
