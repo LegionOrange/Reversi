@@ -241,6 +241,37 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   cursor: pointer;
 }
 
+.fab.undo {
+  left: auto;
+  right: calc(var(--safe-right) + 68px);
+}
+
+/* ---------- Draghistorik i menyn ---------- */
+#move-history {
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-top: 14px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  scrollbar-width: none;
+}
+#move-history::-webkit-scrollbar { display: none; }
+.mv-chip {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.mv-chip.mv-b { border: 1px solid rgba(0, 0, 0, 0.6); background: #17171d; }
+.mv-chip.mv-w { border: 1px solid rgba(255, 255, 255, 0.5); background: #e8e5da; color: #111; }
+
 .fab.rage {
   left: auto;
   right: calc(var(--safe-right) + 10px);
@@ -348,8 +379,46 @@ h1 {
   font-size: 30px;
   letter-spacing: 1px;
   text-align: center;
+  background: linear-gradient(92deg, var(--accent), var(--accent-2), var(--accent));
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: h1-shine 5s linear infinite;
 }
-h1 .accent { color: var(--accent); text-shadow: 0 0 18px var(--accent); }
+@keyframes h1-shine { to { background-position: 220% 0; } }
+h1 .accent { color: #fff; -webkit-text-fill-color: #fff; text-shadow: 0 0 18px var(--accent); }
+
+/* ---------- Splash ---------- */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  transition: opacity 0.55s ease;
+}
+#splash.gone { opacity: 0; pointer-events: none; }
+.splash-logo {
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  background: linear-gradient(92deg, var(--accent), var(--accent-2), var(--accent));
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: h1-shine 2.2s linear infinite;
+}
+.splash-logo span { color: #fff; -webkit-text-fill-color: #fff; }
+
+/* ---------- Regler ---------- */
+.rules-list { margin: 10px 0 6px; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--text); }
+.rules-list li::marker { color: var(--accent); }
 h2 {
   margin: 18px 0 8px;
   font-size: 12px;
@@ -407,6 +476,10 @@ h2 {
 
 body[data-theme="western"] h1 {
   font-family: Georgia, "Times New Roman", serif;
+  background: none;
+  -webkit-text-fill-color: var(--accent);
+  color: var(--accent);
+  animation: none;
   text-shadow: 2px 2px 0 #5a3016, 4px 4px 0 rgba(0, 0, 0, 0.45);
 }
 
@@ -414,6 +487,10 @@ body[data-theme="mistral"] h1 {
   font-family: "Courier New", ui-monospace, monospace;
   font-weight: 900;
   letter-spacing: 2px;
+  background: none;
+  -webkit-text-fill-color: var(--accent);
+  color: var(--accent);
+  animation: none;
   text-shadow: 3px 3px 0 #e10500, 6px 6px 0 rgba(0, 0, 0, 0.45);
 }
 body[data-theme="mistral"] .card,

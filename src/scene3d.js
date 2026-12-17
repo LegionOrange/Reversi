@@ -175,6 +175,46 @@ function blocksTex(base) {
   }, 4);
 }
 
+function makeNoiseTexture(size = 256, base = 232, vary = 22) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d');
+  const img = x.createImageData(size, size);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = base + (Math.random() * 2 - 1) * vary;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+function makeWoodTexture(size = 256) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d');
+  x.fillStyle = '#e8e2d6';
+  x.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y += 2) {
+    const w = Math.sin(y * 0.11) * 8 + Math.sin(y * 0.031 + 2) * 14 + (Math.random() * 2 - 1) * 6;
+    x.fillStyle = `rgba(120, 96, 70, ${0.05 + Math.random() * 0.1})`;
+    x.fillRect(0, y, size, 2);
+    if (Math.random() < 0.06) {
+      x.fillStyle = 'rgba(90, 66, 44, 0.16)';
+      x.beginPath();
+      x.ellipse(Math.random() * size, y, 6 + Math.random() * 10, 2.2, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+    void w;
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
+  return t;
+}
+
 function makeLabelSprite(text) {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -186,9 +226,9 @@ function makeLabelSprite(text) {
   ctx.shadowBlur = 7;
   ctx.fillStyle = '#ffffff';
   ctx.fillText(text, 32, 35);
-  const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.85, depthWrite: false });
+  const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.85, depthWrite: false, depthTest: true });
   const s = new THREE.Sprite(mat);
-  s.scale.set(0.38, 0.38, 1);
+  s.scale.set(0.33, 0.33, 1);
   return s;
 }
 function cellZ(r) { return (r - (SIZE - 1) / 2) * CELL; }
@@ -342,8 +382,10 @@ export function createView(canvas, opts = {}) {
   scene.add(backdrop);
 
   const tileGeo = new THREE.BoxGeometry(0.94, TILE_TOP_Y, 0.94);
-  const tileMatA = new THREE.MeshStandardMaterial({ color: 0x2e7d46, roughness: 0.85, metalness: 0.04 });
-  const tileMatB = new THREE.MeshStandardMaterial({ color: 0x2a7140, roughness: 0.85, metalness: 0.04 });
+  const feltTex = makeNoiseTexture(256, 236, 16);
+  feltTex.repeat.set(1, 1);
+  const tileMatA = new THREE.MeshStandardMaterial({ color: 0x2e7d46, map: feltTex, roughness: 0.9, metalness: 0.04 });
+  const tileMatB = new THREE.MeshStandardMaterial({ color: 0x2a7140, map: feltTex, roughness: 0.9, metalness: 0.04 });
   const tiles = [];
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
@@ -357,7 +399,8 @@ export function createView(canvas, opts = {}) {
     }
   }
 
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.6, metalness: 0.15 });
+  const woodTex = makeWoodTexture(256);
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, map: woodTex, roughness: 0.55, metalness: 0.12 });
   const frame = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.34, 9.6), frameMat);
   frame.position.y = -0.03;
   frame.receiveShadow = true;
@@ -395,18 +438,18 @@ export function createView(canvas, opts = {}) {
   const cols = 'ABCDEFGH';
   for (let c = 0; c < SIZE; c++) {
     const s = makeLabelSprite(cols[c]);
-    s.position.set(cellX(c), TILE_TOP_Y + 0.02, 4.42);
+    s.position.set(cellX(c), 0.155, 4.42);
     world.add(s);
     labelMats.push(s.material);
   }
   for (let r = 0; r < SIZE; r++) {
     const s = makeLabelSprite(String(r + 1));
-    s.position.set(-4.42, TILE_TOP_Y + 0.02, cellZ(r));
+    s.position.set(-4.42, 0.155, cellZ(r));
     world.add(s);
     labelMats.push(s.material);
   }
 
-  const tableMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, roughness: 0.95, metalness: 0 });
+  const tableMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, map: woodTex, roughness: 0.9, metalness: 0 });
   const table = new THREE.Mesh(new THREE.BoxGeometry(15, 0.8, 15), tableMat);
   table.position.y = -0.75;
   table.receiveShadow = true;
@@ -445,6 +488,19 @@ export function createView(canvas, opts = {}) {
   lightPool.position.y = -0.34;
   world.add(lightPool);
 
+  const DUST_N = 90;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(DUST_N * 3);
+  for (let i = 0; i < DUST_N; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 22;
+    dustPos[i * 3 + 1] = Math.random() * 7 - 0.5;
+    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({ color: 0xffe9c4, size: 0.05, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  world.add(dust);
+
   const roundSideMat = new THREE.MeshStandardMaterial({ color: 0x5a3016, roughness: 0.45, metalness: 0.1 });
   const feltTopMat = new THREE.MeshStandardMaterial({ color: 0x1e6b3c, roughness: 0.95 });
   const roundTable = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 5.8, 0.7, 40), [roundSideMat, feltTopMat, roundSideMat]);
@@ -464,10 +520,32 @@ export function createView(canvas, opts = {}) {
   roundFeet.visible = false;
   world.add(roundFeet);
 
-  const discGeo = new THREE.CylinderGeometry(0.4, 0.43, 0.15, 36);
-  const sideMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.35, metalness: 0.25, emissive: 0x000000, emissiveIntensity: 1 });
-  const blackFace = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.3, metalness: 0.3, emissive: 0x000000, emissiveIntensity: 1 });
-  const whiteFace = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.35, metalness: 0.1, emissive: 0x000000, emissiveIntensity: 1 });
+  const discGeo = new THREE.CylinderGeometry(0.4, 0.43, 0.15, 40);
+  function makeFaceTexture(base, ring) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 52, 8, 64, 64, 64);
+    g.addColorStop(0, base.light);
+    g.addColorStop(0.75, base.mid);
+    g.addColorStop(1, base.dark);
+    x.fillStyle = g;
+    x.beginPath(); x.arc(64, 64, 63, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = ring;
+    x.lineWidth = 5;
+    x.beginPath(); x.arc(64, 64, 47, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,0.16)';
+    x.lineWidth = 2;
+    x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.stroke();
+    const t = new THREE.CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  }
+  const blackFaceTex = makeFaceTexture({ light: '#3a3a44', mid: '#17171d', dark: '#08080c' }, 'rgba(255,255,255,0.20)');
+  const whiteFaceTex = makeFaceTexture({ light: '#ffffff', mid: '#efece2', dark: '#c9c5b8' }, 'rgba(0,0,0,0.22)');
+  const sideMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.3, metalness: 0.45, emissive: 0x000000, emissiveIntensity: 1 });
+  const blackFace = new THREE.MeshPhysicalMaterial({ map: blackFaceTex, color: 0xffffff, roughness: 0.28, metalness: 0.25, clearcoat: 0.7, clearcoatRoughness: 0.25, emissive: 0x000000, emissiveIntensity: 1 });
+  const whiteFace = new THREE.MeshPhysicalMaterial({ map: whiteFaceTex, color: 0xffffff, roughness: 0.3, metalness: 0.08, clearcoat: 0.7, clearcoatRoughness: 0.3, emissive: 0x000000, emissiveIntensity: 1 });
   const discs = [];
   for (let i = 0; i < SIZE * SIZE; i++) {
     const mesh = new THREE.Mesh(discGeo, [sideMat, blackFace, whiteFace]);
@@ -1211,6 +1289,7 @@ export function createView(canvas, opts = {}) {
     table.visible = !t.roundTable;
     lightPool.position.y = t.roundTable ? -0.19 : -0.34;
     registerColor(poolMat, 'color', t.poolColor ?? 0xffe9c4);
+    registerColor(dustMat, 'color', t.poolColor ?? 0xffe9c4);
     roundTable.visible = !!t.roundTable;
     roundFeet.visible = !!t.roundTable;
     scenery.western.visible = false;
@@ -1550,6 +1629,16 @@ export function createView(canvas, opts = {}) {
     if (lastMesh.visible) {
       const s = 1 + Math.sin(animTime * 3) * 0.06;
       lastMesh.scale.set(s, s, 1);
+    }
+    {
+      const dp = dustGeo.attributes.position;
+      for (let i = 0; i < DUST_N; i++) {
+        let y = dp.getY(i) + dt * 0.12;
+        if (y > 6.5) y = -0.5;
+        dp.setY(i, y);
+        dp.setX(i, dp.getX(i) + Math.sin(animTime * 0.7 + i * 1.7) * dt * 0.06);
+      }
+      dp.needsUpdate = true;
     }
     for (let i = flyers.length - 1; i >= 0; i--) {
       const f = flyers[i];

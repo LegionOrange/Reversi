@@ -1,7 +1,7 @@
 import {
   BLACK, WHITE, EMPTY,
   createInitialBoard, applyMove, validMoves, isValidMove,
-  isGameOver, winner, countDiscs, finalScore, opponent, squareName,
+  isGameOver, winner, countDiscs, finalScore, opponent, squareName, cloneBoard,
 } from './othello.js';
 import { chooseMove } from './ai.js';
 import { sfx, setMuted } from './sfx.js';
@@ -76,11 +76,6 @@ let mpHelloSeen = false;
 let mpRole = null; // 'host' | 'guest'
 let mpIncomingLink = null; // inbjudningslank ur adressfaltet vid oppning
 let mpHostColor = BLACK;
-
-function showMenu() {
-  $('#btn-resume').classList.toggle('hidden', !(gameInProgress && !gameOver));
-  $('#menu').classList.remove('hidden');
-}
 
 function applyCssTheme(name) {
   const t = THEMES[name];
@@ -208,6 +203,7 @@ function updateHud() {
   ui.setTurn(turn, turnText, isHuman);
   $('#turn-pill').classList.toggle('thinking', busy && !isHuman);
   $('#btn-hint').classList.toggle('hidden', !(gameInProgress && !gameOver && !busy && turn === humanColor));
+  $('#btn-undo').classList.toggle('hidden', !(mode === 'ai' && gameInProgress && !gameOver && !busy && turn === humanColor && history.length > 0));
   const human = humanColor === BLACK ? black : white;
   const ai = humanColor === BLACK ? white : black;
   const losingBadly = gameInProgress && !gameOver && ai - human >= 8;
@@ -232,6 +228,46 @@ async function rageQuit() {
 
 let passTimer = null;
 let hintTimer = null;
+const history = [];
+let gameStartTime = 0;
+
+function renderMoveHistory() {
+  const el = $('#move-history');
+  if (!el) return;
+  el.classList.toggle('hidden', history.length === 0);
+  el.innerHTML = '';
+  history.forEach((h, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'mv-chip ' + (h.mover === BLACK ? 'mv-b' : 'mv-w');
+    chip.textContent = (i % 2 === 0 ? (i / 2 + 1) + '.' : '') + squareName(h.cell);
+    el.appendChild(chip);
+  });
+  el.scrollLeft = el.scrollWidth;
+}
+
+function undoMove() {
+  if (mode !== 'ai' || !gameInProgress || gameOver || busy || turn !== humanColor || !history.length) return;
+  let s;
+  do { s = history.pop(); } while (history.length && s.mover !== humanColor);
+  if (!s || s.mover !== humanColor) { if (s) history.push(s); return; }
+  board = s.board;
+  turn = humanColor;
+  sfx.click();
+  view.setBoard(board);
+  view.clearMarkers();
+  view.setLastMove(-1);
+  const moves = validMoves(board, turn);
+  view.setValidMoves(moves);
+  view.setInputEnabled(true);
+  renderMoveHistory();
+  updateHud();
+}
+
+function showMenu() {
+  $('#btn-resume').classList.toggle('hidden', !(gameInProgress && !gameOver));
+  renderMoveHistory();
+  $('#menu').classList.remove('hidden');
+}
 
 async function playTurn() {
   if (gameOver) return;
@@ -281,6 +317,7 @@ async function doMove(cell, color, opts = {}) {
   busy = true;
   view.setInputEnabled(false);
   view.clearMarkers();
+  if (mode === 'ai') history.push({ board: cloneBoard(board), mover: color, cell });
   const res = applyMove(board, cell, color);
   board = res.board;
   if (!opts.remote && mode === 'mp' && mpSession) {
@@ -291,6 +328,7 @@ async function doMove(cell, color, opts = {}) {
   if (navigator.vibrate) navigator.vibrate(12);
   sfx.place();
   if (res.flips.length) sfx.flip(res.flips.length);
+  renderMoveHistory();
   updateHud();
   turn = opponent(color);
   if (isGameOver(board)) {
@@ -320,6 +358,9 @@ function startGame() {
   mode = 'ai';
   mpOpponent = '';
   rageQuitted = false;
+  history.length = 0;
+  gameStartTime = Date.now();
+  renderMoveHistory();
   humanColor = ui.getCardValue('#color-row', 'color') === '2' ? WHITE : BLACK;
   difficulty = ui.getCardValue('#difficulty-row', 'difficulty') || 'hard';
   const theme = ui.getCardValue('#theme-row', 'theme') || 'classic';
@@ -389,6 +430,7 @@ function endGame() {
     `${ui.colorName(humanColor)} ${human} – ${ai} ${ui.colorName(opponent(humanColor))} • ` +
     `${levelPart} • ${t('theme_lbl')}: ${ui.themeLabel(view.getTheme())}` +
     (rageQuitted && mode !== 'mp' ? ` • ${t('rage_count', { n: store.getRageQuits() })}` : '');
+  $('#go-detail').textContent += ' \u2022 ' + t('go_stats', { moves: history.length, time: Math.max(1, Math.round((Date.now() - gameStartTime) / 1000)) });
   $('#btn-again').textContent = mode === 'mp' ? t('mp_rematch') : t('go_again');
   $('#btn-again').disabled = false;
   $('#go-name').value = store.getPlayerName();
@@ -849,6 +891,10 @@ function wire() {
     updateHud();
   });
   $('#btn-resume').addEventListener('click', () => $('#menu').classList.add('hidden'));
+  $('#btn-rules').addEventListener('click', () => { sfx.click(); $('#rules').classList.remove('hidden'); });
+  $('#btn-rules-close').addEventListener('click', () => { sfx.click(); $('#rules').classList.add('hidden'); });
+  $('#btn-start').addEventListener('click', () => $('#rules').classList.add('hidden'));
+  $('#btn-undo').addEventListener('click', undoMove);
 
   $('#btn-again').addEventListener('click', () => {
     if (mode === 'mp') mpRequestRematch();
@@ -997,6 +1043,12 @@ function init() {
     view.start();
   } catch (e) {
     console.error('vy kunde inte startas:', e);
+  }
+
+  const splash = $('#splash');
+  if (splash) {
+    requestAnimationFrame(() => splash.classList.add('gone'));
+    setTimeout(() => splash.remove(), 800);
   }
 
   setInterval(() => {

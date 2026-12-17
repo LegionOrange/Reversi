@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const html = readFileSync(join(root, 'index.html'), 'utf8');
+const i18n = readFileSync(join(root, 'src', 'i18n.js'), 'utf8');
+const scene = readFileSync(join(root, 'src', 'scene3d.js'), 'utf8');
+
+test('splash, regler-overlay och nya knappar finns i index.html', () => {
+  for (const id of ['splash', 'rules', 'btn-rules', 'btn-rules-close', 'rules_1']) {
+    assert.ok(html.includes(`id="${id}"`) || html.includes(`data-i18n="${id}"`), `saknar ${id}`);
+  }
+  assert.ok(html.includes('rules-list'));
+});
+
+test('i18n: rules-nycklar finns i en och sv', () => {
+  const enStart = i18n.indexOf('  en: {');
+  const svStart = i18n.indexOf('  sv: {');
+  const en = i18n.slice(enStart, svStart);
+  const sv = i18n.slice(svStart);
+  for (let i = 1; i <= 6; i++) {
+    assert.ok(en.includes(`    rules_${i}:`), `en saknar rules_${i}`);
+    assert.ok(sv.includes(`    rules_${i}:`), `sv saknar rules_${i}`);
+  }
+  for (const k of ['rules:', 'rules_close:']) {
+    assert.ok(en.includes('    ' + k) && sv.includes('    ' + k), k);
+  }
+});
+
+test('scene3d: etiketter depth-testar och brickor har clearcoat + textur', () => {
+  assert.ok(scene.includes('depthTest: true'), 'label-sprite saknar depthTest');
+  assert.ok(scene.includes('MeshPhysicalMaterial'), 'premium-brickor saknas');
+  assert.ok(scene.includes('makeWoodTexture') && scene.includes('makeNoiseTexture'), 'procedurala texturer saknas');
+});
+
+test('undo-knapp, draghistorik och dammpartiklar finns', () => {
+  assert.ok(html.includes('id="btn-undo"'), 'btn-undo saknas');
+  assert.ok(html.includes('id="move-history"'), 'move-history saknas');
+  assert.ok(scene.includes('DUST_N'), 'dust-partiklar saknas');
+  const main = readFileSync(join(root, 'src', 'main.js'), 'utf8');
+  assert.ok(main.includes('function undoMove('), 'undoMove saknas');
+  assert.ok(main.includes('history.push'), 'historik sparas inte');
+  for (const k of ['undo:', 'undo_tip:', 'go_stats:']) {
+    assert.ok(i18n.includes('    ' + k), `i18n saknar ${k}`);
+  }
+});

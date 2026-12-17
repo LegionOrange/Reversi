@@ -40,3 +40,12 @@ Fyra parallella research-spår (HUD best practices, schackappar som lichess/ches
 - **Feedback på varje interaktion ("juice")** — haptik (`navigator.vibrate`) vid placerat drag (12ms) och ogiltigt drag (25ms).
 - **Inte bara färg** — tur visas med både bricka + text; resultat i topplistan med text, inte bara färg.
 - **iOS WebGL-prestanda** — `powerPreference:'high-performance'`, DPR cap 1.75 (adaptivt ner till 1), skuggkarta 1024, `webglcontextlost`-hanterare, hover-raycast throttlad till rAF, `backdrop-filter` sänkt 14px→9px (dyr över live-canvas i iOS), ljusfläck under brädet som billig "light pool" utan extra ljus.
+
+## Visual sprint 2026-12 (jämförelse mot 3D-brädspel: Real Chess 3D, Ultimate Backgammon 3D, Magma Othello)
+
+Vad premium-appar gör som vi nu tar med:
+- **PBR-material**: procedurala trä- och filt-texturer (canvas, gråskala så temafärg multiplicerar), glansiga brickor med clearcoat + insatt ring (casino-chip) via face-textur.
+- **Etiketter A–H/1–8** ligger nu på ramen med `depthTest` — går inte igenom 3D-bilden längre.
+- **2D-vyn**: radial bakgrund + brädesskugga + gradient-ram.
+- **Meny**: animerad gradient-titel, splash-screen vid start, "Så spelar du"-overlay med regler (en/sv, svenskothello/Wikipedia).
+- Ljusfläck (light pool) under brädet, skuggkarta 1024, DPR-cap 1.75 — samma nivå som apparna men optimerat för iPhone.

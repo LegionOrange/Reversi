@@ -321,8 +321,9 @@ export function createView2D(canvas, opts = {}) {
   function draw() {
     const w = canvas.clientWidth || 400;
     const h = canvas.clientHeight || 600;
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    const bg = ctx.createRadialGradient(w / 2, h * 0.38, 40, w / 2, h * 0.45, Math.max(w, h) * 0.85);
     bg.addColorStop(0, css(theme.bg));
+    bg.addColorStop(0.55, css(theme.bg));
     bg.addColorStop(1, '#000000');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -336,8 +337,19 @@ export function createView2D(canvas, opts = {}) {
     ctx.translate(-cx, -cy);
 
     const boardS = s * SIZE;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = s * 0.9;
+    ctx.shadowOffsetY = s * 0.35;
     roundRect(cx - boardS / 2 - s * 0.55, cy - boardS / 2 - s * 0.75, boardS + s * 1.1, boardS + s * 1.5, s * 0.4);
     ctx.fillStyle = css(theme.frame);
+    ctx.fill();
+    ctx.restore();
+    roundRect(cx - boardS / 2 - s * 0.55, cy - boardS / 2 - s * 0.75, boardS + s * 1.1, boardS + s * 1.5, s * 0.4);
+    const frameG = ctx.createLinearGradient(0, cy - boardS / 2, 0, cy + boardS / 2 + s * 0.75);
+    frameG.addColorStop(0, css(theme.frameEdge));
+    frameG.addColorStop(1, css(theme.frame));
+    ctx.fillStyle = frameG;
     ctx.fill();
     ctx.strokeStyle = css(theme.frameEdge);
     ctx.lineWidth = 2;
