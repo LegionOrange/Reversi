@@ -70,3 +70,40 @@ Föreslaget AAA-layout:
 - Fas 4: mässingskant (classic/western metalness 0.85), lack-bord via clearcoat (cyberpunk/tron 0.9).
 - Fas 5: disc-bar flyttad in i header; kamerarad oförändrad (44px touch targets).
 - Fas 6: `detectQuality()` via WEBGL_debug_renderer_info (Apple GPU → High), nivåer High/Med/Low (DPR 1.75/1.5/1, skuggor på/av, reflector endast High), auto-nedväxling finns kvar.
+
+---
+
+# Del 2 — 20 steg vidare (responsivt: små/stora skärmar · touch + mus + tangentbord)
+
+Gäller för nyare mobiler (iPhone 17 Pro, iPad) och PC (små fönster → stora skärmar). Inmatning: touch, mus och tangentbord ska alla kännas förstklassiga.
+
+## A. Responsiv layout (steg 1–5)
+1. **Breakpoints definierade i CSS:** ≤360 px (liten mobil), 361–430 (mobil), 431–768 (iPad portrait), 769–1280 (liten laptop), >1280 (desktop). Alla mått via `clamp()` + dessa brytpunkter; HUD/chips krymper progressivt (redan delvis gjort).
+2. **Liggende läge (landscape):** HUD flyttas till vänsterkant vertikalt centrerad på smala liggande mobiler; brädet centreras; fabs flyttas ner. Testa på iPhone liggande — brädet ska alltid få plats utan att HUD täcker det.
+3. **Stora skärmar (PC/iPad landskap):** meny/overlays får max-bredd 520 px och centreras; i spelet på bred skärm visas **draghistorik som sidopanel höger** (istället för i menyn) när bredd > 900 px.
+4. **Pekare-typ:** `@media (pointer: fine)` → hover-markörer och kamerazoom via hjul; `pointer: coarse` → bara touch. På desktop utan touch ska allt gå med mus.
+5. **Canvas fyller alltid viewport:** `resize()` körs på `resize` + `orientationchange` + `visualViewport` — redan finns, verifiera i liggande läge.
+
+## B. Inmatning: mus & tangentbord (steg 6–10)
+6. **Tangentbordsgenvägar (globala):** `1/2/3/4` = kameravinkel, `H` = tips, `U` = ångra, `M` eller `Esc` = meny/overlay, `Enter` = starta/fortsätt, `L` = topplista. Genvägar ska inte triggas när fokus är i textfält.
+7. **Fokus & tab-ordning:** alla knappar/kort är riktiga `<button>` (ok), lägg till synlig `:focus-visible` (finns) och logisk ordning; `Esc` stänger overlay (saknas idag).
+8. **Mus:** hover-markör finns; lägg till **höger-drag = orbita**, **hjul = zoom** (finns), dubbelklick på ruta = spela drag (samma som enkelklick). Markörstorlek animeras vid hover.
+9. **Klickljud/haptik bara vid faktisk interaktion** (finns); lägg till kort "pressed"-animation på kort (finns via :active).
+10. **Inga hover-tillstånd på touch:** markers visas ändå vid tryck (tap), inte bara hover.
+
+## C. Nya spellägen & funktioner (steg 11–16)
+11. **Lokalt 2-spelarläge (pass-and-play)** på samma enhet: tur-pill visar "Svart/Vit", inga AI-drag, undo fungerar för båda, ingen rage quit.
+12. **Demo/spectate-läge:** AI vs AI som spelas automatiskt (användbart i butik/onboarding) — startar från menyn "Watch AI vs AI".
+13. **Revy-läge (game review):** efter game over, stega igenom historiken med pilar/tangentbord (←/→) och se brädet hoppa mellan lägen; "Examine" som i schackappar.
+14. **Första-gången-onboarding:** regler-overlayn visas automatiskt första gången + "Visa inte igen" (sparas i settings); kort pekpinne på giltiga drag.
+15. **Delningslänkar för inställningar:** URL-parametrar `?theme=tron&diff=hard&lang=sv` appliceras vid laddning (shareable setups, t.ex. mp-länkar funkar redan).
+16. **"Ny version"-toast:** när SW hittar ny cache, visa toast "Ny version — ladda om" med reload-knapp.
+
+## D. Kvalitet, inställningar, robusthet (steg 17–20)
+17. **Inställningspanel:** Kvalitet (Auto/High/Med/Low), Reflektioner (Auto/På/Av), Ljud (finns), Minska rörelse (`prefers-reduced-motion` + manuell toggle → stänger av camShake/partiklar/tweens blir direkta), Textstorlek (100/110/120 %).
+18. **PC-prestanda:** på desktop High → DPR upp till 2, reflector 512 px, fler dammpartiklar (90→160), skuggor 2048. Allt bakom kvalitetnivån, aldrig hårdkodat.
+19. **Tillgänglighet:** `prefers-reduced-motion`, `prefers-contrast`, aria-live (finns), alla interaktiva element ≥44px och nåbara med tangentbord, färg + alltid ikon/text (aldrig bara färg).
+20. **Robusthet:** offline-indikator (toast när `navigator.onLine` false), localStorage-kvot try/catch (finns i store), errbox finns; säkerställ att spelet startar även om en modul failar (fallback 2D finns).
+
+## Prioriteringsordning vid implementation
+Prio 1 (känsla direkt): 6, 7, 10, 2, 1. Prio 2 (värde): 11, 13, 14, 17. Prio 3 (nice): 3, 12, 15, 16, 18, 8, 9, 19, 20, 4, 5.
