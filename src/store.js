@@ -95,7 +95,7 @@ export function setPlayerName(name) {
   }
 }
 
-const DEFAULT_SETTINGS = { difficulty: 'hard', theme: 'classic', color: 1, camera: 'player', lang: 'en', sound: true };
+const DEFAULT_SETTINGS = { difficulty: 'hard', theme: 'classic', color: 1, camera: 'player', lang: 'en', sound: true, quality: 'auto', reflect: 'auto', motion: true, textSize: 100, seenRules: false };
 
 export function loadSettings() {
   try {

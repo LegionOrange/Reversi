@@ -62,3 +62,29 @@ test('AAA-faser: InstancedMesh-rutor, Reflector (High/reflect-tema), disc-bar i 
   const hudEnd = html.indexOf('</header>', hudStart);
   assert.ok(html.indexOf('id="disc-bar"') > hudStart && html.indexOf('id="disc-bar"') < hudEnd, 'disc-bar ligger inte i header');
 });
+
+test('Del 2: lägen (1P/2P/demo), inställningar, tangentbord, URL-param, revy, sidopanel, sw-meddelande', () => {
+  assert.ok(html.includes('id="mode-row"') && html.includes('data-mode="demo"'), 'lägesrad saknas');
+  assert.ok(html.includes('id="settings"') && html.includes('id="set-quality"') && html.includes('id="set-motion"'), 'inställningspanel saknas');
+  assert.ok(html.includes('id="move-panel"') && html.includes('id="move-history-side"'), 'sidopanel saknas');
+  assert.ok(html.includes('id="go-review"') && html.includes('id="btn-rev-prev"'), 'revy saknas');
+  assert.ok(html.includes('id="rules-dont"'), 'onboarding-checkbox saknas');
+  const main = readFileSync(join(root, 'src', 'main.js'), 'utf8');
+  assert.ok(main.includes("addEventListener('keydown'"), 'tangentbords-handler saknas');
+  assert.ok(main.includes('URLSearchParams'), 'URL-param saknas');
+  assert.ok(main.includes('reviewStep'), 'revy saknas');
+  assert.ok(main.includes("mode === 'local'"), 'lokalt 2P saknas');
+  assert.ok(main.includes('sw-activated'), 'uppdateringstoast saknas');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  assert.ok(sw.includes("postMessage({ t: 'sw-activated'"), 'sw skickar inget meddelande');
+  const css = readFileSync(join(root, 'styles.css'), 'utf8');
+  assert.ok(css.includes('@media (min-width: 900px)'), 'sidopanel-media saknas');
+  assert.ok(css.includes('orientation: landscape'), 'landscape-media saknas');
+  assert.ok(css.includes('prefers-contrast') || main.includes('prefers-contrast'), 'a11y kontrast saknas');
+  for (const k of ['mode:', 'mode_local:', 'mode_demo:', 'settings:', 'set_quality:', 'update_avail:', 'go_wins:', 'review:', 'rules_dont:', 'offline:']) {
+    assert.ok(i18n.includes('    ' + k), `i18n saknar ${k}`);
+  }
+  const scene2 = scene;
+  assert.ok(scene2.includes('setQuality') && scene2.includes('setReflectMode') && scene2.includes('setReducedMotion'), 'view-API saknas');
+  assert.ok(scene2.includes('dblclick'), 'dubbelklick saknas');
+});

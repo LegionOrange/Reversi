@@ -73,6 +73,13 @@
           <button class="card" data-difficulty="impossible"><b data-i18n="diff_impossible"></b><span data-i18n="diff_impossible_sub"></span></button>
         </div>
 
+        <h2 data-i18n="mode"></h2>
+        <div class="card-row" id="mode-row">
+          <button class="card selected" data-mode="ai"><b data-i18n="mode_ai"></b></button>
+          <button class="card" data-mode="local"><b data-i18n="mode_local"></b></button>
+          <button class="card" data-mode="demo"><b data-i18n="mode_demo"></b></button>
+        </div>
+
         <h2 data-i18n="theme"></h2>
         <div class="card-row" id="theme-row">
           <button class="card theme-classic selected" data-theme="classic"><b>Classic</b><span data-i18n="th_classic_sub"></span></button>
@@ -99,6 +106,7 @@
           <button id="btn-lang" class="ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='8.5'/><path d='M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5s1.3-6.2 3.9-8.5z'/></svg><span id="lang-label">SV</span></button>
           <button id="btn-sound" class="ghost" data-i18n-title="sound_on" title="Sound: on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9v6h4l5 4V5L8 9H4z'/><path class="snd-waves" d='M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'/><path class="snd-off" d='M16 9l5 6M21 9l-5 6' style="display:none"/></svg><span id="sound-label"></span></button>
           <button id="btn-rules" class="ghost" data-i18n="rules" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z'/><path d='M5 4v13'/><path d='M9 8h6M9 11h6'/></svg></button>
+          <button id="btn-settings" class="ghost" data-i18n-title="settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d='M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1'/></svg></button>
         </div>
       </div>
     </div>
@@ -108,11 +116,14 @@
         <h1 id="go-title"></h1>
         <p id="go-score" class="go-score">32 – 32</p>
         <p id="go-detail" class="subtitle"></p>
+        <p id="go-review" class="subtitle hidden"></p>
         <label class="name-label" for="go-name" data-i18n="go_name_label"></label>
         <input id="go-name" type="text" maxlength="16" data-i18n-ph="ph_name" placeholder="Player" autocomplete="off" />
         <button id="btn-save-score" class="primary" data-i18n="go_save"></button>
         <div class="row-buttons">
+          <button id="btn-rev-prev" class="ghost hidden" data-i18n="rev_prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button id="btn-again" class="ghost" data-i18n="go_again"></button>
+          <button id="btn-rev-next" class="ghost hidden" data-i18n="rev_next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           <button id="btn-go-menu" class="ghost" data-i18n="go_menu"></button>
           <button id="btn-go-board" class="ghost" data-i18n="go_board"></button>
         </div>
@@ -211,8 +222,43 @@
           <li data-i18n="rules_6"></li>
         </ul>
         <p class="hint">svenskothello.com · Wikipedia</p>
+        <label class="dont-label"><input type="checkbox" id="rules-dont" /> <span data-i18n="rules_dont"></span></label>
         <div class="row-buttons">
           <button id="btn-rules-close" class="primary" data-i18n="rules_close"></button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="move-panel" class="hidden-until-start" aria-label="Moves">
+      <h2 data-i18n="moves"></h2>
+      <div id="move-history-side"></div>
+    </aside>
+
+    <div id="settings" class="overlay hidden">
+      <div class="panel">
+        <h1 data-i18n="settings"></h1>
+        <label class="name-label" data-i18n="set_quality" for="set-quality"></label>
+        <select id="set-quality" class="setting-select">
+          <option value="auto" data-i18n="q_auto"></option>
+          <option value="high" data-i18n="q_high"></option>
+          <option value="med" data-i18n="q_med"></option>
+          <option value="low" data-i18n="q_low"></option>
+        </select>
+        <label class="name-label" data-i18n="set_reflect" for="set-reflect"></label>
+        <select id="set-reflect" class="setting-select">
+          <option value="auto" data-i18n="r_auto"></option>
+          <option value="on" data-i18n="r_on"></option>
+          <option value="off" data-i18n="r_off"></option>
+        </select>
+        <label class="name-label" data-i18n="set_text" for="set-text"></label>
+        <select id="set-text" class="setting-select">
+          <option value="100" data-i18n="ts_100"></option>
+          <option value="110" data-i18n="ts_110"></option>
+          <option value="120" data-i18n="ts_120"></option>
+        </select>
+        <label class="dont-label"><input type="checkbox" id="set-motion" /> <span data-i18n="set_motion"></span></label>
+        <div class="row-buttons">
+          <button id="btn-settings-close" class="primary" data-i18n="rules_close"></button>
         </div>
       </div>
     </div>
