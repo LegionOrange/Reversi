@@ -27,6 +27,10 @@ export function colOf(i) {
   return i % SIZE;
 }
 
+export function squareName(i) {
+  return String.fromCharCode(65 + colOf(i)) + (rowOf(i) + 1);
+}
+
 export function createInitialBoard() {
   const b = new Array(CELLS).fill(EMPTY);
   b[idx(3, 3)] = WHITE;

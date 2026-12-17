@@ -1,4 +1,4 @@
-const CACHE = 'reversi3d-v29';
+const CACHE = 'reversi3d-v30';
 const ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ const ASSETS = [
   './src/mpcodec.js',
   './src/i18n.js',
   './src/view2d.js',
+  './src/sfx.js',
 ];
 
 self.addEventListener('install', (e) => {
