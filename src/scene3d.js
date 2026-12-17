@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { THEMES } from './themes.js';
 import { TweenManager, Ease } from './tween.js';
+import { Reflector } from '../vendor/Reflector.js';
 import { SIZE, BLACK, WHITE, EMPTY, idx, rowOf, colOf, createInitialBoard, countDiscs } from './othello.js';
 
 const CELL = 1;
@@ -350,27 +351,40 @@ export function createView(canvas, opts = {}) {
   key.position.set(5, 11, 6);
   key.target.position.set(0, 0, 0);
   scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.45);
+  rim.position.set(-4, 6, -9);
+  scene.add(rim);
 
   scene.fog = new THREE.Fog(0x1a2418, 18, 42);
   scene.background = new THREE.Color(0x1a2418);
 
-  {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0xffffff })));
+  // Per-tema env-map (PMREM) — ger "reflektioner" i glans/metall utan extra render-pass
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envCache = new Map();
+  function setEnv(name) {
+    if (envCache.has(name)) {
+      scene.environment = envCache.get(name);
+      return;
+    }
+    const t = THEMES[name] || THEMES.classic;
+    const es = new THREE.Scene();
+    es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: t.fog })));
     const strip = (color, w, h, x, y, z, ry) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color }));
       m.position.set(x, y, z);
       m.rotation.y = ry;
-      envScene.add(m);
+      es.add(m);
     };
-    strip(0xbfe3ff, 30, 30, 0, 20, 0, 0);
-    strip(0xfff1d6, 30, 20, -20, 5, 0, Math.PI / 2);
-    strip(0xffd9ec, 30, 20, 20, 5, 0, -Math.PI / 2);
-    strip(0xd8ffe9, 30, 20, 0, 5, -20, 0);
-    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-    pmrem.dispose();
+    const acc = new THREE.Color(t.accentCss || '#ffffff');
+    strip(acc.clone().multiplyScalar(1.5).getHex(), 30, 30, 0, 20, 0, 0);
+    strip(0xfff1d6, 26, 18, -20, 5, 0, Math.PI / 2);
+    if (Array.isArray(t.particle) && t.particle[0]) strip(t.particle[0], 26, 18, 20, 5, 0, -Math.PI / 2);
+    strip(t.bg, 30, 20, 0, 4, -20, 0);
+    const tex = pmrem.fromScene(es, 0.04).texture;
+    envCache.set(name, tex);
+    scene.environment = tex;
   }
+  setEnv('classic');
 
   const world = new THREE.Group();
   scene.add(world);
@@ -386,18 +400,37 @@ export function createView(canvas, opts = {}) {
   feltTex.repeat.set(1, 1);
   const tileMatA = new THREE.MeshStandardMaterial({ color: 0x2e7d46, map: feltTex, roughness: 0.9, metalness: 0.04 });
   const tileMatB = new THREE.MeshStandardMaterial({ color: 0x2a7140, map: feltTex, roughness: 0.9, metalness: 0.04 });
-  const tiles = [];
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      const m = new THREE.Mesh(tileGeo, (r + c) % 2 === 0 ? tileMatA : tileMatB);
-      const i = idx(r, c);
-      m.position.set(cellX(c), TILE_TOP_Y / 2, cellZ(r));
-      m.receiveShadow = true;
-      m.userData.cell = i;
-      world.add(m);
-      tiles.push(m);
+  // 64 rutor -> 2 InstancedMesh (1 draw call per paritet) istället för 64 meshes
+  const tilesA = new THREE.InstancedMesh(tileGeo, tileMatA, 32);
+  const tilesB = new THREE.InstancedMesh(tileGeo, tileMatB, 32);
+  tilesA.userData.cells = [];
+  tilesB.userData.cells = [];
+  {
+    const m4 = new THREE.Matrix4();
+    let a = 0;
+    let b = 0;
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const i = idx(r, c);
+        m4.makeTranslation(cellX(c), TILE_TOP_Y / 2, cellZ(r));
+        if ((r + c) % 2 === 0) {
+          tilesA.setMatrixAt(a, m4);
+          tilesA.userData.cells[a] = i;
+          a++;
+        } else {
+          tilesB.setMatrixAt(b, m4);
+          tilesB.userData.cells[b] = i;
+          b++;
+        }
+      }
     }
+    tilesA.instanceMatrix.needsUpdate = true;
+    tilesB.instanceMatrix.needsUpdate = true;
   }
+  tilesA.receiveShadow = true;
+  tilesB.receiveShadow = true;
+  const tiles = [tilesA, tilesB];
+  world.add(tilesA, tilesB);
 
   const woodTex = makeWoodTexture(256);
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, map: woodTex, roughness: 0.55, metalness: 0.12 });
@@ -449,7 +482,7 @@ export function createView(canvas, opts = {}) {
     labelMats.push(s.material);
   }
 
-  const tableMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, map: woodTex, roughness: 0.9, metalness: 0 });
+  const tableMat = new THREE.MeshPhysicalMaterial({ color: 0x3a2a18, map: woodTex, roughness: 0.9, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.5 });
   const table = new THREE.Mesh(new THREE.BoxGeometry(15, 0.8, 15), tableMat);
   table.position.y = -0.75;
   table.receiveShadow = true;
@@ -500,6 +533,18 @@ export function createView(canvas, opts = {}) {
   const dustMat = new THREE.PointsMaterial({ color: 0xffe9c4, size: 0.05, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false });
   const dust = new THREE.Points(dustGeo, dustMat);
   world.add(dust);
+
+  // Planar reflektion (äkta spegling) — bara på hög kvalitetnivå och i teman med reflect:true
+  const reflector = new Reflector(new THREE.PlaneGeometry(15, 15), {
+    clipBias: 0.003,
+    textureWidth: 384,
+    textureHeight: 384,
+    color: 0x9aa5a8,
+  });
+  reflector.rotation.x = -Math.PI / 2;
+  reflector.position.y = -0.34;
+  reflector.visible = false;
+  world.add(reflector);
 
   const roundSideMat = new THREE.MeshStandardMaterial({ color: 0x5a3016, roughness: 0.45, metalness: 0.1 });
   const feltTopMat = new THREE.MeshStandardMaterial({ color: 0x1e6b3c, roughness: 0.95 });
@@ -1122,7 +1167,10 @@ export function createView(canvas, opts = {}) {
     eventPos(e);
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(tiles, false);
-    if (hits.length > 0) return hits[0].object.userData.cell;
+    if (hits.length > 0) {
+      const cells = hits[0].object.userData.cells;
+      return cells ? cells[hits[0].instanceId] : -1;
+    }
     if (raycaster.ray.intersectPlane(boardPlane, pickPt)) {
       const c = Math.round(pickPt.x / CELL + (SIZE - 1) / 2);
       const r = Math.round(pickPt.z / CELL + (SIZE - 1) / 2);
@@ -1236,6 +1284,8 @@ export function createView(canvas, opts = {}) {
     registerColor(sun, 'color', t.sunColor);
     registerColor(fill, 'color', t.fillColor);
     registerColor(key, 'color', t.keyColor ?? 0xffffff);
+    registerColor(rim, 'color', t.rimColor ?? 0xbfd4ff);
+    setEnv(name);
     registerColor(tileMatA, 'color', t.tileTop);
     registerColor(tileMatB, 'color', t.tileAlt);
     registerColor(frameMat, 'color', t.frame);
@@ -1259,6 +1309,9 @@ export function createView(canvas, opts = {}) {
       { get: () => sun.intensity, set: (v) => { sun.intensity = v; }, target: t.sunIntensity },
       { get: () => fill.intensity, set: (v) => { fill.intensity = v; }, target: t.fillIntensity },
       { get: () => key.intensity, set: (v) => { key.intensity = v; }, target: t.keyIntensity ?? 42 },
+      { get: () => rim.intensity, set: (v) => { rim.intensity = v; }, target: t.rimIntensity ?? 0.45 },
+      { get: () => edgeMat.metalness, set: (v) => { edgeMat.metalness = v; }, target: (name === 'classic' || name === 'western') ? 0.85 : 0.3 },
+      { get: () => tableMat.clearcoat, set: (v) => { tableMat.clearcoat = v; }, target: (name === 'cyberpunk' || name === 'tron') ? 0.9 : name === 'classic' ? 0.35 : 0.15 },
       { get: () => edgeMat.emissiveIntensity, set: (v) => { edgeMat.emissiveIntensity = v; }, target: t === THEMES.classic ? 0 : 1.4 },
       { get: () => sideMat.emissiveIntensity, set: (v) => { sideMat.emissiveIntensity = v; }, target: t.discEmissive },
       { get: () => renderer.toneMappingExposure, set: (v) => { renderer.toneMappingExposure = v; }, target: t.exposure },
@@ -1286,12 +1339,16 @@ export function createView(canvas, opts = {}) {
     tronGrid2.visible = false;
     roomFloor.visible = true;
     wallMat.transparent = !!t.roomGlass;
-    table.visible = !t.roundTable;
+    const reflectOn = !!t.reflect && quality === 2;
+    table.visible = !t.roundTable && !reflectOn;
+    roundTable.visible = !!t.roundTable && !reflectOn;
+    reflector.visible = reflectOn;
+    reflector.position.y = t.roundTable ? -0.19 : -0.34;
     lightPool.position.y = t.roundTable ? -0.19 : -0.34;
+    lightPool.visible = !reflectOn;
     registerColor(poolMat, 'color', t.poolColor ?? 0xffe9c4);
     registerColor(dustMat, 'color', t.poolColor ?? 0xffe9c4);
-    roundTable.visible = !!t.roundTable;
-    roundFeet.visible = !!t.roundTable;
+    roundFeet.visible = !!t.roundTable && !reflectOn;
     scenery.western.visible = false;
     scenery.bar.visible = false;
     for (const k in props) props[k].visible = false;
@@ -1533,22 +1590,45 @@ export function createView(canvas, opts = {}) {
   let animTime = 0;
   let lastScreenDraw = 0;
   let activeFloaters = [];
-  let quality = 2;
+  function detectQuality() {
+    try {
+      const gl = renderer.getContext();
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const rname = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      if (/apple/i.test(rname)) return 2; // Apple Silicon GPU — kör High
+      if (/adreno 7|adreno 8|mali-g7|mali-g8|apple/i.test(rname)) return 2;
+      if (/adreno 6|mali-g5|powervr/i.test(rname)) return 1;
+      return window.devicePixelRatio >= 2 ? 2 : 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  let quality = detectQuality();
   let fpsAcc = 0;
   let fpsN = 0;
 
   function applyQuality() {
-    if (quality === 1) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    } else if (quality === 0) {
-      renderer.setPixelRatio(1);
-      renderer.shadowMap.enabled = false;
+    const pr = quality === 2 ? 1.75 : quality === 1 ? 1.5 : 1;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pr));
+    renderer.shadowMap.enabled = quality > 0;
+    if (!renderer.shadowMap.enabled) {
       scene.traverse((o) => {
         if (o.material) o.material.needsUpdate = true;
       });
     }
+    rim.visible = quality === 2;
+    if (theme) {
+      const reflectOn = !!theme.reflect && quality === 2;
+      reflector.visible = reflectOn;
+      table.visible = !theme.roundTable && !reflectOn;
+      roundTable.visible = !!theme.roundTable && !reflectOn;
+      roundFeet.visible = !!theme.roundTable && !reflectOn;
+      lightPool.visible = !reflectOn;
+    }
     resize();
   }
+  applyQuality();
 
   function drawNoise(sc) {
     const ctx = sc.ctx;

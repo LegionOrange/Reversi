@@ -62,3 +62,11 @@ Föreslaget AAA-layout:
 - WebGL2 saknar RT; SSR/planar Reflector/env-PMREM är rätt verktyg på mobil (ben3d.ca, pmndrs/reflections, threejsresources).
 - Mobila budgetar: <50 draw calls, InstancedMesh/BatchedMesh, atlaser, KTX2, DPR-cap, skuggkartor små, disposa resurser (utsubo 100 tips 2026, threejsresources mobile, discourse).
 - AAA-känsla i brädspel: PBR-material (trä/filt/mässing/läder/marmor), kontaktskuggor, env-reflektioner, behärskad palett och en tydlig ljusriktning (klyo, aaagameartstudio).
+
+## Status 2026-12 (implementerat)
+- Fas 1: rutor → 2× InstancedMesh (64 draw calls → 2).
+- Fas 2: per-tema PMREM env-maps (cachade), rim light (endast High).
+- Fas 3: `vendor/Reflector.js` — planar reflektion 384px, endast kvalitet High + tema `reflect:true` (tron, cyberpunk).
+- Fas 4: mässingskant (classic/western metalness 0.85), lack-bord via clearcoat (cyberpunk/tron 0.9).
+- Fas 5: disc-bar flyttad in i header; kamerarad oförändrad (44px touch targets).
+- Fas 6: `detectQuality()` via WEBGL_debug_renderer_info (Apple GPU → High), nivåer High/Med/Low (DPR 1.75/1.5/1, skuggor på/av, reflector endast High), auto-nedväxling finns kvar.

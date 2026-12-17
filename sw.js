@@ -1,4 +1,4 @@
-const CACHE = 'reversi3d-v32';
+const CACHE = 'reversi3d-v33';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './icons/favicon-32.png',
   './vendor/three.module.js',
   './vendor/three.core.js',
+  './vendor/Reflector.js',
   './src/main.js',
   './src/ui.js',
   './src/scene3d.js',
