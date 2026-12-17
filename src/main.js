@@ -849,6 +849,9 @@ function wire() {
     updateHud();
   });
   $('#btn-resume').addEventListener('click', () => $('#menu').classList.add('hidden'));
+  $('#btn-rules').addEventListener('click', () => { sfx.click(); $('#rules').classList.remove('hidden'); });
+  $('#btn-rules-close').addEventListener('click', () => { sfx.click(); $('#rules').classList.add('hidden'); });
+  $('#btn-start').addEventListener('click', () => $('#rules').classList.add('hidden'));
 
   $('#btn-again').addEventListener('click', () => {
     if (mode === 'mp') mpRequestRematch();
@@ -997,6 +1000,12 @@ function init() {
     view.start();
   } catch (e) {
     console.error('vy kunde inte startas:', e);
+  }
+
+  const splash = $('#splash');
+  if (splash) {
+    requestAnimationFrame(() => splash.classList.add('gone'));
+    setTimeout(() => splash.remove(), 800);
   }
 
   setInterval(() => {
