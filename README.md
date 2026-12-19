@@ -10,8 +10,8 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
 - Ångra, nytt spel och fri orbitkamera
 - Sammanhängande grön filtmatta med målade svarta gridlinjer
-- Icke-repeterande procedurell färg- och bumptextur
-- Svarta och vita vändbara brickor med satinplastmaterial
+- Icke-repeterande filt med två fiberskalor samt delad bump-/roughnesstextur även på mobilens LOD-nivåer
+- Svarta och vita vändbara brickor med symmetrisk formsprutad profil, mikrotextur och satinplast
 - Solida plastmarkörer och fysiska poängskyltar
 - Three.js LOD för bräde, brickor och markörer
 - Explicit raycasting för spelplanens klick och hover
@@ -55,7 +55,7 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material, skugginställningar och den procedurella filttexturen. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material, skugginställningar samt de procedurella filt- och plasttexturerna. Textur- och geometritesterna läser funktionerna direkt från `src/App.tsx`. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag.
 
 ## Arkiv
 

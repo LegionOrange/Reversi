@@ -1,0 +1,8 @@
+{
+  "name": "reversi-photorealism-preview",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "latest"
+  }
+}

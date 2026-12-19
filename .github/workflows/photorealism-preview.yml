@@ -1,0 +1,181 @@
+name: Photorealism loopback preview
+
+on:
+  push:
+    branches: [vibe/photorealism-mobile]
+    paths:
+      - src/App.tsx
+      - test/**
+      - package.json
+      - .github/workflows/photorealism-preview.yml
+      - .github/preview/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photorealism-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Prepare diagnostics publisher
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > /tmp/reversi-publish-preview.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -e
+          label="$1"
+          printf '%s %s\n' "$(date -u +%FT%TZ)" "$label" >> preview-progress.txt
+          git add preview-progress.txt
+          for file in preview-results.json preview-*.png preview-*.txt; do
+            if [ -e "$file" ]; then
+              git add "$file"
+            fi
+          done
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Photorealism CI: $label"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          EOF
+          chmod +x /tmp/reversi-publish-preview.sh
+          /tmp/reversi-publish-preview.sh "Checkout complete"
+
+      - name: Install application dependencies
+        run: npm install
+
+      - name: Run tests and production build
+        id: build
+        continue-on-error: true
+        run: |
+          set +e
+          { node --version && npm test && npm run build; } > preview-build.txt 2>&1
+          status=$?
+          cat preview-build.txt
+          exit "$status"
+
+      - name: Publish build diagnostics
+        if: always()
+        run: /tmp/reversi-publish-preview.sh "Build stage ended"
+
+      - name: Stop when build fails
+        if: steps.build.outcome == 'failure'
+        run: exit 1
+
+      - name: Install Playwright and browsers
+        if: steps.build.outcome == 'success'
+        id: browsers
+        continue-on-error: true
+        run: |
+          set +e
+          { npm install --prefix .github/preview && .github/preview/node_modules/.bin/playwright install --with-deps chromium webkit; } > preview-playwright.txt 2>&1
+          status=$?
+          tail -n 120 preview-playwright.txt
+          exit "$status"
+
+      - name: Publish browser installer diagnostics
+        if: always() && steps.browsers.outcome != 'skipped'
+        run: /tmp/reversi-publish-preview.sh "Browser installer stage ended"
+
+      - name: Stop when browser installation fails
+        if: steps.browsers.outcome == 'failure'
+        run: exit 1
+
+      - name: Start loopback-only preview
+        if: steps.browsers.outcome == 'success'
+        id: server
+        continue-on-error: true
+        run: |
+          set +e
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > preview-server.txt 2>&1 &
+          server_pid=$!
+          printf '%s\n' "$server_pid" > /tmp/reversi-preview.pid
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/Reversi/ > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          cat preview-server.txt
+          if [ "$ready" -ne 1 ]; then
+            exit 1
+          fi
+
+      - name: Capture desktop and portrait WebKit previews
+        if: steps.server.outcome == 'success'
+        id: capture
+        continue-on-error: true
+        run: |
+          set +e
+          timeout 180s node .github/preview/capture.mjs > preview-capture.txt 2>&1
+          status=$?
+          tail -n 160 preview-capture.txt
+          exit "$status"
+        env:
+          TEST_URL: http://127.0.0.1:4173/Reversi/
+          RESULT_FILE: preview-results.json
+
+      - name: Stop loopback preview
+        if: always()
+        run: |
+          if [ -f /tmp/reversi-preview.pid ]; then
+            kill "$(cat /tmp/reversi-preview.pid)" 2>/dev/null || true
+          fi
+
+      - name: Publish capture diagnostics
+        if: always()
+        run: /tmp/reversi-publish-preview.sh "Capture stage ended"
+
+      # Deliberately no GitHub Pages or other deployment step in this workflow.
+      - name: Verify loopback CI result
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          BROWSERS_OUTCOME: ${{ steps.browsers.outcome }}
+          SERVER_OUTCOME: ${{ steps.server.outcome }}
+          CAPTURE_OUTCOME: ${{ steps.capture.outcome }}
+        run: |
+          node --input-type=module -e '
+            import { existsSync, readFileSync } from "node:fs";
+            let failed = false;
+            for (const name of ["BUILD_OUTCOME", "BROWSERS_OUTCOME", "SERVER_OUTCOME", "CAPTURE_OUTCOME"]) {
+              const outcome = process.env[name];
+              console.log(`${name}: ${outcome}`);
+              if (outcome !== "success") failed = true;
+            }
+            if (!existsSync("preview-results.json")) {
+              console.error("Missing preview-results.json");
+              failed = true;
+            } else {
+              const report = JSON.parse(readFileSync("preview-results.json", "utf8"));
+              if (!report.results || report.results.length !== 2) {
+                console.error("Expected Chromium and WebKit results");
+                failed = true;
+              }
+              for (const result of report.results || []) {
+                console.log(`${result.target}: ${result.failed === false ? "PASS" : "FAIL"}`);
+                if (result.failed !== false) failed = true;
+                if (!result.defaultScreenshot || !existsSync(result.defaultScreenshot)) {
+                  console.error(`Missing default screenshot for ${result.target}`);
+                  failed = true;
+                }
+              }
+            }
+            if (failed) process.exit(1);
+          '

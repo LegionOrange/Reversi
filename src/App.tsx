@@ -115,9 +115,12 @@ function boardIndexFromPoint(x: number, z: number): number | null {
 const BOARD_TOP_Y = 0.06;
 const GRID_LINE_Y = 0.0615;
 const GRID_LINE_WIDTH = 0.032;
-const BOARD_LOD_DISTANCES = [0, 24, 40] as const;
-const DISC_LOD_DISTANCES = [0, 18, 36] as const;
-const MARKER_LOD_DISTANCES = [0, 14, 28] as const;
+const DISC_HALF_HEIGHT = 0.046;
+const DISC_REST_Y = BOARD_TOP_Y + DISC_HALF_HEIGHT + 0.006;
+// Porträttkameran ligger cirka 30–35 enheter bort. Behåll detaljerna på det avståndet.
+const BOARD_LOD_DISTANCES = [0, 34, 58] as const;
+const DISC_LOD_DISTANCES = [0, 26, 46] as const;
+const MARKER_LOD_DISTANCES = [0, 22, 40] as const;
 const LOD_KEYS = ["high", "medium", "low"] as const;
 
 function createGridLineInstances(): GridLineInstance[] {
@@ -410,51 +413,59 @@ function createStoneTexture() {
 }
 
 function createPlasticTexture(base: string, dark: string, light: string, seed: number) {
+  const size = 256;
   const canvas = document.createElement("canvas");
   const heightCanvas = document.createElement("canvas");
-  canvas.width = canvas.height = heightCanvas.width = heightCanvas.height = 256;
+  const roughnessCanvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  heightCanvas.width = heightCanvas.height = size;
+  roughnessCanvas.width = roughnessCanvas.height = size;
   const context = canvas.getContext("2d")!;
   const heightContext = heightCanvas.getContext("2d")!;
-  context.scale(0.5, 0.5);
-  heightContext.scale(0.5, 0.5);
+  const roughnessContext = roughnessCanvas.getContext("2d")!;
   let value = seed;
   const random = () => {
     value = (value * 16807) % 2147483647;
     return (value - 1) / 2147483646;
   };
+  const rgb = (color: string) => [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
+  const baseRgb = rgb(base);
+  const darkRgb = rgb(dark);
+  const lightRgb = rgb(light);
+  const colorImage = context.createImageData(size, size);
+  const heightImage = heightContext.createImageData(size, size);
+  const roughnessImage = roughnessContext.createImageData(size, size);
 
-  context.fillStyle = base;
-  context.fillRect(0, 0, 512, 512);
-  heightContext.fillStyle = "#808080";
-  heightContext.fillRect(0, 0, 512, 512);
-
-  for (let i = 0; i < 1300; i += 1) {
-    const x = random() * 512;
-    const y = random() * 512;
-    const size = 0.4 + random() * 1.8;
-    context.globalAlpha = 0.025 + random() * 0.065;
-    context.fillStyle = i % 2 ? dark : light;
-    context.fillRect(x, y, size, size);
-    heightContext.globalAlpha = 0.08;
-    heightContext.fillStyle = i % 2 ? "#686868" : "#989898";
-    heightContext.fillRect(x, y, size, size);
+  // Formsprutad plast har fin apelsinskalsstruktur, inte långa metalliska repor.
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const offset = (y * size + x) * 4;
+      const fine = random() - 0.5;
+      const pit = random() > 0.992 ? (random() - 0.5) * 24 : 0;
+      const grain = fine * 4;
+      for (let channel = 0; channel < 3; channel += 1) {
+        const tint = fine > 0
+          ? (lightRgb[channel] - baseRgb[channel]) * fine * 0.12
+          : (darkRgb[channel] - baseRgb[channel]) * -fine * 0.12;
+        colorImage.data[offset + channel] = Math.max(0, Math.min(255, baseRgb[channel] + grain + tint));
+      }
+      colorImage.data[offset + 3] = 255;
+      const height = 128 + fine * 28 + pit;
+      heightImage.data[offset] = height;
+      heightImage.data[offset + 1] = height;
+      heightImage.data[offset + 2] = height;
+      heightImage.data[offset + 3] = 255;
+      const roughness = 226 + fine * 20 + pit * 0.2;
+      roughnessImage.data[offset] = roughness;
+      roughnessImage.data[offset + 1] = roughness;
+      roughnessImage.data[offset + 2] = roughness;
+      roughnessImage.data[offset + 3] = 255;
+    }
   }
+  context.putImageData(colorImage, 0, 0);
+  heightContext.putImageData(heightImage, 0, 0);
+  roughnessContext.putImageData(roughnessImage, 0, 0);
 
-  for (let i = 0; i < 32; i += 1) {
-    const x = random() * 512;
-    const y = random() * 512;
-    const length = 18 + random() * 75;
-    context.globalAlpha = 0.025;
-    context.strokeStyle = i % 2 ? dark : light;
-    context.lineWidth = 0.6 + random();
-    context.beginPath();
-    context.moveTo(x, y);
-    context.quadraticCurveTo(x + length * 0.5, y + (random() - 0.5) * 5, x + length, y);
-    context.stroke();
-  }
-
-  context.globalAlpha = 1;
-  heightContext.globalAlpha = 1;
   const texture = new CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = RepeatWrapping;
   texture.colorSpace = SRGBColorSpace;
@@ -462,7 +473,11 @@ function createPlasticTexture(base: string, dark: string, light: string, seed: n
   const bumpMap = new CanvasTexture(heightCanvas);
   bumpMap.wrapS = bumpMap.wrapT = RepeatWrapping;
   bumpMap.anisotropy = 8;
+  const roughnessMap = new CanvasTexture(roughnessCanvas);
+  roughnessMap.wrapS = roughnessMap.wrapT = RepeatWrapping;
+  roughnessMap.anisotropy = 8;
   texture.userData.bumpMap = bumpMap;
+  texture.userData.roughnessMap = roughnessMap;
   return texture;
 }
 
@@ -482,7 +497,7 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
 
   context.fillStyle = base;
   context.fillRect(0, 0, size, size);
-  heightContext.fillStyle = "#808080";
+  heightContext.fillStyle = "#e2e2e2";
   heightContext.fillRect(0, 0, size, size);
 
   // Icke-periodiskt makrolager som varierar över hela brädet utan synliga texturupprepningar.
@@ -539,12 +554,12 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
       const lower = macro[bottom * macroSize + left] * (1 - fx) + macro[bottom * macroSize + right] * fx;
       const broad = upper + (lower - upper) * fy;
       const fine = random() - 0.5;
-      const grain = fine * 20 + broad * 12;
+      const grain = fine * 26 + broad * 18;
       colorImage.data[offset] = Math.max(0, Math.min(255, baseRgb[0] + grain * 0.55));
       colorImage.data[offset + 1] = Math.max(0, Math.min(255, baseRgb[1] + grain));
       colorImage.data[offset + 2] = Math.max(0, Math.min(255, baseRgb[2] + grain * 0.8));
       colorImage.data[offset + 3] = 255;
-      const height = 128 + fine * 54 + broad * 9;
+      const height = 226 + fine * 36 + broad * 14;
       heightImage.data[offset] = height;
       heightImage.data[offset + 1] = height;
       heightImage.data[offset + 2] = height;
@@ -553,6 +568,9 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
   }
   context.putImageData(colorImage, 0, 0);
   heightContext.putImageData(heightImage, 0, 0);
+
+  context.lineCap = "round";
+  heightContext.lineCap = "round";
 
   // Korta fibrer i slumpmässiga riktningar ger en mjuk och naturlig närbild.
   for (let i = 0; i < 96000; i += 1) {
@@ -567,16 +585,45 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
     const controlY = y + dy * 0.5 + dx * bend * 0.08;
 
     context.strokeStyle = i % 3 === 0 ? light : dark;
-    context.globalAlpha = 0.08 + random() * 0.12;
-    context.lineWidth = 0.25 + random() * 0.4;
+    context.globalAlpha = 0.1 + random() * 0.14;
+    context.lineWidth = 0.3 + random() * 0.45;
     context.beginPath();
     context.moveTo(x, y);
     context.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
     context.stroke();
 
-    heightContext.strokeStyle = i % 2 === 0 ? "#5c5c5c" : "#a0a0a0";
+    heightContext.strokeStyle = i % 2 === 0 ? "#b8b8b8" : "#f4f4f4";
     heightContext.globalAlpha = 0.12 + random() * 0.18;
     heightContext.lineWidth = 0.3 + random() * 0.4;
+    heightContext.beginPath();
+    heightContext.moveTo(x, y);
+    heightContext.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
+    heightContext.stroke();
+  }
+
+  // Ett andra, längre fiberskikt syns även när hela brädet visas på mobilen.
+  for (let i = 0; i < 18000; i += 1) {
+    const x = random() * size;
+    const y = random() * size;
+    const angle = random() * Math.PI;
+    const length = 5 + random() * 13;
+    const dx = Math.cos(angle) * length;
+    const dy = Math.sin(angle) * length;
+    const bend = (random() - 0.5) * 3.2;
+    const controlX = x + dx * 0.5 - dy * bend * 0.08;
+    const controlY = y + dy * 0.5 + dx * bend * 0.08;
+
+    context.strokeStyle = i % 3 === 0 ? light : dark;
+    context.globalAlpha = 0.045 + random() * 0.075;
+    context.lineWidth = 0.35 + random() * 0.5;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
+    context.stroke();
+
+    heightContext.strokeStyle = i % 2 === 0 ? "#c4c4c4" : "#f0f0f0";
+    heightContext.globalAlpha = 0.08 + random() * 0.12;
+    heightContext.lineWidth = 0.4 + random() * 0.45;
     heightContext.beginPath();
     heightContext.moveTo(x, y);
     heightContext.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
@@ -591,7 +638,7 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
     context.fillStyle = i % 2 === 0 ? light : dark;
     context.globalAlpha = 0.06 + random() * 0.12;
     context.fillRect(x, y, width, height);
-    heightContext.fillStyle = i % 2 === 0 ? "#b0b0b0" : "#505050";
+    heightContext.fillStyle = i % 2 === 0 ? "#f0f0f0" : "#c8c8c8";
     heightContext.globalAlpha = 0.1 + random() * 0.16;
     heightContext.fillRect(x, y, width, height);
   }
@@ -608,6 +655,7 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
   bumpMap.repeat.set(1, 1);
   bumpMap.anisotropy = 16;
   texture.userData.bumpMap = bumpMap;
+  texture.userData.roughnessMap = bumpMap;
   return texture;
 }
 
@@ -676,33 +724,45 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
 }
 
 function createDiscGeometry(segments: number) {
-  const profile = [
-    new Vector2(0, -0.05),
-    new Vector2(0.3, -0.05),
-    new Vector2(0.35, -0.043),
-    new Vector2(0.38, -0.02),
-    new Vector2(0.38, 0.02),
-    new Vector2(0.35, 0.043),
-    new Vector2(0.3, 0.05),
-    new Vector2(0, 0.05),
+  // Samma formsprutade profil på båda sidor: plan mitt, låg ring, spår och liten kantfas.
+  const topProfile: [number, number][] = [
+    [0, 0.044],
+    [0.24, 0.044],
+    [0.255, 0.046],
+    [0.278, 0.046],
+    [0.292, 0.043],
+    [0.332, 0.046],
+    [0.362, 0.039],
+    [0.378, 0.025],
+    [0.38, 0.008],
   ];
+  const bottom = topProfile.map(([x, y]) => new Vector2(x, -y));
+  const top = [...topProfile].reverse().map(([x, y]) => new Vector2(x, y));
+  const profile = [...bottom, ...top];
+  const materialIndices = [2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1];
   const geometry = new LatheGeometry(profile, segments);
-  const materialIndices = [2, 2, 0, 0, 0, 1, 1];
   const source = geometry.getIndex()!;
   const reordered: number[] = [];
-  for (let segment = 0; segment < materialIndices.length; segment += 1) {
-    for (let radial = 0; radial < segments; radial += 1) {
-      const start = (radial * materialIndices.length + segment) * 6;
-      for (let offset = 0; offset < 6; offset += 1) {
-        reordered.push(source.getX(start + offset));
+  const groups: { start: number; count: number; materialIndex: number }[] = [];
+
+  // Gruppera index efter material utan att ändra Lathe-geometrins vertexordning.
+  for (const materialIndex of [2, 0, 1]) {
+    const start = reordered.length;
+    for (let segment = 0; segment < materialIndices.length; segment += 1) {
+      if (materialIndices[segment] !== materialIndex) continue;
+      for (let radial = 0; radial < segments; radial += 1) {
+        const sourceStart = (radial * materialIndices.length + segment) * 6;
+        for (let offset = 0; offset < 6; offset += 1) {
+          reordered.push(source.getX(sourceStart + offset));
+        }
       }
     }
+    groups.push({ start, count: reordered.length - start, materialIndex });
   }
+
   geometry.setIndex(reordered);
   geometry.clearGroups();
-  geometry.addGroup(0, segments * 12, 2);
-  geometry.addGroup(segments * 12, segments * 18, 0);
-  geometry.addGroup(segments * 30, segments * 12, 1);
+  groups.forEach((group) => geometry.addGroup(group.start, group.count, group.materialIndex));
   geometry.computeBoundingSphere();
   return geometry;
 }
@@ -785,7 +845,7 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
     const flipProgress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
     const lift = Math.sin(flipProgress * Math.PI) * 0.38;
 
-    object.position.y = 0.116 + (1 - ease) * 1.25 + lift;
+    object.position.y = DISC_REST_Y + (1 - ease) * 1.25 + lift;
     object.scale.setScalar(Math.max(0.001, ease));
   });
 
@@ -1123,18 +1183,20 @@ function createGridLineMesh(geometry: PlaneGeometry, material: MeshStandardMater
 function createBoardLod(green: CanvasTexture): BoardLodResources {
   const geometry = new BoxGeometry(8, 0.12, 8);
   const lineGeometry = new PlaneGeometry(1, 1);
+  const detailMap = green.userData.roughnessMap ?? green.userData.bumpMap;
   const createFeltMaterial = (detail: "high" | "medium") => new MeshPhysicalMaterial({
     map: green,
-    bumpMap: detail === "high" ? green.userData.bumpMap : null,
-    bumpScale: detail === "high" ? 0.022 : 0,
+    bumpMap: detailMap,
+    roughnessMap: detailMap,
+    bumpScale: detail === "high" ? 0.018 : 0.012,
     color: "#ffffff",
-    roughness: detail === "high" ? 0.94 : 0.96,
+    roughness: 1,
     metalness: 0,
     clearcoat: 0,
-    envMapIntensity: detail === "high" ? 0.2 : 0.16,
-    sheen: detail === "high" ? 0.26 : 0.12,
+    envMapIntensity: detail === "high" ? 0.24 : 0.2,
+    sheen: detail === "high" ? 0.38 : 0.3,
     sheenColor: "#789c86",
-    sheenRoughness: 0.95,
+    sheenRoughness: 0.92,
   });
   const lowMaterial = new MeshStandardMaterial({
     color: "#0a5c3c",
@@ -1263,34 +1325,46 @@ function GameScene({
 
   const resources = useMemo<DiscResources>(() => {
     const edge = new MeshPhysicalMaterial({
-      color: "#151a18",
-      metalness: 0.02,
-      roughness: 0.38,
-      clearcoat: 0.28,
-      clearcoatRoughness: 0.34,
-      envMapIntensity: 0.65,
+      map: textures.discDark,
+      bumpMap: textures.discDark.userData.bumpMap,
+      roughnessMap: textures.discDark.userData.roughnessMap,
+      bumpScale: 0.001,
+      color: "#ffffff",
+      roughness: 0.5,
+      metalness: 0,
+      clearcoat: 0.16,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.55,
+      ior: 1.46,
+      specularIntensity: 0.6,
     });
     const light = new MeshPhysicalMaterial({
       map: textures.discLight,
       bumpMap: textures.discLight.userData.bumpMap,
-      bumpScale: 0.0045,
+      roughnessMap: textures.discLight.userData.roughnessMap,
+      bumpScale: 0.0011,
       color: "#ffffff",
-      roughness: 0.32,
-      metalness: 0.02,
-      clearcoat: 0.48,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 0.85,
+      roughness: 0.5,
+      metalness: 0,
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.4,
+      envMapIntensity: 0.6,
+      ior: 1.46,
+      specularIntensity: 0.65,
     });
     const dark = new MeshPhysicalMaterial({
       map: textures.discDark,
       bumpMap: textures.discDark.userData.bumpMap,
-      bumpScale: 0.0045,
+      roughnessMap: textures.discDark.userData.roughnessMap,
+      bumpScale: 0.0011,
       color: "#ffffff",
-      roughness: 0.34,
-      metalness: 0.04,
-      clearcoat: 0.42,
-      clearcoatRoughness: 0.3,
-      envMapIntensity: 0.75,
+      roughness: 0.48,
+      metalness: 0,
+      clearcoat: 0.2,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.55,
+      ior: 1.46,
+      specularIntensity: 0.6,
     });
     return { geometries: createDiscGeometries(), materials: [edge, light, dark] };
   }, [textures]);
@@ -1298,29 +1372,32 @@ function GameScene({
   const markerResources = useMemo<{ move: MarkerResources; intersection: MarkerResources }>(() => {
     const moveMaterial = new MeshPhysicalMaterial({
       color: "#c7d8cc",
-      roughness: 0.2,
+      roughness: 0.36,
       metalness: 0,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.15,
+      clearcoat: 0.32,
+      clearcoatRoughness: 0.38,
+      envMapIntensity: 0.7,
+      ior: 1.46,
       transparent: false,
     });
     const moveActiveMaterial = new MeshPhysicalMaterial({
       color: "#f4fff6",
-      roughness: 0.16,
+      roughness: 0.3,
       metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
-      envMapIntensity: 1.25,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.32,
+      envMapIntensity: 0.8,
+      ior: 1.46,
       transparent: false,
     });
     const intersectionMaterial = new MeshPhysicalMaterial({
       color: "#101a15",
-      roughness: 0.2,
+      roughness: 0.34,
       metalness: 0,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.1,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.4,
+      envMapIntensity: 0.65,
+      ior: 1.46,
       transparent: false,
     });
     return {
@@ -1339,19 +1416,21 @@ function GameScene({
   const frameMaterial = useMemo(() => new MeshPhysicalMaterial({
     map: textures.graphite,
     bumpMap: textures.graphite.userData.bumpMap,
-    bumpScale: 0.008,
+    roughnessMap: textures.graphite.userData.roughnessMap,
+    bumpScale: 0.003,
     color: "#ffffff",
-    roughness: 0.29,
-    metalness: 0.29,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.25,
-    envMapIntensity: 0.92,
+    roughness: 0.55,
+    metalness: 0.12,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.6,
+    ior: 1.46,
   }), [textures]);
 
   useEffect(() => () => {
     Object.values(textures).forEach((texture) => {
-      const bumpMap = texture.userData.bumpMap;
-      if (bumpMap) bumpMap.dispose();
+      const maps = new Set([texture.userData.bumpMap, texture.userData.roughnessMap].filter(Boolean));
+      maps.forEach((map) => map.dispose());
       texture.dispose();
     });
     Object.values(resources.geometries).forEach((geometry) => geometry.dispose());
@@ -1401,8 +1480,8 @@ function GameScene({
         shadow-camera-bottom={-8.5}
         shadow-camera-near={1}
         shadow-camera-far={30}
-        shadow-bias={-0.00008}
-        shadow-normalBias={0.015}
+        shadow-bias={-0.00005}
+        shadow-normalBias={0.006}
         shadow-radius={4}
       />
       <spotLight position={[7, 8, -4]} intensity={28} angle={0.5} penumbra={1} color="#dce8ff" />
@@ -1423,8 +1502,8 @@ function GameScene({
 
       <RoundedBox
         args={[9.25, 0.36, 9.25]}
-        radius={0.18}
-        smoothness={6}
+        radius={0.055}
+        smoothness={4}
         position={[0, -0.23, 0]}
         material={frameMaterial}
         castShadow
@@ -1445,8 +1524,8 @@ function GameScene({
         <RoundedBox
           key={index}
           args={rail.args}
-          radius={0.065}
-          smoothness={5}
+          radius={0.028}
+          smoothness={4}
           position={rail.position}
           material={frameMaterial}
           castShadow
@@ -1491,7 +1570,7 @@ function GameScene({
         value={scores.dark}
         active={current === "dark" && !isGameOver}
       />
-      <TurnToken current={current} resources={resources} position={[3.65, 0.132, 4.23]} />
+      <TurnToken current={current} resources={resources} position={[3.65, 0.1 + DISC_HALF_HEIGHT * 0.42 + 0.006, 4.23]} />
 
       <ContactShadows
         position={[0, -0.425, 0]}
