@@ -104,9 +104,13 @@ for (const target of selectedTargets) {
               const chatty = method.startsWith('uniform') || method.startsWith('getActive') || method.startsWith('getUniform') || method.startsWith('getAttrib');
               const verbose = chatty || count <= 12 || count % 100 === 0;
               const subject = method === 'getUniformLocation' ? ` ${String(args[1])}` : (method === 'getActiveUniform' || method === 'getActiveAttrib') ? ` index=${String(args[1])}` : '';
-              const uniformSubject = method.startsWith('uniform') && args[0] ? ` ${uniformNames.get(args[0]) || 'unknown'}${method === 'uniform1i' || method === 'uniform1f' ? `=${String(args[1])}` : ''}` : '';
+              const uniformSubject = method.startsWith('uniform') ? ` ${args[0] ? uniformNames.get(args[0]) || 'unknown' : 'null'}${method === 'uniform1i' || method === 'uniform1f' ? `=${String(args[1])}` : ''}` : '';
               const features = method === 'compileShader' && args[0] ? ` ${args[0].__diagFeatures || ''}` : '';
               if (verbose) console.log(`[diag] ${name}.${method} #${count}${subject}${uniformSubject}${features} start`);
+              if (method.startsWith('uniform') && args[0] === null) {
+                console.log(`[diag] ${name}.${method} #${count} null-location skipped`);
+                return undefined;
+              }
               const started = performance.now();
               const output = originalMethod.apply(this, args);
               if (method === 'getUniformLocation' && output) uniformNames.set(output, String(args[1]));
