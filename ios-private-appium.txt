@@ -1,25 +1,3 @@
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
@@ -497,3 +475,25 @@
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Got response with status 200: {"value":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"10164\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"…
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Responding to client with driver.getPageSource() result: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"10164\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0…
 [38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m <-- GET /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/source 200 4821 ms - 36845
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m --> POST /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/elements {"using":"predicate string","value":"label IN {'Close', 'Stäng', 'Dismiss'}"}
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Calling AppiumDriver.findElements() with args: ["predicate string","label IN {'Close', 'Stäng', 'Dismiss'}","7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2"]
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Executing command 'findElements'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Valid locator strategies for this request: xpath, id, name, class name, -ios predicate string, -ios class chain, accessibility id, css selector
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Encountered internal error running command: InvalidSelectorError: Locator Strategy 'predicate string' is not supported for this session
+    at XCUITestDriver.validateLocatorStrategy (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/core.js:299:19)
+    at XCUITestDriver.validateLocatorStrategy (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:858:15)
+    at XCUITestDriver.findElOrElsWithProcessing (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:9:10)
+    at XCUITestDriver.findElements (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:40:27)
+    at runCommandPromise (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:120:29)
+    at /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:171:12
+    at AsyncLock._promiseTry (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:306:31)
+    at exec (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:170:9)
+    at AsyncLock.acquire (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:189:3)
+    at XCUITestDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:159:45)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async XCUITestDriver.executeCommand (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:843:16)
+    at async defaultBehavior (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:580:20)
+    at async AppiumDriver.executeWrappedCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:683:22)
+    at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:591:21)
+    at async asyncHandler (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/protocol/protocol.js:393:25)
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m <-- POST /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/elements 400 11 ms - 2611
