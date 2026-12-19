@@ -14,3 +14,7 @@ dbug Appium Creating hash file directory: /Users/runner/work/Reversi/Reversi/.br
 [38;5;208m[AppiumDriver@1717][0m Calling AppiumDriver.getStatus() with args: []
 [38;5;208m[AppiumDriver@1717][0m Responding to client with driver.getStatus() result: {"ready":true,"message":"The server is ready to accept new connections","build":{"version":"3.8.0","git-sha":"3c96d5bb09797b6866efd3b9ba5ef0c336decd4b","built":"2026-12-19 21:10:47 +0000"}}
 [38;5;86m[HTTP][0m <-- GET /status 200 8 ms - 199
+[38;5;86m[HTTP][0m --> GET /status 
+[38;5;208m[AppiumDriver@1717][0m Calling AppiumDriver.getStatus() with args: []
+[38;5;208m[AppiumDriver@1717][0m Responding to client with driver.getStatus() result: {"ready":true,"message":"The server is ready to accept new connections","build":{"version":"3.8.0","git-sha":"3c96d5bb09797b6866efd3b9ba5ef0c336decd4b","built":"2026-12-19 21:10:47 +0000"}}
+[38;5;86m[HTTP][0m <-- GET /status 200 2 ms - 199

@@ -43,3 +43,4 @@
 2026-12-19T21:10:44Z Simulator ready
 2026-12-19T21:11:01Z Appium server ready
 2026-12-19T21:11:02Z Stage: waiting-for-appium
+2026-12-19T21:11:04Z Stage: creating-native-safari-session
