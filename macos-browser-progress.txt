@@ -1,2 +1,3 @@
 2026-12-19T18:12:08Z Checkout complete
 2026-12-19T18:12:11Z Playwright package installed
+2026-12-19T18:12:21Z Apple WebKit installed
