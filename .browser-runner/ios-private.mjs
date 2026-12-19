@@ -198,6 +198,16 @@ async function screenshot(name) {
   save();
 }
 
+async function optionalScreenshot(name) {
+  try {
+    await screenshot(name);
+  } catch (error) {
+    result.screenshotErrors ||= {};
+    result.screenshotErrors[name] = error.message;
+    save();
+  }
+}
+
 async function source(name) {
   const xml = await session('GET', '/source');
   writeFileSync(name, typeof xml === 'string' ? xml : JSON.stringify(xml, null, 2));
@@ -242,6 +252,30 @@ async function readDom(label) {
   return dom;
 }
 
+async function collectBrowserLogs() {
+  if (!sessionId) return;
+  try {
+    result.logTypes = await session('GET', '/log/types', undefined, 30000);
+  } catch (error) {
+    result.logTypesError = error.message;
+  }
+  for (const type of ['safariConsole', 'safariNetwork', 'browser']) {
+    try {
+      const entries = await session('POST', '/log', { type }, 30000);
+      const filename = `ios-private-log-${type}.json`;
+      writeFileSync(filename, `${JSON.stringify(entries, null, 2)}\n`);
+      result.logCounts ||= {};
+      result.logCounts[type] = Array.isArray(entries) ? entries.length : 1;
+      result.logFiles ||= [];
+      result.logFiles.push(filename);
+    } catch (error) {
+      result.logErrors ||= {};
+      result.logErrors[type] = error.message;
+    }
+  }
+  save();
+}
+
 async function run() {
   if (!udid) throw new Error('DEVICE_UDID is required');
   save();
@@ -264,6 +298,8 @@ async function run() {
         'appium:simulatorStartupTimeout': 300000,
         'appium:wdaLaunchTimeout': 240000,
         'appium:showXcodeLog': true,
+        'appium:showSafariConsoleLog': true,
+        'appium:showSafariNetworkLog': true,
         'appium:webviewConnectTimeout': 60000,
         'appium:nativeWebTap': true,
         'appium:wdaBindingIP': '127.0.0.1',
@@ -399,17 +435,14 @@ async function run() {
 
   stage('reading-private-dom-20s');
   const dom20 = await readDom('20s');
-  await screenshot('ios-private-20s-web.png');
+  await optionalScreenshot('ios-private-20s-web.png');
   await sleep(40000);
   stage('reading-private-dom-60s');
   const dom60 = await readDom('60s');
-  await screenshot('ios-private-60s.png');
+  await optionalScreenshot('ios-private-60s.png');
 
-  try {
-    result.browserLogs = await session('POST', '/log', { type: 'browser' }, 30000);
-  } catch (error) {
-    result.browserLogsError = error.message;
-  }
+  await collectBrowserLogs();
+  stage('browser-logs-collected');
   result.failed = Boolean(
     !dom20 ||
     !dom60 ||
@@ -445,6 +478,8 @@ try {
   try {
     await source('ios-private-error.xml');
   } catch {}
+  await collectBrowserLogs();
+  publish('error-browser-logs');
 } finally {
   if (sessionId) {
     try {
