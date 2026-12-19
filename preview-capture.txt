@@ -13,82 +13,83 @@
 [webkit-portrait] waiting-for-first-frame
 [webkit-portrait] capturing-default-before-dom
 [webkit-portrait] reading-dom
-[webkit-portrait] closing
-[webkit-portrait] complete
+[webkit-portrait] capturing-close-up
+[webkit-portrait] error
+[webkit-portrait] failed
 {
   "url": "http://127.0.0.1:4173/Reversi/",
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-19T23:11:23.955Z",
+      "startedAt": "2026-12-19T23:19:42.868Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 346
+          "elapsedMs": 299
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 6603
+          "text": "[.WebGL-0x13640031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 4919
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 8084
+          "text": "[.WebGL-0x13640031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 5964
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 9529
+          "text": "[.WebGL-0x13640031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 6982
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 10897
+          "text": "[.WebGL-0x13640031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 8160
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-19T23:13:07.356Z",
+      "updatedAt": "2026-12-19T23:21:11.572Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-19T23:11:23.955Z"
+          "at": "2026-12-19T23:19:42.868Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-19T23:11:24.018Z"
+          "at": "2026-12-19T23:19:42.928Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-19T23:11:24.081Z"
+          "at": "2026-12-19T23:19:42.982Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-19T23:11:24.260Z"
+          "at": "2026-12-19T23:19:43.125Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-19T23:11:44.265Z"
+          "at": "2026-12-19T23:20:03.130Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-19T23:11:50.911Z"
+          "at": "2026-12-19T23:20:08.938Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-19T23:11:52.083Z"
+          "at": "2026-12-19T23:20:09.930Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-19T23:13:07.317Z"
+          "at": "2026-12-19T23:21:11.513Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-19T23:13:07.356Z"
+          "at": "2026-12-19T23:21:11.572Z"
         }
       ],
       "navigationStatus": 200,
@@ -112,56 +113,60 @@
           "height": 900
         }
       },
-      "closeUpScreenshot": "preview-chromium-desktop-close.png",
+      "closeUpScreenshot": "preview-chromium-desktop-close.jpg",
       "failed": false
     },
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-19T23:13:07.356Z",
+      "startedAt": "2026-12-19T23:21:11.572Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 4558
+          "elapsedMs": 874
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
-      "stage": "complete",
-      "updatedAt": "2026-12-19T23:13:33.187Z",
+      "stage": "failed",
+      "updatedAt": "2026-12-19T23:21:34.570Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-19T23:13:07.356Z"
+          "at": "2026-12-19T23:21:11.572Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-19T23:13:07.868Z"
+          "at": "2026-12-19T23:21:11.901Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-19T23:13:11.545Z"
+          "at": "2026-12-19T23:21:12.262Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-19T23:13:11.708Z"
+          "at": "2026-12-19T23:21:12.403Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-19T23:13:31.728Z"
+          "at": "2026-12-19T23:21:32.423Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-19T23:13:32.691Z"
+          "at": "2026-12-19T23:21:33.291Z"
         },
         {
-          "stage": "closing",
-          "at": "2026-12-19T23:13:32.697Z"
+          "stage": "capturing-close-up",
+          "at": "2026-12-19T23:21:33.295Z"
         },
         {
-          "stage": "complete",
-          "at": "2026-12-19T23:13:33.187Z"
+          "stage": "error",
+          "at": "2026-12-19T23:21:34.488Z"
+        },
+        {
+          "stage": "failed",
+          "at": "2026-12-19T23:21:34.570Z"
         }
       ],
       "navigationStatus": 200,
@@ -185,7 +190,8 @@
           "height": 844
         }
       },
-      "failed": false
+      "failed": true,
+      "runnerError": "mouse.wheel: Mouse wheel is not supported in mobile WebKit\n    at /home/runner/work/Reversi/Reversi/.github/preview/capture.mjs:129:26"
     }
   ]
 }
