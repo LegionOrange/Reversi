@@ -61,3 +61,4 @@
 2026-12-19T21:28:13Z Stage: native-safari-session-created
 2026-12-19T21:28:26Z Stage: initial-safari-captured
 2026-12-19T21:28:31Z Stage: opening-safari-more-menu
+2026-12-19T21:28:41Z Stage: opening-private-tab

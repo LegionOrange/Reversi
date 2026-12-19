@@ -1,137 +1,3 @@
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =      nans Suite Set Up
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/status' to command name 'getStatus'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/status' to command name 'getStatus'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m Test Case '-[UITestingUITests testRunner]' started.
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =     0.01s Start Test at 2026-12-19 21:27:55.758
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =     0.01s Set Up
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:27:55.766383+0000 WebDriverAgentRunner-Runner[14630:44500] Built at Dec 19 2026 21:27:02
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m connect ECONNREFUSED 127.0.0.1:8100
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:27:55.987005+0000 WebDriverAgentRunner-Runner[14630:44500] Using custom binding IP address: 127.0.0.1
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:27:55.996449+0000 WebDriverAgentRunner-Runner[14630:45279] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:27:55.997590+0000 WebDriverAgentRunner-Runner[14630:44500] ServerURLHere->http://127.0.0.1:8100<-ServerURLHere
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:27:55.998777+0000 WebDriverAgentRunner-Runner[14630:45489] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/status' to command name 'getStatus'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:27:57.284980+0000 WebDriverAgentRunner-Runner[14630:45489] Using singleton test manager
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":{"build":{"upgradedAt":"1797715091650","version":"16.15.0","time":"Dec 19 2026 21:27:03","productBundleIdentifier":"com.facebook.WebDriverAgentRunner"},"os":{"testmanagerdVersion":65535,"name":"iOS","sdkVersion":"26.4","version":"26.2"},"device":"iphone","ios":{"simulatorVersion":"26.2","ip":"192.168.64.9"},"message":"WebDriverAgent is ready to accept commands","state":"success","ready":true},"sessionId":null}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m WebDriverAgent information:
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m {
-  "build": {
-    "upgradedAt": "1797715091650",
-    "version": "16.15.0",
-    "time": "Dec 19 2026 21:27:03",
-    "productBundleIdentifier": "com.facebook.WebDriverAgentRunner"
-  },
-  "os": {
-    "testmanagerdVersion": 65535,
-    "name": "iOS",
-    "sdkVersion": "26.4",
-    "version": "26.2"
-  },
-  "device": "iphone",
-  "ios": {
-    "simulatorVersion": "26.2",
-    "ip": "192.168.64.9"
-  },
-  "message": "WebDriverAgent is ready to accept commands",
-  "state": "success",
-  "ready": true
-}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m WebDriverAgent successfully started after 234144ms
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Event 'wdaSessionAttempted' logged at 1797715677444 (21:27:57 GMT+0000 (Coordinated Universal Time))
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Sending createSession command to WDA
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/session' to command name 'createSession'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [POST /session] to [POST http://127.0.0.1:8100/session] with body: {"capabilities":{"firstMatch":[{"bundleId":"com.apple.mobilesafari","arguments":[],"environment":{},"eventloopIdleDelaySec":0,"shouldWaitForQuiescence":true,"maxTypingFrequency":60,"shouldUseSingletonTestManager":true,"shouldTerminateApp":false,"forceAppLaunch":false,"useNativeCachingStrategy":true,"forceSimulatorSoftwareKeyboardPresence":true}],"alwaysMatch":{}}}
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =     5.18s Open com.apple.mobilesafari
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =     5.18s     Launch com.apple.mobilesafari
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =     6.79s         Setting up automation session
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:03.021039+0000 WebDriverAgentRunner-Runner[14630:44500] Waiting up to 10s until com.apple.mobilesafari is in idle state (including animations)
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =     7.27s         Wait for com.apple.mobilesafari to idle
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":{"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6","capabilities":{"sdkVersion":"26.2","device":"iphone"}},"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Determined the downstream protocol as 'W3C'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m WDA session startup took 12255ms
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Event 'wdaSessionStarted' logged at 1797715689700 (21:28:09 GMT+0000 (Coordinated Universal Time))
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m WebDriverAgent version: '16.15.0'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Event 'wdaStarted' logged at 1797715689701 (21:28:09 GMT+0000 (Coordinated Universal Time))
-[38;5;165m[f0575bdf][0m[38;5;123m[BaseDriver][0m The value of 'elementResponseAttributes' setting did not change. Skipping the update for it
-[38;5;165m[f0575bdf][0m[38;5;123m[BaseDriver][0m The value of 'shouldUseCompactResponses' setting did not change. Skipping the update for it
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Forwarding MJPEG server port 9100 to local port 9100
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Requesting connection for device E532DC3C-15C7-4959-93EC-4FB8FC0D4585 on local port 9100, device port 9100
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Cached connections count: 1
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Successfully requested the connection for E532DC3C-15C7-4959-93EC-4FB8FC0D4585:9100
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Initialized new IPC object with max object size of 1048576 bytes and max topics of 1000
-[38;5;165m[f0575bdf][0m[38;5;123m[BaseDriver][0m Unsubscribing 0eb175c3-2c5c-439b-bab3-9f2f72a8e41f from topic 'xcuitest:sessionUdidClaimed'
-[38;5;165m[f0575bdf][0m[38;5;123m[BaseDriver][0m Subscribing 0eb175c3-2c5c-439b-bab3-9f2f72a8e41f to topic 'xcuitest:sessionUdidClaimed'
-[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m New XCUITestDriver session created successfully, session f0575bdf-a3f4-41ff-b8ee-3f69192cab32 added to master session list
-[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m Event 'newSessionStarted' logged at 1797715690194 (21:28:10 GMT+0000 (Coordinated Universal Time))
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Cached the protocol value 'W3C' for the new session f0575bdf-a3f4-41ff-b8ee-3f69192cab32
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.createSession() result: {"capabilities":{"webStorageEnabled":false,"locationContextEnabled":false,"browserName":"","platform":"MAC","javascriptEnabled":true,"databaseEnabled":false,"takesScreenshot":true,"networkConnectionEnabled":false,"platformName":"iOS","automationName":"XCUITest","deviceName":"iPhone 17 Pro","platformVersion":"26.2","udid":"E532DC3C-15C7-4959-93EC-4FB8FC0D4585","bundleId":"com.apple.mobilesafari","noReset":true,"newCommandTimeout":180,"isHeadless":true,"simulatorStartupTimeout":300000,"wdaLaunchTimeout":240000,"showXcodeLog":true,"showSafariConsoleLog":true,"showSafariNetworkLog":true,"webviewConnectTimeout":60000,"nativeWebTap":true,"wdaBindingIP":"127.0.0.1"}}
-[38;5;86m[HTTP][0m <-- POST /session 200 286944 ms - 729
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context {"name":"NATIVE_APP"}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.setContext() with args: ["NATIVE_APP","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'setContext'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Attempting to set context to 'NATIVE_APP' from 'NATIVE_APP'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Already in 'NATIVE_APP' context. Doing nothing.
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.setContext() result: null
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context 200 13 ms - 14
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/timeouts {"implicit":0,"pageLoad":60000,"script":60000}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.timeouts() with args: [null,null,60000,60000,0,"f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'timeouts'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m W3C timeout argument: {"script":60000,"pageLoad":60000,"implicit":0}}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Set async script timeout to 60000ms
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Set page load timeout to 60000ms
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Set implicit wait to 0ms
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.timeouts() result: null
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/timeouts 200 2 ms - 14
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/window/rect 
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getWindowRect() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getWindowRect'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/window/rect' to command name 'getWindowRect'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /window/rect] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/window/rect] with no body
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.20s Find the Application 'com.apple.mobilesafari'
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.21s     Requesting snapshot of accessibility hierarchy for app with pid 15650
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":{"y":0,"x":0,"width":402,"height":874},"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getWindowRect() result: {"y":0,"x":0,"width":402,"height":874}
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/window/rect 200 233 ms - 48
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getScreenshot() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getScreenshot'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Taking screenshot with WDA
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/screenshot' to command name 'getScreenshot'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /screenshot] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/screenshot] with no body
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.193455+0000 WebDriverAgentRunner-Runner[14630:45281] The device under test does not support HEIC image encoding. Falling back to PNG
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgI…
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getScreenshot() result: "iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDxleG…
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 200 303 ms - 523424
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/source 
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getPageSource() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getPageSource'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/source?format=xml&scope=AppiumAUT' to command name 'getPageSource'
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /source?format=xml&scope=AppiumAUT] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/source?format=xml&scope=AppiumAUT] with no body
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.513661+0000 WebDriverAgentRunner-Runner[14630:44500] Waiting up to 2s until com.apple.mobilesafari is in idle state (including animations)
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.76s Wait for com.apple.mobilesafari to idle
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.78s Find the Application 'com.apple.mobilesafari'
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.78s     Requesting snapshot of accessibility hierarchy for app with pid 15650
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.627235+0000 WebDriverAgentRunner-Runner[14630:44500] The following attributes were requested to be included into the XML: {(
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBTraitsAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBHeightAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBWidthAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBYAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBXAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBAccessibleAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBVisibleAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBEnabledAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBLabelAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBNameAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBValueAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBTypeAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBIndexAttribute,
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBPlaceholderValueAttribute
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m )}
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.847587+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=D520AA40-8B6C-4C9D-A6A4-58F1380ED3DB&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=15654) took 0.06092798709869385s
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.961938+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeWebView took 0.0586930513381958s
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.120209+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (Vertical scroll bar, 1 page) took 0.06526601314544678s
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.239655+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (Horizontal scroll bar, 1 page) took 0.06435906887054443s
@@ -497,3 +363,137 @@
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":true,"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Replacing sessionId 3874BFBC-7198-4381-A715-99F12242E4B6 with f0575bdf-a3f4-41ff-b8ee-3f69192cab32
 [38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/74000000-0000-0000-223D-000000000000/displayed 200 425 ms - 14
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/33000000-0000-0000-223D-000000000000/click {}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Driver proxy active, passing request on via HTTP proxy
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'proxyReqRes'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/33000000-0000-0000-223D-000000000000/click' to command name 'click'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/33000000-0000-0000-223D-000000000000/click] to [POST http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/element/33000000-0000-0000-223D-000000000000/click] with body: {}
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.70s Find the "More" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.70s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.74s     Find: Descendants matching type Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.74s     Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.76s Tap "More" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:33.508879+0000 WebDriverAgentRunner-Runner[14630:44500] Waiting up to 10s until com.apple.mobilesafari is in idle state (including animations)
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.76s     Wait for com.apple.mobilesafari to idle
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.77s     Find the "More" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.77s         Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.80s         Find: Descendants matching type Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.80s         Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.80s Application is configured to skip UI interruption handling
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    37.80s     Synthesize event
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:34.330474+0000 WebDriverAgentRunner-Runner[14630:44500] Waiting up to 10s until com.apple.mobilesafari is in idle state (including animations)
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    38.58s     Wait for com.apple.mobilesafari to idle
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":null,"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Replacing sessionId 3874BFBC-7198-4381-A715-99F12242E4B6 with f0575bdf-a3f4-41ff-b8ee-3f69192cab32
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/33000000-0000-0000-223D-000000000000/click 200 2904 ms - 14
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getScreenshot() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getScreenshot'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Taking screenshot with WDA
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/screenshot' to command name 'getScreenshot'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /screenshot] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/screenshot] with no body
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:37.926562+0000 WebDriverAgentRunner-Runner[14630:45278] The device under test does not support HEIC image encoding. Falling back to PNG
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgI…
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getScreenshot() result: "iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDxleG…
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 200 299 ms - 760928
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/source 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getPageSource() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getPageSource'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/source?format=xml&scope=AppiumAUT' to command name 'getPageSource'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /source?format=xml&scope=AppiumAUT] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/source?format=xml&scope=AppiumAUT] with no body
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:38.264242+0000 WebDriverAgentRunner-Runner[14630:44500] Waiting up to 2s until com.apple.mobilesafari is in idle state (including animations)
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    42.51s Wait for com.apple.mobilesafari to idle
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    42.52s Find the Application 'com.apple.mobilesafari'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    42.52s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:38.441897+0000 WebDriverAgentRunner-Runner[14630:44500] The following attributes were requested to be included into the XML: {(
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBTraitsAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBHeightAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBWidthAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBYAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBXAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBAccessibleAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBVisibleAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBEnabledAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBLabelAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBNameAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBValueAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBTypeAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBIndexAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBPlaceholderValueAttribute
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m )}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"15650\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"false\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\"/>\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"false\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"1\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"false\" accessible=\"false\" x=\"…
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getPageSource() result: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"15650\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"false\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\"/>\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"false\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"1\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"false\" accessible=\"false\" x=\"0\" y=\"0…
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/source 200 2223 ms - 55189
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/elements {"using":"-ios predicate string","value":"label CONTAINS[c] 'private'"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.findElements() with args: ["-ios predicate string","label CONTAINS[c] 'private'","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'findElements'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Valid locator strategies for this request: xpath, id, name, class name, -ios predicate string, -ios class chain, accessibility id, css selector
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Waiting up to 0 ms for condition
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/elements' to command name 'findElements'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [POST /elements] to [POST http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/elements] with body: {"using":"predicate string","value":"label CONTAINS[c] 'private'"}
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.75s Get all elements bound by accessibility element for: Elements matching predicate 'BLOCKPREDICATE(0x600000cea010)'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.75s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.84s     Find: Descendants matching type Any
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.85s     Find: Elements matching predicate 'BLOCKPREDICATE(0x600000cea010)'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.86s Find the "New Private Tab" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.86s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":[{"ELEMENT":"C5000000-0000-0000-223D-000000000000","element-6066-11e4-a52e-4f735466cecf":"C5000000-0000-0000-223D-000000000000"}],"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.findElements() result: [{"element-6066-11e4-a52e-4f735466cecf":"C5000000-0000-0000-223D-000000000000","ELEMENT":"C5000000-0000-0000-223D-000000000000"}]
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/elements 200 225 ms - 139
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.95s     Find: Descendants matching type Any
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.95s     Find: Elements matching predicate 'BLOCKPREDICATE(0x600000cea010)'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.95s     Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/attribute/label 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getAttribute() with args: ["label","C5000000-0000-0000-223D-000000000000","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getAttribute'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/element/C5000000-0000-0000-223D-000000000000/attribute/label' to command name 'getAttribute'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /element/C5000000-0000-0000-223D-000000000000/attribute/label] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/element/C5000000-0000-0000-223D-000000000000/attribute/label] with no body
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.99s Find the "New Private Tab" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    44.99s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/name 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Driver proxy active, passing request on via HTTP proxy
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'proxyReqRes'
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/rect 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Driver proxy active, passing request on via HTTP proxy
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'proxyReqRes'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Scheduling the 'proxyReqRes' command to the XCUITestDriver commands queue. 1 queue item is already waiting for execution.
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/displayed 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Driver proxy active, passing request on via HTTP proxy
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'proxyReqRes'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Scheduling the 'proxyReqRes' command to the XCUITestDriver commands queue. 2 queue items are already waiting for execution.
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"New Private Tab","sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/name' to command name 'getName'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/name] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/element/C5000000-0000-0000-223D-000000000000/name] with no body
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getAttribute() result: "New Private Tab"
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/attribute/label 200 150 ms - 27
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.09s     Find: Descendants matching type Any
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.10s     Find: Elements matching predicate 'BLOCKPREDICATE(0x600000cea010)'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.10s     Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.14s Find the "New Private Tab" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.14s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"XCUIElementTypeButton","sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Replacing sessionId 3874BFBC-7198-4381-A715-99F12242E4B6 with f0575bdf-a3f4-41ff-b8ee-3f69192cab32
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/rect' to command name 'getElementRect'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/rect] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/element/C5000000-0000-0000-223D-000000000000/rect] with no body
+[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/name 200 214 ms - 33
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.22s     Find: Descendants matching type Any
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.22s     Find: Elements matching predicate 'BLOCKPREDICATE(0x600000cea010)'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.23s     Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.28s Find the "New Private Tab" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.28s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":{"y":428,"x":126,"width":251,"height":42},"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Replacing sessionId 3874BFBC-7198-4381-A715-99F12242E4B6 with f0575bdf-a3f4-41ff-b8ee-3f69192cab32
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/displayed' to command name 'elementDisplayed'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/displayed] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/element/C5000000-0000-0000-223D-000000000000/displayed] with no body
+[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/rect 200 334 ms - 51
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.35s     Find: Descendants matching type Any
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.36s     Find: Elements matching predicate 'BLOCKPREDICATE(0x600000cea010)'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.36s     Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.38s Find the "New Private Tab" Button
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.38s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":true,"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Replacing sessionId 3874BFBC-7198-4381-A715-99F12242E4B6 with f0575bdf-a3f4-41ff-b8ee-3f69192cab32
+[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/C5000000-0000-0000-223D-000000000000/displayed 200 361 ms - 14
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.45s     Find: Descendants matching type Any
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.46s     Find: Elements matching predicate 'BLOCKPREDICATE(0x600000cea010)'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    45.46s     Find: Identity Binding
