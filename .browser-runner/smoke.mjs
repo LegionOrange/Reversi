@@ -82,20 +82,33 @@ for (const target of selectedTargets) {
         };
         for (const name of ['WebGLRenderingContext', 'WebGL2RenderingContext']) {
           const prototype = window[name] && window[name].prototype;
-          if (!prototype || prototype.__diagWrapped) continue;
+          if (!prototype || Object.prototype.hasOwnProperty.call(prototype, '__diagWrapped')) continue;
           prototype.__diagWrapped = true;
-          for (const method of ['compileShader', 'getShaderParameter', 'linkProgram', 'getProgramParameter', 'texImage2D', 'generateMipmap', 'drawElements', 'drawArrays', 'readPixels', 'finish', 'flush', 'checkFramebufferStatus', 'getError']) {
+          const originalShaderSource = prototype.shaderSource;
+          if (originalShaderSource) {
+            prototype.shaderSource = function (shader, source) {
+              const features = ['PHYSICAL', 'STANDARD', 'CLEARCOAT', 'BUMPMAP', 'ENVMAP', 'SHADOWMAP', 'FOG', 'TONEMAPPING'].filter((feature) => source.includes(feature));
+              shader.__diagFeatures = `${source.length}ch ${features.join('+')}`;
+              console.log(`[diag] ${name}.shaderSource ${shader.__diagFeatures}`);
+              return originalShaderSource.call(this, shader, source);
+            };
+          }
+          for (const method of ['shaderSource', 'compileShader', 'getShaderParameter', 'linkProgram', 'getProgramParameter', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'useProgram', 'getProgramInfoLog', 'getShaderInfoLog', 'texImage2D', 'generateMipmap', 'drawElements', 'drawArrays', 'readPixels', 'finish', 'flush', 'checkFramebufferStatus', 'getError', 'uniform1i', 'uniform1f', 'uniform2fv', 'uniform3fv', 'uniform4fv', 'uniformMatrix3fv', 'uniformMatrix4fv']) {
+            if (method === 'shaderSource') continue;
             const originalMethod = prototype[method];
             if (!originalMethod) continue;
             let count = 0;
             prototype[method] = function (...args) {
               count += 1;
-              const verbose = count <= 12 || count % 100 === 0;
-              if (verbose) console.log(`[diag] ${name}.${method} #${count} start`);
+              const chatty = method.startsWith('uniform') || method.startsWith('getActive') || method.startsWith('getUniform') || method.startsWith('getAttrib');
+              const verbose = chatty || count <= 12 || count % 100 === 0;
+              const subject = method === 'getUniformLocation' ? ` ${String(args[1])}` : (method === 'getActiveUniform' || method === 'getActiveAttrib') ? ` index=${String(args[1])}` : '';
+              const features = method === 'compileShader' && args[0] ? ` ${args[0].__diagFeatures || ''}` : '';
+              if (verbose) console.log(`[diag] ${name}.${method} #${count}${subject}${features} start`);
               const started = performance.now();
               const output = originalMethod.apply(this, args);
               const elapsed = Math.round(performance.now() - started);
-              if (verbose || elapsed > 250) console.log(`[diag] ${name}.${method} #${count} end ${elapsed}ms`);
+              if ((verbose && !chatty) || elapsed > 250) console.log(`[diag] ${name}.${method} #${count} end ${elapsed}ms`);
               return output;
             };
           }
