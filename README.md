@@ -10,7 +10,7 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
 - Ångra, nytt spel och fri orbitkamera
 - Sammanhängande grön filtmatta med målade svarta gridlinjer
-- Icke-repeterande 1024 px-filt med två synliga fiberskalor samt delad bump-/roughnesstextur även på mobilens LOD-nivåer
+- Icke-repeterande 1024 px-filt med två synliga fiberskalor samt normal- och roughnesstextur även på mobilens LOD-nivåer
 - Svarta och vita vändbara brickor med symmetrisk formsprutad profil, djupare formringar, mikrotextur, satinplast och matchande kantfärg
 - Solida plastmarkörer och fysiska poängskyltar
 - Three.js LOD för bräde, brickor och markörer
