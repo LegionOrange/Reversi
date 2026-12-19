@@ -1,3 +1,104 @@
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
+[38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
 [38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m connect ECONNREFUSED 127.0.0.1:8100
 [38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Matched '/status' to command name 'getStatus'
 [38;5;123m[4ad13e50][0m[38;5;109m[XCUITestDriver@02e3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
