@@ -52,3 +52,4 @@
 2026-12-19T21:16:03Z Stage: error
 2026-12-19T21:16:09Z Stage: error-browser-logs
 2026-12-19T21:16:15Z Private Safari stage ended
+2026-12-19T21:17:52Z Checkout complete
