@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { request as httpRequest } from 'node:http';
 
 const udid = process.env.DEVICE_UDID;
 const targetUrl = process.env.TEST_URL || 'https://legionorange.github.io/Reversi/?ios-private=1';
@@ -53,38 +54,60 @@ function stage(name, data = {}) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const watchdog = setTimeout(() => {
   result.failed = true;
-  result.runnerError = 'Watchdog timeout after 10 minutes';
+  result.runnerError = 'Watchdog timeout after 20 minutes';
   result.stage = 'watchdog-timeout';
   save();
   publish('watchdog-timeout');
   process.exit(2);
-}, 600000);
+}, 1200000);
 
 async function request(method, path, body, timeout = 60000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await fetch(`${server}${path}`, {
+  // Node's global fetch/undici has a separate headers timeout of about five
+  // minutes. The first XCUITest session can legitimately take longer while
+  // Xcode builds WebDriverAgent, so use node:http with one explicit timeout.
+  return new Promise((resolve, reject) => {
+    const payload = body === undefined ? null : JSON.stringify(body);
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      callback(value);
+    };
+    const req = httpRequest(`${server}${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: controller.signal,
+      headers: payload === null ? {} : {
+        'content-type': 'application/json',
+        'content-length': Buffer.byteLength(payload),
+      },
+    }, (response) => {
+      const chunks = [];
+      response.on('data', (chunk) => chunks.push(chunk));
+      response.on('error', (error) => finish(reject, error));
+      response.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        let payload;
+        try {
+          payload = text ? JSON.parse(text) : {};
+        } catch {
+          finish(reject, new Error(`${method} ${path} returned HTTP ${response.statusCode}: ${text.slice(0, 1000)}`));
+          return;
+        }
+        if ((response.statusCode || 500) >= 400 || payload?.value?.error) {
+          const value = payload?.value || payload;
+          finish(reject, new Error(`${method} ${path} failed: ${value?.error || response.statusCode} ${value?.message || text.slice(0, 1000)}`));
+          return;
+        }
+        finish(resolve, payload?.value ?? payload);
+      });
     });
-    const text = await response.text();
-    let payload;
-    try {
-      payload = text ? JSON.parse(text) : {};
-    } catch {
-      throw new Error(`${method} ${path} returned HTTP ${response.status}: ${text.slice(0, 1000)}`);
-    }
-    if (!response.ok || payload?.value?.error) {
-      const value = payload?.value || payload;
-      throw new Error(`${method} ${path} failed: ${value?.error || response.status} ${value?.message || text.slice(0, 1000)}`);
-    }
-    return payload?.value ?? payload;
-  } finally {
-    clearTimeout(timer);
-  }
+    const timer = setTimeout(() => {
+      req.destroy(new Error(`${method} ${path} timed out after ${timeout} ms`));
+    }, timeout);
+    req.on('error', (error) => finish(reject, error));
+    if (payload !== null) req.write(payload);
+    req.end();
+  });
 }
 
 async function session(method, path, body, timeout) {
@@ -232,18 +255,20 @@ async function run() {
         platformName: 'iOS',
         'appium:automationName': 'XCUITest',
         'appium:deviceName': 'iPhone 17 Pro',
+        'appium:platformVersion': '26.2',
         'appium:udid': udid,
         'appium:bundleId': 'com.apple.mobilesafari',
         'appium:noReset': true,
         'appium:newCommandTimeout': 180,
-        'appium:waitForQuiescence': false,
+        'appium:isHeadless': true,
+        'appium:simulatorStartupTimeout': 300000,
         'appium:webviewConnectTimeout': 60000,
         'appium:nativeWebTap': true,
         'appium:wdaBindingIP': '127.0.0.1',
       },
       firstMatch: [{}],
     },
-  }, 420000);
+  }, 900000);
   sessionId = created.sessionId;
   result.capabilities = created.capabilities;
   stage('native-safari-session-created');
