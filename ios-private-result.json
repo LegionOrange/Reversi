@@ -3,8 +3,8 @@
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
   "startedAt": "2026-12-19T21:23:22.172Z",
-  "stage": "live-url-entered",
-  "failed": null,
+  "stage": "error",
+  "failed": true,
   "stages": [
     {
       "name": "waiting-for-appium",
@@ -52,9 +52,13 @@
     {
       "name": "live-url-entered",
       "at": "2026-12-19T21:29:10.791Z"
+    },
+    {
+      "name": "error",
+      "at": "2026-12-19T21:33:13.321Z"
     }
   ],
-  "updatedAt": "2026-12-19T21:29:19.624Z",
+  "updatedAt": "2026-12-19T21:33:13.502Z",
   "appiumStatus": {
     "ready": true,
     "message": "The server is ready to accept new connections",
@@ -100,7 +104,8 @@
   "screenshots": [
     "ios-private-00-start.png",
     "ios-private-01-more-menu.png",
-    "ios-private-02-private-start.png"
+    "ios-private-02-private-start.png",
+    "ios-private-20s.png"
   ],
   "closeCandidates": [],
   "initialButtons": [
@@ -341,5 +346,21 @@
       "height": 48
     },
     "displayed": true
-  }
+  },
+  "contexts": [
+    "NATIVE_APP",
+    "WEBVIEW_15650.1",
+    "WEBVIEW_15650.15"
+  ],
+  "contextInfo": [
+    {
+      "name": "WEBVIEW_15650.1",
+      "error": "POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms"
+    },
+    {
+      "name": "WEBVIEW_15650.15",
+      "error": "POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms"
+    }
+  ],
+  "runnerError": "Error: No Reversi web context found: [{\"name\":\"WEBVIEW_15650.1\",\"error\":\"POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms\"},{\"name\":\"WEBVIEW_15650.15\",\"error\":\"POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms\"}]\n    at run (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:449:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:480:3"
 }
