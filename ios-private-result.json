@@ -2,32 +2,14 @@
   "target": "ios-26-mobile-safari-private",
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
-  "startedAt": "2026-12-19T20:21:06.073Z",
-  "stage": "error",
-  "failed": true,
+  "startedAt": "2026-12-19T20:34:44.415Z",
+  "stage": "waiting-for-appium",
+  "failed": null,
   "stages": [
     {
       "name": "waiting-for-appium",
-      "at": "2026-12-19T20:21:06.074Z"
-    },
-    {
-      "name": "creating-native-safari-session",
-      "at": "2026-12-19T20:21:07.586Z"
-    },
-    {
-      "name": "error",
-      "at": "2026-12-19T20:26:34.991Z"
+      "at": "2026-12-19T20:34:44.417Z"
     }
   ],
-  "updatedAt": "2026-12-19T20:26:34.991Z",
-  "appiumStatus": {
-    "ready": true,
-    "message": "The server is ready to accept new connections",
-    "build": {
-      "version": "3.8.0",
-      "git-sha": "48145974cb6e28515db66ecdd66345a128b4c776",
-      "built": "2026-12-19 20:20:54 +0000"
-    }
-  },
-  "runnerError": "TypeError: fetch failed\n    at node:internal/deps/undici/undici:15503:13\n    at async request (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:56:22)\n    at async run (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:218:19)\n    at async file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:387:3"
+  "updatedAt": "2026-12-19T20:34:44.418Z"
 }

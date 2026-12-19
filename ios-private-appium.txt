@@ -1,0 +1,16 @@
+dbug Appium Creating hash file directory: /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/.cache/appium
+[38;5;112m[Appium][0m Welcome to Appium v3.8.0 (REV a21007e1765fc52f918750ef209a5bd2b36e4fb9)
+[38;5;112m[Appium][0m Non-default server args:
+[38;5;112m[Appium][0m { address: [32m'127.0.0.1'[39m }
+[38;5;112m[Appium][0m The APPIUM_HOME environment variable: /Users/runner/work/Reversi/Reversi/.browser-runner/appium
+[38;5;112m[Appium][0m Attempting to load driver xcuitest...
+[38;5;112m[Appium][0m Requiring driver at /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/index.js
+[38;5;112m[Appium][0m XCUITestDriver has been successfully loaded in 7.017s
+[38;5;112m[Appium][0m Appium REST http interface listener started on http://127.0.0.1:4723
+[38;5;112m[Appium][0m Available drivers:
+[38;5;112m[Appium][0m   - xcuitest@12.18.1 (automationName 'XCUITest')
+[38;5;112m[Appium][0m No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+[38;5;86m[HTTP][0m --> GET /status 
+[38;5;92m[AppiumDriver@8cb7][0m Calling AppiumDriver.getStatus() with args: []
+[38;5;92m[AppiumDriver@8cb7][0m Responding to client with driver.getStatus() result: {"ready":true,"message":"The server is ready to accept new connections","build":{"version":"3.8.0","git-sha":"a21007e1765fc52f918750ef209a5bd2b36e4fb9","built":"2026-12-19 20:34:17 +0000"}}
+[38;5;86m[HTTP][0m <-- GET /status 200 9 ms - 199
