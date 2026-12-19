@@ -259,7 +259,7 @@ async function collectBrowserLogs() {
   } catch (error) {
     result.logTypesError = error.message;
   }
-  for (const type of ['safariConsole', 'safariNetwork', 'browser']) {
+  for (const type of ['safariConsole', 'safariNetwork']) {
     try {
       const entries = await session('POST', '/log', { type }, 30000);
       const filename = `ios-private-log-${type}.json`;
@@ -367,37 +367,59 @@ async function run() {
   await source('ios-private-02-private-start.xml');
   await session('POST', '/context', { name: 'NATIVE_APP' });
 
-  let fields = await textFields('addressFieldsBefore');
-  let addressField = fields
+  const privateButtons = await buttons('privateStartButtons');
+  const notNow = privateButtons.find((entry) =>
+    entry.displayed && /^(not now|inte nu|senare)$/i.test(entry.label.trim()),
+  );
+  if (notNow) {
+    result.dismissedLockedPrivatePrompt = notNow.label;
+    await tapElement(notNow);
+    await sleep(1200);
+  }
+
+  const largestVisibleField = (entries) => entries
     .filter((entry) => entry.displayed && entry.rect)
     .sort((a, b) => b.rect.width - a.rect.width)[0];
+  let fields = await textFields('addressFieldsBefore');
+  let addressField = largestVisibleField(fields);
   if (!addressField) {
-    const privateButtons = await buttons('privateStartButtons');
     const addressButton = privateButtons
       .filter((entry) => entry.displayed && entry.rect)
       .filter((entry) => entry.rect.width > width * 0.25)
       .filter((entry) => entry.rect.y > height * 0.72 || entry.rect.y < height * 0.22)
-      .filter((entry) => !/more|reload|back|tabs|private/i.test(entry.label))
+      .filter((entry) => !/more|reload|back|tabs|private|not now|locked|continue|edit|customize/i.test(entry.label))
       .sort((a, b) => b.rect.width - a.rect.width)[0];
     if (addressButton) {
       result.addressButton = addressButton;
       await tapElement(addressButton);
       await sleep(1200);
       fields = await textFields('addressFieldsAfterButton');
-      addressField = fields
-        .filter((entry) => entry.displayed && entry.rect)
-        .sort((a, b) => b.rect.width - a.rect.width)[0];
+      addressField = largestVisibleField(fields);
     }
   }
   if (!addressField) throw new Error('Could not locate Safari address field');
   result.addressField = addressField;
-  stage('entering-live-url', { label: addressField.label, rect: addressField.rect });
   await tapElement(addressField);
+  await sleep(1200);
+
+  // iOS 26 can replace TabBarItemTitle with a new URL field when the address
+  // bar opens. Always resolve the visible field again before typing into it.
+  fields = await textFields('addressFieldsAfterFocus');
+  addressField = largestVisibleField(fields) || addressField;
+  result.addressFieldAfterFocus = addressField;
+  stage('entering-live-url', { label: addressField.label, rect: addressField.rect });
   const text = `${targetUrl}\uE007`;
-  await session('POST', `/element/${addressField.id}/value`, {
-    text,
-    value: text.split(''),
-  });
+  try {
+    await session('POST', `/element/${addressField.id}/value`, { text });
+  } catch (error) {
+    if (!/stale element reference/i.test(error.message)) throw error;
+    fields = await textFields('addressFieldsAfterStaleReference');
+    const retryField = largestVisibleField(fields);
+    if (!retryField || retryField.id === addressField.id) throw error;
+    result.addressFieldRetry = retryField;
+    stage('retrying-live-url', { label: retryField.label, rect: retryField.rect });
+    await session('POST', `/element/${retryField.id}/value`, { text });
+  }
   stage('live-url-entered');
   await sleep(20000);
   await session('POST', '/context', { name: 'NATIVE_APP' });
