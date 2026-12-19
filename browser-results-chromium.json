@@ -1,42 +1,42 @@
 {
   "url": "https://legionorange.github.io/Reversi/",
-  "updatedAt": "2026-12-19T18:02:21.599Z",
+  "updatedAt": "2026-12-19T18:05:40.675Z",
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-19T18:01:57.840Z",
+      "startedAt": "2026-12-19T18:05:22.624Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 629
+          "elapsedMs": 512
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xafc0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 7141
+          "text": "[.WebGL-0x324c0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 4853
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xafc0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 8372
+          "text": "[.WebGL-0x324c0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 5570
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xafc0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 9566
+          "text": "[.WebGL-0x324c0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 6257
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xafc0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 11069
+          "text": "[.WebGL-0x324c0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 7125
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-19T18:02:21.599Z",
+      "updatedAt": "2026-12-19T18:05:40.674Z",
       "navigationStatus": 200,
       "finalUrl": "https://legionorange.github.io/Reversi/",
       "title": "Reversi",
