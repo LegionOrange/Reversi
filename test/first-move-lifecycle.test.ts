@@ -2,8 +2,10 @@ type Player = "light" | "dark";
 type Cell = Player | null;
 type Board = Cell[];
 type Move = { index: number; flips: number[] };
-type GameMode = "cpu" | "local";
+type GameMode = "cpu" | "local" | "p2p";
 type Difficulty = "easy" | "normal" | "hard";
+type PeerRole = "host" | "guest";
+type PeerStatus = "idle" | "preparing" | "waiting" | "connecting" | "connected" | "error";
 
 type Snapshot = {
   board: Board;
@@ -17,7 +19,8 @@ type GameState = Snapshot & { history: Snapshot[] };
 type GameAction =
   | { type: "play"; index: number }
   | { type: "undo"; steps: number }
-  | { type: "reset" };
+  | { type: "reset" }
+  | { type: "sync"; snapshot: GameState };
 
 type LodGeometries = {
   high: LatheGeometry;
@@ -174,6 +177,7 @@ function createInitialState(): GameState {
 
 function gameReducer(state: GameState, action: GameAction): GameState {
   if (action.type === "reset") return createInitialState();
+  if (action.type === "sync") return action.snapshot;
 
   if (action.type === "undo") {
     if (!state.history.length) return state;

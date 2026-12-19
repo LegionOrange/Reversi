@@ -31,8 +31,10 @@ type Player = "light" | "dark";
 type Cell = Player | null;
 type Board = Cell[];
 type Move = { index: number; flips: number[] };
-type GameMode = "cpu" | "local";
+type GameMode = "cpu" | "local" | "p2p";
 type Difficulty = "easy" | "normal" | "hard";
+type PeerRole = "host" | "guest";
+type PeerStatus = "idle" | "preparing" | "waiting" | "connecting" | "connected" | "error";
 
 type Snapshot = {
   board: Board;
@@ -46,7 +48,8 @@ type GameState = Snapshot & { history: Snapshot[] };
 type GameAction =
   | { type: "play"; index: number }
   | { type: "undo"; steps: number }
-  | { type: "reset" };
+  | { type: "reset" }
+  | { type: "sync"; snapshot: GameState };
 
 type LodGeometries = {
   high: LatheGeometry;
@@ -203,6 +206,7 @@ function createInitialState(): GameState {
 
 function gameReducer(state: GameState, action: GameAction): GameState {
   if (action.type === "reset") return createInitialState();
+  if (action.type === "sync") return action.snapshot;
 
   if (action.type === "undo") {
     if (!state.history.length) return state;
@@ -1503,6 +1507,194 @@ function GameScene({
   );
 }
 
+type SignalPayload = { v: 1; kind: "offer" | "answer"; sdp: string };
+type PeerMessage =
+  | { t: "hello" }
+  | { t: "state"; snapshot: Snapshot }
+  | { t: "move"; index: number; moveNumber: number }
+  | { t: "reset" }
+  | { t: "error"; message: string }
+  | { t: "bye" };
+
+const RTC_CONFIG: RTCConfiguration = {
+  iceServers: [{
+    urls: [
+      "stun:stun.l.google.com:19302",
+      "stun:stun1.l.google.com:19302",
+      "stun:stun2.l.google.com:19302",
+    ],
+  }],
+};
+const ICE_GATHER_TIMEOUT_MS = 8000;
+
+function isPeerSupported() {
+  return typeof RTCPeerConnection !== "undefined" && typeof Blob !== "undefined" && typeof TextEncoder !== "undefined";
+}
+
+function normalizeSignalCode(input: string) {
+  const value = input.trim();
+  const match = value.match(/[?#&]g=([A-Za-z0-9._-]+)/);
+  return (match?.[1] ?? value).replace(/\s+/g, "");
+}
+
+function bytesToBase64Url(bytes: Uint8Array) {
+  let binary = "";
+  for (let index = 0; index < bytes.length; index += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToBytes(token: string) {
+  if (!/^[A-Za-z0-9_-]*$/.test(token)) throw new Error("Koden innehåller ogiltiga tecken.");
+  let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
+  while (base64.length % 4) base64 += "=";
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+function bytesToBlob(bytes: Uint8Array) {
+  const buffer = new ArrayBuffer(bytes.length);
+  new Uint8Array(buffer).set(bytes);
+  return new Blob([buffer]);
+}
+
+async function packSignal(kind: SignalPayload["kind"], sdp: string) {
+  const json = JSON.stringify({ v: 1, kind, sdp } satisfies SignalPayload);
+  if (typeof CompressionStream !== "undefined") {
+    const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("deflate"));
+    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+    return `r1.${bytesToBase64Url(compressed)}`;
+  }
+  return `u1.${bytesToBase64Url(new TextEncoder().encode(json))}`;
+}
+
+async function unpackSignal(input: string): Promise<SignalPayload> {
+  try {
+    const code = normalizeSignalCode(input);
+    let json: string;
+    if (code.startsWith("r1.")) {
+      if (typeof DecompressionStream === "undefined") throw new Error("Koden kräver en webbläsare med DecompressionStream.");
+      const stream = bytesToBlob(base64UrlToBytes(code.slice(3))).stream().pipeThrough(new DecompressionStream("deflate"));
+      json = await new Response(stream).text();
+    } else if (code.startsWith("u1.")) {
+      json = new TextDecoder().decode(base64UrlToBytes(code.slice(3)));
+    } else {
+      throw new Error("Koden har ett okänt format.");
+    }
+
+    const parsed: unknown = JSON.parse(json);
+    if (!parsed || typeof parsed !== "object") throw new Error("Koden innehåller ingen giltig signal.");
+    const candidate = parsed as Record<string, unknown>;
+    if (candidate.v !== 1 || (candidate.kind !== "offer" && candidate.kind !== "answer")) {
+      throw new Error("Kodens version eller typ stöds inte.");
+    }
+    if (typeof candidate.sdp !== "string" || !candidate.sdp.includes("v=0")) {
+      throw new Error("Koden innehåller ingen giltig WebRTC-signal.");
+    }
+    return { v: 1, kind: candidate.kind, sdp: candidate.sdp };
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Koden")) throw error;
+    throw new Error("Koden kunde inte läsas. Kontrollera att hela koden kopierades.");
+  }
+}
+
+async function waitForIceGathering(pc: RTCPeerConnection) {
+  if (pc.iceGatheringState === "complete") return;
+  await new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      pc.removeEventListener("icegatheringstatechange", check);
+      resolve();
+    };
+    const check = () => {
+      if (pc.iceGatheringState === "complete") finish();
+    };
+    const timer = setTimeout(finish, ICE_GATHER_TIMEOUT_MS);
+    pc.addEventListener("icegatheringstatechange", check);
+    check();
+  });
+}
+
+function isSnapshot(value: unknown): value is Snapshot {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  return Array.isArray(candidate.board)
+    && candidate.board.length === 64
+    && candidate.board.every((cell) => cell === null || cell === "light" || cell === "dark")
+    && (candidate.current === "light" || candidate.current === "dark")
+    && (candidate.lastMove === null || (typeof candidate.lastMove === "number" && Number.isInteger(candidate.lastMove) && candidate.lastMove >= 0 && candidate.lastMove < 64))
+    && typeof candidate.notice === "string"
+    && typeof candidate.moveNumber === "number"
+    && Number.isInteger(candidate.moveNumber)
+    && candidate.moveNumber >= 0
+    && candidate.moveNumber <= 60;
+}
+
+function snapshotOf(state: GameState): Snapshot {
+  return {
+    board: state.board,
+    current: state.current,
+    lastMove: state.lastMove,
+    notice: state.notice,
+    moveNumber: state.moveNumber,
+  };
+}
+
+type HostMessageResult = { state: GameState; accepted: boolean };
+
+function reduceHostPeerMessage(current: GameState, message: PeerMessage): HostMessageResult {
+  if (message.t === "reset") return { state: createInitialState(), accepted: true };
+  if (message.t !== "move") return { state: current, accepted: false };
+  if (
+    typeof message.index !== "number"
+    || !Number.isInteger(message.index)
+    || typeof message.moveNumber !== "number"
+    || !Number.isInteger(message.moveNumber)
+    || message.moveNumber !== current.moveNumber
+    || current.current !== "dark"
+  ) {
+    return { state: current, accepted: false };
+  }
+  const next = gameReducer(current, { type: "play", index: message.index });
+  return { state: next, accepted: next !== current };
+}
+
+function peerErrorMessage(error: unknown) {
+  const message = error instanceof Error ? error.message : "";
+  if (/permission|denied|notallowed/i.test(message)) return "Webbläsaren nekade P2P-anslutningen. Kontrollera webbläsarens behörigheter.";
+  return message || "P2P-anslutningen kunde inte skapas. Försök igen.";
+}
+
+async function copyText(text: string) {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Reservvägen nedan fungerar även när Clipboard API nekas i en inbäddad förhandsvisning.
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    return typeof document.execCommand === "function" && document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+  }
+}
+
 const controlClass = "rounded-full border border-[#72c495]/25 bg-[#19211d] px-3 py-2 text-xs font-medium text-[#e2ebe5] transition hover:border-[#72c495]/60 hover:bg-[#243029] disabled:cursor-not-allowed disabled:opacity-35";
 const iconButtonClass = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#72c495]/20 bg-[#19211d] text-[#c6d2cb] transition hover:border-[#72c495]/55 hover:text-[#f5faf7] disabled:cursor-not-allowed disabled:opacity-30";
 
@@ -1553,281 +1745,107 @@ function MenuIcon() {
   );
 }
 
-export default function App() {
-  const [state, dispatch] = useReducer(gameReducer, createInitialState());
-  const [mode, setMode] = useState<GameMode>("cpu");
-  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
-  const [hovered, setHovered] = useState<number | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [resultDismissed, setResultDismissed] = useState(false);
-  const [cameraResetKey, setCameraResetKey] = useState(0);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-  const menuButtonRef = useRef<HTMLDivElement | null>(null);
-
-  const lightMoves = useMemo(() => getValidMoves(state.board, "light"), [state.board]);
-  const darkMoves = useMemo(() => getValidMoves(state.board, "dark"), [state.board]);
-  const validMoves = state.current === "light" ? lightMoves : darkMoves;
-  const isGameOver = lightMoves.length === 0 && darkMoves.length === 0;
-  const thinking = mode === "cpu" && state.current !== HUMAN_PLAYER && !isGameOver;
-  const interactive = !isGameOver && (mode === "local" || state.current === HUMAN_PLAYER);
-
-  const scores = useMemo(() => state.board.reduce((result, cell) => {
-    if (cell) result[cell] += 1;
-    return result;
-  }, { light: 0, dark: 0 } as Record<Player, number>), [state.board]);
-
-  useEffect(() => {
-    if (mode !== "cpu" || state.current === HUMAN_PLAYER || isGameOver) return;
-    if (!validMoves.length) return;
-
-    const timer = window.setTimeout(() => {
-      const move = chooseCpuMove(state.board, state.current, difficulty);
-      if (move) dispatch({ type: "play", index: move.index });
-    }, 700);
-
-    return () => window.clearTimeout(timer);
-  }, [difficulty, isGameOver, mode, state.board, state.current, validMoves]);
-
-  useEffect(() => {
-    if (isGameOver) setResultDismissed(false);
-  }, [isGameOver, state.moveNumber]);
-
-  useEffect(() => () => {
-    document.body.style.cursor = "default";
-  }, []);
-
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (menuRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
-      // Canvas-klick hanteras av raycastern så att klick på brädet inte stänger menyn.
-      if (target instanceof HTMLCanvasElement) return;
-      closeMenu();
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMenu();
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [closeMenu, menuOpen]);
-
-  const resetCamera = useCallback(() => {
-    setCameraResetKey((value) => value + 1);
-    setHovered(null);
-  }, []);
-
-  const play = useCallback((index: number) => {
-    if (!interactive) return;
-    dispatch({ type: "play", index });
-    setHovered(null);
-  }, [interactive]);
-
-  const reset = () => {
-    dispatch({ type: "reset" });
-    setHovered(null);
-    setResultDismissed(false);
-  };
-
-  const changeMode = (nextMode: GameMode) => {
-    if (nextMode === mode) return;
-    setMode(nextMode);
-    dispatch({ type: "reset" });
-    setHovered(null);
-    setResultDismissed(false);
-  };
-
-  const undo = () => {
-    dispatch({ type: "undo", steps: mode === "cpu" ? 2 : 1 });
-    setHovered(null);
-    setResultDismissed(false);
-  };
-
-  const turnText = mode === "cpu"
-    ? (state.current === HUMAN_PLAYER ? "Din tur" : "Datorns tur")
-    : `${state.current === "light" ? "Ljus" : "Mörk"} spelares tur`;
-  const status = isGameOver
-    ? "Spelet är slut"
-    : thinking
-      ? "Datorn tänker …"
-      : state.notice
-        ? `${state.notice} · ${turnText}`
-        : `${turnText} · ${validMoves.length} möjliga drag`;
-
-  const resultTitle = scores.light === scores.dark
-    ? "Oavgjort"
-    : mode === "cpu"
-      ? (scores.light > scores.dark ? "Du vinner" : "Datorn vinner")
-      : `${scores.light > scores.dark ? "Ljusa" : "Mörka"} vinner`;
-
-  const lightLabel = mode === "cpu" ? "Du · ljus" : "Spelare 1 · ljus";
-  const darkLabel = mode === "cpu" ? "Datorn · mörk" : "Spelare 2 · mörk";
+function PeerSettings({
+  role,
+  status,
+  message,
+  offerCode,
+  answerCode,
+  offerInput,
+  answerInput,
+  copiedCode,
+  pending,
+  onChooseRole,
+  onOfferInput,
+  onAnswerInput,
+  onStartHost,
+  onStartGuest,
+  onAcceptAnswer,
+  onLeave,
+  onCopy,
+}: {
+  role: PeerRole | null;
+  status: PeerStatus;
+  message: string;
+  offerCode: string;
+  answerCode: string;
+  offerInput: string;
+  answerInput: string;
+  copiedCode: "offer" | "answer" | null;
+  pending: boolean;
+  onChooseRole: (role: PeerRole) => void;
+  onOfferInput: (value: string) => void;
+  onAnswerInput: (value: string) => void;
+  onStartHost: () => void | Promise<void>;
+  onStartGuest: () => void | Promise<void>;
+  onAcceptAnswer: () => void | Promise<void>;
+  onLeave: () => void;
+  onCopy: (code: string, kind: "offer" | "answer") => void | Promise<void>;
+}) {
+  const busy = status === "preparing" || status === "connecting";
+  const connected = status === "connected";
+  const signalClass = "mt-2 w-full resize-none rounded-xl border border-[#72c495]/20 bg-[#101713] p-3 font-mono text-[10px] leading-relaxed text-[#c6d2cb] outline-none transition placeholder:text-[#65766c] focus:border-[#72c495]/60";
 
   return (
-    <div className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#101513] font-sans text-[#eef4f0]">
-      <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#101513] px-4 sm:h-20 sm:px-6">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-2">
-            <div className="font-serif text-xl tracking-[0.16em] text-[#f2f6f3] sm:text-2xl">REVERSI</div>
-          </div>
-          <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#a7b8ae] sm:max-w-none" aria-live="polite" title={status}>
-            {status}
-          </p>
+    <section className="mt-5 rounded-2xl border border-[#72c495]/20 bg-[#19211d] p-4" aria-label="Peer to peer-inställningar">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#899a90]">Multiplayer</div>
+          <h3 className="mt-1 font-serif text-xl text-[#f2f6f3]">Peer to peer</h3>
         </div>
+        <span className="rounded-full border border-[#72c495]/25 px-2 py-1 text-[9px] uppercase tracking-[0.16em] text-[#a7b8ae]">WebRTC</span>
+      </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <IconButton label="Ångra senaste draget" onClick={undo} disabled={!state.history.length}>
-            <UndoIcon />
-          </IconButton>
-          <IconButton label="Nytt spel" onClick={reset}>
-            <ResetIcon />
-          </IconButton>
-          <div ref={menuButtonRef} className="contents">
-            <IconButton
-              label={menuOpen ? "Stäng spelmeny" : "Öppna spelmeny"}
-              onClick={() => setMenuOpen((value) => !value)}
-            >
-              <MenuIcon />
-            </IconButton>
+      {!role ? (
+        <div className="mt-4">
+          <p className="text-xs leading-relaxed text-[#a7b8ae]">Spela direkt mellan två webbläsare. Värden är ljus och börjar, gästen är mörk.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => onChooseRole("host")} className={`${controlClass} px-2`}>Bli värd</button>
+            <button type="button" onClick={() => onChooseRole("guest")} className={`${controlClass} px-2`}>Anslut som gäst</button>
           </div>
         </div>
-      </header>
+      ) : (
+        <div className="mt-4">
+          <div className={`rounded-xl border px-3 py-2 text-xs leading-relaxed ${status === "error" ? "border-[#d89b8b]/35 bg-[#3a2420]/50 text-[#efc1b5]" : connected ? "border-[#72c495]/35 bg-[#17301f]/60 text-[#b9e4c8]" : "border-[#72c495]/15 bg-[#101713] text-[#a7b8ae]"}`} aria-live="polite">
+            {message}
+          </div>
 
-      <main className="relative min-h-0 flex-1">
-        <Canvas
-          className="absolute inset-0"
-          shadows
-          dpr={[1, 2]}
-          camera={{ position: [0, 15.5, 9.5], fov: 38, near: 0.1, far: 120 }}
-          gl={{ antialias: true, powerPreference: "high-performance" }}
-          onCreated={({ gl }) => {
-            gl.toneMapping = ACESFilmicToneMapping;
-            gl.toneMappingExposure = 1.12;
-            gl.shadowMap.enabled = true;
-            gl.shadowMap.type = PCFShadowMap;
-          }}
-        >
-          <GameScene
-            board={state.board}
-            current={state.current}
-            validMoves={validMoves}
-            interactive={interactive}
-            hovered={hovered}
-            setHovered={setHovered}
-            onPlay={play}
-            onOutsideBoard={closeMenu}
-            scores={scores}
-            lightLabel={lightLabel}
-            darkLabel={darkLabel}
-            isGameOver={isGameOver}
-            cameraResetKey={cameraResetKey}
-          />
-        </Canvas>
-        <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
-          <span className="hidden rounded-full border border-[#72c495]/20 bg-[#19211d]/90 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#a7b8ae] backdrop-blur-sm sm:inline">
-            Fri kamera
-          </span>
-          <IconButton label="Återställ kamera" onClick={resetCamera}>
-            <CameraIcon />
-          </IconButton>
-        </div>
-      </main>
-
-      {isGameOver && !resultDismissed && (
-        <div className="absolute inset-0 z-20 grid place-items-center bg-black/45 p-6 backdrop-blur-[2px]">
-          <div className="w-full max-w-sm rounded-3xl border border-[#72c495]/30 bg-[#18211c]/95 p-8 text-center shadow-2xl">
-            <div className="text-[10px] uppercase tracking-[0.3em] text-[#a7b8ae]">Spelet är slut</div>
-            <h2 className="mt-3 font-serif text-4xl text-[#f2f6f3]">{resultTitle}</h2>
-            <div className="mt-6 flex items-center justify-center gap-8">
-              <div>
-                <div className="font-serif text-4xl text-[#f2f6f3]">{scores.light}</div>
-                <div className="mt-1 text-[10px] uppercase tracking-widest text-[#899a90]">Ljusa</div>
-              </div>
-              <div className="h-10 w-px bg-[#72c495]/25" />
-              <div>
-                <div className="font-serif text-4xl text-[#aeb9b2]">{scores.dark}</div>
-                <div className="mt-1 text-[10px] uppercase tracking-widest text-[#899a90]">Mörka</div>
-              </div>
+          {connected ? (
+            <div className="mt-3 rounded-xl bg-[#101713] p-3 text-xs leading-relaxed text-[#c6d2cb]">
+              Du spelar <strong className="font-medium text-[#f2f6f3]">{role === "host" ? "ljusa" : "mörka"}</strong> brickor. Trafiken går direkt till motspelaren.
+              {pending && <div className="mt-2 text-[#a7b8ae]">Väntar på värdens bekräftelse …</div>}
             </div>
-            <div className="mt-8 flex flex-col gap-2">
-              <button type="button" onClick={reset} className="rounded-full bg-[#72c495] px-5 py-3 text-sm font-semibold text-[#0b1810] transition hover:bg-[#93d9ae]">Spela igen</button>
-              <button type="button" onClick={() => setResultDismissed(true)} className="rounded-full px-5 py-2 text-xs text-[#a7b8ae] transition hover:text-white">Visa slutbrädet</button>
+          ) : role === "host" ? (
+            <div className="mt-3 space-y-4">
+              {!offerCode ? (
+                <button type="button" onClick={onStartHost} disabled={busy} className={`${controlClass} w-full`}>
+                  {busy ? "Skapar inbjudan …" : "Skapa inbjudningskod"}
+                </button>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="offer-code" className="block text-[10px] uppercase tracking-[0.16em] text-[#899a90]">1. Skicka inbjudningskoden</label>
+                    <textarea id="offer-code" readOnly value={offerCode} rows={5} className={signalClass} spellCheck={false} onFocus={(event) => event.target.select()} />
+                    <button type="button" onClick={() => onCopy(offerCode, "offer")} className={`${controlClass} mt-2 w-full`}>
+                      {copiedCode === "offer" ? "Kopierad" : "Kopiera inbjudan"}
+                    </button>
+                  </div>
+                  <div>
+                    <label htmlFor="answer-input" className="block text-[10px] uppercase tracking-[0.16em] text-[#899a90]">2. Klistra in gästens svarskod</label>
+                    <textarea id="answer-input" value={answerInput} onChange={(event) => onAnswerInput(event.target.value)} rows={4} className={signalClass} placeholder="Klistra in svarskoden här …" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+                    <button type="button" onClick={onAcceptAnswer} disabled={busy || !answerInput.trim()} className={`${controlClass} mt-2 w-full`}>
+                      {busy ? "Aktiverar …" : "Anslut med svarskoden"}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {menuOpen && (
-        <div
-          ref={menuRef}
-          id="game-menu"
-          role="dialog"
-          aria-label="Spelmeny"
-          className="absolute right-3 top-[72px] z-30 max-h-[75dvh] w-80 max-w-[90vw] overflow-y-auto rounded-3xl border border-[#72c495]/30 bg-[#18211c]/95 p-5 shadow-2xl backdrop-blur-md sm:right-6 sm:top-[88px]"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="text-[10px] uppercase tracking-[0.24em] text-[#a7b8ae]">Reversi</div>
-              <h2 className="mt-1 font-serif text-2xl text-[#f2f6f3]">Spelmeny</h2>
-            </div>
-            <button type="button" onClick={closeMenu} className="rounded-full px-3 py-2 text-xs text-[#a7b8ae] transition hover:bg-[#243029] hover:text-white">Stäng</button>
-          </div>
-
-          <div className="mt-5 text-[10px] uppercase tracking-[0.2em] text-[#899a90]">Motståndare</div>
-          <div className="mt-2 grid grid-cols-2 rounded-full border border-[#72c495]/20 bg-[#19211d] p-1">
-            <button
-              type="button"
-              aria-pressed={mode === "cpu"}
-              onClick={() => changeMode("cpu")}
-              className={`rounded-full px-3 py-2 text-xs transition ${mode === "cpu" ? "bg-[#72c495] text-[#0b1810]" : "text-[#a7b8ae] hover:text-white"}`}
-            >
-              Dator
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "local"}
-              onClick={() => changeMode("local")}
-              className={`rounded-full px-3 py-2 text-xs transition ${mode === "local" ? "bg-[#72c495] text-[#0b1810]" : "text-[#a7b8ae] hover:text-white"}`}
-            >
-              2 spelare
-            </button>
-          </div>
-
-          {mode === "cpu" && (
-            <div className="mt-4">
-              <label htmlFor="difficulty" className="block text-[10px] uppercase tracking-[0.2em] text-[#899a90]">Svårighetsgrad</label>
-              <select
-                id="difficulty"
-                value={difficulty}
-                onChange={(event) => setDifficulty(event.target.value as Difficulty)}
-                className={`${controlClass} mt-2 w-full cursor-pointer outline-none`}
-              >
-                <option value="easy">Lätt</option>
-                <option value="normal">Normal</option>
-                <option value="hard">Svår</option>
-              </select>
-            </div>
-          )}
-
-          <details className="mt-5 rounded-2xl border border-[#72c495]/15 bg-[#19211d] p-4 text-xs leading-relaxed text-[#c6d2cb]">
-            <summary className="cursor-pointer font-medium text-[#e2ebe5]">Regler och kamera</summary>
-            <ul className="mt-3 list-disc space-y-2 pl-4">
-              <li>Ljusa börjar. Små solida plastmarkörer visar giltiga drag.</li>
-              <li>Stäng in motståndarens brickor för att vända dem. Har du inget drag står du över.</li>
-              <li>De fyra markerade gridkorsen har små mörka plastmarkörer utan ringar.</li>
-            </ul>
-            <p className="mt-3 text-[#a7b8ae]">Dra för att rotera, scrolla eller nyp för zoom och använd högerdrag eller två fingrar för panorama. Kameraknappen återställer vyn.</p>
-            <p className="mt-2 text-[#899a90]">Klick utanför spelplanen stänger menyn. Escape fungerar också.</p>
-          </details>
-        </div>
-      )}
-    </div>
-  );
-}
+          ) : (
+            <div className="mt-3 space-y-4">
+              {!answerCode ? (
+                <div>
+                  <label htmlFor="offer-input" className="block text-[10px] uppercase tracking-[0.16em] text-[#899a90]">1. Klistra in värdens inbjudningskod</label>
+                  <textarea id="offer-input" value={offerInput} onChange={(event) => onOfferInput(event.target.value)} rows={5} className={signalClass} placeholder="Klistra in inbjudningskoden här …" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+                  <button type="button" onClick={onStartGuest} disabled={busy || !offerInput.trim()} className={`${controlClass} mt-2 w-full`}>
+                    {busy ? "Skapar svar …" : "Skapa svarskod"}
+                  </button>

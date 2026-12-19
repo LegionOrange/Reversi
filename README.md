@@ -5,6 +5,7 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 ## Funktioner
 
 - CPU-motståndare med tre nivåer och lokalt spel för två personer
+- WebRTC peer to peer med manuella inbjudnings- och svarskoder
 - Ångra, nytt spel och fri orbitkamera
 - Sammanhängande grön filtmatta med målade svarta gridlinjer
 - Icke-repeterande procedurell färg- och bumptextur
@@ -12,6 +13,17 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Solida plastmarkörer och fysiska poängskyltar
 - Three.js LOD för bräde, brickor och markörer
 - Explicit raycasting för spelplanens klick och hover
+
+## Peer to peer
+
+1. Öppna **Spelmeny → P2P** i båda webbläsarna.
+2. Värden väljer **Bli värd → Skapa inbjudningskod** och skickar koden till gästen.
+3. Gästen väljer **Anslut som gäst**, klistrar in inbjudan och skickar tillbaka svarskoden.
+4. Värden klistrar in svarskoden och väljer **Anslut med svarskoden**.
+
+Värden spelar ljusa brickor och är auktorativ för spelet. Gästen spelar mörka brickor. Drag valideras mot värdens bräde och dragnummer, varefter ett kompakt speltillstånd synkas till gästen. Nytt spel synkas åt båda håll. Ångra är avstängt i P2P-läget.
+
+Handskakningen är manuell och kräver ingen signaleringsserver. Google STUN används för att upptäcka nätverksadresser. Speltrafiken går sedan direkt och krypterat mellan webbläsarna via WebRTC. Vissa brandväggar och NAT-typer kan inte ansluta utan en TURN-relätjänst, som inte ingår. Delade koder innehåller tillfälliga nätverksuppgifter och ska bara skickas till den avsedda motspelaren.
 
 ## Köra lokalt
 
@@ -35,13 +47,13 @@ npm run preview
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material, skugginställningar och den procedurella filttexturen.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material, skugginställningar och den procedurella filttexturen. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag.
 
 ## Arkiv
 
-Den tidigare statiska PWA-versionen finns bevarad i grenen `archive/pre-react-main`, vid commit [e4f53a2](https://github.com/LegionOrange/Reversi/commit/e4f53a24122eac2d9ab02ab29fa53ccda208a686). Den innehåller bland annat teman, WebRTC-multiplayer, fyra AI-nivåer, lokal poänglista, service worker och den tidigare testsviten.
+Den tidigare statiska PWA-versionen finns bevarad i grenen `archive/pre-react-main`, vid commit [e4f53a2](https://github.com/LegionOrange/Reversi/commit/e4f53a24122eac2d9ab02ab29fa53ccda208a686). Den innehåller bland annat teman, den ursprungliga WebRTC-implementationen, fyra AI-nivåer, lokal poänglista, service worker och den tidigare testsviten.
 
-Den nya React-versionen på `main` har tre CPU-nivåer och lokalt två spelarläge. Funktionerna från den tidigare PWA-versionen finns alltså kvar i arkivet men inte i den nya React-versionen.
+Den nya React-versionen på `main` har tre CPU-nivåer, lokalt två spelarläge och en ny WebRTC P2P-implementation. Övriga funktioner från den tidigare PWA-versionen finns kvar i arkivet men inte i den nya React-versionen.
 
 ## Struktur
 
