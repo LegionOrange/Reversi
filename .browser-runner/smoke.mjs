@@ -9,6 +9,12 @@ function saveResults() {
   writeFileSync(outputFile, `${JSON.stringify({ url, startedAt: new Date().toISOString(), results }, null, 2)}\n`);
 }
 
+function mark(result, stage) {
+  result.stage = stage;
+  result.updatedAt = new Date().toISOString();
+  saveResults();
+}
+
 const targets = [
   {
     key: 'chromium',
@@ -37,32 +43,40 @@ for (const target of selectedTargets) {
     httpErrors: [],
   };
   results.push(result);
+  mark(result, 'launching');
   let browser;
 
   try {
-    browser = await target.browserType.launch({ headless: true });
+    browser = await target.browserType.launch({ headless: true, timeout: 30000 });
+    mark(result, 'creating-context');
     const context = await browser.newContext(target.contextOptions);
     const page = await context.newPage();
+    page.setDefaultTimeout(15000);
 
     page.on('console', (message) => {
       if (message.type() === 'error' || message.type() === 'warning') {
         result.consoleMessages.push({ type: message.type(), text: message.text() });
+        saveResults();
       }
     });
     page.on('pageerror', (error) => {
       result.pageErrors.push(error.stack || error.message);
+      saveResults();
     });
     page.on('requestfailed', (request) => {
       result.requestFailures.push({ url: request.url(), failure: request.failure() });
+      saveResults();
     });
     page.on('response', (response) => {
       if (response.status() >= 400) {
         result.httpErrors.push({ status: response.status(), url: response.url() });
+        saveResults();
       }
     });
 
+    mark(result, 'navigating');
     try {
-      const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       result.navigationStatus = response ? response.status() : null;
       result.finalUrl = page.url();
       await page.waitForTimeout(10000);
@@ -70,6 +84,7 @@ for (const target of selectedTargets) {
       result.navigationError = error.stack || error.message;
     }
 
+    mark(result, 'reading-dom');
     try {
       result.title = await page.title();
       result.dom = await page.evaluate(() => {
@@ -101,8 +116,9 @@ for (const target of selectedTargets) {
       result.domError = error.stack || error.message;
     }
 
+    mark(result, 'capturing-screenshot');
     try {
-      await page.screenshot({ path: `browser-${target.name}.png`, fullPage: false });
+      await page.screenshot({ path: `browser-${target.name}.png`, fullPage: false, timeout: 15000 });
       result.screenshot = `browser-${target.name}.png`;
     } catch (error) {
       result.screenshotError = error.stack || error.message;
@@ -119,15 +135,25 @@ for (const target of selectedTargets) {
       !result.dom ||
       result.dom.rootChildElementCount === 0,
     );
+    mark(result, 'closing');
   } catch (error) {
     result.failed = true;
     result.runnerError = error.stack || error.message;
+    mark(result, 'error');
   } finally {
-    if (browser) await browser.close();
     saveResults();
+    if (browser) {
+      try {
+        await browser.close();
+      } catch (error) {
+        result.failed = true;
+        result.closeError = error.stack || error.message;
+      }
+    }
+    mark(result, 'complete');
   }
 }
 
 saveResults();
-if (results.some((result) => result.failed)) process.exitCode = 1;
+if (results.some((result) => result.failed !== false)) process.exitCode = 1;
 console.log(JSON.stringify({ url, results }, null, 2));
