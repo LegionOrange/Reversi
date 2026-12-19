@@ -1,0 +1,112 @@
+name: iOS Simulator private Safari test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - vibe/browser-smoke
+    paths:
+      - .github/workflows/ios-safari-private.yml
+      - .browser-runner/ios-private.mjs
+      - .browser-runner/appium/package.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-safari-private-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APPIUM_HOME: ${{ github.workspace }}/.browser-runner/appium
+
+jobs:
+  safari-private:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare diagnostics publisher
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > /tmp/reversi-publish-ios-private.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -e
+          label="$1"
+          printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$label" >> ios-private-progress.txt
+          git add ios-private-progress.txt
+          for file in ios-private-*.png ios-private-*.json ios-private-*.txt ios-private-*.xml ios-private-appium.log; do
+            if [ -e "$file" ]; then
+              git add "$file"
+            fi
+          done
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "iOS private Safari diagnostics: $label"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          EOF
+          chmod +x /tmp/reversi-publish-ios-private.sh
+          /tmp/reversi-publish-ios-private.sh "Checkout complete"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install Appium and XCUITest driver
+        run: |
+          npm install --prefix .browser-runner/appium
+          .browser-runner/appium/node_modules/.bin/appium driver list --installed | tee ios-private-appium-drivers.txt
+          .browser-runner/appium/node_modules/.bin/appium --version | tee -a ios-private-appium-drivers.txt
+
+      - name: Publish Appium installation progress
+        run: /tmp/reversi-publish-ios-private.sh "Appium installed"
+
+      - name: Boot iPhone simulator and prepare Safari
+        run: |
+          xcrun simctl list devices available > ios-private-simulator-devices.txt
+          DEVICE=$(awk -F'[()]' '/iPhone/ && /\(/ { print $2; exit }' ios-private-simulator-devices.txt)
+          if [ -z "$DEVICE" ]; then
+            echo "No available iPhone simulator found"
+            exit 1
+          fi
+          echo "$DEVICE" > ios-private-device.txt
+          echo "DEVICE_UDID=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl launch "$DEVICE" com.apple.mobilesafari
+          sleep 5
+          xcrun simctl terminate "$DEVICE" com.apple.mobilesafari || true
+
+      - name: Publish simulator progress
+        run: /tmp/reversi-publish-ios-private.sh "Simulator ready"
+
+      - name: Start loopback-only Appium server
+        run: |
+          nohup .browser-runner/appium/node_modules/.bin/appium --address 127.0.0.1 --port 4723 --log-level info > ios-private-appium-full.log 2>&1 &
+          echo $! > ios-private-appium.pid
+
+      - name: Open Reversi in private Mobile Safari
+        run: node .browser-runner/ios-private.mjs
+        env:
+          TEST_URL: https://legionorange.github.io/Reversi/?ios-private=1
+
+      - name: Prepare diagnostic files
+        if: always()
+        run: |
+          for file in ios-private-*.png; do
+            if [ -e "$file" ]; then
+              sips -Z 1800 "$file" >/dev/null
+            fi
+          done
+          if [ -f ios-private-appium-full.log ]; then
+            tail -n 600 ios-private-appium-full.log > ios-private-appium.log
+          fi
+
+      - name: Publish private Safari diagnostics
+        if: always()
+        run: /tmp/reversi-publish-ios-private.sh "Private Safari stage ended"

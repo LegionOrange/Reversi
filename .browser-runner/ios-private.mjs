@@ -1,0 +1,389 @@
+import { writeFileSync } from 'node:fs';
+
+const udid = process.env.DEVICE_UDID;
+const targetUrl = process.env.TEST_URL || 'https://legionorange.github.io/Reversi/?ios-private=1';
+const server = 'http://127.0.0.1:4723';
+const elementKey = 'element-6066-11e4-a52e-4f735466cecf';
+const result = {
+  target: 'ios-26-mobile-safari-private',
+  udid,
+  targetUrl,
+  startedAt: new Date().toISOString(),
+  stage: 'starting',
+  failed: null,
+  stages: [],
+};
+let sessionId = null;
+
+function save() {
+  result.updatedAt = new Date().toISOString();
+  writeFileSync('ios-private-result.json', `${JSON.stringify(result, null, 2)}\n`);
+}
+
+function stage(name, data = {}) {
+  result.stage = name;
+  result.stages.push({ name, at: new Date().toISOString(), ...data });
+  save();
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function request(method, path, body, timeout = 120000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(`${server}${path}`, {
+      method,
+      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const text = await response.text();
+    let payload;
+    try {
+      payload = text ? JSON.parse(text) : {};
+    } catch {
+      throw new Error(`${method} ${path} returned HTTP ${response.status}: ${text.slice(0, 1000)}`);
+    }
+    if (!response.ok || payload?.value?.error) {
+      const value = payload?.value || payload;
+      throw new Error(`${method} ${path} failed: ${value?.error || response.status} ${value?.message || text.slice(0, 1000)}`);
+    }
+    return payload?.value ?? payload;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function session(method, path, body, timeout) {
+  if (!sessionId) throw new Error('No WebDriver session');
+  return request(method, `/session/${sessionId}${path}`, body, timeout);
+}
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 90; attempt += 1) {
+    try {
+      const status = await request('GET', '/status', undefined, 3000);
+      if (status?.ready) return status;
+    } catch {}
+    await sleep(2000);
+  }
+  throw new Error('Appium did not become ready');
+}
+
+function idOf(element) {
+  return element?.[elementKey] || element?.ELEMENT;
+}
+
+async function describe(element) {
+  const id = idOf(element);
+  const [label, name, rect, displayed] = await Promise.all([
+    session('GET', `/element/${id}/attribute/label`).catch(() => ''),
+    session('GET', `/element/${id}/name`).catch(() => ''),
+    session('GET', `/element/${id}/rect`).catch(() => null),
+    session('GET', `/element/${id}/displayed`).catch(() => false),
+  ]);
+  return { id, label: label || '', name: name || '', rect, displayed: Boolean(displayed) };
+}
+
+async function findElements(using, value, label) {
+  const elements = await session('POST', '/elements', { using, value });
+  const described = [];
+  for (const element of (elements || []).slice(0, 80)) {
+    try {
+      described.push(await describe(element));
+    } catch (error) {
+      described.push({ error: error.message });
+    }
+  }
+  result[label] = described;
+  save();
+  return described;
+}
+
+async function buttons(label) {
+  return findElements('class name', 'XCUIElementTypeButton', label);
+}
+
+async function textFields(label) {
+  return findElements('class name', 'XCUIElementTypeTextField', label);
+}
+
+async function tapElement(element) {
+  const id = idOf(element) || element.id;
+  try {
+    await session('POST', `/element/${id}/click`, {});
+    return;
+  } catch (clickError) {
+    const rect = element.rect;
+    if (!rect) throw clickError;
+    const x = Math.round(rect.x + rect.width / 2);
+    const y = Math.round(rect.y + rect.height / 2);
+    await session('POST', '/actions', {
+      actions: [{
+        type: 'pointer',
+        id: 'finger',
+        parameters: { pointerType: 'touch' },
+        actions: [
+          { type: 'pointerMove', duration: 0, origin: 'viewport', x, y },
+          { type: 'pointerDown', button: 0 },
+          { type: 'pointerUp', button: 0 },
+        ],
+      }],
+    });
+    await session('DELETE', '/actions');
+  }
+}
+
+async function screenshot(name) {
+  const base64 = await session('GET', '/screenshot');
+  writeFileSync(name, Buffer.from(base64, 'base64'));
+  result.screenshots ||= [];
+  result.screenshots.push(name);
+  save();
+}
+
+async function source(name) {
+  const xml = await session('GET', '/source');
+  writeFileSync(name, typeof xml === 'string' ? xml : JSON.stringify(xml, null, 2));
+}
+
+async function readDom(label) {
+  const script = `return (() => {
+    const root = document.querySelector('#root');
+    const canvas = document.querySelector('canvas');
+    let webgl = null;
+    if (canvas) {
+      webgl = {
+        webgl2: Boolean(canvas.getContext('webgl2')),
+        webgl1: Boolean(canvas.getContext('webgl')),
+      };
+    }
+    return {
+      href: location.href,
+      title: document.title,
+      readyState: document.readyState,
+      bodyText: document.body ? document.body.innerText.trim().slice(0, 4000) : '',
+      rootExists: Boolean(root),
+      rootChildElementCount: root ? root.childElementCount : -1,
+      rootText: root ? root.textContent.trim().slice(0, 4000) : '',
+      rootHtmlLength: root ? root.innerHTML.length : -1,
+      canvasCount: document.querySelectorAll('canvas').length,
+      webgl,
+      scripts: Array.from(document.scripts).map((entry) => entry.src).filter(Boolean),
+      resources: performance.getEntriesByType('resource').map((entry) => ({
+        name: entry.name,
+        duration: Math.round(entry.duration),
+        transferSize: entry.transferSize,
+      })),
+      userAgent: navigator.userAgent,
+      viewport: { width: innerWidth, height: innerHeight },
+    };
+  })()`;
+  const dom = await session('POST', '/execute/sync', { script, args: [] }, 60000);
+  writeFileSync(`ios-private-dom-${label}.json`, `${JSON.stringify(dom, null, 2)}\n`);
+  result[`dom${label}`] = dom;
+  save();
+  return dom;
+}
+
+async function run() {
+  if (!udid) throw new Error('DEVICE_UDID is required');
+  save();
+  stage('waiting-for-appium');
+  result.appiumStatus = await waitForServer();
+
+  stage('creating-native-safari-session');
+  const created = await request('POST', '/session', {
+    capabilities: {
+      alwaysMatch: {
+        platformName: 'iOS',
+        'appium:automationName': 'XCUITest',
+        'appium:deviceName': 'iPhone 17 Pro',
+        'appium:udid': udid,
+        'appium:bundleId': 'com.apple.mobilesafari',
+        'appium:noReset': true,
+        'appium:newCommandTimeout': 180,
+        'appium:waitForQuiescence': false,
+        'appium:webviewConnectTimeout': 60000,
+        'appium:nativeWebTap': true,
+        'appium:wdaBindingIP': '127.0.0.1',
+      },
+      firstMatch: [{}],
+    },
+  }, 300000);
+  sessionId = created.sessionId;
+  result.capabilities = created.capabilities;
+  stage('native-safari-session-created');
+
+  await session('POST', '/context', { name: 'NATIVE_APP' });
+  await session('POST', '/timeouts', { implicit: 0, pageLoad: 60000, script: 60000 });
+  result.windowRect = await session('GET', '/window/rect');
+  await screenshot('ios-private-00-start.png');
+  await source('ios-private-00-start.xml');
+  stage('initial-safari-captured');
+
+  const closeCandidates = await findElements(
+    'predicate string',
+    "label IN {'Close', 'Stäng', 'Dismiss'}",
+    'closeCandidates',
+  );
+  const close = closeCandidates.find((entry) => entry.displayed && entry.rect);
+  if (close) {
+    await tapElement(close);
+    await sleep(800);
+    result.dismissedOverlay = close.label;
+  }
+
+  const initialButtons = await buttons('initialButtons');
+  const width = result.windowRect?.width || 402;
+  const height = result.windowRect?.height || 874;
+  const visibleButtons = initialButtons.filter((entry) => entry.displayed && entry.rect);
+  const bottomButtons = visibleButtons.filter((entry) => entry.rect.y > height * 0.70);
+  const labeledMore = [...bottomButtons, ...visibleButtons].find((entry) =>
+    /^(more|more options|ellipsis|mer)$/i.test(entry.label.trim()),
+  );
+  const rightmostBottom = bottomButtons
+    .filter((entry) => entry.rect.x > width * 0.60)
+    .sort((a, b) => b.rect.x - a.rect.x)[0];
+  const more = labeledMore || rightmostBottom;
+  if (!more) throw new Error('Could not locate Safari More button');
+  result.moreButton = more;
+  stage('opening-safari-more-menu', { label: more.label, rect: more.rect });
+  await tapElement(more);
+  await sleep(1500);
+  await screenshot('ios-private-01-more-menu.png');
+  await source('ios-private-01-more-menu.xml');
+
+  const privateCandidates = await findElements(
+    'predicate string',
+    "label CONTAINS[c] 'private'",
+    'privateCandidates',
+  );
+  const privateItem = privateCandidates.find((entry) =>
+    entry.displayed && /new private tab/i.test(entry.label),
+  ) || privateCandidates.find((entry) => entry.displayed && /^private$/i.test(entry.label.trim()));
+  if (!privateItem) throw new Error('Could not locate New Private Tab');
+  result.privateItem = privateItem;
+  stage('opening-private-tab', { label: privateItem.label });
+  await tapElement(privateItem);
+  await sleep(2500);
+  await screenshot('ios-private-02-private-start.png');
+  await source('ios-private-02-private-start.xml');
+  await session('POST', '/context', { name: 'NATIVE_APP' });
+
+  let fields = await textFields('addressFieldsBefore');
+  let addressField = fields
+    .filter((entry) => entry.displayed && entry.rect)
+    .sort((a, b) => b.rect.width - a.rect.width)[0];
+  if (!addressField) {
+    const privateButtons = await buttons('privateStartButtons');
+    const addressButton = privateButtons
+      .filter((entry) => entry.displayed && entry.rect)
+      .filter((entry) => entry.rect.width > width * 0.25)
+      .filter((entry) => entry.rect.y > height * 0.72 || entry.rect.y < height * 0.22)
+      .filter((entry) => !/more|reload|back|tabs|private/i.test(entry.label))
+      .sort((a, b) => b.rect.width - a.rect.width)[0];
+    if (addressButton) {
+      result.addressButton = addressButton;
+      await tapElement(addressButton);
+      await sleep(1200);
+      fields = await textFields('addressFieldsAfterButton');
+      addressField = fields
+        .filter((entry) => entry.displayed && entry.rect)
+        .sort((a, b) => b.rect.width - a.rect.width)[0];
+    }
+  }
+  if (!addressField) throw new Error('Could not locate Safari address field');
+  result.addressField = addressField;
+  stage('entering-live-url', { label: addressField.label, rect: addressField.rect });
+  await tapElement(addressField);
+  const text = `${targetUrl}\uE007`;
+  await session('POST', `/element/${addressField.id}/value`, {
+    text,
+    value: text.split(''),
+  });
+  stage('live-url-entered');
+  await sleep(20000);
+  await session('POST', '/context', { name: 'NATIVE_APP' });
+  await screenshot('ios-private-20s.png');
+  await source('ios-private-20s-native.xml');
+
+  const contexts = await session('GET', '/contexts');
+  result.contexts = contexts;
+  const webContexts = (contexts || []).filter((name) => name !== 'NATIVE_APP');
+  const contextInfo = [];
+  for (const name of webContexts) {
+    try {
+      await session('POST', '/context', { name });
+      const href = await session('GET', '/url');
+      const title = await session('GET', '/title').catch(() => '');
+      contextInfo.push({ name, href, title });
+    } catch (error) {
+      contextInfo.push({ name, error: error.message });
+    }
+  }
+  result.contextInfo = contextInfo;
+  save();
+  let selected = contextInfo.find((entry) =>
+    typeof entry.href === 'string' && entry.href.includes('legionorange.github.io/Reversi'),
+  )?.name;
+  if (!selected && webContexts.length === 1) selected = webContexts[0];
+  if (!selected) throw new Error(`No Reversi web context found: ${JSON.stringify(contextInfo)}`);
+  await session('POST', '/context', { name: selected });
+  result.selectedContext = selected;
+  const currentHref = await session('GET', '/url').catch(() => '');
+  if (!String(currentHref).includes('legionorange.github.io/Reversi')) {
+    await session('POST', '/url', { url: targetUrl });
+    await sleep(15000);
+  }
+
+  stage('reading-private-dom-20s');
+  const dom20 = await readDom('20s');
+  await screenshot('ios-private-20s-web.png');
+  await sleep(40000);
+  stage('reading-private-dom-60s');
+  const dom60 = await readDom('60s');
+  await screenshot('ios-private-60s.png');
+
+  try {
+    result.browserLogs = await session('POST', '/log', { type: 'browser' }, 30000);
+  } catch (error) {
+    result.browserLogsError = error.message;
+  }
+  result.failed = Boolean(
+    !dom20 ||
+    !dom60 ||
+    dom20.rootChildElementCount === 0 ||
+    dom60.rootChildElementCount === 0 ||
+    dom20.canvasCount === 0 ||
+    dom60.canvasCount === 0,
+  );
+  stage('complete', { failed: result.failed });
+}
+
+try {
+  await run();
+} catch (error) {
+  result.failed = true;
+  result.runnerError = error.stack || error.message;
+  stage('error');
+  try {
+    await screenshot('ios-private-error.png');
+  } catch {}
+  try {
+    await source('ios-private-error.xml');
+  } catch {}
+} finally {
+  if (sessionId) {
+    try {
+      await request('DELETE', `/session/${sessionId}`, undefined, 30000);
+    } catch (error) {
+      result.cleanupError = error.message;
+    }
+  }
+  save();
+}
+
+console.log(JSON.stringify(result, null, 2));
+if (result.failed !== false) process.exitCode = 1;
