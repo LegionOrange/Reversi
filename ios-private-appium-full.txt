@@ -8397,3 +8397,61 @@ dbug Appium Creating hash file directory: /Users/runner/work/Reversi/Reversi/.br
 [38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Replacing sessionId E715CB3F-EE5C-4B69-9632-2BC0034F91BC with e522f4b0-e264-4ad6-9147-47359b4b7f53
 [38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- GET /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/displayed 200 304 ms - 14
 [38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    73.61s     Find: Identity Binding
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/click {}
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Driver proxy active, passing request on via HTTP proxy
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'proxyReqRes'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Matched '/session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/click' to command name 'click'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Proxying [POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/click] to [POST http://127.0.0.1:8100/session/E715CB3F-EE5C-4B69-9632-2BC0034F91BC/element/41000000-0000-0000-6531-000000000000/click] with body: {}
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.38s Find the "TabBarItemTitle" TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.38s     Requesting snapshot of accessibility hierarchy for app with pid 12645
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.42s     Find: Descendants matching type TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.43s     Find: Identity Binding
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.43s Tap "TabBarItemTitle" TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:15:57.386821+0000 WebDriverAgentRunner-Runner[12076:38382] Waiting up to 10s until com.apple.mobilesafari is in idle state (including animations)
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.43s     Wait for com.apple.mobilesafari to idle
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.44s     Find the "TabBarItemTitle" TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.44s         Requesting snapshot of accessibility hierarchy for app with pid 12645
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.47s         Find: Descendants matching type TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.47s         Find: Identity Binding
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.48s Application is configured to skip UI interruption handling
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.48s     Synthesize event
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:15:57.767275+0000 WebDriverAgentRunner-Runner[12076:38382] Waiting up to 10s until com.apple.mobilesafari is in idle state (including animations)
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    76.82s     Wait for com.apple.mobilesafari to idle
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Got response with status 200: {"value":null,"sessionId":"E715CB3F-EE5C-4B69-9632-2BC0034F91BC"}
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Replacing sessionId E715CB3F-EE5C-4B69-9632-2BC0034F91BC with e522f4b0-e264-4ad6-9147-47359b4b7f53
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/click 200 3372 ms - 14
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/value {"text":"https://legionorange.github.io/Reversi/?ios-private=1","value":["h","t","t","p","s",":","/","/","l","e","g","i","o","n","o","r","a","n","g","e",".","g","i","t","h","u","b",".","i","o","/","R","e","v","e","r","s","i","/","?","i","o","s","-","p","r","i","v","a","t","e","=","1",""]}
+[38;5;164m[e522f4b0][0m[38;5;123m[BaseDriver][0m The following arguments are not known and will be ignored: value
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.setValue() with args: ["https://legionorange.github.io/Reversi/?ios-private=1","41000000-0000-0000-6531-000000000000","e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'setValue'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Matched '/element/41000000-0000-0000-6531-000000000000/value' to command name 'setValue'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Added 'text' property to 'setValue' request body
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Proxying [POST /element/41000000-0000-0000-6531-000000000000/value] to [POST http://127.0.0.1:8100/session/E715CB3F-EE5C-4B69-9632-2BC0034F91BC/element/41000000-0000-0000-6531-000000000000/value] with body: {"value":["h","t","t","p","s",":","/","/","l","e","g","i","o","n","o","r","a","n","g","e",".","g","i","t","h","u","b",".","i","o","/","R","e","v","e","r","s","i","/","?","i","o","s","-","p","r","i","v","a","t","e","=","1","\n"],"text":"https://legionorange.github.io/Reversi/?ios-private=1\n"}
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    80.15s Find the "TabBarItemTitle" TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    80.15s     Requesting snapshot of accessibility hierarchy for app with pid 12645
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    80.22s     Find: Descendants matching type TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    80.22s     Find: Identity Binding
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    81.24s     Find the "TabBarItemTitle" TextField (retry 1)
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    81.24s         Requesting snapshot of accessibility hierarchy for app with pid 12645
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    81.28s         Find: Descendants matching type TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    81.29s         Find: Identity Binding
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    82.29s     Find the "TabBarItemTitle" TextField (retry 2)
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    82.29s         Requesting snapshot of accessibility hierarchy for app with pid 12645
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    82.33s         Find: Descendants matching type TextField
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    82.33s         Find: Identity Binding
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Got response with status 404: {"value":{"error":"stale element reference","message":"The previously found element \"\"TabBarItemTitle\" TextField\" is not present in the current view anymore. Make sure the application UI has the expected state. You could also try to switch the binding strategy using the 'boundElementsByIndex' setting for the element lookup. Original error: No matches found for Identity Binding from input {(\n    TextField, Keyboard Focused\n)}","traceback":"(\n\t0   CoreFoundation                      0x00000001804f71d0 __exceptionPreprocess + 172\n\t1   libobjc.A.dylib                     0x000000018009c094 objc_exception_throw + 72\n\t2   WebDriverAgentLib                   0x00000001081dfb70 +[FBLogger log:] + 0\n\t3   WebDriverAgentLib                   0x00000001081de9dc -[XCUIElement(FBUtilities) fb_takeSnapshot:] + 468\n\t4   WebDriverAgentLib                   0x00000001081dea70 -[XCUIElement(FBUtilities) fb_standardSnapshot] + 40\n\t5   WebDriverAgentLib                   0x0000000108208378 -[FBElementCache elem…
+[38;5;164m[e522f4b0][0m[38;5;123m[W3C][0m Matched W3C error code 'stale element reference' to StaleElementReferenceError
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Encountered internal error running command: The previously found element ""TabBarItemTitle" TextField" is not present in the current view anymore. Make sure the application UI has the expected state. You could also try to switch the binding strategy using the 'boundElementsByIndex' setting for the element lookup. Original error: No matches found for Identity Binding from input {(
+    TextField, Keyboard Focused
+)}
+ProxyRequestError: Request failed with status code 404
+    at JWProxy.proxy (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/base-driver/build/lib/jsonwp-proxy/proxy.js:236:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async ProtocolConverter.proxySetValue (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/base-driver/build/lib/jsonwp-proxy/protocol-converter.js:187:20)
+    at async ProtocolConverter.convertAndProxy (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/base-driver/build/lib/jsonwp-proxy/protocol-converter.js:79:24)
+    at async JWProxy.proxyCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/base-driver/build/lib/jsonwp-proxy/proxy.js:261:16)
+    at async JWProxy.command (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/base-driver/build/lib/jsonwp-proxy/proxy.js:270:38)
+    at async XCUITestDriver.proxyCommand (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/commands/proxy-helper.js:78:17)
+    at async XCUITestDriver.setValue (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/commands/element.js:195:9)
+    at async runCommandPromise (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:119:24)
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/value 404 2663 ms - 2163

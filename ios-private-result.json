@@ -3,8 +3,8 @@
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
   "startedAt": "2026-12-19T21:11:02.848Z",
-  "stage": "entering-live-url",
-  "failed": null,
+  "stage": "error",
+  "failed": true,
   "stages": [
     {
       "name": "waiting-for-appium",
@@ -48,9 +48,13 @@
         "width": 133,
         "height": 21
       }
+    },
+    {
+      "name": "error",
+      "at": "2026-12-19T21:16:03.380Z"
     }
   ],
-  "updatedAt": "2026-12-19T21:15:54.602Z",
+  "updatedAt": "2026-12-19T21:16:03.399Z",
   "appiumStatus": {
     "ready": true,
     "message": "The server is ready to accept new connections",
@@ -336,5 +340,6 @@
       "height": 21
     },
     "displayed": true
-  }
+  },
+  "runnerError": "Error: POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/value failed: stale element reference The previously found element \"\"TabBarItemTitle\" TextField\" is not present in the current view anymore. Make sure the application UI has the expected state. You could also try to switch the binding strategy using the 'boundElementsByIndex' setting for the element lookup. Original error: No matches found for Identity Binding from input {(\n    TextField, Keyboard Focused\n)}\n    at IncomingMessage.<anonymous> (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:98:26)\n    at IncomingMessage.emit (node:events:531:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)"
 }
