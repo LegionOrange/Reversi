@@ -8455,3 +8455,82 @@ ProxyRequestError: Request failed with status code 404
     at async XCUITestDriver.setValue (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/commands/element.js:195:9)
     at async runCommandPromise (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:119:24)
 [38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/element/41000000-0000-0000-6531-000000000000/value 404 2663 ms - 2163
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> GET /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/screenshot 
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.getScreenshot() with args: ["e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'getScreenshot'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Taking screenshot with WDA
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Matched '/screenshot' to command name 'getScreenshot'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Proxying [GET /screenshot] to [GET http://127.0.0.1:8100/session/E715CB3F-EE5C-4B69-9632-2BC0034F91BC/screenshot] with no body
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:16:05.564815+0000 WebDriverAgentRunner-Runner[12076:43387] The device under test does not support HEIC image encoding. Falling back to PNG
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Got response with status 200: {"value":"iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgI…
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Responding to client with driver.getScreenshot() result: "iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDxleG…
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- GET /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/screenshot 200 199 ms - 375452
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> GET /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/source 
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.getPageSource() with args: ["e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'getPageSource'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Matched '/source?format=xml&scope=AppiumAUT' to command name 'getPageSource'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Proxying [GET /source?format=xml&scope=AppiumAUT] to [GET http://127.0.0.1:8100/session/E715CB3F-EE5C-4B69-9632-2BC0034F91BC/source?format=xml&scope=AppiumAUT] with no body
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:16:05.763158+0000 WebDriverAgentRunner-Runner[12076:38382] Waiting up to 2s until com.apple.mobilesafari is in idle state (including animations)
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    84.81s Wait for com.apple.mobilesafari to idle
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    84.82s Find the Application 'com.apple.mobilesafari'
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     t =    84.82s     Requesting snapshot of accessibility hierarchy for app with pid 12645
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:16:05.883817+0000 WebDriverAgentRunner-Runner[12076:38382] The following attributes were requested to be included into the XML: {(
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBIndexAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBPlaceholderValueAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBTraitsAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBHeightAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBWidthAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBYAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBXAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBAccessibleAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBVisibleAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBEnabledAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBLabelAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBNameAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBValueAttribute,
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m     FBTypeAttribute
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m )}
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:16:06.303232+0000 WebDriverAgentRunner-Runner[12076:38382] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (Horizontal scroll bar, 1 page) took 0.05290007591247559s
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:16:06.511711+0000 WebDriverAgentRunner-Runner[12076:38382] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.05542099475860596s
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:16:07.064949+0000 WebDriverAgentRunner-Runner[12076:38382] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.05145597457885742s
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Got response with status 200: {"value":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"12645\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"…
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Responding to client with driver.getPageSource() result: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"12645\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0…
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- GET /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/source 200 2991 ms - 47211
+[38;5;164m[e522f4b0][0m[38;5;173m[Xcode][0m 2026-12-19 21:16:08.112265+0000 WebDriverAgentRunner-Runner[12076:38382] ! Fetching of XC_kAXXCAttributeIsElement value for XCUIElementTypeKey (f) took 0.06972801685333252s
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> GET /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log/types 
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.getLogTypes() with args: ["e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'getLogTypes'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Retrieving supported log types
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Responding to client with driver.getLogTypes() result: ["syslog","crashlog","performance","safariConsole","safariNetwork","server"]
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- GET /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log/types 200 20 ms - 86
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log {"type":"safariConsole"}
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.getLog() with args: ["safariConsole","e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'getLog'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Retrieving 'safariConsole' logs
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Responding to client with driver.getLog() result: []
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log 200 19 ms - 12
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log {"type":"safariNetwork"}
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.getLog() with args: ["safariNetwork","e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'getLog'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Retrieving 'safariNetwork' logs
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Responding to client with driver.getLog() result: []
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log 200 3 ms - 12
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log {"type":"browser"}
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.getLog() with args: ["browser","e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Executing command 'getLog'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Retrieving 'browser' logs
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Encountered internal error running command: Error: Unsupported log type 'browser'. Supported types: {"syslog":"System Logs - Device logs for iOS applications on real devices and simulators","crashlog":"Crash Logs - Crash reports for iOS applications on real devices and simulators","performance":"Performance Logs - Debug Timelines on real devices and simulators","safariConsole":"Safari Console Logs - data written to the JS console in Safari","safariNetwork":"Safari Network Logs - information about network operations undertaken by Safari","server":"Appium server logs"}
+    at XCUITestDriver.getLog (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/log.js:14:19)
+    at runCommandPromise (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:120:29)
+    at /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:171:12
+    at AsyncLock._promiseTry (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:306:31)
+    at exec (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:170:9)
+    at AsyncLock.acquire (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/async-lock/lib/index.js:189:3)
+    at XCUITestDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:159:45)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async XCUITestDriver.executeCommand (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:843:16)
+    at async defaultBehavior (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:580:20)
+    at async AppiumDriver.executeWrappedCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:683:22)
+    at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:591:21)
+    at async asyncHandler (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/protocol/protocol.js:393:25)
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log 500 40 ms - 3990
