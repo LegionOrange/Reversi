@@ -231,18 +231,19 @@ assert(materialLod.levels[0].object.material === lightMaterials, "The same LOD r
 console.log(JSON.stringify({ test: "production marker and disc LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), matchingEdgeMaterials: true, status: "passed" }));
 
 const detailMap = { name: "felt-detail" };
-const green = { userData: { bumpMap: detailMap, roughnessMap: detailMap } };
+const normalMap = { name: "felt-normal" };
+const green = { userData: { roughnessMap: detailMap, normalMap } };
 const board = createBoardLod(green);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
-for (const [index, bumpScale] of [[0, 0.085], [1, 0.055]]) {
+for (const [index, normalScale] of [[0, 0.85], [1, 0.65]]) {
   const material = board.materials[index];
   assert(material.map === green, `Felt color map at LOD ${index}`);
-  assert(material.bumpMap === detailMap && material.roughnessMap === detailMap, `Felt retains bump and roughness at LOD ${index}`);
-  assert(material.bumpScale === bumpScale && material.roughness === 1, `Felt detail strength at LOD ${index}`);
+  assert(material.normalMap === normalMap && material.roughnessMap === detailMap, `Felt retains normal and roughness at LOD ${index}`);
+  assert(material.normalScale.x === normalScale && material.normalScale.y === normalScale && material.roughness === 1, `Felt detail strength at LOD ${index}`);
   assert(material.metalness === 0 && material.clearcoat === 0, `Non-metallic cloth at LOD ${index}`);
 }
-assert(!board.materials[2].map && board.materials[2].roughness === 1, "Only the distant low LOD drops texture");
+assert(board.materials[2].map === green && board.materials[2].normalMap === normalMap && board.materials[2].roughness === 1, "Even the distant low LOD retains felt texture");
 board.lod.levels.forEach((level, index) => {
   assert(level.distance === BOARD_LOD_DISTANCES[index], "Board LOD distance");
   assert(level.object.children.length === 2, "Felt first and painted grid second");
@@ -262,5 +263,5 @@ const portraitDistance = portraitCamera.distanceTo(new Vector3());
 board.lod.update(portraitCamera);
 assert(portraitDistance < BOARD_LOD_DISTANCES[1] && board.lod.active === 0, "Default portrait camera keeps the high-detail felt");
 board.lod.update(new Vector3(0, 31, 20));
-assert(board.lod.active === 1 && board.materials[1].bumpMap === detailMap, "Even medium distance keeps felt bump and roughness");
-console.log(JSON.stringify({ test: "production board LOD and mobile felt detail", distances: Array.from(BOARD_LOD_DISTANCES), portraitDistance, portraitActive: 0, mediumBumpScale: board.materials[1].bumpScale, status: "passed" }));
+assert(board.lod.active === 1 && board.materials[1].normalMap === normalMap, "Even medium distance keeps felt normal and roughness");
+console.log(JSON.stringify({ test: "production board LOD and mobile felt detail", distances: Array.from(BOARD_LOD_DISTANCES), portraitDistance, portraitActive: 0, mediumNormalScale: board.materials[1].normalScale.x, status: "passed" }));
