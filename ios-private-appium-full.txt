@@ -8864,3 +8864,23 @@ dbug Appium Creating hash file directory: /Users/runner/work/Reversi/Reversi/.br
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getLog() result: []
 [38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/log 200 45 ms - 12
 [38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Web Inspector garbage collected
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> DELETE /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.deleteSession() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m Event 'quitSessionRequested' logged at 1797716063841 (21:34:23 GMT+0000 (Coordinated Universal Time))
+[38;5;165m[f0575bdf][0m[38;5;123m[BaseDriver][0m Unsubscribing 0eb175c3-2c5c-439b-bab3-9f2f72a8e41f from topic 'xcuitest:sessionUdidClaimed'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [DELETE /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32] to [DELETE http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6] with no body
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":null,"sessionId":null}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Not clearing log files. Use `clearSystemFiles` capability to turn on.
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Releasing connections for E532DC3C-15C7-4959-93EC-4FB8FC0D4585 device on any port number
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Found cached connections to release: ["E532DC3C-15C7-4959-93EC-4FB8FC0D4585:8100","E532DC3C-15C7-4959-93EC-4FB8FC0D4585:9100"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Cached connections count: 0
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Found a remote debugger session. Removing...
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Disconnecting from remote debugger
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Cleaning up listeners
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Stopping iOS log capture
+[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m Removing session f0575bdf-a3f4-41ff-b8ee-3f69192cab32 from our master session list
+[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m Event 'quitSessionFinished' logged at 1797716064506 (21:34:24 GMT+0000 (Coordinated Universal Time))
+[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m Received response: null
+[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m But deleting session, so not returning
+[38;5;165m[f0575bdf][0m[38;5;120m[AppiumDriver@94a2][0m Responding to client with driver.deleteSession() result: null
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- DELETE /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32 200 671 ms - 14

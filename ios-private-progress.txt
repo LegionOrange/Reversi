@@ -66,3 +66,4 @@
 2026-12-19T21:29:23Z Stage: live-url-entered
 2026-12-19T21:33:13Z Stage: error
 2026-12-19T21:34:14Z Stage: error-browser-logs
+2026-12-19T21:34:54Z Private Safari stage ended
