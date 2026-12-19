@@ -1,0 +1,53 @@
+{
+  "url": "https://legionorange.github.io/Reversi/",
+  "result": {
+    "target": "webkit-macos-iphone-13",
+    "startedAt": "2026-12-19T18:12:23.231Z",
+    "consoleMessages": [
+      {
+        "type": "warning",
+        "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "elapsedMs": 2716
+      }
+    ],
+    "pageErrors": [],
+    "requestFailures": [],
+    "httpErrors": [],
+    "stage": "complete",
+    "updatedAt": "2026-12-19T18:12:38.026Z",
+    "navigationStatus": 200,
+    "finalUrl": "https://legionorange.github.io/Reversi/",
+    "title": "Reversi",
+    "dom": {
+      "readyState": "complete",
+      "bodyText": "REVERSI\n\nDin tur · 4 möjliga drag",
+      "rootExists": true,
+      "rootChildElementCount": 1,
+      "rootText": "REVERSIDin tur · 4 möjliga dragFri kamera",
+      "rootHtmlLength": 3799,
+      "rootDisplay": "block",
+      "rootVisibility": "visible",
+      "rootBounds": {
+        "width": 390,
+        "height": 664
+      },
+      "canvasCount": 1,
+      "scripts": [
+        "https://legionorange.github.io/Reversi/assets/index-C1TTAQbm.js"
+      ],
+      "stylesheets": [
+        "https://legionorange.github.io/Reversi/assets/index-OTuLGYX9.css"
+      ],
+      "bodyBackground": "rgb(16, 21, 19)",
+      "webglSupported": true,
+      "webgl2Supported": true,
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+      "viewport": {
+        "width": 390,
+        "height": 664
+      }
+    },
+    "screenshot": "browser-webkit-macos-iphone.png",
+    "failed": false
+  }
+}
