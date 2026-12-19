@@ -3,8 +3,8 @@
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
   "startedAt": "2026-12-19T20:55:44.886Z",
-  "stage": "creating-native-safari-session",
-  "failed": null,
+  "stage": "error",
+  "failed": true,
   "stages": [
     {
       "name": "waiting-for-appium",
@@ -13,9 +13,13 @@
     {
       "name": "creating-native-safari-session",
       "at": "2026-12-19T20:55:46.109Z"
+    },
+    {
+      "name": "error",
+      "at": "2026-12-19T21:00:45.575Z"
     }
   ],
-  "updatedAt": "2026-12-19T20:55:46.109Z",
+  "updatedAt": "2026-12-19T21:00:45.589Z",
   "appiumStatus": {
     "ready": true,
     "message": "The server is ready to accept new connections",
@@ -24,5 +28,6 @@
       "git-sha": "0f696ff1bd3779e4e916c2303b9995124e352962",
       "built": "2026-12-19 20:55:36 +0000"
     }
-  }
+  },
+  "runnerError": "Error: POST /session failed: unknown error Unable to launch WebDriverAgent. Original error: Unable to start WebDriverAgent: Error: We were not able to retrieve the /status response from the WebDriverAgent server after 60000ms timeout.Try to increase the value of 'appium:wdaLaunchTimeout' capability as a possible workaround.\n    at IncomingMessage.<anonymous> (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:98:26)\n    at IncomingMessage.emit (node:events:531:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)"
 }
