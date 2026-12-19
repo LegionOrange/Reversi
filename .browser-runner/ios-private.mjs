@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const udid = process.env.DEVICE_UDID;
@@ -21,8 +21,19 @@ function save() {
   writeFileSync('ios-private-result.json', `${JSON.stringify(result, null, 2)}\n`);
 }
 
+function captureAppiumLog() {
+  try {
+    const log = readFileSync('ios-private-appium-full.txt', 'utf8');
+    writeFileSync('ios-private-appium.txt', log.split('\n').slice(-500).join('\n'));
+  } catch (error) {
+    result.appiumLogError = error.message;
+  }
+}
+
 function publish(label) {
   if (process.env.PUBLISH_DIAGNOSTICS !== '1') return;
+  captureAppiumLog();
+  save();
   try {
     execFileSync('/tmp/reversi-publish-ios-private.sh', [`Stage: ${label}`], { stdio: 'inherit' });
   } catch (error) {
@@ -388,6 +399,18 @@ try {
 } catch (error) {
   result.failed = true;
   result.runnerError = error.stack || error.message;
+  if (error.cause) {
+    result.runnerCause = {
+      name: error.cause.name,
+      message: error.cause.message,
+      code: error.cause.code,
+      errno: error.cause.errno,
+      syscall: error.cause.syscall,
+      address: error.cause.address,
+      port: error.cause.port,
+      stack: error.cause.stack,
+    };
+  }
   stage('error');
   try {
     await screenshot('ios-private-error.png');

@@ -38,7 +38,7 @@ jobs:
           label="$1"
           printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$label" >> ios-private-progress.txt
           git add ios-private-progress.txt
-          for file in ios-private-*.png ios-private-*.json ios-private-*.txt ios-private-*.xml ios-private-appium.log; do
+          for file in ios-private-*.png ios-private-*.json ios-private-*.txt ios-private-*.xml; do
             if [ -e "$file" ]; then
               git add "$file"
             fi
@@ -88,7 +88,7 @@ jobs:
 
       - name: Start loopback-only Appium server
         run: |
-          nohup .browser-runner/appium/node_modules/.bin/appium --address 127.0.0.1 --port 4723 --log-level info > ios-private-appium-full.log 2>&1 < /dev/null &
+          nohup .browser-runner/appium/node_modules/.bin/appium --address 127.0.0.1 --port 4723 --log-level debug > ios-private-appium-full.txt 2>&1 < /dev/null &
           echo $! > ios-private-appium.pid
           disown || true
 
@@ -119,8 +119,8 @@ jobs:
               sips -Z 1800 "$file" >/dev/null
             fi
           done
-          if [ -f ios-private-appium-full.log ]; then
-            tail -n 600 ios-private-appium-full.log > ios-private-appium.log
+          if [ -f ios-private-appium-full.txt ]; then
+            tail -n 600 ios-private-appium-full.txt > ios-private-appium.txt
           fi
 
       - name: Publish private Safari diagnostics
