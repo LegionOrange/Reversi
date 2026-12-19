@@ -13,7 +13,10 @@ const saveResults = () => writeFileSync(outputFile, `${JSON.stringify({
 const mark = (result, stage) => {
   result.stage = stage;
   result.updatedAt = new Date().toISOString();
+  result.stageHistory ||= [];
+  result.stageHistory.push({ stage, at: result.updatedAt });
   saveResults();
+  console.log(`[${result.target}] ${stage}`);
 };
 
 const targets = [
@@ -89,6 +92,11 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     mark(result, 'waiting-for-first-frame');
     await page.waitForTimeout(20000);
 
+    // Screenshot first: a busy WebKit main thread must not erase the visual evidence.
+    mark(result, 'capturing-default-before-dom');
+    result.defaultScreenshot = `preview-${target.key}-default.png`;
+    await page.screenshot({ path: result.defaultScreenshot, fullPage: false, timeout: 30000, scale: 'css' });
+
     mark(result, 'reading-dom');
     result.dom = await page.evaluate(() => {
       const root = document.querySelector('#root');
@@ -112,17 +120,16 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       };
     });
 
-    mark(result, 'capturing-default');
-    result.defaultScreenshot = `preview-${target.key}-default.png`;
-    await page.screenshot({ path: result.defaultScreenshot, fullPage: false, timeout: 30000, scale: 'css' });
-
     if (target.closeUp) {
       mark(result, 'capturing-close-up');
       const bounds = await page.locator('canvas').first().boundingBox();
       if (!bounds) throw new Error('Canvas has no bounds for close-up capture');
       await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-      await page.mouse.wheel(0, -360);
-      await page.waitForTimeout(3000);
+      for (let index = 0; index < 4; index += 1) {
+        await page.mouse.wheel(0, -500);
+        await page.waitForTimeout(350);
+      }
+      await page.waitForTimeout(2000);
       result.closeUpScreenshot = `preview-${target.key}-close.png`;
       await page.screenshot({ path: result.closeUpScreenshot, fullPage: false, timeout: 30000, scale: 'css' });
     }
