@@ -131,7 +131,7 @@ createContext(sandbox);
 runInContext(`${stripTypeScriptTypes(source, { mode: "transform" })}\nthis.production = {
   BOARD_TOP_Y, GRID_LINE_Y, GRID_LINE_WIDTH, DISC_HALF_HEIGHT, DISC_REST_Y,
   BOARD_LOD_DISTANCES, DISC_LOD_DISTANCES, MARKER_LOD_DISTANCES, GRID_LINES,
-  createDiscGeometries, createMarkerGeometries, createLatheLod, createBoardLod,
+  createDiscGeometries, createMarkerGeometries, createLatheLod, updateDiscMaterials, createBoardLod,
 };`, sandbox);
 const {
   BOARD_TOP_Y,
@@ -144,6 +144,7 @@ const {
   createDiscGeometries,
   createMarkerGeometries,
   createLatheLod,
+  updateDiscMaterials,
   createBoardLod,
 } = sandbox.production;
 
@@ -189,7 +190,8 @@ for (const geometry of Object.values(discGeometries)) {
     close(profile[index].x, profile[opposite].x, `Profile radius symmetry ${index}`);
     close(profile[index].y, -profile[opposite].y, `Profile height symmetry ${index}`);
   }
-  assert(profile.some((point) => Math.abs(point.y) === 0.043) && profile.some((point) => Math.abs(point.y) === 0.046), "Molded ring and recessed groove");
+  assert(profile.some((point) => Math.abs(point.y) === 0.039) && profile.some((point) => Math.abs(point.y) === 0.046), "Deep molded groove and raised ring");
+  assert(profile.some((point) => Math.abs(point.y) === 0.04) && profile.some((point) => Math.abs(point.y) === 0.045), "Recessed center and outer molding ring");
 }
 close(DISC_REST_Y - DISC_HALF_HEIGHT - BOARD_TOP_Y, 0.006, "Disc rests just above the felt without floating");
 console.log(JSON.stringify({ test: "production molded lathe geometry", discSegments: [96, 48, 24], profilePoints: 18, materialGroups: [2, 0, 1], status: "passed" }));
@@ -216,14 +218,24 @@ for (const [distance, expected] of [[25, 0], [27, 1], [47, 2]]) {
   discLod.update(new Vector3(distance, 0, 0));
   assert(discLod.active === expected, `Disc LOD at ${distance}`);
 }
-console.log(JSON.stringify({ test: "production marker and disc LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), status: "passed" }));
+const lightMaterials = [{ name: "light-edge" }, { name: "light-face" }, { name: "dark-face" }];
+const darkMaterials = [{ name: "dark-edge" }, lightMaterials[1], lightMaterials[2]];
+const materialLod = { levels: [{ object: { material: lightMaterials } }] };
+const materialResources = { materials: lightMaterials, darkMaterials };
+updateDiscMaterials(materialLod, materialResources, 0);
+assert(materialLod.levels[0].object.material === lightMaterials, "Light face uses a light molded edge");
+updateDiscMaterials(materialLod, materialResources, Math.PI * 0.75);
+assert(materialLod.levels[0].object.material === darkMaterials, "Dark face uses a dark molded edge at the flip midpoint");
+updateDiscMaterials(materialLod, materialResources, Math.PI * 2);
+assert(materialLod.levels[0].object.material === lightMaterials, "The same LOD returns to the light edge after a flip");
+console.log(JSON.stringify({ test: "production marker and disc LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), matchingEdgeMaterials: true, status: "passed" }));
 
 const detailMap = { name: "felt-detail" };
 const green = { userData: { bumpMap: detailMap, roughnessMap: detailMap } };
 const board = createBoardLod(green);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
-for (const [index, bumpScale] of [[0, 0.018], [1, 0.012]]) {
+for (const [index, bumpScale] of [[0, 0.085], [1, 0.055]]) {
   const material = board.materials[index];
   assert(material.map === green, `Felt color map at LOD ${index}`);
   assert(material.bumpMap === detailMap && material.roughnessMap === detailMap, `Felt retains bump and roughness at LOD ${index}`);
