@@ -16,7 +16,7 @@ fi
 printf 'Selected device UDID: %s\n' "$DEVICE" >> ios-safari-environment.txt
 xcrun simctl boot "$DEVICE" 2>> ios-safari-diagnostics.txt || true
 xcrun simctl bootstatus "$DEVICE" -b
-xcrun simctl deviceinfo "$DEVICE" >> ios-safari-environment.txt
+xcrun simctl list devices available | grep "$DEVICE" >> ios-safari-environment.txt
 
 xcrun simctl openurl "$DEVICE" 'https://legionorange.github.io/Reversi/?ios-simulator=1'
 sleep 20
