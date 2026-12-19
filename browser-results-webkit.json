@@ -1,0 +1,26 @@
+{
+  "url": "https://legionorange.github.io/Reversi/",
+  "startedAt": "2026-12-19T17:51:27.498Z",
+  "results": [
+    {
+      "target": "webkit-iphone-13",
+      "consoleMessages": [
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+        }
+      ],
+      "pageErrors": [],
+      "requestFailures": [],
+      "httpErrors": [],
+      "stage": "complete",
+      "updatedAt": "2026-12-19T17:51:27.497Z",
+      "navigationStatus": 200,
+      "finalUrl": "https://legionorange.github.io/Reversi/",
+      "title": "",
+      "domError": "page.evaluate: Target page, context or browser has been closed\n    at /home/runner/work/Reversi/Reversi/.browser-runner/smoke.mjs:90:31",
+      "screenshotError": "page.screenshot: Target page, context or browser has been closed\n    at /home/runner/work/Reversi/Reversi/.browser-runner/smoke.mjs:121:18",
+      "failed": true
+    }
+  ]
+}
