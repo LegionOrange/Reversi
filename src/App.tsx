@@ -59,7 +59,10 @@ type LodGeometries = {
 
 type DiscResources = {
   geometries: LodGeometries;
+  /** Ljus kant plus de två vändbara sidorna. */
   materials: MeshPhysicalMaterial[];
+  /** Samma sidor med mörk kant; byts vid flipens mitt utan att återskapa LOD. */
+  darkMaterials: MeshPhysicalMaterial[];
 };
 
 type MarkerResources = {
@@ -442,7 +445,9 @@ function createPlasticTexture(base: string, dark: string, light: string, seed: n
       const offset = (y * size + x) * 4;
       const fine = random() - 0.5;
       const pit = random() > 0.992 ? (random() - 0.5) * 24 : 0;
-      const grain = fine * 4;
+      const orangePeel = Math.sin(x * 0.16 + Math.sin(y * 0.051) * 1.7)
+        * Math.sin(y * 0.13 + Math.sin(x * 0.043) * 1.4);
+      const grain = fine * 5 + orangePeel * 1.8;
       for (let channel = 0; channel < 3; channel += 1) {
         const tint = fine > 0
           ? (lightRgb[channel] - baseRgb[channel]) * fine * 0.12
@@ -450,12 +455,12 @@ function createPlasticTexture(base: string, dark: string, light: string, seed: n
         colorImage.data[offset + channel] = Math.max(0, Math.min(255, baseRgb[channel] + grain + tint));
       }
       colorImage.data[offset + 3] = 255;
-      const height = 128 + fine * 28 + pit;
+      const height = 128 + fine * 42 + orangePeel * 20 + pit;
       heightImage.data[offset] = height;
       heightImage.data[offset + 1] = height;
       heightImage.data[offset + 2] = height;
       heightImage.data[offset + 3] = 255;
-      const roughness = 226 + fine * 20 + pit * 0.2;
+      const roughness = 226 + fine * 22 + orangePeel * 12 + pit * 0.2;
       roughnessImage.data[offset] = roughness;
       roughnessImage.data[offset + 1] = roughness;
       roughnessImage.data[offset + 2] = roughness;
@@ -482,8 +487,10 @@ function createPlasticTexture(base: string, dark: string, light: string, seed: n
 }
 
 function createFeltTexture(base: string, dark: string, light: string, seed: number) {
-  const size = 2048;
-  const macroSize = 256;
+  // En enda textur över hela brädet. 1024 px räcker för mobilens synliga fibrer
+  // och är betydligt billigare än att rita över hundra tusen kurvor i 2048 px.
+  const size = 1024;
+  const macroSize = 128;
   const canvas = document.createElement("canvas");
   const heightCanvas = document.createElement("canvas");
   canvas.width = canvas.height = heightCanvas.width = heightCanvas.height = size;
@@ -500,7 +507,7 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
   heightContext.fillStyle = "#e2e2e2";
   heightContext.fillRect(0, 0, size, size);
 
-  // Icke-periodiskt makrolager som varierar över hela brädet utan synliga texturupprepningar.
+  // Lågfrekvent, icke-periodisk variation som inte upprepas mellan rutorna.
   const hash = (x: number, y: number) => {
     let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 1442695041);
     h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -535,7 +542,6 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
     }
   }
 
-  // Fin kornstruktur kombineras med mjuk makrovariation över hela den enda texturytan.
   const baseRgb = [1, 3, 5].map((start) => parseInt(base.slice(start, start + 2), 16));
   const colorImage = context.createImageData(size, size);
   const heightImage = heightContext.createImageData(size, size);
@@ -554,12 +560,14 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
       const lower = macro[bottom * macroSize + left] * (1 - fx) + macro[bottom * macroSize + right] * fx;
       const broad = upper + (lower - upper) * fy;
       const fine = random() - 0.5;
-      const grain = fine * 26 + broad * 18;
-      colorImage.data[offset] = Math.max(0, Math.min(255, baseRgb[0] + grain * 0.55));
+      // Tillräcklig kontrast för att överleva mobilens minifiering, utan ett vävt rutmönster.
+      const grain = fine * 34 + broad * 26;
+      colorImage.data[offset] = Math.max(0, Math.min(255, baseRgb[0] + grain * 0.6));
       colorImage.data[offset + 1] = Math.max(0, Math.min(255, baseRgb[1] + grain));
-      colorImage.data[offset + 2] = Math.max(0, Math.min(255, baseRgb[2] + grain * 0.8));
+      colorImage.data[offset + 2] = Math.max(0, Math.min(255, baseRgb[2] + grain * 0.82));
       colorImage.data[offset + 3] = 255;
-      const height = 226 + fine * 36 + broad * 14;
+      // Högt grundvärde behåller den delade map:en matt som roughnessMap.
+      const height = 226 + fine * 44 + broad * 22;
       heightImage.data[offset] = height;
       heightImage.data[offset + 1] = height;
       heightImage.data[offset + 2] = height;
@@ -572,74 +580,74 @@ function createFeltTexture(base: string, dark: string, light: string, seed: numb
   context.lineCap = "round";
   heightContext.lineCap = "round";
 
-  // Korta fibrer i slumpmässiga riktningar ger en mjuk och naturlig närbild.
-  for (let i = 0; i < 96000; i += 1) {
+  // Korta fibrer ger närbilden fin struktur.
+  for (let i = 0; i < 28000; i += 1) {
     const x = random() * size;
     const y = random() * size;
     const angle = random() * Math.PI;
-    const length = 1.2 + random() * 4.8;
+    const length = 2 + random() * 7;
     const dx = Math.cos(angle) * length;
     const dy = Math.sin(angle) * length;
-    const bend = (random() - 0.5) * 1.8;
+    const bend = (random() - 0.5) * 2.4;
+    const controlX = x + dx * 0.5 - dy * bend * 0.08;
+    const controlY = y + dy * 0.5 + dx * bend * 0.08;
+
+    context.strokeStyle = i % 3 === 0 ? light : dark;
+    context.globalAlpha = 0.16 + random() * 0.2;
+    context.lineWidth = 0.45 + random() * 0.65;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
+    context.stroke();
+
+    heightContext.strokeStyle = i % 2 === 0 ? "#a8a8a8" : "#f8f8f8";
+    heightContext.globalAlpha = 0.2 + random() * 0.22;
+    heightContext.lineWidth = 0.45 + random() * 0.6;
+    heightContext.beginPath();
+    heightContext.moveTo(x, y);
+    heightContext.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
+    heightContext.stroke();
+  }
+
+  // Längre, lågkontrasterade fibrer är avsiktligt synliga även på håll.
+  for (let i = 0; i < 7000; i += 1) {
+    const x = random() * size;
+    const y = random() * size;
+    const angle = random() * Math.PI;
+    const length = 10 + random() * 22;
+    const dx = Math.cos(angle) * length;
+    const dy = Math.sin(angle) * length;
+    const bend = (random() - 0.5) * 4;
     const controlX = x + dx * 0.5 - dy * bend * 0.08;
     const controlY = y + dy * 0.5 + dx * bend * 0.08;
 
     context.strokeStyle = i % 3 === 0 ? light : dark;
     context.globalAlpha = 0.1 + random() * 0.14;
-    context.lineWidth = 0.3 + random() * 0.45;
+    context.lineWidth = 0.55 + random() * 0.75;
     context.beginPath();
     context.moveTo(x, y);
     context.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
     context.stroke();
 
-    heightContext.strokeStyle = i % 2 === 0 ? "#b8b8b8" : "#f4f4f4";
-    heightContext.globalAlpha = 0.12 + random() * 0.18;
-    heightContext.lineWidth = 0.3 + random() * 0.4;
+    heightContext.strokeStyle = i % 2 === 0 ? "#b0b0b0" : "#f4f4f4";
+    heightContext.globalAlpha = 0.16 + random() * 0.18;
+    heightContext.lineWidth = 0.55 + random() * 0.7;
     heightContext.beginPath();
     heightContext.moveTo(x, y);
     heightContext.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
     heightContext.stroke();
   }
 
-  // Ett andra, längre fiberskikt syns även när hela brädet visas på mobilen.
-  for (let i = 0; i < 18000; i += 1) {
+  for (let i = 0; i < 8000; i += 1) {
     const x = random() * size;
     const y = random() * size;
-    const angle = random() * Math.PI;
-    const length = 5 + random() * 13;
-    const dx = Math.cos(angle) * length;
-    const dy = Math.sin(angle) * length;
-    const bend = (random() - 0.5) * 3.2;
-    const controlX = x + dx * 0.5 - dy * bend * 0.08;
-    const controlY = y + dy * 0.5 + dx * bend * 0.08;
-
-    context.strokeStyle = i % 3 === 0 ? light : dark;
-    context.globalAlpha = 0.045 + random() * 0.075;
-    context.lineWidth = 0.35 + random() * 0.5;
-    context.beginPath();
-    context.moveTo(x, y);
-    context.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
-    context.stroke();
-
-    heightContext.strokeStyle = i % 2 === 0 ? "#c4c4c4" : "#f0f0f0";
-    heightContext.globalAlpha = 0.08 + random() * 0.12;
-    heightContext.lineWidth = 0.4 + random() * 0.45;
-    heightContext.beginPath();
-    heightContext.moveTo(x, y);
-    heightContext.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
-    heightContext.stroke();
-  }
-
-  for (let i = 0; i < 24000; i += 1) {
-    const x = random() * size;
-    const y = random() * size;
-    const width = 0.4 + random() * 0.9;
-    const height = 0.4 + random() * 0.9;
+    const width = 0.6 + random() * 1.2;
+    const height = 0.6 + random() * 1.2;
     context.fillStyle = i % 2 === 0 ? light : dark;
-    context.globalAlpha = 0.06 + random() * 0.12;
+    context.globalAlpha = 0.12 + random() * 0.16;
     context.fillRect(x, y, width, height);
-    heightContext.fillStyle = i % 2 === 0 ? "#f0f0f0" : "#c8c8c8";
-    heightContext.globalAlpha = 0.1 + random() * 0.16;
+    heightContext.fillStyle = i % 2 === 0 ? "#f4f4f4" : "#b8b8b8";
+    heightContext.globalAlpha = 0.16 + random() * 0.2;
     heightContext.fillRect(x, y, width, height);
   }
 
@@ -726,15 +734,15 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
 function createDiscGeometry(segments: number) {
   // Samma formsprutade profil på båda sidor: plan mitt, låg ring, spår och liten kantfas.
   const topProfile: [number, number][] = [
-    [0, 0.044],
-    [0.24, 0.044],
-    [0.255, 0.046],
-    [0.278, 0.046],
-    [0.292, 0.043],
-    [0.332, 0.046],
-    [0.362, 0.039],
-    [0.378, 0.025],
-    [0.38, 0.008],
+    [0, 0.04],
+    [0.22, 0.04],
+    [0.24, 0.046],
+    [0.27, 0.046],
+    [0.285, 0.039],
+    [0.325, 0.045],
+    [0.355, 0.041],
+    [0.374, 0.022],
+    [0.38, 0.006],
   ];
   const bottom = topProfile.map(([x, y]) => new Vector2(x, -y));
   const top = [...topProfile].reverse().map(([x, y]) => new Vector2(x, y));
@@ -817,13 +825,27 @@ function createLatheLod(
   return lod;
 }
 
+function updateDiscMaterials(lod: LOD, resources: DiscResources, rotation: number) {
+  // Vid noll är ljusa sidan uppåt, vid pi den mörka. Kanten byts vid flipens mitt.
+  const materials = Math.cos(rotation) >= 0 ? resources.materials : resources.darkMaterials;
+  lod.levels.forEach((level) => {
+    const mesh = level.object as Mesh;
+    if (mesh.material !== materials) mesh.material = materials;
+  });
+}
+
 const Disc = memo(function Disc({ index, color, resources }: { index: number; color: Player; resources: DiscResources }) {
   const group = useRef<Group | null>(null);
   const rotation = useRef(color === "dark" ? Math.PI : 0);
   const target = useRef(rotation.current);
   const previousColor = useRef(color);
   const born = useRef<number | null>(null);
-  const lod = useMemo(() => createLatheLod(resources.geometries, resources.materials, DISC_LOD_DISTANCES), [resources]);
+  // Materialet för starten väljs här; senare byten sker i useFrame utan ny LOD.
+  const lod = useMemo(() => createLatheLod(
+    resources.geometries,
+    color === "dark" ? resources.darkMaterials : resources.materials,
+    DISC_LOD_DISTANCES,
+  ), [resources]);
 
   useFrame((state, delta) => {
     const object = group.current;
@@ -837,6 +859,7 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
 
     rotation.current = MathUtils.damp(rotation.current, target.current, 9, delta);
     object.rotation.x = rotation.current;
+    updateDiscMaterials(lod, resources, rotation.current);
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
     const t = Math.min(1, age / 0.42);
@@ -862,7 +885,11 @@ function TurnToken({ current, resources, position }: { current: Player; resource
   const target = useRef(rotation.current);
   const previousColor = useRef(current);
   const scale = 0.42;
-  const lod = useMemo(() => createLatheLod(resources.geometries, resources.materials, DISC_LOD_DISTANCES), [resources]);
+  const lod = useMemo(() => createLatheLod(
+    resources.geometries,
+    current === "dark" ? resources.darkMaterials : resources.materials,
+    DISC_LOD_DISTANCES,
+  ), [resources]);
 
   useFrame((_, delta) => {
     const object = group.current;
@@ -877,6 +904,7 @@ function TurnToken({ current, resources, position }: { current: Player; resource
     const remaining = Math.abs(target.current - rotation.current);
     const progress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
     object.rotation.x = rotation.current;
+    updateDiscMaterials(lod, resources, rotation.current);
     object.position.y = position[1] + Math.sin(progress * Math.PI) * 0.12;
   });
 
@@ -929,9 +957,9 @@ function GhostDisc({ index, color, resources }: { index: number; color: Player; 
           color={color === "light" ? "#f4f5f0" : "#111514"}
           transparent
           opacity={0.35}
-          roughness={0.22}
-          metalness={0.05}
-          clearcoat={0.4}
+          roughness={0.38}
+          metalness={0}
+          clearcoat={0.18}
           depthWrite={false}
         />
       </mesh>
@@ -1188,7 +1216,7 @@ function createBoardLod(green: CanvasTexture): BoardLodResources {
     map: green,
     bumpMap: detailMap,
     roughnessMap: detailMap,
-    bumpScale: detail === "high" ? 0.018 : 0.012,
+    bumpScale: detail === "high" ? 0.085 : 0.055,
     color: "#ffffff",
     roughness: 1,
     metalness: 0,
@@ -1324,49 +1352,67 @@ function GameScene({
   }, []);
 
   const resources = useMemo<DiscResources>(() => {
-    const edge = new MeshPhysicalMaterial({
+    const edgeLight = new MeshPhysicalMaterial({
+      map: textures.discLight,
+      bumpMap: textures.discLight.userData.bumpMap,
+      roughnessMap: textures.discLight.userData.roughnessMap,
+      bumpScale: 0.009,
+      color: "#ffffff",
+      roughness: 0.62,
+      metalness: 0,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.62,
+      envMapIntensity: 0.38,
+      ior: 1.46,
+      specularIntensity: 0.5,
+    });
+    const edgeDark = new MeshPhysicalMaterial({
       map: textures.discDark,
       bumpMap: textures.discDark.userData.bumpMap,
       roughnessMap: textures.discDark.userData.roughnessMap,
-      bumpScale: 0.001,
+      bumpScale: 0.009,
       color: "#ffffff",
-      roughness: 0.5,
+      roughness: 0.6,
       metalness: 0,
-      clearcoat: 0.16,
-      clearcoatRoughness: 0.42,
-      envMapIntensity: 0.55,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.6,
+      envMapIntensity: 0.36,
       ior: 1.46,
-      specularIntensity: 0.6,
+      specularIntensity: 0.5,
     });
     const light = new MeshPhysicalMaterial({
       map: textures.discLight,
       bumpMap: textures.discLight.userData.bumpMap,
       roughnessMap: textures.discLight.userData.roughnessMap,
-      bumpScale: 0.0011,
+      bumpScale: 0.012,
       color: "#ffffff",
-      roughness: 0.5,
+      roughness: 0.58,
       metalness: 0,
-      clearcoat: 0.18,
-      clearcoatRoughness: 0.4,
-      envMapIntensity: 0.6,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.58,
+      envMapIntensity: 0.42,
       ior: 1.46,
-      specularIntensity: 0.65,
+      specularIntensity: 0.55,
     });
     const dark = new MeshPhysicalMaterial({
       map: textures.discDark,
       bumpMap: textures.discDark.userData.bumpMap,
       roughnessMap: textures.discDark.userData.roughnessMap,
-      bumpScale: 0.0011,
+      bumpScale: 0.012,
       color: "#ffffff",
-      roughness: 0.48,
+      roughness: 0.56,
       metalness: 0,
-      clearcoat: 0.2,
-      clearcoatRoughness: 0.42,
-      envMapIntensity: 0.55,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.6,
+      envMapIntensity: 0.38,
       ior: 1.46,
-      specularIntensity: 0.6,
+      specularIntensity: 0.52,
     });
-    return { geometries: createDiscGeometries(), materials: [edge, light, dark] };
+    return {
+      geometries: createDiscGeometries(),
+      materials: [edgeLight, light, dark],
+      darkMaterials: [edgeDark, light, dark],
+    };
   }, [textures]);
 
   const markerResources = useMemo<{ move: MarkerResources; intersection: MarkerResources }>(() => {
@@ -1419,9 +1465,9 @@ function GameScene({
     roughnessMap: textures.graphite.userData.roughnessMap,
     bumpScale: 0.003,
     color: "#ffffff",
-    roughness: 0.55,
-    metalness: 0.12,
-    clearcoat: 0.16,
+    roughness: 0.62,
+    metalness: 0,
+    clearcoat: 0.1,
     clearcoatRoughness: 0.45,
     envMapIntensity: 0.6,
     ior: 1.46,
@@ -1435,6 +1481,9 @@ function GameScene({
     });
     Object.values(resources.geometries).forEach((geometry) => geometry.dispose());
     resources.materials.forEach((material) => material.dispose());
+    resources.darkMaterials.forEach((material) => {
+      if (!resources.materials.includes(material)) material.dispose();
+    });
     Object.values(markerResources).forEach((marker) => {
       Object.values(marker.geometries).forEach((geometry) => geometry.dispose());
       marker.material.dispose();
@@ -1492,9 +1541,9 @@ function GameScene({
           map={textures.table}
           bumpMap={textures.table.userData.bumpMap}
           bumpScale={0.02}
-          roughness={0.72}
-          metalness={0.08}
-          clearcoat={0.08}
+          roughness={0.82}
+          metalness={0}
+          clearcoat={0}
           clearcoatRoughness={0.8}
           envMapIntensity={0.45}
         />
