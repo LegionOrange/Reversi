@@ -42,3 +42,4 @@
 2026-12-19T21:07:34Z Appium installed
 2026-12-19T21:10:44Z Simulator ready
 2026-12-19T21:11:01Z Appium server ready
+2026-12-19T21:11:02Z Stage: waiting-for-appium
