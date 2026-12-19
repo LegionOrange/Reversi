@@ -3,7 +3,7 @@
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
   "startedAt": "2026-12-19T21:23:22.172Z",
-  "stage": "opening-private-tab",
+  "stage": "entering-live-url",
   "failed": null,
   "stages": [
     {
@@ -37,9 +37,20 @@
       "name": "opening-private-tab",
       "at": "2026-12-19T21:28:41.228Z",
       "label": "New Private Tab"
+    },
+    {
+      "name": "entering-live-url",
+      "at": "2026-12-19T21:29:05.353Z",
+      "label": "Address",
+      "rect": {
+        "y": 510,
+        "x": 20,
+        "width": 274,
+        "height": 48
+      }
     }
   ],
-  "updatedAt": "2026-12-19T21:28:41.261Z",
+  "updatedAt": "2026-12-19T21:29:05.430Z",
   "appiumStatus": {
     "ready": true,
     "message": "The server is ready to accept new connections",
@@ -84,7 +95,8 @@
   },
   "screenshots": [
     "ios-private-00-start.png",
-    "ios-private-01-more-menu.png"
+    "ios-private-01-more-menu.png",
+    "ios-private-02-private-start.png"
   ],
   "closeCandidates": [],
   "initialButtons": [
@@ -196,6 +208,133 @@
       "x": 126,
       "width": 251,
       "height": 42
+    },
+    "displayed": true
+  },
+  "privateStartButtons": [
+    {
+      "id": "F0000000-0000-0000-223D-000000000000",
+      "label": "Turn On Locked Private Browsing",
+      "name": "XCUIElementTypeButton",
+      "rect": {
+        "y": 722,
+        "x": 38,
+        "width": 326,
+        "height": 52
+      },
+      "displayed": true
+    },
+    {
+      "id": "F2000000-0000-0000-223D-000000000000",
+      "label": "Not Now",
+      "name": "XCUIElementTypeButton",
+      "rect": {
+        "y": 784,
+        "x": 38,
+        "width": 326,
+        "height": 52
+      },
+      "displayed": true
+    },
+    {
+      "id": "31000000-0000-0000-223D-000000000000",
+      "label": "Back",
+      "name": "XCUIElementTypeButton",
+      "rect": {
+        "y": 792,
+        "x": 34,
+        "width": 48,
+        "height": 48
+      },
+      "displayed": false
+    },
+    {
+      "id": "33000000-0000-0000-223D-000000000000",
+      "label": "More",
+      "name": "XCUIElementTypeButton",
+      "rect": {
+        "y": 792,
+        "x": 320,
+        "width": 48,
+        "height": 48
+      },
+      "displayed": false
+    },
+    {
+      "id": "42000000-0000-0000-223D-000000000000",
+      "label": "Voice Search",
+      "name": "XCUIElementTypeButton",
+      "rect": {
+        "y": 805,
+        "x": 281,
+        "width": 18,
+        "height": 22
+      },
+      "displayed": false
+    },
+    {
+      "id": "70000000-0000-0000-223D-000000000000",
+      "label": "Edit",
+      "name": "XCUIElementTypeButton",
+      "rect": {
+        "y": 642,
+        "x": 165,
+        "width": 72,
+        "height": 35
+      },
+      "displayed": false
+    }
+  ],
+  "dismissedLockedPrivatePrompt": "Not Now",
+  "addressFieldsBefore": [
+    {
+      "id": "41000000-0000-0000-223D-000000000000",
+      "label": "Address",
+      "name": "XCUIElementTypeTextField",
+      "rect": {
+        "y": 806,
+        "x": 136,
+        "width": 133,
+        "height": 21
+      },
+      "displayed": true
+    }
+  ],
+  "addressField": {
+    "id": "41000000-0000-0000-223D-000000000000",
+    "label": "Address",
+    "name": "XCUIElementTypeTextField",
+    "rect": {
+      "y": 806,
+      "x": 136,
+      "width": 133,
+      "height": 21
+    },
+    "displayed": true
+  },
+  "addressFieldsAfterFocus": [
+    {
+      "id": "27010000-0000-0000-223D-000000000000",
+      "label": "Address",
+      "name": "XCUIElementTypeTextField",
+      "rect": {
+        "y": 510,
+        "x": 20,
+        "width": 274,
+        "height": 48
+      },
+      "displayed": true
+    }
+  ],
+  "addressFieldAfterFocus": {
+    "id": "27010000-0000-0000-223D-000000000000",
+    "label": "Address",
+    "name": "XCUIElementTypeTextField",
+    "rect": {
+      "y": 510,
+      "x": 20,
+      "width": 274,
+      "height": 48
     },
     "displayed": true
   }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <AppiumAUT>
-  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name="Safari" label="Safari" enabled="true" visible="true" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="" processId="12645" bundleId="com.apple.mobilesafari">
+  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name="Safari" label="Safari" enabled="true" visible="true" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="" processId="15650" bundleId="com.apple.mobilesafari">
     <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="true" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
         <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
@@ -11,7 +11,7 @@
                 <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                   <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                     <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
-                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="SafariWindow?View=Narrow&amp;BarsKeptMinimized=false&amp;UUID=F6F7C2F8-1ECC-4438-8E01-C151DFB4967B&amp;UsingLoweredBar=true&amp;IsSecure=false&amp;IsTabBarAvailable=false" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
+                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="SafariWindow?View=Narrow&amp;BarsKeptMinimized=false&amp;UUID=575F0D9F-E53A-4FD7-A533-36D3B43A7668&amp;UsingLoweredBar=true&amp;IsSecure=false&amp;IsTabBarAvailable=false" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                         <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                           <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                             <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="49" index="0" traits="">
@@ -20,7 +20,7 @@
                             </XCUIElementTypeOther>
                             <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="62" index="1" traits=""/>
                             <XCUIElementTypeScrollView type="XCUIElementTypeScrollView" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="2" traits="">
-                              <XCUIElementTypeOther type="XCUIElementTypeOther" name="TabDocument?IsLoadedUsingDesktopUserAgent=false&amp;InReaderMode=false&amp;UUID=010AF155-97B5-4069-BC75-477D473F867D&amp;IsPrivate=true&amp;IsPageLoaded=true&amp;WebViewProcessID=13675" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
+                              <XCUIElementTypeOther type="XCUIElementTypeOther" name="TabDocument?IsLoadedUsingDesktopUserAgent=false&amp;InReaderMode=false&amp;UUID=B71AD59C-A765-463C-822A-4BB1697247B3&amp;IsPrivate=true&amp;IsPageLoaded=true&amp;WebViewProcessID=16733" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                                 <XCUIElementTypeWebView type="XCUIElementTypeWebView" name="WebView" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                                   <XCUIElementTypeWebView type="XCUIElementTypeWebView" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
                                     <XCUIElementTypeWebView type="XCUIElementTypeWebView" enabled="true" visible="false" accessible="false" x="0" y="0" width="402" height="874" index="0" traits="">
@@ -81,38 +81,63 @@
                                               </XCUIElementTypeOther>
                                             </XCUIElementTypeOther>
                                           </XCUIElementTypeCell>
-                                          <XCUIElementTypeOther type="XCUIElementTypeOther" name="privacyReportIdentifierHeader" enabled="true" visible="false" accessible="false" x="16" y="329" width="370" height="37" index="3" traits="Header">
-                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="329" width="151" height="27" index="0" traits="">
-                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Privacy Report" name="Privacy Report" label="Privacy Report" enabled="true" visible="false" accessible="true" x="16" y="329" width="151" height="27" index="0" traits="StaticText"/>
+                                          <XCUIElementTypeOther type="XCUIElementTypeOther" name="favoritesItemIdentifierHeader" enabled="true" visible="false" accessible="false" x="16" y="329" width="370" height="37" index="3" traits="Header">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="329" width="123" height="27" index="0" traits="">
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Favorites" name="Favorites" label="Favorites" enabled="true" visible="false" accessible="true" x="16" y="329" width="123" height="27" index="0" traits="StaticText"/>
                                             </XCUIElementTypeOther>
                                           </XCUIElementTypeOther>
-                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="privacyReportIdentifierContent" enabled="true" visible="false" accessible="false" x="16" y="366" width="370" height="78" index="4" traits="">
-                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="366" width="370" height="78" index="0" traits="">
-                                              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="366" width="370" height="78" index="0" traits=""/>
-                                            </XCUIElementTypeOther>
-                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="366" width="370" height="78" index="1" traits="">
-                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="0 blocked trackers" name="0 blocked trackers" label="0 blocked trackers" enabled="true" visible="false" accessible="true" x="36" y="386" width="21" height="38" index="0" traits="StaticText"/>
-                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Safari has not blocked any connections yet in Private Browsing." name="TrackersPreventedCount?TrackingPreventionDataExists=false" label="Safari has not blocked any connections yet in Private Browsing." enabled="true" visible="false" accessible="true" x="77" y="386" width="289" height="38" index="1" traits="StaticText"/>
+                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="favoritesItemIdentifierContent" label="Apple" enabled="true" visible="false" accessible="true" x="16" y="366" width="72" height="95" index="4" traits="Button">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="366" width="72" height="95" index="0" traits="">
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Apple" name="Apple" label="Apple" enabled="true" visible="false" accessible="false" x="10" y="446" width="84" height="15" index="0" traits="StaticText"/>
                                             </XCUIElementTypeOther>
                                           </XCUIElementTypeCell>
-                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="com.apple.mobilesafari.framework-customization-sectionContent" enabled="true" visible="false" accessible="false" x="16" y="474" width="370" height="51" index="5" traits="">
-                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="474" width="370" height="51" index="0" traits="">
-                                              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="165" y="482" width="72" height="35" index="0" traits=""/>
-                                              <XCUIElementTypeButton type="XCUIElementTypeButton" name="customizationsSheetButton" label="Edit" enabled="true" visible="false" accessible="true" x="165" y="482" width="72" height="35" index="1" traits="Button">
-                                                <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Edit" name="Edit" label="Edit" enabled="true" visible="false" accessible="false" x="185" y="489" width="32" height="21" index="0" traits="StaticText"/>
+                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="favoritesItemIdentifierContent" label="Bing" enabled="true" visible="false" accessible="true" x="115" y="366" width="73" height="95" index="5" traits="Button">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="115" y="366" width="73" height="95" index="0" traits="">
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Bing" name="Bing" label="Bing" enabled="true" visible="false" accessible="false" x="109" y="446" width="84" height="15" index="0" traits="StaticText"/>
+                                            </XCUIElementTypeOther>
+                                          </XCUIElementTypeCell>
+                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="favoritesItemIdentifierContent" label="Google" enabled="true" visible="false" accessible="true" x="214" y="366" width="73" height="95" index="6" traits="Button">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="214" y="366" width="73" height="95" index="0" traits="">
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Google" name="Google" label="Google" enabled="true" visible="false" accessible="false" x="209" y="446" width="83" height="15" index="0" traits="StaticText"/>
+                                            </XCUIElementTypeOther>
+                                          </XCUIElementTypeCell>
+                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="favoritesItemIdentifierContent" label="Yahoo" enabled="true" visible="false" accessible="true" x="314" y="366" width="72" height="95" index="7" traits="Button">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="314" y="366" width="72" height="95" index="0" traits="">
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Yahoo" name="Yahoo" label="Yahoo" enabled="true" visible="false" accessible="false" x="308" y="446" width="84" height="15" index="0" traits="StaticText"/>
+                                            </XCUIElementTypeOther>
+                                          </XCUIElementTypeCell>
+                                          <XCUIElementTypeOther type="XCUIElementTypeOther" name="privacyReportIdentifierHeader" enabled="true" visible="false" accessible="false" x="16" y="490" width="370" height="37" index="8" traits="Header">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="490" width="151" height="27" index="0" traits="">
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Privacy Report" name="Privacy Report" label="Privacy Report" enabled="true" visible="false" accessible="true" x="16" y="490" width="151" height="27" index="0" traits="StaticText"/>
+                                            </XCUIElementTypeOther>
+                                          </XCUIElementTypeOther>
+                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="privacyReportIdentifierContent" enabled="true" visible="false" accessible="false" x="16" y="526" width="370" height="79" index="9" traits="">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="526" width="370" height="79" index="0" traits="">
+                                              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="526" width="370" height="79" index="0" traits=""/>
+                                            </XCUIElementTypeOther>
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="526" width="370" height="79" index="1" traits="">
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="0 blocked trackers" name="0 blocked trackers" label="0 blocked trackers" enabled="true" visible="false" accessible="true" x="36" y="546" width="21" height="39" index="0" traits="StaticText"/>
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Safari has not blocked any connections yet in Private Browsing." name="TrackersPreventedCount?TrackingPreventionDataExists=false" label="Safari has not blocked any connections yet in Private Browsing." enabled="true" visible="false" accessible="true" x="77" y="546" width="289" height="39" index="1" traits="StaticText"/>
+                                            </XCUIElementTypeOther>
+                                          </XCUIElementTypeCell>
+                                          <XCUIElementTypeCell type="XCUIElementTypeCell" name="com.apple.mobilesafari.framework-customization-sectionContent" enabled="true" visible="false" accessible="false" x="16" y="634" width="370" height="51" index="10" traits="">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="634" width="370" height="51" index="0" traits="">
+                                              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="165" y="642" width="72" height="35" index="0" traits=""/>
+                                              <XCUIElementTypeButton type="XCUIElementTypeButton" name="customizationsSheetButton" label="Edit" enabled="true" visible="false" accessible="true" x="165" y="642" width="72" height="35" index="1" traits="Button">
+                                                <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Edit" name="Edit" label="Edit" enabled="true" visible="false" accessible="false" x="185" y="649" width="32" height="21" index="0" traits="StaticText"/>
                                               </XCUIElementTypeButton>
                                             </XCUIElementTypeOther>
                                           </XCUIElementTypeCell>
-                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Vertical scroll bar, 1 page" label="Vertical scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="369" y="62" width="30" height="714" index="6" traits="Adjustable">
-                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="396" y="221" width="3" height="552" index="0" traits=""/>
+                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Vertical scroll bar, 1 page" label="Vertical scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="369" y="62" width="30" height="714" index="11" traits="Adjustable">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="396" y="65" width="3" height="705" index="0" traits=""/>
                                           </XCUIElementTypeOther>
-                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Horizontal scroll bar, 1 page" label="Horizontal scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="62" y="743" width="278" height="30" index="7" traits="Adjustable">
+                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Horizontal scroll bar, 1 page" label="Horizontal scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="62" y="743" width="278" height="30" index="12" traits="Adjustable">
                                             <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="65" y="770" width="272" height="3" index="0" traits=""/>
                                           </XCUIElementTypeOther>
-                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Vertical scroll bar, 1 page" label="Vertical scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="369" y="62" width="30" height="714" index="8" traits="Adjustable">
-                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="396" y="221" width="3" height="552" index="0" traits=""/>
+                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Vertical scroll bar, 1 page" label="Vertical scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="369" y="62" width="30" height="714" index="13" traits="Adjustable">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="396" y="65" width="3" height="705" index="0" traits=""/>
                                           </XCUIElementTypeOther>
-                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Horizontal scroll bar, 1 page" label="Horizontal scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="62" y="743" width="278" height="30" index="9" traits="Adjustable">
+                                          <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Horizontal scroll bar, 1 page" label="Horizontal scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="62" y="743" width="278" height="30" index="14" traits="Adjustable">
                                             <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="65" y="770" width="272" height="3" index="0" traits=""/>
                                           </XCUIElementTypeOther>
                                         </XCUIElementTypeCollectionView>
