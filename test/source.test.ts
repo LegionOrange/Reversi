@@ -33,20 +33,23 @@ test("first-move lifecycle cannot call LOD dispose", () => {
 
 test("felt is continuous, non-repeating and textured at mobile LODs", () => {
   assert.match(felt, /const size = 1024;/);
-  assert.match(felt, /for \(let i = 0; i < 28000; i \+= 1\)/);
-  assert.match(felt, /for \(let i = 0; i < 7000; i \+= 1\)/);
+  assert.match(felt, /for \(let i = 0; i < 18000; i \+= 1\)/);
+  assert.match(felt, /for \(let i = 0; i < 5000; i \+= 1\)/);
   assert.match(felt, /texture\.repeat\.set\(1, 1\)/);
-  assert.match(felt, /bumpMap\.repeat\.set\(1, 1\)/);
-  assert.match(felt, /texture\.userData\.roughnessMap = bumpMap/);
+  assert.match(felt, /normalMap\.repeat\.set\(1, 1\)/);
+  assert.match(felt, /roughnessMap\.repeat\.set\(1, 1\)/);
+  assert.match(felt, /const drawFiber =/);
+  assert.match(felt, /texture\.userData\.roughnessMap = roughnessMap/);
+  assert.match(felt, /texture\.userData\.normalMap = normalMap/);
   assert.match(felt, /ClampToEdgeWrapping/);
   assert.doesNotMatch(felt, /repeat\.set\(4, 4\)/);
   assert.match(app, /new BoxGeometry\(8, 0\.12, 8\)/);
   assert.doesNotMatch(app, /ringGeometry|circleGeometry|RingGeometry|CircleGeometry/);
   const board = between("function createBoardLod", "const FeltBoard");
-  assert.match(board, /bumpMap: detailMap/);
+  assert.match(board, /normalMap,/);
   assert.match(board, /roughnessMap: detailMap/);
-  assert.match(board, /bumpScale: detail === "high" \? 0\.085 : 0\.055/);
-  assert.doesNotMatch(board, /bumpMap: detail === "high"[\s\S]*?: null/);
+  assert.match(board, /normalScale: new Vector2\(detail === "high" \? 0\.85 : 0\.65/);
+  assert.match(board, /const lowMaterial = new MeshStandardMaterial\(\{[\s\S]*?map: green/);
 });
 
 test("plastic uses microstructure and dielectric satin reflections instead of scratches and chrome", () => {
@@ -81,7 +84,7 @@ test("portrait LOD distances preserve detail and shared maps are disposed once",
   assert.match(app, /const BOARD_LOD_DISTANCES = \[0, 34, 58\] as const/);
   assert.match(app, /const DISC_LOD_DISTANCES = \[0, 26, 46\] as const/);
   assert.match(app, /const MARKER_LOD_DISTANCES = \[0, 22, 40\] as const/);
-  assert.match(app, /const maps = new Set\(\[texture\.userData\.bumpMap, texture\.userData\.roughnessMap\]\.filter\(Boolean\)\)/);
+  assert.match(app, /const maps = new Set\(\[texture\.userData\.bumpMap, texture\.userData\.roughnessMap, texture\.userData\.normalMap\]\.filter\(Boolean\)\)/);
   assert.match(app, /maps\.forEach\(\(map\) => map\.dispose\(\)\)/);
 });
 
