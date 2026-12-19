@@ -72,11 +72,11 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
 const texture = sandbox.createFeltTexture("#0a5c3c", "#063d2a", "#2c7a55", 131);
 assert(canvases.length === 2, "Color and shared height/roughness canvases");
 const size = canvases[0].width;
-assert(size === 2048 && canvases[1].width === 2048, "One 2048 texture spans the board");
+assert(size === 1024 && canvases[1].width === 1024, "One 1024 texture spans the board");
 assert(canvases[0].context.putImageDataCalls === 1 && canvases[1].context.putImageDataCalls === 1, "Pixel grain written to both maps");
 const colorData = canvases[0].context.image.data;
 const heightData = canvases[1].context.image.data;
-assert(colorData.length === 2048 * 2048 * 4 && heightData.length === colorData.length, "Full pixel buffers");
+assert(colorData.length === size * size * 4 && heightData.length === colorData.length, "Full pixel buffers");
 const squareSize = size / 8;
 const squareSums = new Array(64).fill(0);
 let min = 255, max = 0, sum = 0, sumSq = 0, count = 0;
@@ -116,21 +116,21 @@ assert(heightMax - heightMin > 35, `Meaningful bump variation: ${heightMax - hei
 assert(heightMean > 210 && heightMean < 240, `Shared detail map remains matte: ${heightMean}`);
 
 for (const canvas of canvases) {
-  assert(canvas.context.strokeCalls === 114000, "96000 short and 18000 long curved fibers");
-  assert(canvas.context.curveCalls === 114000, "Curved fiber count");
-  assert(canvas.context.fillCalls === 24001, "Base fill and 24000 fiber knots");
+  assert(canvas.context.strokeCalls === 35000, "28000 short and 7000 long curved fibers");
+  assert(canvas.context.curveCalls === 35000, "Curved fiber count");
+  assert(canvas.context.fillCalls === 8001, "Base fill and 8000 fiber knots");
   assert(canvas.context.lineCap === "round", "Soft fiber endpoints");
 }
 const strokes = canvases[0].context.strokes;
 const lengthOf = (stroke) => Math.hypot(stroke.end[0] - stroke.start[0], stroke.end[1] - stroke.start[1]);
-const shortStrokes = strokes.slice(0, 96000);
-const longStrokes = strokes.slice(96000);
+const shortStrokes = strokes.slice(0, 28000);
+const longStrokes = strokes.slice(28000);
 const maxShortLength = shortStrokes.reduce((longest, stroke) => Math.max(longest, lengthOf(stroke)), 0);
 const longLengths = longStrokes.map(lengthOf);
 const maxLongLength = Math.max(...longLengths);
 const minLongLength = Math.min(...longLengths);
-assert(maxShortLength < 7, "The micro layer remains short");
-assert(minLongLength >= 4.999 && maxLongLength <= 18.001 && maxLongLength > 12, "A separate meso fiber layer is visible at mobile distance");
+assert(maxShortLength < 9.001, "The micro layer remains short");
+assert(minLongLength >= 9.999 && maxLongLength <= 32.001 && maxLongLength > 20, "A separate meso fiber layer is visible at mobile distance");
 const bins = new Set(strokes.map((stroke) => {
   const angle = Math.atan2(stroke.end[1] - stroke.start[1], stroke.end[0] - stroke.start[0]);
   const normalized = ((angle % Math.PI) + Math.PI) % Math.PI;
@@ -147,7 +147,7 @@ console.log(JSON.stringify({
   size,
   shortFibers: shortStrokes.length,
   longFibers: longStrokes.length,
-  knots: 24000,
+  knots: 8000,
   colorRange: max - min,
   colorVariance: variance,
   heightRange: heightMax - heightMin,
