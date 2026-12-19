@@ -85,14 +85,22 @@ jobs:
       - name: Publish WebKit installation progress
         run: /tmp/reversi-publish-diagnostics.sh "WebKit installed"
 
+      - name: Ensure virtual display
+        run: |
+          if ! command -v xvfb-run > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth
+          fi
+
       - name: Test published app in WebKit
         id: webkit-test
         continue-on-error: true
-        run: timeout 60s node .browser-runner/smoke.mjs
+        run: rm -f browser-results-webkit.json browser-webkit-iphone-13.png && timeout 90s xvfb-run -a node .browser-runner/smoke.mjs
         env:
           TEST_URL: https://legionorange.github.io/Reversi/
           BROWSERS: webkit
           RESULT_FILE: browser-results-webkit.json
+          HEADED: '1'
 
       - name: Publish WebKit diagnostics
         if: always()

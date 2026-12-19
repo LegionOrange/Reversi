@@ -49,7 +49,7 @@ for (const target of selectedTargets) {
   let browser;
 
   try {
-    browser = await target.browserType.launch({ headless: true, timeout: 30000 });
+    browser = await target.browserType.launch({ headless: process.env.HEADED !== '1', timeout: 30000 });
     mark(result, 'creating-context');
     const context = await browser.newContext(target.contextOptions);
     const page = await context.newPage();
@@ -80,6 +80,7 @@ for (const target of selectedTargets) {
           }
           return context;
         };
+        const uniformNames = new WeakMap();
         for (const name of ['WebGLRenderingContext', 'WebGL2RenderingContext']) {
           const prototype = window[name] && window[name].prototype;
           if (!prototype || Object.prototype.hasOwnProperty.call(prototype, '__diagWrapped')) continue;
@@ -103,10 +104,12 @@ for (const target of selectedTargets) {
               const chatty = method.startsWith('uniform') || method.startsWith('getActive') || method.startsWith('getUniform') || method.startsWith('getAttrib');
               const verbose = chatty || count <= 12 || count % 100 === 0;
               const subject = method === 'getUniformLocation' ? ` ${String(args[1])}` : (method === 'getActiveUniform' || method === 'getActiveAttrib') ? ` index=${String(args[1])}` : '';
+              const uniformSubject = method.startsWith('uniform') && args[0] ? ` ${uniformNames.get(args[0]) || 'unknown'}${method === 'uniform1i' || method === 'uniform1f' ? `=${String(args[1])}` : ''}` : '';
               const features = method === 'compileShader' && args[0] ? ` ${args[0].__diagFeatures || ''}` : '';
-              if (verbose) console.log(`[diag] ${name}.${method} #${count}${subject}${features} start`);
+              if (verbose) console.log(`[diag] ${name}.${method} #${count}${subject}${uniformSubject}${features} start`);
               const started = performance.now();
               const output = originalMethod.apply(this, args);
+              if (method === 'getUniformLocation' && output) uniformNames.set(output, String(args[1]));
               const elapsed = Math.round(performance.now() - started);
               if ((verbose && !chatty) || elapsed > 250) console.log(`[diag] ${name}.${method} #${count} end ${elapsed}ms`);
               return output;
