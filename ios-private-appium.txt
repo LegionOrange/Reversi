@@ -1,20 +1,3 @@
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.57s Find the "Back" Button
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.58s     Requesting snapshot of accessibility hierarchy for app with pid 15650
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.62s     Find: Descendants matching type Button
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.62s     Find: Identity Binding
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.63s Find the "More" Button
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.63s     Requesting snapshot of accessibility hierarchy for app with pid 15650
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":[{"ELEMENT":"F0000000-0000-0000-223D-000000000000","element-6066-11e4-a52e-4f735466cecf":"F0000000-0000-0000-223D-000000000000"},{"ELEMENT":"F2000000-0000-0000-223D-000000000000","element-6066-11e4-a52e-4f735466cecf":"F2000000-0000-0000-223D-000000000000"},{"ELEMENT":"31000000-0000-0000-223D-000000000000","element-6066-11e4-a52e-4f735466cecf":"31000000-0000-0000-223D-000000000000"},{"ELEMENT":"33000000-0000-0000-223D-000000000000","element-6066-11e4-a52e-4f735466cecf":"33000000-0000-0000-223D-000000000000"},{"ELEMENT":"42000000-0000-0000-223D-000000000000","element-6066-11e4-a52e-4f735466cecf":"42000000-0000-0000-223D-000000000000"},{"ELEMENT":"70000000-0000-0000-223D-000000000000","element-6066-11e4-a52e-4f735466cecf":"70000000-0000-0000-223D-000000000000"}],"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
-[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.findElements() result: [{"element-6066-11e4-a52e-4f735466cecf":"F0000000-0000-0000-223D-000000000000","ELEMENT":"F0000000-0000-0000-223D-000000000000"},{"element-6066-11e4-a52e-4f735466cecf":"F2000000-0000-0000-223D-000000000000","ELEMENT":"F2000000-0000-0000-223D-000000000000"},{"element-6066-11e4-a52e-4f735466cecf":"31000000-0000-0000-223D-000000000000","ELEMENT":"31000000-0000-0000-223D-000000000000"},{"element-6066-11e4-a52e-4f735466cecf":"33000000-0000-0000-223D-000000000000","ELEMENT":"33000000-0000-0000-223D-000000000000"},{"element-6066-11e4-a52e-4f735466cecf":"42000000-0000-0000-223D-000000000000","ELEMENT":"42000000-0000-0000-223D-000000000000"},{"element-6066-11e4-a52e-4f735466cecf":"70000000-0000-0000-223D-000000000000","ELEMENT":"70000000-0000-0000-223D-000000000000"}]
-[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/elements 200 549 ms - 779
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.69s     Find: Descendants matching type Button
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.69s     Find: Identity Binding
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.70s Find the "VoiceSearchButton" Button
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.70s     Requesting snapshot of accessibility hierarchy for app with pid 15650
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.74s     Find: Descendants matching type Button
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.75s     Find: Identity Binding
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.76s Find the "customizationsSheetButton" Button
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.76s     Requesting snapshot of accessibility hierarchy for app with pid 15650
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.81s     Find: Descendants matching type Button
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    58.81s     Find: Identity Binding
 [38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/F0000000-0000-0000-223D-000000000000/attribute/label 
@@ -497,3 +480,20 @@
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":true,"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Replacing sessionId 3874BFBC-7198-4381-A715-99F12242E4B6 with f0575bdf-a3f4-41ff-b8ee-3f69192cab32
 [38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/27010000-0000-0000-223D-000000000000/displayed 200 258 ms - 14
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/27010000-0000-0000-223D-000000000000/value {"text":"https://legionorange.github.io/Reversi/?ios-private=1"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.setValue() with args: ["https://legionorange.github.io/Reversi/?ios-private=1","27010000-0000-0000-223D-000000000000","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'setValue'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/element/27010000-0000-0000-223D-000000000000/value' to command name 'setValue'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Added 'text' property to 'setValue' request body
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [POST /element/27010000-0000-0000-223D-000000000000/value] to [POST http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/element/27010000-0000-0000-223D-000000000000/value] with body: {"value":["h","t","t","p","s",":","/","/","l","e","g","i","o","n","o","r","a","n","g","e",".","g","i","t","h","u","b",".","i","o","/","R","e","v","e","r","s","i","/","?","i","o","s","-","p","r","i","v","a","t","e","=","1","\n"],"text":"https://legionorange.github.io/Reversi/?ios-private=1\n"}
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.20s Find the "URL" TextField
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.20s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.26s     Find: Descendants matching type TextField
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.26s     Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.27s Find the "URL" TextField
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.27s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.31s     Find: Descendants matching type TextField
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    73.31s     Find: Identity Binding
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":null,"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.setValue() result: null
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/element/27010000-0000-0000-223D-000000000000/value 200 1850 ms - 14
