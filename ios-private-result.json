@@ -3,13 +3,26 @@
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
   "startedAt": "2026-12-19T20:55:44.886Z",
-  "stage": "waiting-for-appium",
+  "stage": "creating-native-safari-session",
   "failed": null,
   "stages": [
     {
       "name": "waiting-for-appium",
       "at": "2026-12-19T20:55:44.892Z"
+    },
+    {
+      "name": "creating-native-safari-session",
+      "at": "2026-12-19T20:55:46.109Z"
     }
   ],
-  "updatedAt": "2026-12-19T20:55:44.915Z"
+  "updatedAt": "2026-12-19T20:55:46.109Z",
+  "appiumStatus": {
+    "ready": true,
+    "message": "The server is ready to accept new connections",
+    "build": {
+      "version": "3.8.0",
+      "git-sha": "0f696ff1bd3779e4e916c2303b9995124e352962",
+      "built": "2026-12-19 20:55:36 +0000"
+    }
+  }
 }
