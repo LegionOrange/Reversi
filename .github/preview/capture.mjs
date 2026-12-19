@@ -125,7 +125,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       const bounds = await page.locator('canvas').first().boundingBox();
       if (!bounds) throw new Error('Canvas has no bounds for close-up capture');
       await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-      for (let index = 0; index < 4; index += 1) {
+      for (let index = 0; index < 12; index += 1) {
         await page.mouse.wheel(0, -500);
         await page.waitForTimeout(350);
       }
