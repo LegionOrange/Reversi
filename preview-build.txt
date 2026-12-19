@@ -8,39 +8,39 @@ TAP version 13
 # Subtest: test/camera.test.ts
 ok 1 - test/camera.test.ts
   ---
-  duration_ms: 87.600795
+  duration_ms: 102.083249
   type: 'test'
   ...
 # Subtest: Vite rewrites assets for the Reversi project Pages path
 ok 2 - Vite rewrites assets for the Reversi project Pages path
   ---
-  duration_ms: 1.252179
+  duration_ms: 0.893579
   type: 'test'
   ...
 # Subtest: Pages receives the production dist build after tests and build
 ok 3 - Pages receives the production dist build after tests and build
   ---
-  duration_ms: 0.403933
+  duration_ms: 3.32094
   type: 'test'
   ...
 # Subtest: Pages deployment has the required permissions and never runs for pull requests
 ok 4 - Pages deployment has the required permissions and never runs for pull requests
   ---
-  duration_ms: 0.441862
+  duration_ms: 0.339125
   type: 'test'
   ...
-# {"test":"production non-repeating normal-mapped felt texture","size":1024,"shortFibers":18000,"longFibers":5000,"knots":6000,"colorRange":65,"colorVariance":116.14948285088394,"heightRange":76,"heightMean":224.47702407836914,"normalRange":156,"normalBlueMean":250.4242763519287,"uniqueSquareMeans":64,"squareMeanStdDev":5.1775163774927,"elapsedMs":3872,"repeat":1,"wrapping":"clamp","status":"passed"}
+# {"test":"production non-repeating normal-mapped felt texture","size":1024,"shortFibers":18000,"longFibers":5000,"knots":6000,"colorRange":65,"colorVariance":116.14948285088394,"heightRange":76,"heightMean":224.47702407836914,"normalRange":156,"normalBlueMean":250.4242763519287,"uniqueSquareMeans":64,"squareMeanStdDev":5.1775163774927,"elapsedMs":3573,"repeat":1,"wrapping":"clamp","status":"passed"}
 # Subtest: test/felt-texture.test.ts
 ok 3 - test/felt-texture.test.ts
   ---
-  duration_ms: 4065.278693
+  duration_ms: 3710.998209
   type: 'test'
   ...
 # {"test":"actual first-move component lifecycle without LOD.dispose","initialMarkers":4,"nextMarkers":3,"placedDisc":"light","moveNumber":1,"lodDisposeMethod":false,"status":"passed"}
 # Subtest: test/first-move-lifecycle.test.ts
 ok 4 - test/first-move-lifecycle.test.ts
   ---
-  duration_ms: 130.016024
+  duration_ms: 135.540944
   type: 'test'
   ...
 # {"initialMoves":[20,29,34,43],"cpuLevels":3,"completedGames":40,"observedPasses":16,"status":"all checks passed"}
@@ -50,111 +50,111 @@ ok 4 - test/first-move-lifecycle.test.ts
 # Subtest: test/game-logic.test.ts
 ok 5 - test/game-logic.test.ts
   ---
-  duration_ms: 280.551528
+  duration_ms: 242.837567
   type: 'test'
   ...
 # Subtest: compressed offer and answer codes round-trip through the actual source
 ok 8 - compressed offer and answer codes round-trip through the actual source
   ---
-  duration_ms: 67.94084
+  duration_ms: 56.905781
   type: 'test'
   ...
 # Subtest: uncompressed fallback round-trips without changing global objects
 ok 9 - uncompressed fallback round-trips without changing global objects
   ---
-  duration_ms: 0.311064
+  duration_ms: 0.30935
   type: 'test'
   ...
 # Subtest: malformed and unsupported signal codes are rejected
 ok 10 - malformed and unsupported signal codes are rejected
   ---
-  duration_ms: 0.646359
+  duration_ms: 0.639641
   type: 'test'
   ...
 # Subtest: ICE gathering resolves on completion and removes its listener
 ok 11 - ICE gathering resolves on completion and removes its listener
   ---
-  duration_ms: 0.379998
+  duration_ms: 0.389219
   type: 'test'
   ...
 # Subtest: network snapshots are strictly validated
 ok 12 - network snapshots are strictly validated
   ---
-  duration_ms: 0.2614
+  duration_ms: 0.268509
   type: 'test'
   ...
 # Subtest: host rejects wrong turn, stale and illegal moves but accepts a valid guest move
 ok 13 - host rejects wrong turn, stale and illegal moves but accepts a valid guest move
   ---
-  duration_ms: 5.072512
+  duration_ms: 9.76186
   type: 'test'
   ...
 # Subtest: a complete simulated P2P game keeps host and guest identical after every move
 ok 14 - a complete simulated P2P game keeps host and guest identical after every move
   ---
-  duration_ms: 19.006863
+  duration_ms: 18.020123
   type: 'test'
   ...
 # Subtest: React menu and WebRTC handlers are connected
 ok 15 - React menu and WebRTC handlers are connected
   ---
-  duration_ms: 0.419572
+  duration_ms: 0.325484
   type: 'test'
   ...
 # {"test":"LOD and shadow performance","discTriangles":[3264,1632,816],"markerTriangles":[448,224,112],"fullGameHigh":208896,"fullGameMedium":104448,"fullGameLow":52224,"savedTriangles":156672,"desktopDensityGain":2.823529411764706,"mobileDensityGain":2.823529411764706,"status":"passed"}
 # Subtest: test/performance.test.ts
 ok 7 - test/performance.test.ts
   ---
-  duration_ms: 110.181313
+  duration_ms: 87.729519
   type: 'test'
   ...
 # {"test":"production injection-molded plastic textures","size":256,"mapsPerMaterial":3,"deterministic":true,"scratches":0,"lightColorRange":12,"darkMean":28.319305419921875,"heightRange":82,"roughnessMean":226.00497436523438,"roughnessRange":46,"status":"passed"}
 # Subtest: test/plastic-texture.test.ts
 ok 8 - test/plastic-texture.test.ts
   ---
-  duration_ms: 651.70622
+  duration_ms: 678.74699
   type: 'test'
   ...
 # Subtest: public name is Reversi everywhere
 ok 18 - public name is Reversi everywhere
   ---
-  duration_ms: 1.375915
+  duration_ms: 1.056441
   type: 'test'
   ...
 # Subtest: first-move lifecycle cannot call LOD dispose
 ok 19 - first-move lifecycle cannot call LOD dispose
   ---
-  duration_ms: 0.49131
+  duration_ms: 0.338984
   type: 'test'
   ...
 # Subtest: felt is continuous, non-repeating and textured at mobile LODs
 ok 20 - felt is continuous, non-repeating and textured at mobile LODs
   ---
-  duration_ms: 0.695171
+  duration_ms: 0.530949
   type: 'test'
   ...
 # Subtest: plastic uses microstructure and dielectric satin reflections instead of scratches and chrome
 ok 21 - plastic uses microstructure and dielectric satin reflections instead of scratches and chrome
   ---
-  duration_ms: 0.363912
+  duration_ms: 0.264253
   type: 'test'
   ...
 # Subtest: portrait LOD distances preserve detail and shared maps are disposed once
 ok 22 - portrait LOD distances preserve detail and shared maps are disposed once
   ---
-  duration_ms: 0.232003
+  duration_ms: 0.184514
   type: 'test'
   ...
 # Subtest: photorealistic materials use supported soft shadows and closer contact
 ok 23 - photorealistic materials use supported soft shadows and closer contact
   ---
-  duration_ms: 0.282496
+  duration_ms: 0.250432
   type: 'test'
   ...
 # Subtest: previous PWA is linked to its verified archive
 ok 24 - previous PWA is linked to its verified archive
   ---
-  duration_ms: 0.171415
+  duration_ms: 0.156754
   type: 'test'
   ...
 # {"test":"production grid instances","instances":18,"status":"passed"}
@@ -164,7 +164,7 @@ ok 24 - previous PWA is linked to its verified archive
 # Subtest: test/visual-resources.test.ts
 ok 10 - test/visual-resources.test.ts
   ---
-  duration_ms: 187.286911
+  duration_ms: 212.177002
   type: 'test'
   ...
 1..25
@@ -175,7 +175,7 @@ ok 10 - test/visual-resources.test.ts
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4082.638937
+# duration_ms 3726.630301
 
 > reversi@2.0.0 build
 > tsc --noEmit && vite build
@@ -193,4 +193,4 @@ computing gzip size...
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[32m✓ built in 4.75s[39m
+[32m✓ built in 4.13s[39m
