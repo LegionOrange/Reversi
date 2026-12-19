@@ -1,1 +1,5 @@
+dbug Appium Creating hash file directory: /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/.cache/appium
+- Listing installed drivers (rerun with --verbose for more info)
+✔ Listing installed drivers (rerun with --verbose for more info)
+- xcuitest@12.18.1 [installed (npm)]
 3.8.0
