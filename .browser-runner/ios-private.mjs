@@ -281,7 +281,7 @@ async function run() {
   stage('initial-safari-captured');
 
   const closeCandidates = await findElements(
-    'predicate string',
+    '-ios predicate string',
     "label IN {'Close', 'Stäng', 'Dismiss'}",
     'closeCandidates',
   );
@@ -313,7 +313,7 @@ async function run() {
   await source('ios-private-01-more-menu.xml');
 
   const privateCandidates = await findElements(
-    'predicate string',
+    '-ios predicate string',
     "label CONTAINS[c] 'private'",
     'privateCandidates',
   );
