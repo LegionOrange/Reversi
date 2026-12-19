@@ -13,3 +13,4 @@
 2026-12-19T17:53:34Z Playwright package installed
 2026-12-19T17:54:09Z Chromium installed
 2026-12-19T17:54:28Z Chromium stage ended
+2026-12-19T17:54:45Z WebKit installed
