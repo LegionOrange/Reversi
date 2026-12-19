@@ -58,7 +58,7 @@
       "at": "2026-12-19T21:33:13.321Z"
     }
   ],
-  "updatedAt": "2026-12-19T21:33:13.502Z",
+  "updatedAt": "2026-12-19T21:34:13.936Z",
   "appiumStatus": {
     "ready": true,
     "message": "The server is ready to accept new connections",
@@ -105,7 +105,8 @@
     "ios-private-00-start.png",
     "ios-private-01-more-menu.png",
     "ios-private-02-private-start.png",
-    "ios-private-20s.png"
+    "ios-private-20s.png",
+    "ios-private-error.png"
   ],
   "closeCandidates": [],
   "initialButtons": [
@@ -362,5 +363,21 @@
       "error": "POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms"
     }
   ],
-  "runnerError": "Error: No Reversi web context found: [{\"name\":\"WEBVIEW_15650.1\",\"error\":\"POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms\"},{\"name\":\"WEBVIEW_15650.15\",\"error\":\"POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms\"}]\n    at run (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:449:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:480:3"
+  "runnerError": "Error: No Reversi web context found: [{\"name\":\"WEBVIEW_15650.1\",\"error\":\"POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms\"},{\"name\":\"WEBVIEW_15650.15\",\"error\":\"POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context timed out after 60000 ms\"}]\n    at run (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:449:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:480:3",
+  "logTypes": [
+    "syslog",
+    "crashlog",
+    "performance",
+    "safariConsole",
+    "safariNetwork",
+    "server"
+  ],
+  "logCounts": {
+    "safariConsole": 0,
+    "safariNetwork": 0
+  },
+  "logFiles": [
+    "ios-private-log-safariConsole.json",
+    "ios-private-log-safariNetwork.json"
+  ]
 }

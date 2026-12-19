@@ -65,3 +65,4 @@
 2026-12-19T21:29:05Z Stage: entering-live-url
 2026-12-19T21:29:23Z Stage: live-url-entered
 2026-12-19T21:33:13Z Stage: error
+2026-12-19T21:34:14Z Stage: error-browser-logs

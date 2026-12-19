@@ -8764,3 +8764,103 @@ dbug Appium Creating hash file directory: /Users/runner/work/Reversi/Reversi/.br
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.setContext() with args: ["WEBVIEW_15650.15","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'setContext'
 [38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context - - ms - -
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getScreenshot() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getScreenshot'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Scheduling the 'getScreenshot' command to the XCUITestDriver commands queue. 1 queue item is already waiting for execution.
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Maximum occupation time is exceeded in queue 1
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Selected the page 1@PID:15650 after 181459.193458ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Selected page after 181571ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Starting to listen for JavaScript console
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Starting to listen for network events
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Attempting to set context to 'WEBVIEW_15650.15' from '15650.1'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Selecting page '15' on app 'PID:15650' and forwarding socket setup
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardIndicateWebView:' message to app 'PID:15650', page '15' (id: 18): 'indicateWebView'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.setContext() result: null
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 2407ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardIndicateWebView:' message to app 'PID:15650', page '15' (id: 20): 'indicateWebView'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 25ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketSetup:' message to app 'PID:15650', page '15' (id: 22): 'setSenderKey'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 138ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Waiting up to 213425ms for page '15' of app 'PID:15650' to be selected
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Skipping 'Target.targetCreated' event with type 'frame' for app 'PID:15650': {"targetId":"frame-8589934607","type":"frame"}
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Target created for app 'PID:15650' and page '15': {"targetId":"page-141","type":"page"}
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 24): 'Target.setPauseOnStart'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Pages changed for PID:15650: [{"id":1,"title":"","url":"about:blank","isKey":true},{"id":15,"title":"Reversi","url":"https://legionorange.github.io/Reversi/?ios-private=1","isKey":false}] -> [{"id":1,"title":"","url":"about:blank","isKey":true},{"id":15,"title":"Reversi","url":"https://legionorange.github.io/Reversi/?ios-private=1","isKey":true}]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Remote debugger notified us of a new page listing: {"appIdKey":"15650","pageArray":[{"id":1,"title":"","url":"about:blank","isKey":true},{"id":15,"title":"Reversi","url":"https://legionorange.github.io/Reversi/?ios-private=1","isKey":true}]}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m We are in the middle of selecting a page, ignoring
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 61ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Initializing page '15' for app 'PID:15650'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 26): 'Inspector.enable'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 26): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 135ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 28): 'Page.enable'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 28): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 213ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 30): 'Runtime.enable'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 30): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 402ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 32): 'Network.enable'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 32): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 638ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 34): 'Heap.enable'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 34): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 42ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 36): 'Debugger.enable'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 36): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 302ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 38): 'Console.enable'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 38): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 560ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 40): 'Inspector.initialized'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 40): '{}'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 202ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Simple initialization of page '15' for app 'PID:15650' completed in 2516.527625ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Waiting up to 57407.020166ms for page readiness
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 42): 'Runtime.evaluate'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 42): '"complete"'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 183ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Page '15' for app 'PID:15650' is ready after 226.113459ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Selected the page 15@PID:15650 after 5836.704542ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Selected page after 5866ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Starting to listen for JavaScript console
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Starting to listen for network events
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Taking screenshot with WDA
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/screenshot' to command name 'getScreenshot'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /screenshot] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/screenshot] with no body
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.setContext() result: null
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgI…
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getScreenshot() result: "iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDxleG…
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:34:10.242602+0000 WebDriverAgentRunner-Runner[14630:49729] The device under test does not support HEIC image encoding. Falling back to PNG
+[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 200 45925 ms - 1275016
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/source 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getPageSource() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getPageSource'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Executing atom 'execute_script' with 'args=["return document.documentElement.outerHTML",[]]; frames='
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Executing 'execute_script' atom in default context
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending javascript command: '(function(){"use strict";var AtomExport=(()=>{var…'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending '_rpc_forwardSocketData:' message to app 'PID:15650', page '15', target 'page-141' (id: 44): 'Runtime.evaluate'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received data response from send (id: 44): '{"status":0,"value":"<html lang=\"sv\"><head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">\n    <meta name=\"theme…'
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Sending to Web Inspector took 203ms
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Received result for atom 'execute_script' execution: "<html lang=\"sv\"><head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"widt…
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getPageSource() result: "<html lang=\"sv\"><head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">\n    <meta name=\"theme-color\" content=\"#101513\">\n    <meta name=\"description\" content=\"Fotorealistisk 3D Reversi med CPU, lokal multiplayer och fri kamera.\">\n    <title>Reversi</title>\n    <style>html,body,#root{margin:0;min-height:100%;background:#101513}</style>\n    <script type=\"module\" crossorigin=\"\" src=\"/Reversi/assets/index-C1TTAQbm.js\"></script>\n    <link rel=\"stylesheet\" crossorigin=\"\" href=\"/Reversi/assets/index-OTuLGYX9.css\">\n  </head>\n  <body>\n    <div id=\"root\"><div class=\"relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#101513] font-sans text-[#eef4f0]\"><header class=\"relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#101513] px-4 sm:h-20 sm:px-6\"><div class=\"min-w-0\"><div class=\"flex items-center gap-2\"><div class=\"font-serif…
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/source 200 363 ms - 4699
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/log/types 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getLogTypes() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getLogTypes'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Retrieving supported log types
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getLogTypes() result: ["syslog","crashlog","performance","safariConsole","safariNetwork","server"]
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/log/types 200 32 ms - 86
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/log {"type":"safariConsole"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getLog() with args: ["safariConsole","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getLog'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Retrieving 'safariConsole' logs
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getLog() result: []
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/log 200 37 ms - 12
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/log {"type":"safariNetwork"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getLog() with args: ["safariNetwork","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getLog'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Retrieving 'safariNetwork' logs
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getLog() result: []
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/log 200 45 ms - 12
+[38;5;165m[f0575bdf][0m[38;5;87m[RemoteDebugger][0m Web Inspector garbage collected
