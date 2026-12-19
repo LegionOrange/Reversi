@@ -262,6 +262,8 @@ async function run() {
         'appium:newCommandTimeout': 180,
         'appium:isHeadless': true,
         'appium:simulatorStartupTimeout': 300000,
+        'appium:wdaLaunchTimeout': 240000,
+        'appium:showXcodeLog': true,
         'appium:webviewConnectTimeout': 60000,
         'appium:nativeWebTap': true,
         'appium:wdaBindingIP': '127.0.0.1',
