@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { chromium, devices, webkit } from 'playwright';
 
 const url = process.env.TEST_URL || 'https://legionorange.github.io/Reversi/';
-const outputFile = 'browser-results.json';
+const outputFile = process.env.RESULT_FILE || 'browser-results.json';
 const results = [];
 
 function saveResults() {
@@ -11,20 +11,24 @@ function saveResults() {
 
 const targets = [
   {
+    key: 'chromium',
     name: 'chromium-desktop',
     browserType: chromium,
     contextOptions: { viewport: { width: 1280, height: 900 } },
   },
   {
+    key: 'webkit',
     name: 'webkit-iphone-13',
     browserType: webkit,
     contextOptions: { ...devices['iPhone 13'] },
   },
 ];
+const selected = new Set((process.env.BROWSERS || 'chromium,webkit').split(',').map((value) => value.trim()).filter(Boolean));
+const selectedTargets = targets.filter((target) => selected.has(target.key));
 
 saveResults();
 
-for (const target of targets) {
+for (const target of selectedTargets) {
   const result = {
     target: target.name,
     consoleMessages: [],
@@ -80,6 +84,9 @@ for (const target of targets) {
           rootChildElementCount: root ? root.childElementCount : -1,
           rootText: root ? root.textContent.trim().slice(0, 4000) : '',
           rootHtmlLength: root ? root.innerHTML.length : -1,
+          rootDisplay: root ? getComputedStyle(root).display : '',
+          rootVisibility: root ? getComputedStyle(root).visibility : '',
+          rootBounds: root ? { width: root.getBoundingClientRect().width, height: root.getBoundingClientRect().height } : null,
           canvasCount: document.querySelectorAll('canvas').length,
           scripts: Array.from(document.scripts).map((script) => script.src).filter(Boolean),
           stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((link) => link.href),
@@ -106,6 +113,7 @@ for (const target of targets) {
       !result.navigationStatus ||
       result.navigationStatus >= 400 ||
       result.pageErrors.length ||
+      result.consoleMessages.some((message) => message.type === 'error') ||
       result.requestFailures.length ||
       result.httpErrors.length ||
       !result.dom ||

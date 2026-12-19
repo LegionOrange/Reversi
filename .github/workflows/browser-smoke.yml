@@ -15,11 +15,12 @@ permissions:
 
 concurrency:
   group: browser-smoke-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out test branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,32 +30,96 @@ jobs:
         with:
           node-version: 22
 
+      - name: Prepare diagnostics publisher
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > /tmp/reversi-publish-diagnostics.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -e
+          label="$1"
+          printf '%s %s\n' "$(date -u +%FT%TZ)" "$label" >> browser-progress.txt
+          git add browser-progress.txt
+          for file in browser-results*.json browser-*.png; do
+            if [ -e "$file" ]; then
+              git add "$file"
+            fi
+          done
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Browser test diagnostics: $label"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          EOF
+          chmod +x /tmp/reversi-publish-diagnostics.sh
+          /tmp/reversi-publish-diagnostics.sh "Checkout complete"
+
       - name: Install Playwright
         run: npm install --prefix .browser-runner
 
-      - name: Install Chromium and WebKit
-        run: .browser-runner/node_modules/.bin/playwright install --with-deps chromium webkit
+      - name: Publish Playwright progress
+        run: /tmp/reversi-publish-diagnostics.sh "Playwright package installed"
 
-      - name: Test the published app
+      - name: Install Chromium
+        run: .browser-runner/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Publish Chromium installation progress
+        run: /tmp/reversi-publish-diagnostics.sh "Chromium installed"
+
+      - name: Test published app in Chromium
+        id: chromium-test
+        continue-on-error: true
         run: node .browser-runner/smoke.mjs
         env:
           TEST_URL: https://legionorange.github.io/Reversi/
+          BROWSERS: chromium
+          RESULT_FILE: browser-results-chromium.json
 
-      - name: Publish browser diagnostics
+      - name: Publish Chromium diagnostics
+        if: always()
+        run: /tmp/reversi-publish-diagnostics.sh "Chromium stage ended"
+
+      - name: Install WebKit
+        run: .browser-runner/node_modules/.bin/playwright install --with-deps webkit
+
+      - name: Publish WebKit installation progress
+        run: /tmp/reversi-publish-diagnostics.sh "WebKit installed"
+
+      - name: Test published app in WebKit
+        id: webkit-test
+        continue-on-error: true
+        run: node .browser-runner/smoke.mjs
+        env:
+          TEST_URL: https://legionorange.github.io/Reversi/
+          BROWSERS: webkit
+          RESULT_FILE: browser-results-webkit.json
+
+      - name: Publish WebKit diagnostics
+        if: always()
+        run: /tmp/reversi-publish-diagnostics.sh "WebKit stage ended"
+
+      - name: Verify browser diagnostics
         if: always()
         run: |
-          if [ ! -f browser-results.json ]; then
-            printf '%s\n' '{"error":"Browser runner did not produce results."}' > browser-results.json
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add browser-results.json
-          if compgen -G "browser-*.png" > /dev/null; then
-            git add browser-*.png
-          fi
-          if git diff --cached --quiet; then
-            echo "No new diagnostics to commit"
-            exit 0
-          fi
-          git commit -m "Add browser smoke diagnostics"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          node --input-type=module -e '
+            import { existsSync, readFileSync } from "node:fs";
+            const files = ["browser-results-chromium.json", "browser-results-webkit.json"];
+            let failed = false;
+            for (const file of files) {
+              if (!existsSync(file)) {
+                console.error(`Missing ${file}`);
+                failed = true;
+                continue;
+              }
+              const report = JSON.parse(readFileSync(file, "utf8"));
+              if (!report.results || report.results.length === 0) {
+                console.error(`No browser results in ${file}`);
+                failed = true;
+              }
+              for (const result of report.results || []) {
+                console.log(`${result.target}: ${result.failed ? "FAIL" : "PASS"}`);
+                if (result.failed) failed = true;
+              }
+            }
+            if (failed) process.exit(1);
+          '
