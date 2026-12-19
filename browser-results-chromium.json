@@ -1,36 +1,42 @@
 {
   "url": "https://legionorange.github.io/Reversi/",
-  "startedAt": "2026-12-19T17:54:28.636Z",
+  "updatedAt": "2026-12-19T17:58:39.644Z",
   "results": [
     {
       "target": "chromium-desktop",
+      "startedAt": "2026-12-19T17:58:23.239Z",
       "consoleMessages": [
         {
           "type": "warning",
-          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 531
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x21540031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x2d740031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 4702
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x21540031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x2d740031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 5524
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x21540031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x2d740031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 6319
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x21540031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+          "text": "[.WebGL-0x2d740031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 7081
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-19T17:54:28.636Z",
+      "updatedAt": "2026-12-19T17:58:39.644Z",
       "navigationStatus": 200,
       "finalUrl": "https://legionorange.github.io/Reversi/",
       "title": "Reversi",
