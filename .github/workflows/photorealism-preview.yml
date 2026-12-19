@@ -123,7 +123,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          timeout 180s node .github/preview/capture.mjs > preview-capture.txt 2>&1
+          timeout 300s node .github/preview/capture.mjs > preview-capture.txt 2>&1
           status=$?
           tail -n 160 preview-capture.txt
           exit "$status"
