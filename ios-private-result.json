@@ -3,7 +3,7 @@
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
   "startedAt": "2026-12-19T21:11:02.848Z",
-  "stage": "opening-safari-more-menu",
+  "stage": "opening-private-tab",
   "failed": null,
   "stages": [
     {
@@ -32,9 +32,14 @@
         "width": 48,
         "height": 48
       }
+    },
+    {
+      "name": "opening-private-tab",
+      "at": "2026-12-19T21:15:23.904Z",
+      "label": "New Private Tab"
     }
   ],
-  "updatedAt": "2026-12-19T21:15:02.825Z",
+  "updatedAt": "2026-12-19T21:15:24.110Z",
   "appiumStatus": {
     "ready": true,
     "message": "The server is ready to accept new connections",
@@ -78,7 +83,8 @@
     "height": 874
   },
   "screenshots": [
-    "ios-private-00-start.png"
+    "ios-private-00-start.png",
+    "ios-private-01-more-menu.png"
   ],
   "closeCandidates": [],
   "initialButtons": [
@@ -164,6 +170,32 @@
       "x": 320,
       "width": 48,
       "height": 48
+    },
+    "displayed": true
+  },
+  "privateCandidates": [
+    {
+      "id": "B6000000-0000-0000-6531-000000000000",
+      "label": "New Private Tab",
+      "name": "XCUIElementTypeButton",
+      "rect": {
+        "y": 428,
+        "x": 118,
+        "width": 250,
+        "height": 42
+      },
+      "displayed": true
+    }
+  ],
+  "privateItem": {
+    "id": "B6000000-0000-0000-6531-000000000000",
+    "label": "New Private Tab",
+    "name": "XCUIElementTypeButton",
+    "rect": {
+      "y": 428,
+      "x": 118,
+      "width": 250,
+      "height": 42
     },
     "displayed": true
   }
