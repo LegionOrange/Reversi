@@ -23,7 +23,7 @@ env:
 jobs:
   safari-private:
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out test branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,7 +61,7 @@ jobs:
         run: |
           npm install --prefix .browser-runner/appium
           .browser-runner/appium/node_modules/.bin/appium driver install xcuitest@12.18.1
-          .browser-runner/appium/node_modules/.bin/appium driver list --installed | tee ios-private-appium-drivers.txt
+          .browser-runner/appium/node_modules/.bin/appium driver list --installed 2>&1 | tee ios-private-appium-drivers.txt
           .browser-runner/appium/node_modules/.bin/appium --version | tee -a ios-private-appium-drivers.txt
 
       - name: Publish Appium installation progress
@@ -88,13 +88,28 @@ jobs:
 
       - name: Start loopback-only Appium server
         run: |
-          nohup .browser-runner/appium/node_modules/.bin/appium --address 127.0.0.1 --port 4723 --log-level info > ios-private-appium-full.log 2>&1 &
+          nohup .browser-runner/appium/node_modules/.bin/appium --address 127.0.0.1 --port 4723 --log-level info > ios-private-appium-full.log 2>&1 < /dev/null &
           echo $! > ios-private-appium.pid
+          disown || true
+
+      - name: Verify Appium server
+        run: |
+          for attempt in {1..60}; do
+            if curl -fsS http://127.0.0.1:4723/status > ios-private-appium-status.json; then
+              cat ios-private-appium-status.json
+              /tmp/reversi-publish-ios-private.sh "Appium server ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Appium server did not become ready"
+          exit 1
 
       - name: Open Reversi in private Mobile Safari
         run: node .browser-runner/ios-private.mjs
         env:
           TEST_URL: https://legionorange.github.io/Reversi/?ios-private=1
+          PUBLISH_DIAGNOSTICS: "1"
 
       - name: Prepare diagnostic files
         if: always()

@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const udid = process.env.DEVICE_UDID;
 const targetUrl = process.env.TEST_URL || 'https://legionorange.github.io/Reversi/?ios-private=1';
@@ -20,15 +21,35 @@ function save() {
   writeFileSync('ios-private-result.json', `${JSON.stringify(result, null, 2)}\n`);
 }
 
+function publish(label) {
+  if (process.env.PUBLISH_DIAGNOSTICS !== '1') return;
+  try {
+    execFileSync('/tmp/reversi-publish-ios-private.sh', [`Stage: ${label}`], { stdio: 'inherit' });
+  } catch (error) {
+    result.publishErrors ||= [];
+    result.publishErrors.push(error.message);
+    save();
+  }
+}
+
 function stage(name, data = {}) {
   result.stage = name;
   result.stages.push({ name, at: new Date().toISOString(), ...data });
   save();
+  publish(name);
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const watchdog = setTimeout(() => {
+  result.failed = true;
+  result.runnerError = 'Watchdog timeout after 10 minutes';
+  result.stage = 'watchdog-timeout';
+  save();
+  publish('watchdog-timeout');
+  process.exit(2);
+}, 600000);
 
-async function request(method, path, body, timeout = 120000) {
+async function request(method, path, body, timeout = 60000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
   try {
@@ -211,7 +232,7 @@ async function run() {
       },
       firstMatch: [{}],
     },
-  }, 300000);
+  }, 420000);
   sessionId = created.sessionId;
   result.capabilities = created.capabilities;
   stage('native-safari-session-created');
@@ -385,5 +406,6 @@ try {
   save();
 }
 
+clearTimeout(watchdog);
 console.log(JSON.stringify(result, null, 2));
 if (result.failed !== false) process.exitCode = 1;
