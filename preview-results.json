@@ -1,79 +1,79 @@
 {
   "url": "http://127.0.0.1:4173/Reversi/",
-  "updatedAt": "2026-12-19T23:06:23.056Z",
+  "updatedAt": "2026-12-19T23:13:33.187Z",
   "note": "Loopback CI only. The WebKit iPhone profile is not a physical iPhone or iOS 26 test.",
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-19T23:03:54.043Z",
+      "startedAt": "2026-12-19T23:11:23.955Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 355
+          "elapsedMs": 346
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x91c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 6806
+          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 6603
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x91c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 8107
+          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 8084
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x91c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 9443
+          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 9529
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x91c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 10995
+          "text": "[.WebGL-0x371c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 10897
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-19T23:04:59.729Z",
+      "updatedAt": "2026-12-19T23:13:07.356Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-19T23:03:54.043Z"
+          "at": "2026-12-19T23:11:23.955Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-19T23:03:54.107Z"
+          "at": "2026-12-19T23:11:24.018Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-19T23:03:54.184Z"
+          "at": "2026-12-19T23:11:24.081Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-19T23:03:54.354Z"
+          "at": "2026-12-19T23:11:24.260Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-19T23:04:14.360Z"
+          "at": "2026-12-19T23:11:44.265Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-19T23:04:21.771Z"
+          "at": "2026-12-19T23:11:50.911Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-19T23:04:23.015Z"
+          "at": "2026-12-19T23:11:52.083Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-19T23:04:59.666Z"
+          "at": "2026-12-19T23:13:07.317Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-19T23:04:59.729Z"
+          "at": "2026-12-19T23:13:07.356Z"
         }
       ],
       "navigationStatus": 200,
@@ -102,54 +102,75 @@
     },
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-19T23:04:59.729Z",
+      "startedAt": "2026-12-19T23:13:07.356Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 4703
+          "elapsedMs": 4558
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
-      "stage": "failed",
-      "updatedAt": "2026-12-19T23:06:23.055Z",
+      "stage": "complete",
+      "updatedAt": "2026-12-19T23:13:33.187Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-19T23:04:59.729Z"
+          "at": "2026-12-19T23:13:07.356Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-19T23:05:00.458Z"
+          "at": "2026-12-19T23:13:07.868Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-19T23:05:04.170Z"
+          "at": "2026-12-19T23:13:11.545Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-19T23:05:04.336Z"
+          "at": "2026-12-19T23:13:11.708Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-19T23:05:24.356Z"
+          "at": "2026-12-19T23:13:31.728Z"
         },
         {
-          "stage": "error",
-          "at": "2026-12-19T23:05:54.378Z"
+          "stage": "reading-dom",
+          "at": "2026-12-19T23:13:32.691Z"
         },
         {
-          "stage": "failed",
-          "at": "2026-12-19T23:06:23.055Z"
+          "stage": "closing",
+          "at": "2026-12-19T23:13:32.697Z"
+        },
+        {
+          "stage": "complete",
+          "at": "2026-12-19T23:13:33.187Z"
         }
       ],
       "navigationStatus": 200,
       "finalUrl": "http://127.0.0.1:4173/Reversi/",
       "defaultScreenshot": "preview-webkit-portrait-default.png",
-      "failed": true,
-      "runnerError": "page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n\n    at /home/runner/work/Reversi/Reversi/.github/preview/capture.mjs:98:16"
+      "dom": {
+        "title": "Reversi",
+        "bodyText": "REVERSI\n\nDin tur · 4 möjliga drag",
+        "rootChildElementCount": 1,
+        "rootText": "REVERSIDin tur · 4 möjliga dragFri kamera",
+        "canvasCount": 1,
+        "canvasBounds": {
+          "width": 390,
+          "height": 780
+        },
+        "webglSupported": true,
+        "renderer": "Apple GPU",
+        "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "failed": false
     }
   ]
 }
