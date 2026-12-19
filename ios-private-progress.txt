@@ -36,3 +36,4 @@
 2026-12-19T20:55:46Z Stage: creating-native-safari-session
 2026-12-19T21:00:45Z Stage: error
 2026-12-19T21:00:58Z Private Safari stage ended
+2026-12-19T21:03:06Z Checkout complete
