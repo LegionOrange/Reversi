@@ -2,32 +2,14 @@
   "target": "ios-26-mobile-safari-private",
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
-  "startedAt": "2026-12-19T20:34:44.415Z",
-  "stage": "error",
-  "failed": true,
+  "startedAt": "2026-12-19T20:43:30.460Z",
+  "stage": "waiting-for-appium",
+  "failed": null,
   "stages": [
     {
       "name": "waiting-for-appium",
-      "at": "2026-12-19T20:34:44.417Z"
-    },
-    {
-      "name": "creating-native-safari-session",
-      "at": "2026-12-19T20:34:46.361Z"
-    },
-    {
-      "name": "error",
-      "at": "2026-12-19T20:37:28.998Z"
+      "at": "2026-12-19T20:43:30.465Z"
     }
   ],
-  "updatedAt": "2026-12-19T20:37:35.727Z",
-  "appiumStatus": {
-    "ready": true,
-    "message": "The server is ready to accept new connections",
-    "build": {
-      "version": "3.8.0",
-      "git-sha": "a21007e1765fc52f918750ef209a5bd2b36e4fb9",
-      "built": "2026-12-19 20:34:17 +0000"
-    }
-  },
-  "runnerError": "Error: POST /session failed: unknown error Device 'E532DC3C-15C7-4959-93EC-4FB8FC0D4585' did not finish booting within 120000ms\n    at request (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:82:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async run (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:229:19)\n    at async file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:398:3"
+  "updatedAt": "2026-12-19T20:43:30.467Z"
 }

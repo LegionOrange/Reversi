@@ -1,123 +1,16 @@
 dbug Appium Creating hash file directory: /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/.cache/appium
-[38;5;112m[Appium][0m Welcome to Appium v3.8.0 (REV a21007e1765fc52f918750ef209a5bd2b36e4fb9)
+[38;5;112m[Appium][0m Welcome to Appium v3.8.0 (REV 97f639fad1112eccdaa2991073ba2917caa991c6)
 [38;5;112m[Appium][0m Non-default server args:
 [38;5;112m[Appium][0m { address: [32m'127.0.0.1'[39m }
 [38;5;112m[Appium][0m The APPIUM_HOME environment variable: /Users/runner/work/Reversi/Reversi/.browser-runner/appium
 [38;5;112m[Appium][0m Attempting to load driver xcuitest...
 [38;5;112m[Appium][0m Requiring driver at /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/index.js
-[38;5;112m[Appium][0m XCUITestDriver has been successfully loaded in 7.017s
+[38;5;112m[Appium][0m XCUITestDriver has been successfully loaded in 2.925s
 [38;5;112m[Appium][0m Appium REST http interface listener started on http://127.0.0.1:4723
 [38;5;112m[Appium][0m Available drivers:
 [38;5;112m[Appium][0m   - xcuitest@12.18.1 (automationName 'XCUITest')
 [38;5;112m[Appium][0m No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
 [38;5;86m[HTTP][0m --> GET /status 
-[38;5;92m[AppiumDriver@8cb7][0m Calling AppiumDriver.getStatus() with args: []
-[38;5;92m[AppiumDriver@8cb7][0m Responding to client with driver.getStatus() result: {"ready":true,"message":"The server is ready to accept new connections","build":{"version":"3.8.0","git-sha":"a21007e1765fc52f918750ef209a5bd2b36e4fb9","built":"2026-12-19 20:34:17 +0000"}}
-[38;5;86m[HTTP][0m <-- GET /status 200 9 ms - 199
-[38;5;86m[HTTP][0m --> GET /status 
-[38;5;92m[AppiumDriver@8cb7][0m Calling AppiumDriver.getStatus() with args: []
-[38;5;92m[AppiumDriver@8cb7][0m Responding to client with driver.getStatus() result: {"ready":true,"message":"The server is ready to accept new connections","build":{"version":"3.8.0","git-sha":"a21007e1765fc52f918750ef209a5bd2b36e4fb9","built":"2026-12-19 20:34:17 +0000"}}
-[38;5;86m[HTTP][0m <-- GET /status 200 10 ms - 199
-[38;5;86m[HTTP][0m --> POST /session {"capabilities":{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:deviceName":"iPhone 17 Pro","appium:udid":"E532DC3C-15C7-4959-93EC-4FB8FC0D4585","appium:bundleId":"com.apple.mobilesafari","appium:noReset":true,"appium:newCommandTimeout":180,"appium:waitForQuiescence":false,"appium:webviewConnectTimeout":60000,"appium:nativeWebTap":true,"appium:wdaBindingIP":"127.0.0.1"},"firstMatch":[{}]}}
-[38;5;92m[AppiumDriver@8cb7][0m Calling AppiumDriver.createSession() with args: [{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:deviceName":"iPhone 17 Pro","appium:udid":"E532DC3C-15C7-4959-93EC-4FB8FC0D4585","appium:bundleId":"com.apple.mobilesafari","appium:noReset":true,"appium:newCommandTimeout":180,"appium:waitForQuiescence":false,"appium:webviewConnectTimeout":60000,"appium:nativeWebTap":true,"appium:wdaBindingIP":"127.0.0.1"},"firstMatch":[{}]},{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:deviceName":"iPhone 17 Pro","appium:udid":"E532DC3C-15C7-4959-93EC-4FB8FC0D4585","appium:bundleId":"com.apple.mobilesafari","appium:noReset":true,"appium:newCommandTimeout":180,"appium:waitForQuiescence":false,"appium:webviewConnectTimeout":60000,"appium:nativeWebTap":true,"appium:wdaBindingIP":"127.0.0.1"},"firstMatch":[{}]},{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:deviceName":"iPhone 17 Pro","appium:udid":"E532DC3C-15C7-4959-93EC-4FB8FC0D4585","appium:bundleId":"com.apple.mobilesafari","a…
-[38;5;92m[AppiumDriver@8cb7][0m Event 'newSessionRequested' logged at 1797712488204 (20:34:48 GMT+0000 (Coordinated Universal Time))
-[38;5;112m[Appium][0m Attempting to find matching driver for automationName 'XCUITest' and platformName 'iOS'
-[38;5;112m[Appium][0m The 'xcuitest' driver was installed and matched caps.
-[38;5;112m[Appium][0m Will require it at /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver
-[38;5;112m[Appium][0m Requiring driver at /Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/index.js
-[38;5;92m[AppiumDriver@8cb7][0m Appium v3.8.0 creating new XCUITestDriver (v12.18.1) session
-[38;5;92m[AppiumDriver@8cb7][0m Checking BaseDriver versions for Appium and XCUITestDriver
-[38;5;92m[AppiumDriver@8cb7][0m Appium's BaseDriver version is 10.8.1
-[38;5;92m[AppiumDriver@8cb7][0m XCUITestDriver's BaseDriver version is 10.8.1
-[38;5;113m[XCUITestDriver@67dc][0m 
-[38;5;113m[XCUITestDriver@67dc][0m Creating session with W3C capabilities: {
-  "alwaysMatch": {
-    "platformName": "iOS",
-    "appium:automationName": "XCUITest",
-    "appium:deviceName": "iPhone 17 Pro",
-    "appium:udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
-    "appium:bundleId": "com.apple.mobilesafari",
-    "appium:noReset": true,
-    "appium:newCommandTimeout": 180,
-    "appium:waitForQuiescence": false,
-    "appium:webviewConnectTimeout": 60000,
-    "appium:nativeWebTap": true,
-    "appium:wdaBindingIP": "127.0.0.1"
-  },
-  "firstMatch": [
-    {}
-  ]
-}
-[38;5;113m[XCUITestDriver@67dc][0m The following provided capabilities were not recognized by this driver:
-[38;5;113m[XCUITestDriver@67dc][0m   waitForQuiescence
-[38;5;113m[XCUITestDriver@67dc][0m 'platformVersion' capability ('undefined') is not a valid version number. Consider fixing it or be ready to experience an inconsistent driver behavior.
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Session created with session id: 240a7a76-87f5-4fbb-8675-9ad3370cb971
-[38;5;86m[240a7a76][0m[38;5;135m[XCUITest][0m Current user: 'runner'
-[38;5;86m[240a7a76][0m[38;5;135m[XCUITest][0m RemoteXPC devices listing unavailable: Tunnel registry port not found. Please run the tunnel creation script first See https://appium.github.io/appium-xcuitest-driver/latest/guides/remotexpc-tunnels-real-devices/ Falling back to appium-ios-device.
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Available real devices: 
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Constructing iOS simulator for Xcode version 26.6 with udid 'E532DC3C-15C7-4959-93EC-4FB8FC0D4585'
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m No platformVersion specified. Using device version: '26.2'
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Determining device to run tests on: udid: 'E532DC3C-15C7-4959-93EC-4FB8FC0D4585', real device: false
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m Initialized new IPC object with max object size of 1048576 bytes and max topics of 1000
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m Subscribing 67dc0cab-d62a-4d35-bf12-542be6c6a613 to topic 'xcuitest:sessionUdidClaimed'
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m Subscribing 67dc0cab-d62a-4d35-bf12-542be6c6a613 to topic 'xcuitest:sessionUdidContended'
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m Subscribing 67dc0cab-d62a-4d35-bf12-542be6c6a613 to topic 'xcuitest:sessionUdidReleased'
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m 67dc0cab-d62a-4d35-bf12-542be6c6a613 is publishing a message to topic xcuitest:sessionUdidClaimed
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m Unsubscribing 67dc0cab-d62a-4d35-bf12-542be6c6a613 from topic 'xcuitest:sessionUdidContended'
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m Unsubscribing 67dc0cab-d62a-4d35-bf12-542be6c6a613 from topic 'xcuitest:sessionUdidReleased'
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Event 'xcodeDetailsRetrieved' logged at 1797712493409 (20:34:53 GMT+0000 (Coordinated Universal Time))
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Event 'appConfigured' logged at 1797712493410 (20:34:53 GMT+0000 (Coordinated Universal Time))
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Event 'resetStarted' logged at 1797712493410 (20:34:53 GMT+0000 (Coordinated Universal Time))
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Reset: noReset is on. Leaving simulator as is
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Event 'resetComplete' logged at 1797712493411 (20:34:53 GMT+0000 (Coordinated Universal Time))
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Using WDA path: '/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent'
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Using WDA agent: '/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent/WebDriverAgent.xcodeproj'
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Starting log capture for iOS Simulator with udid 'E532DC3C-15C7-4959-93EC-4FB8FC0D4585' via '/usr/bin/log' using the following arguments 'stream --style compact'
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Event 'logCaptureStarted' logged at 1797712505267 (20:35:05 GMT+0000 (Coordinated Universal Time))
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Setting up simulator
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Setting preferences of E532DC3C-15C7-4959-93EC-4FB8FC0D4585 Simulator to {"ConnectHardwareKeyboard":false}
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Setting common Simulator preferences to {"RotateWindowWhenSignaledByGuest":true,"StartLastDeviceOnLaunch":false,"DetachOnWindowClose":false,"AttachBootedOnStart":true,"ConnectHardwareKeyboard":false,"PasteboardAutomaticSync":false}
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Updated E532DC3C-15C7-4959-93EC-4FB8FC0D4585 Simulator preferences at '/Users/runner/Library/Preferences/com.apple.iphonesimulator.plist' with {"RotateWindowWhenSignaledByGuest":true,"StartLastDeviceOnLaunch":false,"DetachOnWindowClose":false,"AttachBootedOnStart":true,"ConnectHardwareKeyboard":false,"PasteboardAutomaticSync":false,"DevicePreferences":{"E532DC3C-15C7-4959-93EC-4FB8FC0D4585":{"ConnectHardwareKeyboard":false}}}
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Simulator 'E532DC3C-15C7-4959-93EC-4FB8FC0D4585' is booted while its UI is not visible. Trying to restart it with the Simulator window visible
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Starting UI client: open -Fn /Applications/Xcode_26.6.app/Contents/Developer/Applications/Simulator.app
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Got UI client PID: 5419
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m NativeSimError: Device 'E532DC3C-15C7-4959-93EC-4FB8FC0D4585' did not finish booting within 120000ms
-    at wrapNativeError (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/coresim/lib/src/errors.js:79:19)
-    at runCatchingAsync (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/coresim/lib/src/utils/run-catching.js:8:9)
-    at async SimulatorXcode15.waitForBoot (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/appium-ios-simulator/build/lib/extensions/lifecycle.js:106:5)
-    at async SimulatorXcode15.run (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/appium-ios-simulator/build/lib/extensions/ui-client.js:213:9)
-    at async XCUITestDriver.startSim (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/commands/simulator.js:68:5)
-    at async XCUITestDriver.initSimulator (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/commands/simulator.js:13:5)
-    at async XCUITestDriver.setupDevice (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:1156:13)
-    at async XCUITestDriver.start (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:1046:9)
-    at async XCUITestDriver.createSession (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:757:13)
-    at async AppiumDriver.createSession (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:266:44)
-    at async runCommandPromise (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:119:24)
-    at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:160:15)
-    at async defaultBehavior (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:575:24)
-    at async AppiumDriver.executeWrappedCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:683:22)
-    at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:591:21)
-    at async asyncHandler (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/protocol/protocol.js:393:25)
-[38;5;86m[240a7a76][0m[38;5;123m[BaseDriver][0m Unsubscribing 67dc0cab-d62a-4d35-bf12-542be6c6a613 from topic 'xcuitest:sessionUdidClaimed'
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Not clearing log files. Use `clearSystemFiles` capability to turn on.
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m Releasing connections for E532DC3C-15C7-4959-93EC-4FB8FC0D4585 device on any port number
-[38;5;86m[240a7a76][0m[38;5;113m[XCUITestDriver@67dc][0m No cached connections have been found
-[38;5;86m[240a7a76][0m[38;5;92m[AppiumDriver@8cb7][0m Event 'newSessionStarted' logged at 1797712643083 (20:37:23 GMT+0000 (Coordinated Universal Time))
-[38;5;86m[240a7a76][0m[38;5;92m[AppiumDriver@8cb7][0m Encountered internal error running command: NativeSimError: Device 'E532DC3C-15C7-4959-93EC-4FB8FC0D4585' did not finish booting within 120000ms
-    at wrapNativeError (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/coresim/lib/src/errors.js:79:19)
-    at runCatchingAsync (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/@appium/coresim/lib/src/utils/run-catching.js:8:9)
-    at async SimulatorXcode15.waitForBoot (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/appium-ios-simulator/build/lib/extensions/lifecycle.js:106:5)
-    at async SimulatorXcode15.run (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/node_modules/appium-ios-simulator/build/lib/extensions/ui-client.js:213:9)
-    at async XCUITestDriver.startSim (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/commands/simulator.js:68:5)
-    at async XCUITestDriver.initSimulator (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/commands/simulator.js:13:5)
-    at async XCUITestDriver.setupDevice (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:1156:13)
-    at async XCUITestDriver.start (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:1046:9)
-    at async XCUITestDriver.createSession (file:///Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium-xcuitest-driver/build/lib/driver.js:757:13)
-    at async AppiumDriver.createSession (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:266:44)
-    at async runCommandPromise (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:119:24)
-    at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:160:15)
-    at async defaultBehavior (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:575:24)
-    at async AppiumDriver.executeWrappedCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:683:22)
-    at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:591:21)
-    at async asyncHandler (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/protocol/protocol.js:393:25)
-[38;5;86m[HTTP][0m <-- POST /session 500 159455 ms - 3448
+[38;5;158m[AppiumDriver@f9c8][0m Calling AppiumDriver.getStatus() with args: []
+[38;5;158m[AppiumDriver@f9c8][0m Responding to client with driver.getStatus() result: {"ready":true,"message":"The server is ready to accept new connections","build":{"version":"3.8.0","git-sha":"97f639fad1112eccdaa2991073ba2917caa991c6","built":"2026-12-19 20:43:16 +0000"}}
+[38;5;86m[HTTP][0m <-- GET /status 200 11 ms - 199
