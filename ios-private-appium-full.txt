@@ -8534,3 +8534,20 @@ ProxyRequestError: Request failed with status code 404
     at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:591:21)
     at async asyncHandler (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/protocol/protocol.js:393:25)
 [38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- POST /session/e522f4b0-e264-4ad6-9147-47359b4b7f53/log 500 40 ms - 3990
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m --> DELETE /session/e522f4b0-e264-4ad6-9147-47359b4b7f53 
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Calling AppiumDriver.deleteSession() with args: ["e522f4b0-e264-4ad6-9147-47359b4b7f53"]
+[38;5;164m[e522f4b0][0m[38;5;208m[AppiumDriver@1717][0m Event 'quitSessionRequested' logged at 1797714972461 (21:16:12 GMT+0000 (Coordinated Universal Time))
+[38;5;164m[e522f4b0][0m[38;5;123m[BaseDriver][0m Unsubscribing d4597c60-42ef-4b6b-b43c-5f0ef8bd60c0 from topic 'xcuitest:sessionUdidClaimed'
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Proxying [DELETE /session/e522f4b0-e264-4ad6-9147-47359b4b7f53] to [DELETE http://127.0.0.1:8100/session/E715CB3F-EE5C-4B69-9632-2BC0034F91BC] with no body
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Got response with status 200: {"value":null,"sessionId":null}
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Not clearing log files. Use `clearSystemFiles` capability to turn on.
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Releasing connections for E532DC3C-15C7-4959-93EC-4FB8FC0D4585 device on any port number
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Found cached connections to release: ["E532DC3C-15C7-4959-93EC-4FB8FC0D4585:8100","E532DC3C-15C7-4959-93EC-4FB8FC0D4585:9100"]
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Cached connections count: 0
+[38;5;164m[e522f4b0][0m[38;5;131m[XCUITestDriver@d459][0m Stopping iOS log capture
+[38;5;164m[e522f4b0][0m[38;5;208m[AppiumDriver@1717][0m Removing session e522f4b0-e264-4ad6-9147-47359b4b7f53 from our master session list
+[38;5;164m[e522f4b0][0m[38;5;208m[AppiumDriver@1717][0m Event 'quitSessionFinished' logged at 1797714973198 (21:16:13 GMT+0000 (Coordinated Universal Time))
+[38;5;164m[e522f4b0][0m[38;5;208m[AppiumDriver@1717][0m Received response: null
+[38;5;164m[e522f4b0][0m[38;5;208m[AppiumDriver@1717][0m But deleting session, so not returning
+[38;5;164m[e522f4b0][0m[38;5;208m[AppiumDriver@1717][0m Responding to client with driver.deleteSession() result: null
+[38;5;164m[e522f4b0][0m[38;5;86m[HTTP][0m <-- DELETE /session/e522f4b0-e264-4ad6-9147-47359b4b7f53 200 740 ms - 14
