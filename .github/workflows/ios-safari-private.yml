@@ -60,6 +60,7 @@ jobs:
       - name: Install Appium and XCUITest driver
         run: |
           npm install --prefix .browser-runner/appium
+          .browser-runner/appium/node_modules/.bin/appium driver install xcuitest@12.18.1
           .browser-runner/appium/node_modules/.bin/appium driver list --installed | tee ios-private-appium-drivers.txt
           .browser-runner/appium/node_modules/.bin/appium --version | tee -a ios-private-appium-drivers.txt
 

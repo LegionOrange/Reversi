@@ -3,7 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "dependencies": {
-    "appium": "3.8.0",
-    "appium-xcuitest-driver": "12.18.1"
+    "appium": "3.8.0"
   }
 }
