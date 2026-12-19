@@ -6,7 +6,7 @@ const outputFile = process.env.RESULT_FILE || 'browser-results.json';
 const results = [];
 
 function saveResults() {
-  writeFileSync(outputFile, `${JSON.stringify({ url, startedAt: new Date().toISOString(), results }, null, 2)}\n`);
+  writeFileSync(outputFile, `${JSON.stringify({ url, updatedAt: new Date().toISOString(), results }, null, 2)}\n`);
 }
 
 function mark(result, stage) {
@@ -35,8 +35,10 @@ const selectedTargets = targets.filter((target) => selected.has(target.key));
 saveResults();
 
 for (const target of selectedTargets) {
+  const targetStarted = Date.now();
   const result = {
     target: target.name,
+    startedAt: new Date(targetStarted).toISOString(),
     consoleMessages: [],
     pageErrors: [],
     requestFailures: [],
@@ -82,13 +84,13 @@ for (const target of selectedTargets) {
           const prototype = window[name] && window[name].prototype;
           if (!prototype || prototype.__diagWrapped) continue;
           prototype.__diagWrapped = true;
-          for (const method of ['compileShader', 'linkProgram', 'texImage2D', 'generateMipmap']) {
+          for (const method of ['compileShader', 'getShaderParameter', 'linkProgram', 'getProgramParameter', 'texImage2D', 'generateMipmap', 'drawElements', 'drawArrays', 'readPixels', 'finish', 'flush', 'checkFramebufferStatus', 'getError']) {
             const originalMethod = prototype[method];
             if (!originalMethod) continue;
             let count = 0;
             prototype[method] = function (...args) {
               count += 1;
-              const verbose = count <= 8 || count % 100 === 0;
+              const verbose = count <= 12 || count % 100 === 0;
               if (verbose) console.log(`[diag] ${name}.${method} #${count} start`);
               const started = performance.now();
               const output = originalMethod.apply(this, args);
@@ -118,8 +120,10 @@ for (const target of selectedTargets) {
 
     page.on('console', (message) => {
       if (message.type() === 'error' || message.type() === 'warning' || message.text().startsWith('[diag]')) {
-        if (result.consoleMessages.length < 500) {
-          result.consoleMessages.push({ type: message.type(), text: message.text() });
+        result.consoleMessages.push({ type: message.type(), text: message.text(), elapsedMs: Date.now() - targetStarted });
+        if (result.consoleMessages.length > 450) {
+          result.consoleMessages.splice(0, result.consoleMessages.length - 400);
+          result.diagnosticMessagesTruncated = true;
         }
         saveResults();
       }

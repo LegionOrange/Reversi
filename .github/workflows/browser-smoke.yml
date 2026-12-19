@@ -69,7 +69,7 @@ jobs:
       - name: Test published app in Chromium
         id: chromium-test
         continue-on-error: true
-        run: timeout 120s node .browser-runner/smoke.mjs
+        run: timeout 75s node .browser-runner/smoke.mjs
         env:
           TEST_URL: https://legionorange.github.io/Reversi/
           BROWSERS: chromium
@@ -88,7 +88,7 @@ jobs:
       - name: Test published app in WebKit
         id: webkit-test
         continue-on-error: true
-        run: timeout 120s node .browser-runner/smoke.mjs
+        run: timeout 75s node .browser-runner/smoke.mjs
         env:
           TEST_URL: https://legionorange.github.io/Reversi/
           BROWSERS: webkit
