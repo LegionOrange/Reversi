@@ -1,0 +1,59 @@
+name: iOS Simulator Safari test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - vibe/browser-smoke
+    paths:
+      - .github/workflows/ios-safari.yml
+      - .browser-runner/ios-safari.sh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-safari-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare diagnostics publisher
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > /tmp/reversi-publish-ios.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -e
+          label="$1"
+          printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$label" >> ios-browser-progress.txt
+          git add ios-browser-progress.txt
+          for file in ios-safari-*.png ios-safari-*.txt; do
+            if [ -e "$file" ]; then
+              git add "$file"
+            fi
+          done
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "iOS Safari diagnostics: $label"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          EOF
+          chmod +x /tmp/reversi-publish-ios.sh
+          /tmp/reversi-publish-ios.sh "Checkout complete"
+
+      - name: Publish simulator startup progress
+        run: /tmp/reversi-publish-ios.sh "Starting iOS Simulator"
+
+      - name: Open published app in Mobile Safari
+        run: bash .browser-runner/ios-safari.sh
+
+      - name: Publish iOS Safari diagnostics
+        if: always()
+        run: /tmp/reversi-publish-ios.sh "iOS Safari stage ended"
