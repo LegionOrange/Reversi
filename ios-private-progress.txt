@@ -27,3 +27,4 @@
 2026-12-19T20:47:21Z Stage: native-safari-session-created
 2026-12-19T20:47:32Z Stage: initial-safari-captured
 2026-12-19T20:47:39Z Stage: error
+2026-12-19T20:47:45Z Private Safari stage ended

@@ -1,3 +1,70 @@
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m connect ECONNREFUSED 127.0.0.1:8100
 [38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/status' to command name 'getStatus'
@@ -497,3 +564,37 @@
     at async AppiumDriver.executeCommand (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/appium/build/lib/appium.js:591:21)
     at async asyncHandler (/Users/runner/work/Reversi/Reversi/.browser-runner/appium/node_modules/@appium/base-driver/build/lib/protocol/protocol.js:393:25)
 [38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m <-- POST /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/elements 400 11 ms - 2611
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m --> GET /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/screenshot 
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Calling AppiumDriver.getScreenshot() with args: ["7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2"]
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Executing command 'getScreenshot'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Taking screenshot with WDA
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/screenshot' to command name 'getScreenshot'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /screenshot] to [GET http://127.0.0.1:8100/session/7F5C9BBD-40BF-4691-B3CD-9F42603F7DA3/screenshot] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Got response with status 200: {"value":"iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgI…
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Responding to client with driver.getScreenshot() result: "iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDxleG…
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m <-- GET /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/screenshot 200 193 ms - 574160
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m --> GET /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/source 
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Calling AppiumDriver.getPageSource() with args: ["7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2"]
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Executing command 'getPageSource'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Matched '/source?format=xml&scope=AppiumAUT' to command name 'getPageSource'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [GET /source?format=xml&scope=AppiumAUT] to [GET http://127.0.0.1:8100/session/7F5C9BBD-40BF-4691-B3CD-9F42603F7DA3/source?format=xml&scope=AppiumAUT] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Got response with status 200: {"value":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"10164\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"…
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Responding to client with driver.getPageSource() result: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"10164\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0…
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m <-- GET /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/source 200 2265 ms - 36845
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m --> DELETE /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2 
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Calling AppiumDriver.deleteSession() with args: ["7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2"]
+[38;5;150m[7a4670fa][0m[38;5;158m[AppiumDriver@f9c8][0m Event 'quitSessionRequested' logged at 1797713263169 (20:47:43 GMT+0000 (Coordinated Universal Time))
+[38;5;150m[7a4670fa][0m[38;5;123m[BaseDriver][0m Unsubscribing 1ff3cd42-a153-4b56-922d-202d35536b0c from topic 'xcuitest:sessionUdidClaimed'
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Proxying [DELETE /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2] to [DELETE http://127.0.0.1:8100/session/7F5C9BBD-40BF-4691-B3CD-9F42603F7DA3] with no body
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Got response with status 200: {"value":null,"sessionId":null}
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Not clearing log files. Use `clearSystemFiles` capability to turn on.
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Releasing connections for E532DC3C-15C7-4959-93EC-4FB8FC0D4585 device on any port number
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Found cached connections to release: ["E532DC3C-15C7-4959-93EC-4FB8FC0D4585:8100","E532DC3C-15C7-4959-93EC-4FB8FC0D4585:9100"]
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Cached connections count: 0
+[38;5;150m[7a4670fa][0m[38;5;53m[XCUITestDriver@1ff3][0m Stopping iOS log capture
+[38;5;150m[7a4670fa][0m[38;5;158m[AppiumDriver@f9c8][0m Removing session 7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2 from our master session list
+[38;5;150m[7a4670fa][0m[38;5;158m[AppiumDriver@f9c8][0m Event 'quitSessionFinished' logged at 1797713263262 (20:47:43 GMT+0000 (Coordinated Universal Time))
+[38;5;150m[7a4670fa][0m[38;5;158m[AppiumDriver@f9c8][0m Received response: null
+[38;5;150m[7a4670fa][0m[38;5;158m[AppiumDriver@f9c8][0m But deleting session, so not returning
+[38;5;150m[7a4670fa][0m[38;5;158m[AppiumDriver@f9c8][0m Responding to client with driver.deleteSession() result: null
+[38;5;150m[7a4670fa][0m[38;5;86m[HTTP][0m <-- DELETE /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2 200 95 ms - 14
