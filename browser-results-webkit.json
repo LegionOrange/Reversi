@@ -1,6 +1,6 @@
 {
   "url": "https://legionorange.github.io/Reversi/",
-  "startedAt": "2026-12-19T17:51:27.498Z",
+  "startedAt": "2026-12-19T17:56:47.079Z",
   "results": [
     {
       "target": "webkit-iphone-13",
@@ -8,18 +8,458 @@
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext webgl2 300x150"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #1 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #2 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #2 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #3 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #3 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #4 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #4 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #5 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #5 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #6 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #6 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #7 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #7 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 2048x2048"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 2048x2048"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #1 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #1 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d createImageData 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d createImageData #1 end 5ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d createImageData 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d createImageData #1 end 6ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d putImageData 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d putImageData #1 end 157ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d putImageData 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d putImageData #1 end 43ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #1 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #1 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #2 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #2 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #2 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #2 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #10000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #10000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #10000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #10000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #20000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #20000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #20000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #20000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #30000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #30000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #30000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #30000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #40000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #40000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #40000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #40000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #50000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #50000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #50000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #50000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #60000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #60000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #60000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #60000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #70000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #70000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #70000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #70000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #80000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #80000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #80000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #80000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #90000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #90000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke 2048x2048 #90000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d stroke #90000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #2 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #2 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #2 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #2 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #10000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #10000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #10000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #10000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #20000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #20000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect 2048x2048 #20000 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] 2d fillRect #20000 end 0ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 256x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #8 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.texImage2D #8 end 1ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #1 end 1ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #2 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #2 end 1ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.linkProgram #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.linkProgram #1 end 1ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 512x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] getContext 2d 512x256"
+        },
+        {
+          "type": "log",
+          "text": "[diag] animation frame #1 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #3 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #3 end 1ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #4 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.compileShader #4 end 2ms"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.linkProgram #2 start"
+        },
+        {
+          "type": "log",
+          "text": "[diag] WebGL2RenderingContext.linkProgram #2 end 1ms"
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-19T17:51:27.497Z",
+      "updatedAt": "2026-12-19T17:56:47.079Z",
       "navigationStatus": 200,
       "finalUrl": "https://legionorange.github.io/Reversi/",
       "title": "",
-      "domError": "page.evaluate: Target page, context or browser has been closed\n    at /home/runner/work/Reversi/Reversi/.browser-runner/smoke.mjs:90:31",
-      "screenshotError": "page.screenshot: Target page, context or browser has been closed\n    at /home/runner/work/Reversi/Reversi/.browser-runner/smoke.mjs:121:18",
+      "domError": "page.evaluate: Target page, context or browser has been closed\n    at /home/runner/work/Reversi/Reversi/.browser-runner/smoke.mjs:155:31",
+      "screenshotError": "page.screenshot: Target page, context or browser has been closed\n    at /home/runner/work/Reversi/Reversi/.browser-runner/smoke.mjs:186:18",
       "failed": true
     }
   ]
