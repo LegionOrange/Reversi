@@ -3,7 +3,7 @@
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
   "startedAt": "2026-12-19T21:23:22.172Z",
-  "stage": "native-safari-session-created",
+  "stage": "initial-safari-captured",
   "failed": null,
   "stages": [
     {
@@ -17,9 +17,13 @@
     {
       "name": "native-safari-session-created",
       "at": "2026-12-19T21:28:12.043Z"
+    },
+    {
+      "name": "initial-safari-captured",
+      "at": "2026-12-19T21:28:25.826Z"
     }
   ],
-  "updatedAt": "2026-12-19T21:28:12.382Z",
+  "updatedAt": "2026-12-19T21:28:25.976Z",
   "appiumStatus": {
     "ready": true,
     "message": "The server is ready to accept new connections",
@@ -55,5 +59,14 @@
     "webviewConnectTimeout": 60000,
     "nativeWebTap": true,
     "wdaBindingIP": "127.0.0.1"
-  }
+  },
+  "windowRect": {
+    "y": 0,
+    "x": 0,
+    "width": 402,
+    "height": 874
+  },
+  "screenshots": [
+    "ios-private-00-start.png"
+  ]
 }

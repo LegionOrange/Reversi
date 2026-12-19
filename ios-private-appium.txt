@@ -1,80 +1,3 @@
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_DYNAMIC_ACTOR_ISOLATION=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY=No
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_FORWARD_TRAILING_CLOSURES=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_GLOBAL_ACTOR_ISOLATED_TYPES_USABILITY=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_IMPLICIT_OPEN_EXISTENTIALS=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_IMPORT_OBJC_FORWARD_DECLS=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_NONFROZEN_ENUM_EXHAUSTIVITY=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_USE_PARALLEL_WHOLE_MODULE_OPTIMIZATION=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_USE_PARALLEL_WMO_TARGETS=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_VALIDATE_CLANG_MODULES_ONCE_PER_BUILD_SESSION=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_VERSION=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_VERSION_INVALID=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_WARNINGS_AS_ERRORS_GROUPS=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_WARNINGS_AS_WARNINGS_GROUPS=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SWIFT_WHOLE_MODULE_OPTIMIZATION=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_EXEC=swift-symbolgraph-extract
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_MODULE_CACHE_PATH=/Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_MODULE_NAME=WebDriverAgentRunner
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_OUTPUT_BASE=/Users/runner/Library/Developer/Xcode/DerivedData/WebDriverAgent-dduignivghyekrdneddctrmkgunh/Build/Intermediates.noindex/WebDriverAgent.build/Debug-iphonesimulator/WebDriverAgentRunner.build/symbol-graph
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR=/Users/runner/Library/Developer/Xcode/DerivedData/WebDriverAgent-dduignivghyekrdneddctrmkgunh/Build/Intermediates.noindex/WebDriverAgent.build/Debug-iphonesimulator/WebDriverAgentRunner.build/symbol-graph/swift/undefined_arch-apple-ios26.2-simulator
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_SDK=iphonesimulator26.5
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_SEARCH_PATHS=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_SWIFT_VERSION=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_GRAPH_EXTRACTOR_TARGET_TRIPLE=undefined_arch-apple-ios26.2-simulator
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMBOL_HEADER=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYMROOT=/Users/runner/Library/Developer/Xcode/DerivedData/WebDriverAgent-dduignivghyekrdneddctrmkgunh/Build/Products
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_ADMIN_APPS_DIR=/Applications/Utilities
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_APPS_DIR=/Applications
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_CORE_SERVICES_DIR=/System/Library/CoreServices
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEMOS_DIR=/Applications/Extras
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_APPS_DIR=/Applications/Xcode_26.6.app/Contents/Developer/Applications
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_BIN_DIR=/Applications/Xcode_26.6.app/Contents/Developer/usr/bin
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_DEMOS_DIR="/Applications/Xcode_26.6.app/Contents/Developer/Applications/Utilities/Built Examples"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_DOC_DIR="/Applications/Xcode_26.6.app/Contents/Developer/ADC Reference Library"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_EXECUTABLES_DIR=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_GRAPHICS_TOOLS_DIR="/Applications/Xcode_26.6.app/Contents/Developer/Applications/Graphics Tools"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_JAVA_TOOLS_DIR="/Applications/Xcode_26.6.app/Contents/Developer/Applications/Java Tools"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_PERFORMANCE_TOOLS_DIR="/Applications/Xcode_26.6.app/Contents/Developer/Applications/Performance Tools"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_RELEASENOTES_DIR="/Applications/Xcode_26.6.app/Contents/Developer/ADC Reference Library/releasenotes"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_TOOLS=/Applications/Xcode_26.6.app/Contents/Developer/Tools
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_TOOLS_DOC_DIR="/Applications/Xcode_26.6.app/Contents/Developer/ADC Reference Library/documentation/DeveloperTools"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_TOOLS_RELEASENOTES_DIR="/Applications/Xcode_26.6.app/Contents/Developer/ADC Reference Library/releasenotes/DeveloperTools"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_USR_DIR=/Applications/Xcode_26.6.app/Contents/Developer/usr
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEVELOPER_UTILITIES_DIR=/Applications/Xcode_26.6.app/Contents/Developer/Applications/Utilities
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DEXT_INSTALL_PATH=/System/Library/DriverExtensions
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_DOCUMENTATION_DIR=/Library/Documentation
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_EXTENSIONS_FOLDER_PATH=WebDriverAgentRunner.xctest/SystemExtensions
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_NO=WebDriverAgentRunner.xctest/Library/SystemExtensions
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_YES=WebDriverAgentRunner.xctest/SystemExtensions
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_FRAMEWORK_SEARCH_PATHS="  /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks iphonesimulator26.5/Developer/Library/Frameworks"
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_HEADER_SEARCH_PATHS=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_KEXT_INSTALL_PATH=/System/Library/Extensions
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_LIBRARY_DIR=/System/Library
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SYSTEM_LIBRARY_EXECUTABLES_DIR=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export ShallowBundle=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SigningCert=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export SkipEmbeddedFrameworksValidation=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_APPLICATION_EXTENSION_API_ONLY=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_DEMANGLE=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_DYLIB_ALLOWABLE_CLIENTS=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_DYLIB_COMPATIBILITY_VERSION=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_DYLIB_CURRENT_VERSION=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_DYLIB_INSTALL_NAME=
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_EMIT_PROFILING_SYMBOLS=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_ENABLE_MODULES=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_ENABLE_PROJECT_HEADERS=NO
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_ENABLE_VERIFICATION_MODE=YES
-[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_EXCLUDE_PRIVATE_HEADERS=
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_EXCLUDE_PROJECT_HEADERS=
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_EXCLUDE_PUBLIC_HEADERS=
 [38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     export TAPI_EXEC=tapi
@@ -497,3 +420,80 @@
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Cached the protocol value 'W3C' for the new session f0575bdf-a3f4-41ff-b8ee-3f69192cab32
 [38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.createSession() result: {"capabilities":{"webStorageEnabled":false,"locationContextEnabled":false,"browserName":"","platform":"MAC","javascriptEnabled":true,"databaseEnabled":false,"takesScreenshot":true,"networkConnectionEnabled":false,"platformName":"iOS","automationName":"XCUITest","deviceName":"iPhone 17 Pro","platformVersion":"26.2","udid":"E532DC3C-15C7-4959-93EC-4FB8FC0D4585","bundleId":"com.apple.mobilesafari","noReset":true,"newCommandTimeout":180,"isHeadless":true,"simulatorStartupTimeout":300000,"wdaLaunchTimeout":240000,"showXcodeLog":true,"showSafariConsoleLog":true,"showSafariNetworkLog":true,"webviewConnectTimeout":60000,"nativeWebTap":true,"wdaBindingIP":"127.0.0.1"}}
 [38;5;86m[HTTP][0m <-- POST /session 200 286944 ms - 729
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context {"name":"NATIVE_APP"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.setContext() with args: ["NATIVE_APP","f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'setContext'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Attempting to set context to 'NATIVE_APP' from 'NATIVE_APP'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Already in 'NATIVE_APP' context. Doing nothing.
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.setContext() result: null
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/context 200 13 ms - 14
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/timeouts {"implicit":0,"pageLoad":60000,"script":60000}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.timeouts() with args: [null,null,60000,60000,0,"f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'timeouts'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m W3C timeout argument: {"script":60000,"pageLoad":60000,"implicit":0}}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Set async script timeout to 60000ms
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Set page load timeout to 60000ms
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Set implicit wait to 0ms
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.timeouts() result: null
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- POST /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/timeouts 200 2 ms - 14
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/window/rect 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getWindowRect() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getWindowRect'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/window/rect' to command name 'getWindowRect'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /window/rect] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/window/rect] with no body
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.20s Find the Application 'com.apple.mobilesafari'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.21s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":{"y":0,"x":0,"width":402,"height":874},"sessionId":"3874BFBC-7198-4381-A715-99F12242E4B6"}
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getWindowRect() result: {"y":0,"x":0,"width":402,"height":874}
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/window/rect 200 233 ms - 48
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getScreenshot() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getScreenshot'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Taking screenshot with WDA
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/screenshot' to command name 'getScreenshot'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /screenshot] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/screenshot] with no body
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.193455+0000 WebDriverAgentRunner-Runner[14630:45281] The device under test does not support HEIC image encoding. Falling back to PNG
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgI…
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getScreenshot() result: "iVBORw0KGgoAAAANSUhEUgAABLYAAAo+CAIAAAAd2FoqAAAAAXNSR0IArs4c6QAAAHplWElmTU0AKgAAAAgAAwEOAAIAAAALAAAAMgESAAMAAAABAAEAAIdpAAQAAAABAAAAPgAAAABTY3JlZW5zaG90AAAAA5KGAAcAAAASAAAAaKACAAQAAAABAAAEtqADAAQAAAABAAAKPgAAAABBU0NJSQAAAFNjcmVlbnNob3T9WxJyAAACo2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxkYzpkZXNjcmlwdGlvbj4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+U2NyZWVuc2hvdDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpBbHQ+CiAgICAgICAgIDwvZGM6ZGVzY3JpcHRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDxleG…
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/screenshot 200 303 ms - 523424
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m --> GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/source 
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Calling AppiumDriver.getPageSource() with args: ["f0575bdf-a3f4-41ff-b8ee-3f69192cab32"]
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Executing command 'getPageSource'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Matched '/source?format=xml&scope=AppiumAUT' to command name 'getPageSource'
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Proxying [GET /source?format=xml&scope=AppiumAUT] to [GET http://127.0.0.1:8100/session/3874BFBC-7198-4381-A715-99F12242E4B6/source?format=xml&scope=AppiumAUT] with no body
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.513661+0000 WebDriverAgentRunner-Runner[14630:44500] Waiting up to 2s until com.apple.mobilesafari is in idle state (including animations)
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.76s Wait for com.apple.mobilesafari to idle
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.78s Find the Application 'com.apple.mobilesafari'
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     t =    26.78s     Requesting snapshot of accessibility hierarchy for app with pid 15650
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.627235+0000 WebDriverAgentRunner-Runner[14630:44500] The following attributes were requested to be included into the XML: {(
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBTraitsAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBHeightAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBWidthAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBYAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBXAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBAccessibleAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBVisibleAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBEnabledAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBLabelAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBNameAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBValueAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBTypeAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBIndexAttribute,
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m     FBPlaceholderValueAttribute
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m )}
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.847587+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=D520AA40-8B6C-4C9D-A6A4-58F1380ED3DB&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=15654) took 0.06092798709869385s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:22.961938+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeWebView took 0.0586930513381958s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.120209+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (Vertical scroll bar, 1 page) took 0.06526601314544678s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.239655+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (Horizontal scroll bar, 1 page) took 0.06435906887054443s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.310181+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.06384193897247314s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.560101+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.07356500625610352s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.619682+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther (Horizontal scroll bar, 1 page) took 0.05275404453277588s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.762207+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.06920504570007324s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:23.889879+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.05801796913146973s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:24.263159+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeCell (com.apple.mobilesafari.framework-customization-sectionContent) took 0.0502699613571167s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:24.572694+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.07401502132415771s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:24.766116+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.05756509304046631s
+[38;5;165m[f0575bdf][0m[38;5;173m[Xcode][0m 2026-12-19 21:28:25.032283+0000 WebDriverAgentRunner-Runner[14630:44500] ! Fetching of XC_kAXXCAttributeIsVisible value for XCUIElementTypeOther took 0.06274604797363281s
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Got response with status 200: {"value":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"15650\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"…
+[38;5;165m[f0575bdf][0m[38;5;29m[XCUITestDriver@0eb1][0m Responding to client with driver.getPageSource() result: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AppiumAUT>\n  <XCUIElementTypeApplication type=\"XCUIElementTypeApplication\" name=\"Safari\" label=\"Safari\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\" processId=\"15650\" bundleId=\"com.apple.mobilesafari\">\n    <XCUIElementTypeWindow type=\"XCUIElementTypeWindow\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n      <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n        <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0\" width=\"402\" height=\"874\" index=\"0\" traits=\"\">\n          <XCUIElementTypeOther type=\"XCUIElementTypeOther\" enabled=\"true\" visible=\"true\" accessible=\"false\" x=\"0\" y=\"0…
+[38;5;165m[f0575bdf][0m[38;5;86m[HTTP][0m <-- GET /session/f0575bdf-a3f4-41ff-b8ee-3f69192cab32/source 200 3306 ms - 36845
