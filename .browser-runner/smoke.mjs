@@ -53,9 +53,74 @@ for (const target of selectedTargets) {
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
 
+    if (target.key === 'webkit') {
+      await page.addInitScript(() => {
+        const originalGetContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+          const context = originalGetContext.call(this, type, ...args);
+          console.log(`[diag] getContext ${type} ${this.width}x${this.height}`);
+          if (type === '2d' && context && this.width >= 1024 && !context.__diagWrapped) {
+            context.__diagWrapped = true;
+            for (const method of ['createImageData', 'putImageData', 'stroke', 'fillRect']) {
+              const originalMethod = context[method];
+              let count = 0;
+              context[method] = function (...methodArgs) {
+                count += 1;
+                const verbose = count <= 2 || count % 10000 === 0;
+                if (verbose) console.log(`[diag] 2d ${method} ${this.canvas.width}x${this.canvas.height} #${count} start`);
+                const started = performance.now();
+                const output = originalMethod.apply(this, methodArgs);
+                const elapsed = Math.round(performance.now() - started);
+                if (verbose || elapsed > 250) console.log(`[diag] 2d ${method} #${count} end ${elapsed}ms`);
+                return output;
+              };
+            }
+          }
+          return context;
+        };
+        for (const name of ['WebGLRenderingContext', 'WebGL2RenderingContext']) {
+          const prototype = window[name] && window[name].prototype;
+          if (!prototype || prototype.__diagWrapped) continue;
+          prototype.__diagWrapped = true;
+          for (const method of ['compileShader', 'linkProgram', 'texImage2D', 'generateMipmap']) {
+            const originalMethod = prototype[method];
+            if (!originalMethod) continue;
+            let count = 0;
+            prototype[method] = function (...args) {
+              count += 1;
+              const verbose = count <= 8 || count % 100 === 0;
+              if (verbose) console.log(`[diag] ${name}.${method} #${count} start`);
+              const started = performance.now();
+              const output = originalMethod.apply(this, args);
+              const elapsed = Math.round(performance.now() - started);
+              if (verbose || elapsed > 250) console.log(`[diag] ${name}.${method} #${count} end ${elapsed}ms`);
+              return output;
+            };
+          }
+        }
+        const originalRequestAnimationFrame = window.requestAnimationFrame.bind(window);
+        let frame = 0;
+        window.requestAnimationFrame = (callback) => originalRequestAnimationFrame((time) => {
+          frame += 1;
+          if (frame <= 10) console.log(`[diag] animation frame #${frame} start`);
+          const started = performance.now();
+          try {
+            callback(time);
+          } finally {
+            const elapsed = Math.round(performance.now() - started);
+            if (frame <= 10 || (elapsed > 250 && frame <= 30)) {
+              console.log(`[diag] animation frame #${frame} end ${elapsed}ms`);
+            }
+          }
+        });
+      });
+    }
+
     page.on('console', (message) => {
-      if (message.type() === 'error' || message.type() === 'warning') {
-        result.consoleMessages.push({ type: message.type(), text: message.text() });
+      if (message.type() === 'error' || message.type() === 'warning' || message.text().startsWith('[diag]')) {
+        if (result.consoleMessages.length < 500) {
+          result.consoleMessages.push({ type: message.type(), text: message.text() });
+        }
         saveResults();
       }
     });
