@@ -2,6 +2,8 @@
 
 Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 
+**Spela:** [https://legionorange.github.io/Reversi/](https://legionorange.github.io/Reversi/)
+
 ## Funktioner
 
 - CPU-motståndare med tre nivåer och lokalt spel för två personer
@@ -40,6 +42,12 @@ Skapa och förhandsgranska en produktionsbuild:
 npm run build
 npm run preview
 ```
+
+## Publicering till GitHub Pages
+
+`vite.config.ts` sätter `base` till `/Reversi/`, så att Vite skriver korrekta sökvägar för projektets Pages-adress. Workflowen `.github/workflows/build.yml` kör tester, skapar produktionsbygget i `dist` och publicerar därefter resultatet med GitHub Actions. Deploy körs inte för pull requests.
+
+Under **Settings → Pages → Build and deployment → Source** måste **GitHub Actions** vara valt. **Deploy from a branch** publicerar källfilerna direkt och kan inte köra det Vite-bygge som React-versionen kräver. Efter att inställningen ändrats kan workflowen köras manuellt via **Actions → Build, test and deploy → Run workflow**.
 
 ## Tester
 
