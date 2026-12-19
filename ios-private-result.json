@@ -2,73 +2,14 @@
   "target": "ios-26-mobile-safari-private",
   "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
   "targetUrl": "https://legionorange.github.io/Reversi/?ios-private=1",
-  "startedAt": "2026-12-19T20:43:30.460Z",
-  "stage": "error",
-  "failed": true,
+  "startedAt": "2026-12-19T20:55:44.886Z",
+  "stage": "waiting-for-appium",
+  "failed": null,
   "stages": [
     {
       "name": "waiting-for-appium",
-      "at": "2026-12-19T20:43:30.465Z"
-    },
-    {
-      "name": "creating-native-safari-session",
-      "at": "2026-12-19T20:43:32.209Z"
-    },
-    {
-      "name": "native-safari-session-created",
-      "at": "2026-12-19T20:47:20.255Z"
-    },
-    {
-      "name": "initial-safari-captured",
-      "at": "2026-12-19T20:47:31.666Z"
-    },
-    {
-      "name": "error",
-      "at": "2026-12-19T20:47:39.260Z"
+      "at": "2026-12-19T20:55:44.892Z"
     }
   ],
-  "updatedAt": "2026-12-19T20:47:43.264Z",
-  "appiumStatus": {
-    "ready": true,
-    "message": "The server is ready to accept new connections",
-    "build": {
-      "version": "3.8.0",
-      "git-sha": "97f639fad1112eccdaa2991073ba2917caa991c6",
-      "built": "2026-12-19 20:43:16 +0000"
-    }
-  },
-  "capabilities": {
-    "webStorageEnabled": false,
-    "locationContextEnabled": false,
-    "browserName": "",
-    "platform": "MAC",
-    "javascriptEnabled": true,
-    "databaseEnabled": false,
-    "takesScreenshot": true,
-    "networkConnectionEnabled": false,
-    "platformName": "iOS",
-    "automationName": "XCUITest",
-    "deviceName": "iPhone 17 Pro",
-    "platformVersion": "26.2",
-    "udid": "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
-    "bundleId": "com.apple.mobilesafari",
-    "noReset": true,
-    "newCommandTimeout": 180,
-    "isHeadless": true,
-    "simulatorStartupTimeout": 300000,
-    "webviewConnectTimeout": 60000,
-    "nativeWebTap": true,
-    "wdaBindingIP": "127.0.0.1"
-  },
-  "windowRect": {
-    "y": 0,
-    "x": 0,
-    "width": 402,
-    "height": 874
-  },
-  "screenshots": [
-    "ios-private-00-start.png",
-    "ios-private-error.png"
-  ],
-  "runnerError": "Error: POST /session/7a4670fa-f1f2-40ad-ab4f-adcd08a5c4c2/elements failed: invalid selector Locator Strategy 'predicate string' is not supported for this session\n    at IncomingMessage.<anonymous> (file:///Users/runner/work/Reversi/Reversi/.browser-runner/ios-private.mjs:98:26)\n    at IncomingMessage.emit (node:events:531:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)"
+  "updatedAt": "2026-12-19T20:55:44.915Z"
 }
