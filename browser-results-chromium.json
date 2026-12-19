@@ -1,0 +1,68 @@
+{
+  "url": "https://legionorange.github.io/Reversi/",
+  "startedAt": "2026-12-19T17:44:42.306Z",
+  "results": [
+    {
+      "target": "chromium-desktop",
+      "consoleMessages": [
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0xb140031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0xb140031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0xb140031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0xb140031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        }
+      ],
+      "pageErrors": [],
+      "requestFailures": [],
+      "httpErrors": [],
+      "navigationStatus": 200,
+      "finalUrl": "https://legionorange.github.io/Reversi/",
+      "title": "Reversi",
+      "dom": {
+        "readyState": "complete",
+        "bodyText": "REVERSI\n\nDin tur · 4 möjliga drag\n\nFRI KAMERA",
+        "rootExists": true,
+        "rootChildElementCount": 1,
+        "rootText": "REVERSIDin tur · 4 möjliga dragFri kamera",
+        "rootHtmlLength": 3800,
+        "rootDisplay": "block",
+        "rootVisibility": "visible",
+        "rootBounds": {
+          "width": 1280,
+          "height": 900
+        },
+        "canvasCount": 1,
+        "scripts": [
+          "https://legionorange.github.io/Reversi/assets/index-C1TTAQbm.js"
+        ],
+        "stylesheets": [
+          "https://legionorange.github.io/Reversi/assets/index-OTuLGYX9.css"
+        ],
+        "bodyBackground": "rgb(16, 21, 19)",
+        "webglSupported": true,
+        "webgl2Supported": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "screenshot": "browser-chromium-desktop.png",
+      "failed": false
+    }
+  ]
+}
