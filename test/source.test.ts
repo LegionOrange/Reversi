@@ -32,9 +32,9 @@ test("first-move lifecycle cannot call LOD dispose", () => {
 });
 
 test("felt is continuous, non-repeating and textured at mobile LODs", () => {
-  assert.match(felt, /const size = 2048;/);
-  assert.match(felt, /for \(let i = 0; i < 96000; i \+= 1\)/);
-  assert.match(felt, /for \(let i = 0; i < 18000; i \+= 1\)/);
+  assert.match(felt, /const size = 1024;/);
+  assert.match(felt, /for \(let i = 0; i < 28000; i \+= 1\)/);
+  assert.match(felt, /for \(let i = 0; i < 7000; i \+= 1\)/);
   assert.match(felt, /texture\.repeat\.set\(1, 1\)/);
   assert.match(felt, /bumpMap\.repeat\.set\(1, 1\)/);
   assert.match(felt, /texture\.userData\.roughnessMap = bumpMap/);
@@ -45,7 +45,7 @@ test("felt is continuous, non-repeating and textured at mobile LODs", () => {
   const board = between("function createBoardLod", "const FeltBoard");
   assert.match(board, /bumpMap: detailMap/);
   assert.match(board, /roughnessMap: detailMap/);
-  assert.match(board, /bumpScale: detail === "high" \? 0\.018 : 0\.012/);
+  assert.match(board, /bumpScale: detail === "high" \? 0\.085 : 0\.055/);
   assert.doesNotMatch(board, /bumpMap: detail === "high"[\s\S]*?: null/);
 });
 
@@ -56,18 +56,21 @@ test("plastic uses microstructure and dielectric satin reflections instead of sc
   const light = discMaterials.slice(discMaterials.indexOf("const light ="), discMaterials.indexOf("const dark ="));
   const dark = discMaterials.slice(discMaterials.indexOf("const dark ="));
   assert.match(light, /roughnessMap: textures\.discLight\.userData\.roughnessMap/);
-  assert.match(light, /bumpScale: 0\.0011/);
-  assert.match(light, /roughness: 0\.5/);
+  assert.match(light, /bumpScale: 0\.012/);
+  assert.match(light, /roughness: 0\.58/);
   assert.match(light, /metalness: 0/);
-  assert.match(light, /clearcoat: 0\.18/);
-  assert.match(light, /clearcoatRoughness: 0\.4/);
-  assert.match(light, /envMapIntensity: 0\.6/);
+  assert.match(light, /clearcoat: 0\.1/);
+  assert.match(light, /clearcoatRoughness: 0\.58/);
+  assert.match(light, /envMapIntensity: 0\.42/);
   assert.match(light, /ior: 1\.46/);
   assert.match(dark, /roughnessMap: textures\.discDark\.userData\.roughnessMap/);
-  assert.match(dark, /roughness: 0\.48/);
+  assert.match(dark, /roughness: 0\.56/);
   assert.match(dark, /metalness: 0/);
-  assert.match(dark, /clearcoat: 0\.2/);
-  assert.match(dark, /envMapIntensity: 0\.55/);
+  assert.match(dark, /clearcoat: 0\.12/);
+  assert.match(dark, /envMapIntensity: 0\.38/);
+  assert.match(discMaterials, /darkMaterials: \[edgeDark, light, dark\]/);
+  assert.match(discMaterials, /const edgeLight = new MeshPhysicalMaterial/);
+  assert.match(discMaterials, /const edgeDark = new MeshPhysicalMaterial/);
   assert.match(markerMaterials, /clearcoat: 0\.32/);
   assert.match(markerMaterials, /clearcoat: 0\.42/);
   assert.match(markerMaterials, /clearcoat: 0\.3/);
