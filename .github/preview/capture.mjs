@@ -36,7 +36,7 @@ const targets = [
       hasTouch: true,
       userAgent: devices['iPhone 13'].userAgent,
     },
-    closeUp: false,
+    closeUp: true,
   },
 ];
 const selected = new Set((process.env.BROWSERS || 'chromium-desktop,webkit-portrait').split(',').map((value) => value.trim()).filter(Boolean));
@@ -130,8 +130,8 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         await page.waitForTimeout(350);
       }
       await page.waitForTimeout(2000);
-      result.closeUpScreenshot = `preview-${target.key}-close.png`;
-      await page.screenshot({ path: result.closeUpScreenshot, fullPage: false, timeout: 30000, scale: 'css' });
+      result.closeUpScreenshot = `preview-${target.key}-close.jpg`;
+      await page.screenshot({ path: result.closeUpScreenshot, type: 'jpeg', quality: 82, fullPage: false, timeout: 30000, scale: 'css' });
     }
 
     result.failed = Boolean(

@@ -41,7 +41,7 @@ jobs:
           label="$1"
           printf '%s %s\n' "$(date -u +%FT%TZ)" "$label" >> preview-progress.txt
           git add preview-progress.txt
-          for file in preview-results.json preview-*.png preview-*.txt; do
+          for file in preview-results.json preview-*.png preview-*.jpg preview-*.txt; do
             if [ -e "$file" ]; then
               git add "$file"
             fi
