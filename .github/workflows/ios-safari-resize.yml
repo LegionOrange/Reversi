@@ -1,0 +1,43 @@
+name: Prepare iOS Safari screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - vibe/browser-smoke
+    paths:
+      - .github/workflows/ios-safari-resize.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-safari-resize-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resize:
+    runs-on: macos-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Reduce screenshot size for review
+        run: |
+          for file in ios-safari-20s.png ios-safari-60s.png; do
+            if [ -f "$file" ]; then
+              sips -Z 1800 "$file"
+            fi
+          done
+
+      - name: Publish resized screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios-safari-20s.png ios-safari-60s.png
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Minska iOS-skärmbilder för granskning"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
