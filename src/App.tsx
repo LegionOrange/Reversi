@@ -1561,9 +1561,10 @@ function bytesToBlob(bytes: Uint8Array) {
   return new Blob([buffer]);
 }
 
-async function packSignal(kind: SignalPayload["kind"], sdp: string) {
-  const json = JSON.stringify({ v: 1, kind, sdp } satisfies SignalPayload);
-  if (typeof CompressionStream !== "undefined") {
+async function packSignal(kind: SignalPayload["kind"], sdp: string, forceUncompressed = false) {
+  const payload: SignalPayload = { v: 1, kind, sdp };
+  const json = JSON.stringify(payload);
+  if (!forceUncompressed && typeof CompressionStream !== "undefined") {
     const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("deflate"));
     const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
     return `r1.${bytesToBase64Url(compressed)}`;
@@ -1847,5 +1848,3 @@ function PeerSettings({
                   <label htmlFor="offer-input" className="block text-[10px] uppercase tracking-[0.16em] text-[#899a90]">1. Klistra in värdens inbjudningskod</label>
                   <textarea id="offer-input" value={offerInput} onChange={(event) => onOfferInput(event.target.value)} rows={5} className={signalClass} placeholder="Klistra in inbjudningskoden här …" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
                   <button type="button" onClick={onStartGuest} disabled={busy || !offerInput.trim()} className={`${controlClass} mt-2 w-full`}>
-                    {busy ? "Skapar svar …" : "Skapa svarskod"}
-                  </button>
