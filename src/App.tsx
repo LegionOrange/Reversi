@@ -436,10 +436,14 @@ function getCameraPose(aspect: number) {
 function FreeCamera({ resetKey }: { resetKey: number }) {
   const { camera, size } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls> | null>(null);
-  // Endast CI:s uttryckliga macro-URL får en närgången pose. Den vanliga
+  // Endast CI:s uttryckliga macro-URL:er får närgångna poser. Den vanliga
   // kameran och dess zoomgränser är oförändrade för spelaren.
   const captureMacro = useMemo(
     () => new URLSearchParams(window.location.search).get("capture") === "macro",
+    [],
+  );
+  const captureDisc = useMemo(
+    () => new URLSearchParams(window.location.search).get("capture") === "disc",
     [],
   );
 
@@ -447,9 +451,19 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
     const instance = controls.current;
     if (!instance) return;
 
-    const pose = captureMacro ? {
-      position: new Vector3(0, 0.72, 1.1),
-      target: new Vector3(0, BOARD_TOP_Y, 0),
+    // Felt macro looks at the center of an empty square, away from ink and
+    // discs. Disc macro looks across the front rim of the initial light piece.
+    // These diagnostic lenses reveal texel- and fiber-scale detail that the
+    // ordinary playing camera deliberately never approaches.
+    const feltTarget = new Vector3(-1.5, BOARD_TOP_Y, -1.5);
+    const discTarget = new Vector3(squareX(27), DISC_REST_Y + 0.012, squareZ(27) + 0.27);
+    const pose = captureDisc ? {
+      position: discTarget.clone().add(new Vector3(0.12, 0.24, 0.4)),
+      target: discTarget,
+      fov: 32,
+    } : captureMacro ? {
+      position: feltTarget.clone().add(new Vector3(0, 0.32, 0.48)),
+      target: feltTarget,
       fov: 30,
     } : getCameraPose(size.width / Math.max(1, size.height));
     const perspective = camera as PerspectiveCamera;
@@ -466,7 +480,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
     instance.update();
     instance.saveState();
     instance.enableDamping = damping;
-  }, [camera, captureMacro, size.width, size.height]);
+  }, [camera, captureDisc, captureMacro, size.width, size.height]);
 
   useEffect(() => applyPose(), [applyPose, resetKey]);
 
@@ -480,7 +494,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
       rotateSpeed={0.65}
       panSpeed={0.75}
       zoomSpeed={0.85}
-      minDistance={captureMacro ? 0.45 : 2.8}
+      minDistance={captureMacro || captureDisc ? 0.12 : 2.8}
       maxDistance={55}
       minPolarAngle={0.12}
       maxPolarAngle={Math.PI / 2.15}

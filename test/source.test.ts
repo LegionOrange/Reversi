@@ -116,9 +116,14 @@ test("portrait LOD distances preserve detail and preview requires true macro cap
   assert.match(pieces, /const MARKER_LOD_DISTANCES = \[0, 22, 40\] as const/);
   assert.match(capture, /capturing-macro/);
   assert.match(capture, /macroUrl\.searchParams\.set\('capture', 'macro'\)/);
+  assert.match(capture, /capturing-disc-macro/);
+  assert.match(capture, /discUrl\.searchParams\.set\('capture', 'disc'\)/);
   assert.match(app, /get\("capture"\) === "macro"/);
+  assert.match(app, /get\("capture"\) === "disc"/);
   assert.match(capture, /macroScreenshot = `preview-\$\{target\.key\}-macro\.jpg`/);
+  assert.match(capture, /discScreenshot = `preview-\$\{target\.key\}-disc\.jpg`/);
   assert.match(workflow, /Missing macro screenshot/);
+  assert.match(workflow, /Missing disc macro screenshot/);
   assert.match(workflow, /Deliberately no GitHub Pages or other deployment step/);
 });
 

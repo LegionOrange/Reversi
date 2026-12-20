@@ -156,11 +156,25 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       await page.waitForTimeout(15000);
       result.macroScreenshot = `preview-${target.key}-macro.jpg`;
       await page.screenshot({ path: result.macroScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+
+      mark(result, 'capturing-disc-macro');
+      const discUrl = new URL(url);
+      discUrl.searchParams.set('capture', 'disc');
+      const discResponse = await page.goto(discUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
+      result.discNavigationStatus = discResponse ? discResponse.status() : null;
+      result.discFinalUrl = page.url();
+      await page.waitForSelector('canvas', { timeout: 60000 });
+      await page.waitForTimeout(15000);
+      result.discScreenshot = `preview-${target.key}-disc.jpg`;
+      await page.screenshot({ path: result.discScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
     }
 
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
-      (target.closeUp && (!result.macroNavigationStatus || result.macroNavigationStatus >= 400)) ||
+      (target.closeUp && (
+        !result.macroNavigationStatus || result.macroNavigationStatus >= 400 ||
+        !result.discNavigationStatus || result.discNavigationStatus >= 400
+      )) ||
       result.pageErrors.length || result.requestFailures.length || result.httpErrors.length ||
       result.consoleMessages.some((message) => message.type === 'error') ||
       !result.dom || result.dom.rootChildElementCount === 0 || result.dom.canvasCount === 0 || !result.dom.webglSupported,

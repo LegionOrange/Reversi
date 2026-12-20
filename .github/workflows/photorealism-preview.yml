@@ -185,6 +185,10 @@ jobs:
                   console.error(`Missing macro screenshot for ${result.target}`);
                   failed = true;
                 }
+                if (!result.discScreenshot || !existsSync(result.discScreenshot)) {
+                  console.error(`Missing disc macro screenshot for ${result.target}`);
+                  failed = true;
+                }
               }
             }
             if (failed) process.exit(1);
