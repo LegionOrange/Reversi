@@ -49,6 +49,7 @@ test("loopback CI records reduced motion and performance without deploying", () 
   assert.match(capture, /result\.performanceScreenshot/);
   assert.match(workflow, /vibe\/graphics-implementation/);
   assert.match(workflow, /vibe\/graphics-feedback/);
+  assert.match(workflow, /vibe\/flip-pulse/);
   assert.match(workflow, /Missing performance samples/);
   assert.match(workflow, /Reduced motion was not active/);
   const verification = workflow.split("node --input-type=module -e '")[1]?.split("\n          '")[0];

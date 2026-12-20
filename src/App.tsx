@@ -52,6 +52,7 @@ import {
   TURN_TOKEN_FLIP_LAMBDA,
   dampMotion,
   flipLift,
+  flipPulseDelay,
   ghostHeight,
   ghostYaw,
   introductionEase,
@@ -524,12 +525,26 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
   );
 }
 
-const Disc = memo(function Disc({ index, color, resources }: { index: number; color: Player; resources: DiscResources }) {
+const Disc = memo(function Disc({
+  index,
+  color,
+  resources,
+  lastMove,
+  moveNumber,
+}: {
+  index: number;
+  color: Player;
+  resources: DiscResources;
+  lastMove: number | null;
+  moveNumber: number;
+}) {
   const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
   const rotation = useRef(color === "dark" ? Math.PI : 0);
   const target = useRef(rotation.current);
   const previousColor = useRef(color);
+  const previousMoveNumber = useRef(moveNumber);
+  const flipStart = useRef<number | null>(null);
   const born = useRef<number | null>(null);
   const geometries = resources.geometries[discVariant(index)];
   // Samma fasta tvåsidiga material används före, under och efter vändningen.
@@ -544,17 +559,24 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
     if (!object) return;
     if (born.current === null) born.current = state.clock.elapsedTime;
 
+    const isNewMove = moveNumber > previousMoveNumber.current;
     if (previousColor.current !== color) {
       target.current += Math.PI;
+      flipStart.current = state.clock.elapsedTime + flipPulseDelay(index, isNewMove ? lastMove : null, reducedMotion);
       previousColor.current = color;
     }
+    previousMoveNumber.current = moveNumber;
 
-    rotation.current = dampMotion(rotation.current, target.current, DISC_FLIP_LAMBDA, delta, reducedMotion);
+    // Väntande brickor står still tills den radiella pulsen når dem.
+    const flipStarted = reducedMotion || flipStart.current === null || state.clock.elapsedTime >= flipStart.current;
+    if (flipStarted) {
+      rotation.current = dampMotion(rotation.current, target.current, DISC_FLIP_LAMBDA, delta, reducedMotion);
+    }
     object.rotation.x = rotation.current;
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
     const ease = introductionEase(age, reducedMotion);
-    const lift = flipLift(rotation.current, target.current, reducedMotion, 0.38);
+    const lift = flipStarted ? flipLift(rotation.current, target.current, reducedMotion, 0.38) : 0;
 
     object.position.y = DISC_REST_Y + (1 - ease) * 1.25 + lift;
     object.scale.setScalar(Math.max(0.001, ease));
@@ -977,6 +999,8 @@ const FeltBoard = memo(function FeltBoard({ felt, settings }: { felt: FeltTextur
 function GameScene({ 
   board,
   current,
+  lastMove,
+  moveNumber,
   validMoves,
   interactive,
   hovered,
@@ -992,6 +1016,8 @@ function GameScene({
 }: {
   board: Board;
   current: Player;
+  lastMove: number | null;
+  moveNumber: number;
   validMoves: Move[];
   interactive: boolean;
   hovered: number | null;
@@ -1203,7 +1229,14 @@ function GameScene({
       <DiscContactShadows board={board} boardTopY={BOARD_TOP_Y} squareX={squareX} squareZ={squareZ} />
 
       {board.map((cell, index) => cell ? (
-        <Disc key={index} index={index} color={cell} resources={resources} />
+        <Disc
+          key={index}
+          index={index}
+          color={cell}
+          resources={resources}
+          lastMove={lastMove}
+          moveNumber={moveNumber}
+        />
       ) : null)}
 
       {interactive && validMoves.map((move) => (
@@ -2229,6 +2262,8 @@ export default function App() {
               <GameScene
                 board={state.board}
                 current={state.current}
+                lastMove={state.lastMove}
+                moveNumber={state.moveNumber}
                 validMoves={validMoves}
                 interactive={interactive}
                 hovered={hovered}

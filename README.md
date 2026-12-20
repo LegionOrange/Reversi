@@ -14,13 +14,14 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
 - 4×4 chunkade 3D-fiberband med högst 32 768 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
 - Fysiskt tvåsidiga brickor med fast ljus och mörk sida, 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
+- Radiell vändningspuls från den lagda brickan med 0,12 s startfördröjning och 0,075 s per rutavstånd
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
 - Varm elfenben och varm svart plast med cirkulära hårfina repor, hanteringsmärken, kantnötning, satinroughness och clearcoat
 - Procedurell studiomiljö med Lightformers, varmt huvudljus, kallt kantljus och ACES-tonmappning
 - En instanserad draw call för brickornas kontaktocklusion samt separat kontaktskugga under ramen
 - Three.js LOD för bräde, brickor och markörer samt explicit raycasting för klick och hover
 
-Standardexponeringen är 1,20 för en något ljusare scen. Små porträttskärmar med bildförhållande under 0,85 får en 8 % närmare standardkamera, medan desktop och kvadratiska vyer behåller sina tidigare poser. Introduktion, vändningar, hover och ghost-rörelse är dämpade till långsammare standardvärden. Safari kan inte markera eller visa textmenyn för spelplanen vid drag och touch; textfält behåller normal markering och kopiering.
+Standardexponeringen är 1,20 för en något ljusare scen. Små porträttskärmar med bildförhållande under 0,85 får en 8 % närmare standardkamera, medan desktop och kvadratiska vyer behåller sina tidigare poser. Introduktion, vändningar, hover och ghost-rörelse är dämpade till långsammare standardvärden. Vid ett nytt drag vänds brickorna som en radiell puls: startfördröjningen är 0,12 s plus 0,075 s multiplicerat med det euklidiska rutavståndet från den lagda brickan. Ångra, reset och synkronisering utan ökat dragnummer startar utan pulsfördröjning. Safari kan inte markera eller visa textmenyn för spelplanen vid drag och touch; textfält behåller normal markering och kopiering.
 
 Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: den aktuella normalkartan använder sju numrerade block om högst 240 000 binära byte och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
 
@@ -32,7 +33,7 @@ Fiberlagret använder tunna, avsmalnande band i stället för tuber eller shell-
 
 ## Reduced motion
 
-När operativsystemets inställning **Reduced motion** är aktiverad följer scenen `prefers-reduced-motion: reduce`. Introduktion, vändningar och hovermarkörer går direkt till sina funktionella slutlägen, ghost-pjäsen står stilla och kamerans dämpning stängs av. Ändringen kan ske medan appen körs. Spelregler, CPU:ns betänketid, lokal multiplayer och WebRTC P2P påverkas inte. CSS-övergångar i gränssnittet kortas också ned via samma mediafråga.
+När operativsystemets inställning **Reduced motion** är aktiverad följer scenen `prefers-reduced-motion: reduce`. Introduktion, pulsfördröjning, vändningar och hovermarkörer går direkt till sina funktionella slutlägen, ghost-pjäsen står stilla och kamerans dämpning stängs av. Ändringen kan ske medan appen körs. Spelregler, CPU:ns betänketid, lokal multiplayer och WebRTC P2P påverkas inte. CSS-övergångar i gränssnittet kortas också ned via samma mediafråga.
 
 ## Prestandadiagnostik
 
@@ -87,7 +88,7 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna kontrollerar dämpningens och vändningskurvans matematiska bildrutesekvens, de långsammare standardvärdena samt reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna kontrollerar dämpningens och vändningskurvans matematiska bildrutesekvens, de långsammare standardvärdena, pulsens avståndsberoende starttider och reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
 
 ## Arkiv
 

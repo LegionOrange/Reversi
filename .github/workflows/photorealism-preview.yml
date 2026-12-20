@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse]
     paths:
       - src/**
       - public/**
