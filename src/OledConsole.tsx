@@ -85,6 +85,8 @@ export function OledConsole({
       data-testid="oled-console"
       data-mode={mode}
       data-difficulty={difficulty}
+      data-current={current}
+      data-move-number={moveNumber}
       aria-label="OLED poängtavla och spelkontroller"
     >
       <div className="oled-console__topline" aria-hidden="true">

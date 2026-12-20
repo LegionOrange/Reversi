@@ -1,6 +1,6 @@
 import React, { memo, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Html, OrbitControls, RoundedBox, useTexture } from "@react-three/drei";
+import { ContactShadows, OrbitControls, RoundedBox, useTexture } from "@react-three/drei";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
@@ -61,7 +61,6 @@ import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiag
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
 import {
-  OLED_PORTRAIT_POSITION,
   OLED_WIDE_POSITION,
   getOledViewOffsetY,
 } from "./visuals/oledLayout";
@@ -987,16 +986,6 @@ function GameScene({
   setHovered,
   onPlay,
   onOutsideBoard,
-  scores,
-  lightLabel,
-  darkLabel,
-  status,
-  mode,
-  difficulty,
-  canUndo,
-  onUndo,
-  onDifficultyChange,
-  isGameOver,
   cameraResetKey,
   visualSettings,
 }: {
@@ -1010,21 +999,10 @@ function GameScene({
   setHovered: (index: number | null) => void;
   onPlay: (index: number) => void;
   onOutsideBoard: () => void;
-  scores: Record<Player, number>;
-  lightLabel: string;
-  darkLabel: string;
-  status: string;
-  mode: GameMode;
-  difficulty: Difficulty;
-  canUndo: boolean;
-  onUndo: () => void;
-  onDifficultyChange: (difficulty: Difficulty) => void;
-  isGameOver: boolean;
   cameraResetKey: number;
   visualSettings: VisualSettings;
 }) {
   const { size, gl } = useThree();
-  const wide = size.width / Math.max(1, size.height) >= 1.15;
   const shadowMapSize = size.width < 768 ? 2048 : 4096;
   useEffect(() => {
     gl.toneMappingExposure = visualSettings.exposure;
@@ -1261,29 +1239,6 @@ function GameScene({
         <GhostDisc index={hovered} color={current} resources={resources} />
       )}
 
-      <Html
-        position={wide ? OLED_WIDE_POSITION : OLED_PORTRAIT_POSITION}
-        center
-        wrapperClass="oled-html"
-        zIndexRange={[15, 0]}
-        style={{ pointerEvents: "auto" }}
-      >
-        <OledConsole
-          lightScore={scores.light}
-          darkScore={scores.dark}
-          lightLabel={lightLabel}
-          darkLabel={darkLabel}
-          current={current}
-          status={status}
-          moveNumber={moveNumber}
-          mode={mode}
-          difficulty={difficulty}
-          canUndo={canUndo}
-          isGameOver={isGameOver}
-          onUndo={onUndo}
-          onDifficultyChange={onDifficultyChange}
-        />
-      </Html>
       <TurnToken current={current} resources={resources} position={[3.65, 0.1 + DISC_HALF_HEIGHT * 0.42 + 0.006, 4.23]} />
 
       <ContactShadows
@@ -1669,6 +1624,10 @@ export default function App() {
   const [visualSettings, setVisualSettings] = useState<VisualSettings>(DEFAULT_VISUAL_SETTINGS);
   const [debugMaterials] = useState(() => new URLSearchParams(window.location.search).get("debug") === "1");
   const [performanceDiagnostics] = useState(() => new URLSearchParams(window.location.search).get("perf") === "1");
+  const [diagnosticCapture] = useState(() => {
+    const capture = new URLSearchParams(window.location.search).get("capture");
+    return capture === "macro" || capture === "disc";
+  });
   const [peerRole, setPeerRole] = useState<PeerRole | null>(null);
   const [peerStatus, setPeerStatus] = useState<PeerStatus>("idle");
   const [peerMessage, setPeerMessage] = useState("Välj om du vill vara värd eller gäst.");
@@ -2271,22 +2230,31 @@ export default function App() {
                 setHovered={setHovered}
                 onPlay={play}
                 onOutsideBoard={closeMenu}
-                scores={scores}
-                lightLabel={lightLabel}
-                darkLabel={darkLabel}
-                status={status}
-                mode={mode}
-                difficulty={difficulty}
-                canUndo={state.history.length > 0}
-                onUndo={undo}
-                onDifficultyChange={setDifficulty}
-                isGameOver={isGameOver}
                 cameraResetKey={cameraResetKey}
                 visualSettings={visualSettings}
               />
             </Suspense>
           </MotionPreferenceContext.Provider>
         </Canvas>
+        {!diagnosticCapture && (
+          <div className="oled-overlay">
+            <OledConsole
+              lightScore={scores.light}
+              darkScore={scores.dark}
+              lightLabel={lightLabel}
+              darkLabel={darkLabel}
+              current={state.current}
+              status={status}
+              moveNumber={state.moveNumber}
+              mode={mode}
+              difficulty={difficulty}
+              canUndo={state.history.length > 0}
+              isGameOver={isGameOver}
+              onUndo={undo}
+              onDifficultyChange={setDifficulty}
+            />
+          </div>
+        )}
         {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}
         {performanceDiagnostics && <PerformancePanel target={performanceTarget} />}
         <div className="absolute right-3 top-3 z-10 flex items-center gap-2">

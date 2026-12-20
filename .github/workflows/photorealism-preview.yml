@@ -182,6 +182,13 @@ jobs:
                   console.error(`Missing close-up screenshot for ${result.target}`);
                   failed = true;
                 }
+                const closeUp = result.closeUpOled;
+                if (!closeUp || closeUp.left < 0 || closeUp.top < 0 ||
+                    closeUp.right > closeUp.viewport.width + 1 ||
+                    closeUp.bottom > closeUp.viewport.height - 12) {
+                  console.error(`OLED was clipped in close-up for ${result.target}`);
+                  failed = true;
+                }
                 if (!result.macroScreenshot || !existsSync(result.macroScreenshot)) {
                   console.error(`Missing macro screenshot for ${result.target}`);
                   failed = true;
@@ -206,11 +213,33 @@ jobs:
                   console.error(`Missing OLED screenshot for ${result.target}`);
                   failed = true;
                 }
+                if (!result.oledActiveScreenshot || !existsSync(result.oledActiveScreenshot)) {
+                  console.error(`Missing active-game OLED screenshot for ${result.target}`);
+                  failed = true;
+                }
                 const oled = result.oledGui;
                 if (!oled || oled.lightScore !== "2" || oled.darkScore !== "2" ||
                     oled.difficultyButtons !== 4 || oled.undoDisabled !== true ||
                     oled.expertSelected !== true || oled.expertPressed !== true) {
                   console.error(`OLED GUI interaction failed for ${result.target}`);
+                  failed = true;
+                }
+                const active = result.oledActive;
+                const undone = result.oledUndo;
+                if (!active || active.moveNumber < 2 || active.current !== "light" ||
+                    active.difficulty !== "expert" || active.lightScore !== "3" || active.darkScore !== "3" ||
+                    active.undoDisabled !== false || active.headerDimmed !== true ||
+                    Math.abs(active.headerOpacity - 0.42) > 0.02 || active.bottomMargin < 12) {
+                  console.error(`Active-game OLED or header dimming failed for ${result.target}`);
+                  failed = true;
+                }
+                if (!undone || undone.moveNumber !== 0 || undone.lightScore !== "2" || undone.darkScore !== "2" ||
+                    undone.undoDisabled !== true || undone.headerDimmed !== false || undone.headerOpacity < 0.99) {
+                  console.error(`OLED undo failed for ${result.target}`);
+                  failed = true;
+                }
+                if (result.macroOledCount !== 0 || result.discOledCount !== 0) {
+                  console.error(`Diagnostic macro captured the OLED for ${result.target}`);
                   failed = true;
                 }
                 if (!result.variants || result.variants.length !== 5) {

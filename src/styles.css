@@ -68,10 +68,20 @@ select {
   filter: none;
 }
 
-/* The OLED is a DOM control surface anchored in the 3D scene. Keeping its
-   pixels screen-sized makes the score and touch targets readable on phones. */
-.oled-html {
+/* Keep the control surface in front of the 3D scene and inside the viewport,
+   including during orbit and zoom. Screen-sized pixels stay readable on phones. */
+.oled-overlay {
+  position: absolute;
+  z-index: 15;
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: min(24rem, calc(100vw - 24px));
+  transform: translateX(-50%);
   pointer-events: auto;
+}
+
+.oled-overlay .oled-console {
+  width: 100%;
 }
 
 .oled-console {
@@ -344,6 +354,11 @@ select {
 }
 
 @media (max-width: 360px) {
+  .oled-overlay {
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 16px);
+  }
+
   .oled-console {
     width: calc(100vw - 16px);
     padding: 7px 8px 8px;
