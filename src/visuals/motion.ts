@@ -62,6 +62,11 @@ export function flipPulseDelay(index: number, origin: number | null, reducedMoti
   return FLIP_PULSE_ORIGIN_DELAY_SECONDS + flipWaveDistance(index, origin) * FLIP_PULSE_CELL_DELAY_SECONDS;
 }
 
+export function flipProgress(rotation: number, target: number): number {
+  if (target <= 0) return 1;
+  return Math.min(1, Math.max(0, rotation / target));
+}
+
 export function ghostHeight(elapsedSeconds: number, reducedMotion: boolean): number {
   return reducedMotion
     ? GHOST_REST_Y

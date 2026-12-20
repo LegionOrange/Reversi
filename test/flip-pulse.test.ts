@@ -4,12 +4,14 @@ import { readFileSync } from "node:fs";
 import {
   FLIP_PULSE_CELL_DELAY_SECONDS,
   FLIP_PULSE_ORIGIN_DELAY_SECONDS,
+  flipProgress,
   flipPulseDelay,
   flipWaveAxis,
   flipWaveDistance,
 } from "../src/visuals/motion.ts";
 
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+const disc = app.slice(app.indexOf("const Disc ="), app.indexOf("function TurnToken"));
 const motion = readFileSync(new URL("../src/visuals/motion.ts", import.meta.url), "utf8");
 const close = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} != ${expected}`);
 const closeAxis = (actual: [number, number, number], expected: [number, number, number]) => {
@@ -35,7 +37,7 @@ test("the flip wave follows Chebyshev distance along the move line", () => {
   assert.doesNotMatch(motion, /Math\.hypot\(rowDistance, columnDistance\)/);
 });
 
-test("each disc rotates around the axis directed away from the placed disc", () => {
+test("each disc rotates around the directed axis without snapping between moves", () => {
   closeAxis(flipWaveAxis(21, 20), [0, 0, -1]);
   closeAxis(flipWaveAxis(19, 20), [0, 0, 1]);
   closeAxis(flipWaveAxis(28, 20), [1, 0, 0]);
@@ -44,9 +46,24 @@ test("each disc rotates around the axis directed away from the placed disc", () 
   closeAxis(flipWaveAxis(20, 20), [1, 0, 0]);
   closeAxis(flipWaveAxis(20, null), [1, 0, 0]);
 
+  assert.match(app, /flipFrom\.current\.copy\(object\.quaternion\)/);
   assert.match(app, /flipAxis\.current\.set\(\.\.\.flipWaveAxis\(index, lastMove\)\)/);
-  assert.match(app, /object\.quaternion\.setFromAxisAngle\(flipAxis\.current, rotation\.current\)/);
-  assert.match(app, /target\.current \+= Math\.PI/);
+  assert.match(app, /flipDelta\.current\.setFromAxisAngle\(flipAxis\.current, Math\.PI\)/);
+  assert.match(app, /flipTo\.current\.premultiply\(flipDelta\.current\)/);
+  assert.match(app, /rotation\.current = 0;\n\s*target\.current = Math\.PI/);
+  assert.match(app, /object\.quaternion\.copy\(flipFrom\.current\)\.slerp\(flipTo\.current, progress\)/);
+  assert.doesNotMatch(disc, /object\.quaternion\.setFromAxisAngle\(flipAxis\.current, rotation\.current\)/);
+  assert.doesNotMatch(disc, /target\.current \+= Math\.PI/);
+});
+
+test("relative flip progress is stable at rest, during a wave and at completion", () => {
+  assert.equal(flipProgress(0, 0), 1);
+  assert.equal(flipProgress(0, Math.PI), 0);
+  assert.equal(flipProgress(Math.PI / 2, Math.PI), 0.5);
+  assert.equal(flipProgress(Math.PI, Math.PI), 1);
+  assert.equal(flipProgress(Math.PI * 2, Math.PI), 1);
+  assert.equal(flipProgress(-1, Math.PI), 0);
+  assert.match(app, /const progress = flipProgress\(rotation\.current, target\.current\)/);
 });
 
 test("flip pulse delay is removed for reduced motion and non-move updates", () => {

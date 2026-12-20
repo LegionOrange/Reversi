@@ -17,6 +17,7 @@ import {
   MeshStandardMaterial,
   PCFShadowMap,
   PlaneGeometry,
+  Quaternion,
   Raycaster,
   RepeatWrapping,
   SRGBColorSpace,
@@ -52,6 +53,7 @@ import {
   TURN_TOKEN_FLIP_LAMBDA,
   dampMotion,
   flipLift,
+  flipProgress,
   flipPulseDelay,
   flipWaveAxis,
   ghostHeight,
@@ -569,12 +571,18 @@ const Disc = memo(function Disc({
 }) {
   const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
-  const rotation = useRef(color === "dark" ? Math.PI : 0);
-  const target = useRef(rotation.current);
+  const flipAxis = useRef(new Vector3(1, 0, 0));
+  const flipDelta = useRef(new Quaternion());
+  const flipTo = useRef(new Quaternion().setFromAxisAngle(
+    flipAxis.current,
+    color === "dark" ? Math.PI : 0,
+  ));
+  const flipFrom = useRef(flipTo.current.clone());
+  const rotation = useRef(0);
+  const target = useRef(0);
   const previousColor = useRef(color);
   const previousMoveNumber = useRef(moveNumber);
   const flipStart = useRef<number | null>(null);
-  const flipAxis = useRef(new Vector3(1, 0, 0));
   const born = useRef<number | null>(null);
   const geometries = resources.geometries[discVariant(index)];
   // Samma fasta tvåsidiga material används före, under och efter vändningen.
@@ -591,8 +599,14 @@ const Disc = memo(function Disc({
 
     const isNewMove = moveNumber > previousMoveNumber.current;
     if (previousColor.current !== color) {
-      target.current += Math.PI;
+      // Begin at the visible orientation and premultiply the next logical turn.
+      // This keeps a changed world axis from snapping an already flipped disc.
+      flipFrom.current.copy(object.quaternion);
       flipAxis.current.set(...flipWaveAxis(index, lastMove));
+      flipDelta.current.setFromAxisAngle(flipAxis.current, Math.PI);
+      flipTo.current.premultiply(flipDelta.current);
+      rotation.current = 0;
+      target.current = Math.PI;
       flipStart.current = state.clock.elapsedTime + flipPulseDelay(index, isNewMove ? lastMove : null, reducedMotion);
       previousColor.current = color;
     }
@@ -603,7 +617,8 @@ const Disc = memo(function Disc({
     if (flipStarted) {
       rotation.current = dampMotion(rotation.current, target.current, DISC_FLIP_LAMBDA, delta, reducedMotion);
     }
-    object.quaternion.setFromAxisAngle(flipAxis.current, rotation.current);
+    const progress = flipProgress(rotation.current, target.current);
+    object.quaternion.copy(flipFrom.current).slerp(flipTo.current, progress);
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
     const ease = introductionEase(age, reducedMotion);
