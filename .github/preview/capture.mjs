@@ -7,7 +7,7 @@ const results = [];
 const saveResults = () => writeFileSync(outputFile, `${JSON.stringify({
   url,
   updatedAt: new Date().toISOString(),
-  note: 'Loopback CI only. The WebKit iPhone profile is not a physical iPhone or iOS 26 test.',
+  note: 'Loopback CI only. WebKit is an emulated iPhone profile, not a physical device. Performance values from software or emulated rendering are diagnostics, not physical-device benchmarks.',
   results,
 }, null, 2)}\n`);
 const mark = (result, stage) => {
@@ -83,6 +83,50 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         saveResults();
       }
     });
+
+    const captureVariant = async (name, capture, label, value) => {
+      mark(result, `capturing-variant-${name}`);
+      const variantUrl = new URL(url);
+      variantUrl.searchParams.set('debug', '1');
+      variantUrl.searchParams.delete('perf');
+      if (capture) variantUrl.searchParams.set('capture', capture);
+      else variantUrl.searchParams.delete('capture');
+      const variantResponse = await page.goto(variantUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForSelector('canvas', { timeout: 60000 });
+      await page.waitForSelector('aside[aria-label="Materialdebugg"]', { timeout: 60000 });
+
+      const slider = page.locator('label').filter({ hasText: label }).locator('input[type="range"]');
+      await slider.evaluate((input, nextValue) => {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        if (!setter) throw new Error('Range value setter is unavailable');
+        setter.call(input, String(nextValue));
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }, value);
+      const expectedOutput = value.toFixed(2);
+      await page.waitForFunction(({ label: currentLabel, expected }) => {
+        const current = Array.from(document.querySelectorAll('label'))
+          .find((item) => item.textContent && item.textContent.includes(currentLabel));
+        return current && current.querySelector('output') && current.querySelector('output').textContent === expected;
+      }, { label, expected: expectedOutput }, { timeout: 10000 });
+
+      await page.getByRole('button', { name: 'Dölj', exact: true }).click();
+      await page.waitForSelector('aside[aria-label="Materialdebugg"]', { state: 'detached' });
+      await page.waitForTimeout(8000);
+      const record = {
+        name,
+        label,
+        value,
+        capture: capture || 'default',
+        navigationStatus: variantResponse ? variantResponse.status() : null,
+        finalUrl: page.url(),
+        screenshot: `preview-${target.key}-variant-${name}.jpg`,
+      };
+      result.variants ||= [];
+      result.variants.push(record);
+      await page.screenshot({ path: record.screenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+      saveResults();
+    };
 
     mark(result, 'navigating');
     const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -169,8 +213,42 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       await page.screenshot({ path: result.discScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
     }
 
+    // One variable per candidate keeps the visual comparison interpretable.
+    await captureVariant('felt-normal', 'macro', 'Filt · normaler', 0.75);
+    await captureVariant('disc-roughness', 'disc', 'Plast · roughness', 0.38);
+    await captureVariant('disc-wear', 'disc', 'Plast · slitage', 1.35);
+    await captureVariant('light-fill', null, 'Ljus · fyllnad', 1.35);
+    await captureVariant('camera-distance', null, 'Kamera · avstånd', 0.9);
+
+    mark(result, 'capturing-performance-reduced-motion');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const performanceUrl = new URL(url);
+    performanceUrl.searchParams.set('perf', '1');
+    const performanceResponse = await page.goto(performanceUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
+    result.performanceNavigationStatus = performanceResponse ? performanceResponse.status() : null;
+    result.performanceFinalUrl = page.url();
+    await page.waitForSelector('[data-testid="performance-panel"]', { timeout: 60000 });
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('[data-testid="performance-panel"]');
+      return Number(panel ? panel.getAttribute('data-sample-count') : 0) >= 2;
+    }, null, { timeout: 30000 });
+    result.reducedMotion = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    result.reducedMotionDom = await page.locator('[data-reduced-motion]').first().getAttribute('data-reduced-motion');
+    result.performance = await page.locator('[data-testid="performance-panel"]').evaluate((panel) => {
+      return JSON.parse(panel.getAttribute('data-performance') || 'null');
+    });
+    result.performanceScreenshot = `preview-${target.key}-performance.jpg`;
+    await page.screenshot({ path: result.performanceScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
+
+    const variantsFailed = !result.variants || result.variants.length !== 5 || result.variants.some((variant) => {
+      return !variant.navigationStatus || variant.navigationStatus >= 400;
+    });
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
+      variantsFailed ||
+      !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
+      result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||
+      !result.performance || result.performance.sampleCount < 2 ||
       (target.closeUp && (
         !result.macroNavigationStatus || result.macroNavigationStatus >= 400 ||
         !result.discNavigationStatus || result.discNavigationStatus >= 400

@@ -98,7 +98,7 @@ test("studio lighting, contact occlusion and debug controls are modular and quer
   assert.match(scene, /export function DiscContactShadows/);
   assert.match(scene, /new InstancedMesh\(geometry, material, 64\)/);
   assert.match(scene, /export function FeltEdgeOcclusion/);
-  assert.match(app, /<StudioLighting shadowMapSize=\{shadowMapSize\} \/>/);
+  assert.match(app, /<StudioLighting shadowMapSize=\{shadowMapSize\} fillLight=\{visualSettings\.lightFill\} \/>/);
   assert.match(app, /<DiscContactShadows/);
   assert.match(app, /PCFShadowMap/);
   assert.doesNotMatch(app, /PCFSoftShadowMap/);

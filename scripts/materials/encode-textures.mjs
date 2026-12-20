@@ -8,7 +8,7 @@ const inputDirectory = join(repository, "public", "materials", "felt");
 const outputDirectory = join(scriptDirectory, "encoded");
 const manifest = JSON.parse(readFileSync(join(inputDirectory, "felt-manifest.json"), "utf8"));
 const CHUNK_BYTES = 720000;
-// Balanced numbered normal-map sources replace the existing set in place.
+// Fixed-size numbered normal-map sources replace the existing set in place.
 // Smaller text payloads also make connector retries less expensive.
 const NORMAL_CHUNK_BYTES = 240000;
 mkdirSync(outputDirectory, { recursive: true });

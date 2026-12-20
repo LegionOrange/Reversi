@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation]
     paths:
       - src/**
       - public/**
@@ -188,6 +188,28 @@ jobs:
                 if (!result.discScreenshot || !existsSync(result.discScreenshot)) {
                   console.error(`Missing disc macro screenshot for ${result.target}`);
                   failed = true;
+                }
+                if (!result.performance || result.performance.sampleCount < 2) {
+                  console.error(`Missing performance samples for ${result.target}`);
+                  failed = true;
+                }
+                if (result.reducedMotion !== true || result.reducedMotionDom !== 'true') {
+                  console.error(`Reduced motion was not active for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.performanceScreenshot || !existsSync(result.performanceScreenshot)) {
+                  console.error(`Missing performance screenshot for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.variants || result.variants.length !== 5) {
+                  console.error(`Expected five single-variable captures for ${result.target}`);
+                  failed = true;
+                }
+                for (const variant of result.variants || []) {
+                  if (!variant.screenshot || !existsSync(variant.screenshot)) {
+                    console.error(`Missing ${variant.name} capture for ${result.target}`);
+                    failed = true;
+                  }
                 }
               }
             }

@@ -44,7 +44,7 @@ export function FeltEdgeOcclusion({ boardTopY }: { boardTopY: number }) {
   );
 }
 
-export function StudioLighting({ shadowMapSize }: { shadowMapSize: number }) {
+export function StudioLighting({ shadowMapSize, fillLight = 1 }: { shadowMapSize: number; fillLight?: number }) {
   return (
     <>
       <Environment resolution={256} frames={1}>
@@ -55,8 +55,8 @@ export function StudioLighting({ shadowMapSize }: { shadowMapSize: number }) {
         <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 4, 7]} scale={[5, 1.5, 1]} rotation={[0, Math.PI, 0]} />
       </Environment>
 
-      <ambientLight intensity={0.18} color="#f4f7f5" />
-      <hemisphereLight args={["#e8eef5", "#101713", 0.38]} />
+      <ambientLight intensity={0.18 * fillLight} color="#f4f7f5" />
+      <hemisphereLight args={["#e8eef5", "#101713", 0.38 * fillLight]} />
       <directionalLight
         position={[-4, 9, 5]}
         intensity={1.85}

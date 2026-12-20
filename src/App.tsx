@@ -9,7 +9,6 @@ import {
   Group,
   InstancedMesh,
   LOD,
-  MathUtils,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -45,6 +44,11 @@ import type { DiscResources, MarkerResources } from "./visuals/pieces";
 import { DiscContactShadows, FeltEdgeOcclusion, StudioLighting } from "./visuals/SceneSetup";
 import { DEFAULT_VISUAL_SETTINGS, MaterialDebugPanel } from "./visuals/MaterialDebugPanel";
 import type { VisualSettings } from "./visuals/MaterialDebugPanel";
+import { MotionPreferenceContext, usePrefersReducedMotion } from "./visuals/MotionPreference";
+import { dampMotion, flipLift, ghostHeight, ghostYaw, introductionEase } from "./visuals/motion";
+import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiagnostics";
+import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
+import type { PerformanceSnapshot } from "./visuals/performance";
 
 type Player = "light" | "dark";
 type Cell = Player | null;
@@ -415,25 +419,26 @@ function createStoneTexture() {
   return texture;
 }
 
-function getCameraPose(aspect: number) {
-  if (aspect < 1.15) {
-    const factor = Math.max(1, 0.88 / aspect);
-    return {
-      position: new Vector3(0, 15.5 * factor, 9.5 * factor),
-      target: new Vector3(0, -0.1, 0.85),
-      fov: 38,
-    };
-  }
+function getCameraPose(aspect: number, distanceScale = 1) {
+  const portrait = aspect < 1.15;
+  const factor = portrait
+    ? Math.max(1, 0.88 / aspect)
+    : Math.max(1, 1.5 / aspect);
+  const target = portrait
+    ? new Vector3(0, -0.1, 0.85)
+    : new Vector3(0, -0.1, 0.45);
+  const position = portrait
+    ? new Vector3(0, 15.5 * factor, 9.5 * factor)
+    : new Vector3(0, 11.5 * factor, 10.5 * factor);
 
-  const factor = Math.max(1, 1.5 / aspect);
-  return {
-    position: new Vector3(0, 11.5 * factor, 10.5 * factor),
-    target: new Vector3(0, -0.1, 0.45),
-    fov: 40,
-  };
+  if (distanceScale !== 1) {
+    position.sub(target).multiplyScalar(distanceScale).add(target);
+  }
+  return { position, target, fov: portrait ? 38 : 40 };
 }
 
-function FreeCamera({ resetKey }: { resetKey: number }) {
+function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceScale: number }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const { camera, size } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls> | null>(null);
   // Endast CI:s uttryckliga macro-URL:er får närgångna poser. Den vanliga
@@ -465,7 +470,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
       position: feltTarget.clone().add(new Vector3(0, 0.32, 0.48)),
       target: feltTarget,
       fov: 30,
-    } : getCameraPose(size.width / Math.max(1, size.height));
+    } : getCameraPose(size.width / Math.max(1, size.height), distanceScale);
     const perspective = camera as PerspectiveCamera;
     const damping = instance.enableDamping;
 
@@ -480,7 +485,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
     instance.update();
     instance.saveState();
     instance.enableDamping = damping;
-  }, [camera, captureDisc, captureMacro, size.width, size.height]);
+  }, [camera, captureDisc, captureMacro, distanceScale, size.width, size.height]);
 
   useEffect(() => applyPose(), [applyPose, resetKey]);
 
@@ -489,7 +494,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
       ref={controls}
       makeDefault
       enablePan
-      enableDamping
+      enableDamping={!reducedMotion}
       dampingFactor={0.08}
       rotateSpeed={0.65}
       panSpeed={0.75}
@@ -504,6 +509,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
 }
 
 const Disc = memo(function Disc({ index, color, resources }: { index: number; color: Player; resources: DiscResources }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
   const rotation = useRef(color === "dark" ? Math.PI : 0);
   const target = useRef(rotation.current);
@@ -527,16 +533,13 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
       previousColor.current = color;
     }
 
-    rotation.current = MathUtils.damp(rotation.current, target.current, 9, delta);
+    rotation.current = dampMotion(rotation.current, target.current, 9, delta, reducedMotion);
     object.rotation.x = rotation.current;
     updateDiscMaterials(lod, resources, rotation.current);
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
-    const t = Math.min(1, age / 0.42);
-    const ease = 1 - Math.pow(1 - t, 3);
-    const remaining = Math.abs(target.current - rotation.current);
-    const flipProgress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
-    const lift = Math.sin(flipProgress * Math.PI) * 0.38;
+    const ease = introductionEase(age, reducedMotion);
+    const lift = flipLift(rotation.current, target.current, reducedMotion, 0.38);
 
     object.position.y = DISC_REST_Y + (1 - ease) * 1.25 + lift;
     object.scale.setScalar(Math.max(0.001, ease));
@@ -550,6 +553,7 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
 });
 
 function TurnToken({ current, resources, position }: { current: Player; resources: DiscResources; position: [number, number, number] }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
   const rotation = useRef(current === "dark" ? Math.PI : 0);
   const target = useRef(rotation.current);
@@ -570,12 +574,10 @@ function TurnToken({ current, resources, position }: { current: Player; resource
       previousColor.current = current;
     }
 
-    rotation.current = MathUtils.damp(rotation.current, target.current, 8, delta);
-    const remaining = Math.abs(target.current - rotation.current);
-    const progress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
+    rotation.current = dampMotion(rotation.current, target.current, 8, delta, reducedMotion);
     object.rotation.x = rotation.current;
     updateDiscMaterials(lod, resources, rotation.current);
-    object.position.y = position[1] + Math.sin(progress * Math.PI) * 0.12;
+    object.position.y = position[1] + flipLift(rotation.current, target.current, reducedMotion, 0.12);
   });
 
   return (
@@ -586,6 +588,7 @@ function TurnToken({ current, resources, position }: { current: Player; resource
 }
 
 const MoveMarker = memo(function MoveMarker({ index, active, resources }: { index: number; active: boolean; resources: MarkerResources }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
   const lod = useMemo(() => createLatheLod(resources.geometries, resources.material, MARKER_LOD_DISTANCES), [resources]);
 
@@ -599,9 +602,9 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
   useFrame((_, delta) => {
     const object = group.current;
     if (!object) return;
-    const scale = MathUtils.damp(object.scale.x, active ? 1.16 : 1, 12, delta);
+    const scale = dampMotion(object.scale.x, active ? 1.16 : 1, 12, delta, reducedMotion);
     object.scale.setScalar(scale);
-    object.position.y = MathUtils.damp(object.position.y, active ? 0.088 : 0.074, 12, delta);
+    object.position.y = dampMotion(object.position.y, active ? 0.088 : 0.074, 12, delta, reducedMotion);
   });
 
   return (
@@ -612,12 +615,13 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
 });
 
 function GhostDisc({ index, color, resources }: { index: number; color: Player; resources: DiscResources }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
 
   useFrame((state) => {
     if (!group.current) return;
-    group.current.position.y = 0.43 + Math.sin(state.clock.elapsedTime * 3) * 0.035;
-    group.current.rotation.y = state.clock.elapsedTime * 0.35;
+    group.current.position.y = ghostHeight(state.clock.elapsedTime, reducedMotion);
+    group.current.rotation.y = ghostYaw(state.clock.elapsedTime, reducedMotion);
   });
 
   return (
@@ -1121,7 +1125,7 @@ function GameScene({
 
   return (
     <>
-      <FreeCamera resetKey={cameraResetKey} />
+      <FreeCamera resetKey={cameraResetKey} distanceScale={visualSettings.cameraDistance} />
       <RaycastController
         interactive={interactive}
         validSet={validSet}
@@ -1132,7 +1136,7 @@ function GameScene({
       <color attach="background" args={["#101513"]} />
       <fog attach="fog" args={["#101513", 35, 90]} />
 
-      <StudioLighting shadowMapSize={shadowMapSize} />
+      <StudioLighting shadowMapSize={shadowMapSize} fillLight={visualSettings.lightFill} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.43, 0]} receiveShadow>
         <planeGeometry args={[80, 80]} />
@@ -1608,6 +1612,7 @@ function PeerSettings({
 }
 
 export default function App() {
+  const reducedMotion = usePrefersReducedMotion();
   const [state, dispatch] = useReducer(gameReducer, createInitialState());
   const [mode, setMode] = useState<GameMode>("cpu");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -1617,6 +1622,7 @@ export default function App() {
   const [cameraResetKey, setCameraResetKey] = useState(0);
   const [visualSettings, setVisualSettings] = useState<VisualSettings>(DEFAULT_VISUAL_SETTINGS);
   const [debugMaterials] = useState(() => new URLSearchParams(window.location.search).get("debug") === "1");
+  const [performanceDiagnostics] = useState(() => new URLSearchParams(window.location.search).get("perf") === "1");
   const [peerRole, setPeerRole] = useState<PeerRole | null>(null);
   const [peerStatus, setPeerStatus] = useState<PeerStatus>("idle");
   const [peerMessage, setPeerMessage] = useState("Välj om du vill vara värd eller gäst.");
@@ -1627,6 +1633,7 @@ export default function App() {
   const [offerInput, setOfferInput] = useState("");
   const [answerInput, setAnswerInput] = useState("");
   const [copiedCode, setCopiedCode] = useState<"offer" | "answer" | null>(null);
+  const performanceTarget = useRef<PerformanceSnapshot>({ ...EMPTY_PERFORMANCE_SNAPSHOT });
   const menuRef = useRef<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLDivElement | null>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
@@ -2155,7 +2162,10 @@ export default function App() {
           : "Gäst · mörk";
 
   return (
-    <div className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#101513] font-sans text-[#eef4f0]">
+    <div
+      className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#101513] font-sans text-[#eef4f0]"
+      data-reduced-motion={reducedMotion ? "true" : "false"}
+    >
       <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#101513] px-4 sm:h-20 sm:px-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -2207,26 +2217,30 @@ export default function App() {
             gl.shadowMap.type = PCFShadowMap;
           }}
         >
-          <Suspense fallback={null}>
-            <GameScene
-              board={state.board}
-              current={state.current}
-              validMoves={validMoves}
-              interactive={interactive}
-              hovered={hovered}
-              setHovered={setHovered}
-              onPlay={play}
-              onOutsideBoard={closeMenu}
-              scores={scores}
-              lightLabel={lightLabel}
-              darkLabel={darkLabel}
-              isGameOver={isGameOver}
-              cameraResetKey={cameraResetKey}
-              visualSettings={visualSettings}
-            />
-          </Suspense>
+          <MotionPreferenceContext.Provider value={reducedMotion}>
+            {performanceDiagnostics && <PerformanceRecorder target={performanceTarget} />}
+            <Suspense fallback={null}>
+              <GameScene
+                board={state.board}
+                current={state.current}
+                validMoves={validMoves}
+                interactive={interactive}
+                hovered={hovered}
+                setHovered={setHovered}
+                onPlay={play}
+                onOutsideBoard={closeMenu}
+                scores={scores}
+                lightLabel={lightLabel}
+                darkLabel={darkLabel}
+                isGameOver={isGameOver}
+                cameraResetKey={cameraResetKey}
+                visualSettings={visualSettings}
+              />
+            </Suspense>
+          </MotionPreferenceContext.Provider>
         </Canvas>
         {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}
+        {performanceDiagnostics && <PerformancePanel target={performanceTarget} />}
         <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
           <span className="hidden rounded-full border border-[#72c495]/20 bg-[#19211d]/90 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#a7b8ae] backdrop-blur-sm sm:inline">
             Fri kamera

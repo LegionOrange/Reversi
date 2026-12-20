@@ -10,9 +10,9 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
 - Ångra, nytt spel och fri orbitkamera
 - Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer och kantocklusion
-- Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 120 000 korta krusade fibrer, albedo, höjdderiverade normaler och roughness
+- Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 240 000 korta krusade fibrer, 600 längre fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
-- 4×4 chunkade 3D-fiberband med högst 8 192 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
+- 4×4 chunkade 3D-fiberband med högst 32 768 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
 - Vändbara brickor med 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
 - Varm elfenben och varm svart plast med cirkulära hårfina repor, hanteringsmärken, kantnötning, satinroughness och clearcoat
@@ -20,13 +20,23 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - En instanserad draw call för brickornas kontaktocklusion samt separat kontaktskugga under ramen
 - Three.js LOD för bräde, brickor och markörer samt explicit raycasting för klick och hover
 
-Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: normalkartan använder fyra balanserade 240 000-bytesblock och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
+Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: den aktuella normalkartan använder sju numrerade block om högst 240 000 binära byte och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
 
 ## Materialdebugg
 
-Lägg till `?debug=1` i adressen för att visa ett litet inspektionspanel. Reglagen ändrar filtnormaler och sheen, fiberdensitet och LOD-avstånd, plastens roughness, clearcoat och slitage samt scenens exponering. Panelen laddas bara när query-parametern finns och kräver ingen extra GUI-beroende. Resurser som delas mellan material städas separat från resurser som ägs av en enskild materialinstans.
+Lägg till `?debug=1` i adressen för att visa ett litet inspektionspanel. Reglagen ändrar filtnormaler och sheen, fiberdensitet och LOD-avstånd, plastens roughness, clearcoat och slitage samt scenens exponering, fyllnadsljus och kameraavstånd. Fyllnadsljus och kameraavstånd har standardvärdet 1, vilket motsvarar den tidigare scenen. Panelen visas bara när query-parametern finns, kan döljas inför bildjämförelse och kräver inget extra GUI-beroende. Resurser som delas mellan material städas separat från resurser som ägs av en enskild materialinstans.
 
 Fiberlagret använder tunna, avsmalnande band i stället för tuber eller shell-fuzz. Endast chunks nära kameran aktiveras och instansantal samt opacitet fasas mjukt. Shell-fuzz och transmissiv SSS är fortfarande bortvalda för mobilversionen; pjäsernas form, mikrotextur och kontaktskugga ger närbilden dess djup.
+
+## Reduced motion
+
+När operativsystemets inställning **Reduced motion** är aktiverad följer scenen `prefers-reduced-motion: reduce`. Introduktion, vändningar och hovermarkörer går direkt till sina funktionella slutlägen, ghost-pjäsen står stilla och kamerans dämpning stängs av. Ändringen kan ske medan appen körs. Spelregler, CPU:ns betänketid, lokal multiplayer och WebRTC P2P påverkas inte. CSS-övergångar i gränssnittet kortas också ned via samma mediafråga.
+
+## Prestandadiagnostik
+
+Lägg till `?perf=1` för en separat mätpanel; den kan kombineras med `?debug=1`. Panelen visar median och nearest-rank p95 för högst 240 rullande R3F-delta samt totalt antal giltiga bildrutor. Den läser även `renderer.info` för draw calls, trianglar, geometrier och texturer samt aktuell pixelratio och buffertstorlek. `renderer.info` avser senast renderade bildruta och delta är inte isolerad GPU-tid.
+
+Mätpanelen uppdateras isolerat och ändrar inte spel- eller Canvas-renderingen. Den inför inga automatiska kvalitetsändringar eller godtyckliga FPS-gränser. Standardläget utan query-parameter aktiverar varken mätare eller panel. Demand-rendering är inte aktiverat. Mät värdena på fysiska enheter före optimeringsbeslut; CI:s programvarurendering och emulerade mobilprofil är inte en fysisk prestandabaslinje.
 
 ## Peer to peer
 
@@ -57,9 +67,11 @@ npm run preview
 
 ## Visuell verifiering på testgrenen
 
-Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` mot en tom ruta och pjäsmacrot `?capture=disc` mot en brickas framkant. Dessa query-parametrar påverkar inte den vanliga spelkameran. Bilderna och diagnostiken commitas tillbaka till `vibe/photorealism-mobile` för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
+Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` mot en tom ruta och pjäsmacrot `?capture=disc` mot en brickas framkant. Dessa query-parametrar påverkar inte den vanliga spelkameran. Därefter emuleras reduced motion och `?perf=1` öppnas för strukturerade mätvärden, en DOM-kontroll och en extra skärmbild. Bilderna och diagnostiken commitas tillbaka till den aktuella testgrenen för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
 
-WebKit-körningen använder en mobil iPhone-profil. Den är inte ett test på en fysisk iPhone eller en verifiering av en specifik iOS-version. Gröna tester är inte ensamma ett visuellt godkännande, utan de faktiska bilderna ska också granskas.
+Fem ytterligare bilder ändrar en variabel i taget via den dolda debugpanelen: filtnormal 0,75, plastroughness 0,38, plastslitage 1,35, fyllnadsljus 1,35 och kameraavstånd 0,90. Det är A/B-kandidater med oförändrad standard, inte uppmätta förbättringar eller nya designbudgetar. Samma pose och webbläsarprofil ska jämföras med motsvarande standardbild innan något värde väljs.
+
+WebKit-körningen använder en mobil iPhone-profil. Den är inte ett test på en fysisk iPhone eller en verifiering av en specifik iOS-version. Prestandavärdena kommer från CI:s programvaru- eller emulerade rendering och är inte en fysisk enhetsmätning. Gröna tester är inte ensamma ett visuellt godkännande, utan de faktiska bilderna ska också granskas.
 
 ## Publicering till GitHub Pages
 
@@ -73,7 +85,7 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna jämför den nya dämpningen och vändningskurvan bildruta för bildruta med originalet samt kontrollerar reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
 
 ## Arkiv
 
@@ -93,6 +105,10 @@ src/visuals/plastic.ts             Deterministiska plast- och slitagemappar
 src/visuals/pieces.ts              Gjutprofiler, varianter, material och LOD
 src/visuals/SceneSetup.tsx         Studioljus, kant-AO och kontaktocklusion
 src/visuals/MaterialDebugPanel.tsx Query-styrd materialdebugg
+src/visuals/MotionPreference.tsx   Delad reduced-motion-inställning för R3F
+src/visuals/motion.ts              Testbara animations- och dämpningsfunktioner
+src/visuals/PerformanceDiagnostics.tsx Opt-in mätare och isolerad mätpanel
+src/visuals/performance.ts         Rullande frame-tidsstatistik
 src/styles.css                     Tailwind och globala stilar
 public/materials/felt/             Statiska filttexturer och verifieringsmanifest
 scripts/materials/                 Texturgenerator samt textkodade original och decode-steg
