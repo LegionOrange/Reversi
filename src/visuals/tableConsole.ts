@@ -28,7 +28,10 @@ export const CONSOLE_TEXTURE_WIDTH = 1024;
 export const CONSOLE_TEXTURE_HEIGHT = 512;
 export const CONSOLE_BODY_Y = -0.32;
 export const CONSOLE_BODY_HEIGHT = 0.18;
-export const CONSOLE_SCREEN_Y = -0.196;
+export const CONSOLE_BODY_TOP = CONSOLE_BODY_Y + CONSOLE_BODY_HEIGHT / 2;
+export const CONSOLE_BEZEL_HEIGHT = 0.035;
+export const CONSOLE_BEZEL_Y = CONSOLE_BODY_TOP + 0.012;
+export const CONSOLE_SCREEN_Y = CONSOLE_BEZEL_Y + CONSOLE_BEZEL_HEIGHT / 2 + 0.02;
 export const CONSOLE_FRAME_INSET = 0.18;
 
 export const DIFFICULTY_OPTIONS: ReadonlyArray<{
@@ -109,7 +112,7 @@ export function getConsoleActionWorldPoint(
   const { u, v } = getConsoleActionCenter(action);
   return [
     (u - 0.5) * layout.screenWidth,
-    CONSOLE_SCREEN_Y + 0.015,
+    CONSOLE_SCREEN_Y,
     layout.z + (0.5 - v) * layout.screenDepth,
   ];
 }

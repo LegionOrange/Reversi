@@ -19,6 +19,59 @@ const mark = (result, stage) => {
   console.log(`[${result.target}] ${stage}`);
 };
 
+const consoleImageRegion = (state) => {
+  if (!state?.center || !state.canvasBounds) return null;
+  const points = [state.center, ...['undo', 'easy', 'normal', 'hard', 'expert'].map((action) => state.actions?.[action])]
+    .filter((point) => point?.visible);
+  if (points.length < 6) return null;
+  const bounds = state.canvasBounds;
+  const xs = points.map((point) => point.x);
+  const ys = points.map((point) => point.y);
+  const padX = bounds.width * 0.035;
+  const padY = bounds.height * 0.025;
+  return {
+    left: Math.max(bounds.left, bounds.left + Math.min(...xs) * bounds.width - padX),
+    top: Math.max(bounds.top, bounds.top + Math.min(...ys) * bounds.height - padY),
+    right: Math.min(bounds.left + bounds.width, bounds.left + Math.max(...xs) * bounds.width + padX),
+    bottom: Math.min(bounds.top + bounds.height, bounds.top + Math.max(...ys) * bounds.height + padY),
+  };
+};
+
+const measureConsoleImage = async (page, image, region) => {
+  if (!region) return null;
+  return page.evaluate(async ({ base64, area }) => {
+    const source = new Image();
+    source.src = `data:image/jpeg;base64,${base64}`;
+    await source.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = source.naturalWidth;
+    canvas.height = source.naturalHeight;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not measure the console screenshot');
+    context.drawImage(source, 0, 0);
+    const left = Math.max(0, Math.floor(area.left));
+    const top = Math.max(0, Math.floor(area.top));
+    const right = Math.min(canvas.width, Math.ceil(area.right));
+    const bottom = Math.min(canvas.height, Math.ceil(area.bottom));
+    const pixels = context.getImageData(left, top, Math.max(0, right - left), Math.max(0, bottom - top)).data;
+    let brightPixels = 0;
+    let accentPixels = 0;
+    let hash = 2166136261;
+    for (let index = 0; index < pixels.length; index += 4) {
+      const r = pixels[index];
+      const g = pixels[index + 1];
+      const b = pixels[index + 2];
+      if (r > 145 && g > 145 && b > 145) brightPixels += 1;
+      if (g > 110 && g > r * 1.25 && g > b * 1.05) accentPixels += 1;
+      for (const value of [r, g, b]) {
+        hash ^= value;
+        hash = Math.imul(hash, 16777619);
+      }
+    }
+    return { brightPixels, accentPixels, hash: (hash >>> 0).toString(16), width: right - left, height: bottom - top };
+  }, { base64: image.toString('base64'), area: region });
+};
+
 const targets = [
   {
     key: 'chromium-desktop',
@@ -315,6 +368,15 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
 
     mark(result, 'testing-console-gui');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() => {
+      const originalCreateElement = document.createElement.bind(document);
+      window.__reversiCaptureCanvases = [];
+      document.createElement = (name, options) => {
+        const element = originalCreateElement(name, options);
+        if (String(name).toLowerCase() === 'canvas') window.__reversiCaptureCanvases.push(element);
+        return element;
+      };
+    });
     const consoleResponse = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     result.consoleNavigationStatus = consoleResponse ? consoleResponse.status() : null;
     await page.waitForSelector('canvas', { timeout: 60000 });
@@ -328,6 +390,38 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       } catch { return false; }
     }, null, { timeout: 60000 });
     await page.waitForTimeout(2000);
+    const texture = await page.evaluate(() => {
+      const canvases = window.__reversiCaptureCanvases || [];
+      const canvas = canvases.find((candidate) => candidate.width === 1024 && candidate.height === 512);
+      if (!canvas) return { found: false, trackedCanvases: canvases.length };
+      try {
+        const context = canvas.getContext('2d');
+        if (!context) return { found: true, context: false };
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let brightPixels = 0;
+        let opaquePixels = 0;
+        for (let index = 0; index < pixels.length; index += 4) {
+          if (pixels[index + 3] > 0) opaquePixels += 1;
+          if (pixels[index] > 145 && pixels[index + 1] > 145 && pixels[index + 2] > 145) brightPixels += 1;
+        }
+        return {
+          found: true,
+          context: true,
+          width: canvas.width,
+          height: canvas.height,
+          brightPixels,
+          opaquePixels,
+          dataUrl: canvas.toDataURL('image/png'),
+        };
+      } catch (error) {
+        return { found: true, error: String(error) };
+      }
+    });
+    if (texture.dataUrl) {
+      writeFileSync(`preview-${target.key}-console-texture.png`, Buffer.from(texture.dataUrl.split(',')[1], 'base64'));
+      delete texture.dataUrl;
+    }
+    result.consoleTexture = texture;
     result.consoleGui = await readGameState();
 
     await clickConsoleAction('expert');
@@ -339,7 +433,8 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     result.consoleGui.expertSelected = (await readGameState())?.difficulty === 'expert';
     result.consoleGui.expertPressed = (await readGameState())?.expertPressed === true;
     result.consoleScreenshot = `preview-${target.key}-console.jpg`;
-    await page.screenshot({ path: result.consoleScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+    const consoleImage = await page.screenshot({ path: result.consoleScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+    result.consoleImagePixels = await measureConsoleImage(page, consoleImage, consoleImageRegion(result.consoleGui));
 
     mark(result, 'playing-real-move');
     result.playedMove = await clickValidMove();
@@ -350,7 +445,8 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     await page.waitForTimeout(1400);
     result.consoleActive = await readGameState();
     result.consoleActiveScreenshot = `preview-${target.key}-console-active.jpg`;
-    await page.screenshot({ path: result.consoleActiveScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+    const consoleActiveImage = await page.screenshot({ path: result.consoleActiveScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+    result.consoleActiveImagePixels = await measureConsoleImage(page, consoleActiveImage, consoleImageRegion(result.consoleActive));
 
     mark(result, 'undoing-through-console');
     await clickConsoleAction('undo');
@@ -385,9 +481,17 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       undone.difficulty !== 'expert' || undone.lightScore !== '2' || undone.darkScore !== '2' ||
       undone.undoDisabled !== true || undone.headerDimmed !== false || undone.headerOpacity < 0.99 ||
       undone.consoleMounted !== true;
+    const textureFailed = result.consoleTexture?.found !== true || result.consoleTexture?.context !== true ||
+      !(result.consoleTexture?.opaquePixels > 100000) || !(result.consoleTexture?.brightPixels > 500);
+    const initialPixels = result.consoleImagePixels;
+    const activePixels = result.consoleActiveImagePixels;
+    const imageFailed = !initialPixels || !activePixels ||
+      !(initialPixels.brightPixels > 100) || !(initialPixels.accentPixels > 40) ||
+      !(activePixels.brightPixels > 100) || !(activePixels.accentPixels > 40) ||
+      initialPixels.hash === activePixels.hash;
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
-      variantsFailed || consoleFailed || interactionFailed ||
+      variantsFailed || consoleFailed || interactionFailed || textureFailed || imageFailed ||
       !result.consoleNavigationStatus || result.consoleNavigationStatus >= 400 || !result.consoleScreenshot ||
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   CONSOLE_ACTIONS,
+  CONSOLE_BEZEL_HEIGHT,
+  CONSOLE_BEZEL_Y,
   CONSOLE_BODY_HEIGHT,
   CONSOLE_BODY_Y,
   CONSOLE_SCREEN_Y,
@@ -55,6 +57,7 @@ test("the console is a physical mesh on the table and the camera frames it", () 
   assert.ok(wide.width < portrait.width);
   assert.ok(Math.abs((CONSOLE_BODY_Y - CONSOLE_BODY_HEIGHT / 2) - (-0.41)) < 1e-9);
   assert.ok(CONSOLE_SCREEN_Y > CONSOLE_BODY_Y + CONSOLE_BODY_HEIGHT / 2);
+  assert.ok(CONSOLE_SCREEN_Y >= CONSOLE_BEZEL_Y + CONSOLE_BEZEL_HEIGHT / 2 + 0.019);
   assert.equal(getTableConsoleLayout(Number.NaN).z, wide.z);
   assert.match(app, /new Vector3\(0, -0\.1, 2\.55\)/);
   assert.match(app, /<TableConsole state=\{consoleState\} pickPlaneRef=\{consolePickPlane\}/);
@@ -68,7 +71,7 @@ test("UV hit regions match every drawn button and respect game mode", () => {
     assert.equal(consoleActionFromUv({ x: center.u, y: center.v }), action);
     const point = getConsoleActionWorldPoint(action, layout);
     assert.ok(point.every(Number.isFinite));
-    assert.ok(Math.abs(point[1] - (CONSOLE_SCREEN_Y + 0.015)) < 1e-9);
+    assert.ok(Math.abs(point[1] - CONSOLE_SCREEN_Y) < 1e-9);
     assert.ok(Math.abs(point[2] - layout.z) <= layout.screenDepth / 2);
   }
   assert.equal(consoleActionFromUv({ x: 0.5, y: 0.5 }), null);
@@ -84,7 +87,9 @@ test("the clean canvas texture and projected controls are wired to real state", 
   assert.match(consoleSource, /new CanvasTexture\(canvas\)/);
   assert.match(consoleSource, /<RoundedBox/);
   assert.match(consoleSource, /name="table-console"/);
-  assert.match(consoleSource, /<meshBasicMaterial map=\{texture\} toneMapped=\{false\}/);
+  assert.match(consoleSource, /<meshBasicMaterial map=\{texture\} toneMapped=\{false\} side=\{DoubleSide\}/);
+  assert.match(consoleSource, /ref=\{pickPlaneRef\}[\s\S]*?name="table-console-screen"/);
+  assert.doesNotMatch(consoleSource, /colorWrite=\{false\}/);
   assert.match(consoleSource, /dataset\.consoleActions/);
   assert.match(consoleSource, /drawTableConsole\(context, state\)/);
   assert.match(consoleSource, /#72c495/);
@@ -118,6 +123,10 @@ test("browser CI clicks projected 3D controls and a real board move", () => {
   assert.match(capture, /clickConsoleAction\('expert'\)/);
   assert.match(capture, /clickConsoleAction\('undo'\)/);
   assert.match(capture, /result\.consoleActiveScreenshot/);
+  assert.match(capture, /result\.consoleImagePixels/);
+  assert.match(capture, /result\.consoleActiveImagePixels/);
+  assert.match(capture, /console-texture\.png/);
+  assert.match(capture, /textureFailed \|\| imageFailed/);
   assert.match(capture, /undoing-through-console/);
   assert.match(capture, /active\.headerDimmed !== true/);
   assert.match(capture, /undone\.headerDimmed !== false/);
@@ -125,6 +134,8 @@ test("browser CI clicks projected 3D controls and a real board move", () => {
   assert.match(workflow, /3D console GUI interaction failed/);
   assert.match(workflow, /Active-game console or header dimming failed/);
   assert.match(workflow, /Console undo failed/);
+  assert.match(workflow, /Blank or unreadable 3D console texture/);
+  assert.match(workflow, /Console GUI is not visibly rendered and updated/);
 });
 
 test("the studio background keeps its charcoal stone, light pool and reflective frame", () => {

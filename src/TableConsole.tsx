@@ -5,6 +5,8 @@ import { CanvasTexture, DoubleSide, SRGBColorSpace, Vector3 } from "three";
 import type { Mesh } from "three";
 import {
   CONSOLE_ACTIONS,
+  CONSOLE_BEZEL_HEIGHT,
+  CONSOLE_BEZEL_Y,
   CONSOLE_BODY_HEIGHT,
   CONSOLE_BODY_Y,
   CONSOLE_BUTTON_RECTS,
@@ -222,7 +224,7 @@ export function TableConsole({
   useFrame(() => {
     camera.updateMatrixWorld();
     const payload: Record<string, unknown> = {
-      center: projectedPoint(projection, [0, CONSOLE_SCREEN_Y + 0.015, layout.z], camera),
+      center: projectedPoint(projection, [0, CONSOLE_SCREEN_Y, layout.z], camera),
     };
     for (const action of CONSOLE_ACTIONS) {
       payload[action] = projectedPoint(projection, getConsoleActionWorldPoint(action, layout), camera);
@@ -232,9 +234,6 @@ export function TableConsole({
       gl.domElement.dataset.consoleActions = serialized;
     }
   });
-
-  const bodyTop = CONSOLE_BODY_Y + CONSOLE_BODY_HEIGHT / 2;
-  const screenY = CONSOLE_SCREEN_Y;
 
   return (
     <group name="table-console" position={[0, 0, layout.z]}>
@@ -257,26 +256,22 @@ export function TableConsole({
         />
       </RoundedBox>
       <RoundedBox
-        args={[layout.width - 0.12, 0.035, layout.depth - 0.12]}
+        args={[layout.width - 0.12, CONSOLE_BEZEL_HEIGHT, layout.depth - 0.12]}
         radius={0.055}
         smoothness={4}
-        position={[0, bodyTop + 0.012, 0]}
+        position={[0, CONSOLE_BEZEL_Y, 0]}
         raycast={() => null}
       >
         <meshPhysicalMaterial color="#070b09" roughness={0.3} metalness={0.12} clearcoat={0.2} />
       </RoundedBox>
-      <mesh position={[0, screenY, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-        <planeGeometry args={[layout.screenWidth, layout.screenDepth]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
-      </mesh>
       <mesh
         ref={pickPlaneRef}
-        position={[0, screenY + 0.012, 0]}
+        position={[0, CONSOLE_SCREEN_Y, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
-        name="table-console-pick-plane"
+        name="table-console-screen"
       >
         <planeGeometry args={[layout.screenWidth, layout.screenDepth]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} side={DoubleSide} />
+        <meshBasicMaterial map={texture} toneMapped={false} side={DoubleSide} />
       </mesh>
     </group>
   );

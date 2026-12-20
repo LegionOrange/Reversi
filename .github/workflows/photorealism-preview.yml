@@ -212,6 +212,19 @@ jobs:
                   console.error(`Missing active-game 3D console screenshot for ${result.target}`);
                   failed = true;
                 }
+                if (result.consoleTexture?.found !== true || result.consoleTexture?.context !== true ||
+                    !(result.consoleTexture?.brightPixels > 500) || !(result.consoleTexture?.opaquePixels > 100000)) {
+                  console.error(`Blank or unreadable 3D console texture for ${result.target}`);
+                  failed = true;
+                }
+                const initialPixels = result.consoleImagePixels;
+                const activePixels = result.consoleActiveImagePixels;
+                if (!initialPixels || !activePixels || !(initialPixels.brightPixels > 100) ||
+                    !(initialPixels.accentPixels > 40) || !(activePixels.brightPixels > 100) ||
+                    !(activePixels.accentPixels > 40) || initialPixels.hash === activePixels.hash) {
+                  console.error(`Console GUI is not visibly rendered and updated for ${result.target}`);
+                  failed = true;
+                }
                 const initial = result.consoleGui;
                 const projectedActions = initial?.actions || {};
                 if (!initial || initial.lightScore !== "2" || initial.darkScore !== "2" ||
