@@ -1,16 +1,6 @@
 name: Photorealism loopback preview
 
 on:
-  push:
-    branches: [vibe/photorealism-mobile]
-    paths:
-      - src/**
-      - public/**
-      - scripts/**
-      - test/**
-      - package.json
-      - .github/workflows/photorealism-preview.yml
-      - .github/preview/**
   workflow_dispatch:
 
 permissions:
@@ -179,6 +169,10 @@ jobs:
                 }
                 if (!result.closeUpScreenshot || !existsSync(result.closeUpScreenshot)) {
                   console.error(`Missing close-up screenshot for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.macroScreenshot || !existsSync(result.macroScreenshot)) {
+                  console.error(`Missing macro screenshot for ${result.target}`);
                   failed = true;
                 }
               }
