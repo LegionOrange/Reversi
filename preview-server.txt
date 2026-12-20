@@ -2,10 +2,10 @@
 > reversi@2.0.0 prepreview
 > node scripts/materials/decode-textures.mjs
 
-felt-albedo.jpg: restored 77897 bytes from 1 source
-felt-normal.webp: restored 951310 bytes from 4 sources
-felt-roughness.jpg: restored 100444 bytes from 1 source
-felt-height.png: restored 413145 bytes from 1 source
+felt-albedo.jpg: restored 91202 bytes from 1 source
+felt-normal.webp: restored 1506068 bytes from 7 sources
+felt-roughness.jpg: restored 100807 bytes from 1 source
+felt-height.png: restored 530272 bytes from 1 source
 
 > reversi@2.0.0 preview
 > vite preview --host 127.0.0.1 --port 4173 --strictPort
