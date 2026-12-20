@@ -74,9 +74,13 @@ test("production felt assets are complete, deterministic and seamless", () => {
   assert.equal(manifest.model, "seamless non-woven crimped-fiber felt");
   assert.equal(manifest.size, 1024);
   assert.equal(manifest.repeat, 3);
-  assert.equal(manifest.shortFibers, 120000);
-  assert.equal(manifest.longFibers, 1500);
+  assert.equal(manifest.shortFibers, 240000);
+  assert.equal(manifest.longFibers, 600);
   assert.equal(manifest.neps, 700);
+  const generator = readFileSync(new URL("../scripts/materials/generate_felt.py", import.meta.url), "utf8");
+  assert.match(generator, /ImageDraw\.Draw\(color_image, "RGBA"\)/, "Each color fiber blends into the accumulated pile");
+  assert.match(generator, /ImageDraw\.Draw\(height_image, "RGBA"\)/, "Each height fiber blends into the accumulated pile");
+  assert.doesNotMatch(generator, /alpha_composite/, "Overlapping fibers must not be flattened through one final overlay");
 
   for (const [name, expected] of Object.entries(manifest.files) as [string, { bytes: number; sha256: string }][]) {
     const encoded = readEncoded(name);
@@ -162,4 +166,3 @@ test("production felt configuration shares one repeat and separates color from d
   assert.equal(maps.normal.colorSpace, "linear");
   assert.equal(maps.roughness.colorSpace, "linear");
 });
-

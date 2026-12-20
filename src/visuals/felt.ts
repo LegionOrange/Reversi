@@ -51,7 +51,7 @@ export function createFeltMaterial(
 ) {
   const normalMultiplier = settings.normal ?? 1;
   const sheenMultiplier = settings.sheen ?? 1;
-  const normalStrength = (detail === "high" ? 1.15 : detail === "medium" ? 0.9 : 0.45) * normalMultiplier;
+  const normalStrength = (detail === "high" ? 1.8 : detail === "medium" ? 1.35 : 0.7) * normalMultiplier;
   const common = {
     map: textures.albedo,
     normalMap: textures.normal,
@@ -69,7 +69,7 @@ export function createFeltMaterial(
     clearcoat: 0,
     ior: 1.45,
     specularIntensity: 0.18,
-    sheen: (detail === "high" ? 0.75 : 0.6) * sheenMultiplier,
+    sheen: (detail === "high" ? 0.95 : 0.72) * sheenMultiplier,
     sheenColor: "#3b8c5a",
     sheenRoughness: 0.88,
   });

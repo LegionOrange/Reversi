@@ -14,13 +14,13 @@ import {
 } from "three";
 
 export const FELT_FIBER_CHUNK_COUNT = 4;
-export const FELT_FIBERS_PER_CHUNK = 1024;
+export const FELT_FIBERS_PER_CHUNK = 2048;
 export const FELT_FIBER_GEOMETRY_VARIANTS = 4;
 
 const BOARD_SIZE = 8;
 const UP = new Vector3(0, 1, 0);
-const FIBER_DARK = new Color("#1d5238");
-const FIBER_LIGHT = new Color("#4f7f5c");
+const FIBER_DARK = new Color("#1b4c33");
+const FIBER_LIGHT = new Color("#467354");
 
 export type FeltFiberSettings = {
   /** Multiplier for the close-up instance budget. Zero disables the layer. */
@@ -145,13 +145,13 @@ export function createFeltFiberSystem(
       const scale = new Vector3();
       const color = new Color();
       for (let index = 0; index < capacity; index += 1) {
-        // Most instances are short, visible wool fibers. Keep the long,
-        // hair-like minority rare so macro reads as dense pile, not grass.
-        const length = random() < 0.012
-          ? 0.09 + random() * 0.04
-          : 0.024 + random() * 0.034;
-        const height = 0.0012 + random() * 0.0016;
-        const widthFactor = 0.75 + random() * 0.5;
+        // The dense PBR bed carries the pile. These short ribbons add soft
+        // silhouette, while only 0.2 percent are longer stray fibers.
+        const length = random() < 0.002
+          ? 0.07 + random() * 0.03
+          : 0.018 + random() * 0.026;
+        const height = 0.0008 + random() * 0.0012;
+        const widthFactor = 0.85 + random() * 0.5;
         position.set(
           center.x + (random() - 0.5) * chunkSize * 0.96,
           boardTopY + 0.00012 + random() * 0.00028,
@@ -199,7 +199,7 @@ export function updateFeltFiberLOD(
     const count = Math.floor(chunk.capacity * fade);
     chunk.mesh.count = count;
     chunk.mesh.visible = count > 0 && fade > 0.001;
-    chunk.material.opacity = fade * 0.92;
+    chunk.material.opacity = fade * 0.78;
   }
 }
 

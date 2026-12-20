@@ -22,8 +22,8 @@ SIZE = 1024
 SCALE = 2
 WORK_SIZE = SIZE * SCALE
 SEED = 20261220
-SHORT_FIBERS = 120000
-LONG_FIBERS = 1500
+SHORT_FIBERS = 240000
+LONG_FIBERS = 600
 NEPS = 700
 BASE_RGB = np.array([17.0, 75.0, 43.0], dtype=np.float32)  # #114b2b
 REPEAT = 3
@@ -84,30 +84,32 @@ def make_base() -> tuple[Image.Image, Image.Image, np.ndarray, np.ndarray]:
     luminance = fine * 0.55 + middle * 0.55 + broad * 0.18
     color[:] = BASE_RGB
     color += luminance[..., None] * np.array([0.8, 1.25, 0.95], dtype=np.float32)
-    color_image = Image.fromarray(np.uint8(np.clip(color, 0, 255)), "RGB").convert("RGBA")
+    # RGB targets let ImageDraw blend every fiber into the existing pile.
+    # An RGBA overlay would replace overlapping stamps instead of accumulating.
+    color_image = Image.fromarray(np.uint8(np.clip(color, 0, 255)), "RGB")
 
-    height = 128.0 + fine * 1.6 + middle * 1.2 + broad * 0.45
-    height_image = Image.fromarray(np.uint8(np.clip(height, 0, 255)), "L").convert("RGBA")
+    height = 128.0 + fine * 2.0 + middle * 1.4 + broad * 0.35
+    height_image = Image.fromarray(np.uint8(np.clip(height, 0, 255)), "L").convert("RGB")
     return color_image, height_image, fine, broad
 
 
 def add_fibers(color_image: Image.Image, height_image: Image.Image) -> tuple[Image.Image, Image.Image]:
-    color_layer = Image.new("RGBA", (WORK_SIZE, WORK_SIZE), (0, 0, 0, 0))
-    height_layer = Image.new("RGBA", (WORK_SIZE, WORK_SIZE), (0, 0, 0, 0))
-    color_draw = ImageDraw.Draw(color_layer)
-    height_draw = ImageDraw.Draw(height_layer)
+    # Blend each stamp directly into RGB. This accumulates overlapping fibers
+    # into a dense non-woven bed instead of keeping only the last overlay stamp.
+    color_draw = ImageDraw.Draw(color_image, "RGBA")
+    height_draw = ImageDraw.Draw(height_image, "RGBA")
 
     for index in range(SHORT_FIBERS + LONG_FIBERS):
         long_fiber = index >= SHORT_FIBERS
-        length = float(rng.uniform(45, 100) if long_fiber else rng.uniform(10, 28))
+        length = float(rng.uniform(35, 80) if long_fiber else rng.uniform(8, 24))
         points = fiber_points(length, 1.8 if long_fiber else 1.2)
-        width = int(rng.choice([1, 1, 1, 2] if long_fiber else [1, 1, 1, 1, 1, 2]))
+        width = int(rng.choice([1, 1, 2] if long_fiber else [1, 1, 1, 2, 2]))
 
         # Most fibers are close to the base color; a small minority catch the light.
         selector = float(rng.random())
-        if selector < 0.56:
+        if selector < 0.50:
             delta = np.array([-2.5, -4.5, -3.5])
-        elif selector < 0.91:
+        elif selector < 0.90:
             delta = np.array([2.5, 4.5, 3.5])
         elif selector < 0.985:
             delta = np.array([5.0, 9.0, 7.0])
@@ -115,14 +117,14 @@ def add_fibers(color_image: Image.Image, height_image: Image.Image) -> tuple[Ima
             delta = np.array([10.0, 16.0, 12.0])
         delta *= float(rng.uniform(0.65, 1.25))
         rgb = np.clip(BASE_RGB + delta, 0, 255).astype(int)
-        alpha = int(rng.uniform(10, 24) if long_fiber else rng.uniform(20, 58))
+        alpha = int(rng.uniform(8, 20) if long_fiber else rng.uniform(24, 64))
         periodic_line(color_draw, points, (int(rgb[0]), int(rgb[1]), int(rgb[2]), alpha), width)
 
         # Almost every stamp is a shallow raised fiber. Deep dark stamps read
         # as cracks in stone under a grazing macro camera, not as wool pile.
-        raised = float(rng.random()) < 0.96
-        height_value = int(rng.uniform(140, 172) if raised else rng.uniform(118, 127))
-        height_alpha = int(rng.uniform(8, 18) if long_fiber else rng.uniform(18, 44))
+        raised = float(rng.random()) < 0.98
+        height_value = int(rng.uniform(142, 180) if raised else rng.uniform(124, 127))
+        height_alpha = int(rng.uniform(8, 18) if long_fiber else rng.uniform(24, 58))
         periodic_line(height_draw, points, (height_value, height_value, height_value, height_alpha), width)
 
     # Rare tiny neps add irregularity without becoming dark knots or marble spots.
@@ -137,7 +139,7 @@ def add_fibers(color_image: Image.Image, height_image: Image.Image) -> tuple[Ima
                 box = [x + x_shift - radius, y + y_shift - radius, x + x_shift + radius, y + y_shift + radius]
                 height_draw.ellipse(box, fill=(value, value, value, alpha))
 
-    return Image.alpha_composite(color_image, color_layer), Image.alpha_composite(height_image, height_layer)
+    return color_image, height_image
 
 
 def save_jpeg(image: Image.Image, path: Path, quality: int = 92) -> None:

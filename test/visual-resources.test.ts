@@ -359,7 +359,7 @@ const board = createBoardLod(felt);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
 assert(board.materials[0] instanceof MeshPhysicalMaterial && board.materials[1] instanceof MeshPhysicalMaterial && board.materials[2] instanceof MeshStandardMaterial && !(board.materials[2] instanceof MeshPhysicalMaterial), "Physical sheen only where it is visible");
-for (const [index, normalScale] of [[0, 1.15], [1, 0.9], [2, 0.45]]) {
+for (const [index, normalScale] of [[0, 1.8], [1, 1.35], [2, 0.7]]) {
   const material = board.materials[index];
   assert(material.map === albedoMap, `Felt color map at LOD ${index}`);
   assert(material.normalMap === normalMap && material.roughnessMap === detailMap, `Felt retains normal and roughness at LOD ${index}`);
@@ -367,7 +367,7 @@ for (const [index, normalScale] of [[0, 1.15], [1, 0.9], [2, 0.45]]) {
   close(material.normalScale.y, normalScale, `Felt normal Y at LOD ${index}`);
   assert(material.roughness === 1 && material.metalness === 0, `Non-metallic rough cloth at LOD ${index}`);
 }
-for (const [index, sheen] of [[0, 0.75], [1, 0.6]]) {
+for (const [index, sheen] of [[0, 0.95], [1, 0.72]]) {
   const material = board.materials[index];
   close(material.sheen, sheen, `Soft fiber sheen at LOD ${index}`);
   assert(material.sheenColor === "#3b8c5a" && material.sheenRoughness === 0.88 && material.clearcoat === 0, "Wool sheen rather than plastic gloss");
@@ -394,7 +394,7 @@ assert(portraitDistance < BOARD_LOD_DISTANCES[1] && board.lod.active === 0, "Def
 board.lod.update(new Vector3(0, 31, 20));
 assert(board.lod.active === 1 && board.materials[1].normalMap === normalMap, "Even medium distance keeps felt normal and roughness");
 const adjusted = createBoardLod(felt, { normal: 2, sheen: 0.5 });
-close(adjusted.materials[0].normalScale.x, 2.3, "Debug normal multiplier reaches high LOD");
-close(adjusted.materials[0].sheen, 0.375, "Debug sheen multiplier reaches high LOD");
-close(adjusted.materials[2].normalScale.x, 0.9, "Debug normal multiplier reaches low LOD");
+close(adjusted.materials[0].normalScale.x, 3.6, "Debug normal multiplier reaches high LOD");
+close(adjusted.materials[0].sheen, 0.475, "Debug sheen multiplier reaches high LOD");
+close(adjusted.materials[2].normalScale.x, 1.4, "Debug normal multiplier reaches low LOD");
 console.log(JSON.stringify({ test: "production board LOD and mobile felt detail", distances: Array.from(BOARD_LOD_DISTANCES), portraitDistance, portraitActive: 0, mediumNormalScale: board.materials[1].normalScale.x, debugMultipliers: true, status: "passed" }));
