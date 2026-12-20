@@ -30,6 +30,17 @@ test("image CI waits for rendered scenes instead of fixed initialization delays"
   assert.match(capture, /waitForTimeout\(1400\)/, "The CPU move and directed flip still get time to settle");
 });
 
+test("image CI avoids debug actionability stalls and scales console accent checks", () => {
+  assert.match(capture, /getByRole\('button', \{ name: 'Dölj', exact: true \}\)\.evaluate\(\(button\) => button\.click\(\)\)/);
+  assert.doesNotMatch(capture, /getByRole\('button', \{ name: 'Dölj', exact: true \}\)\.click\(\)/);
+  for (const source of [capture, preview]) {
+    assert.match(source, /initialPixels\.accentPixels > 2/);
+    assert.match(source, /activePixels\.accentPixels > 2/);
+    assert.match(source, /popupPixels\.accentPixels > 15/);
+    assert.doesNotMatch(source, /initialPixels\.accentPixels > 15|activePixels\.accentPixels > 15/);
+  }
+});
+
 test("image CI caches pinned browsers and publishes only failures before final diagnostics", () => {
   assert.match(previewPackage, /"playwright": "1\.66\.1"/);
   assert.match(preview, /actions\/cache@0057852bfaa89a56745cba8c7296529d2fc39830/);

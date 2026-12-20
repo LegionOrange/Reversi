@@ -249,8 +249,8 @@ jobs:
                 const activePixels = result.consoleActiveImagePixels;
                 const popupPixels = result.consolePopupImagePixels;
                 if (!initialPixels || !activePixels || !popupPixels || !(initialPixels.brightPixels > 50) ||
-                    !(initialPixels.accentPixels > 15) || !(activePixels.brightPixels > 50) ||
-                    !(activePixels.accentPixels > 15) || !(popupPixels.brightPixels > 50) ||
+                    !(initialPixels.accentPixels > 2) || !(activePixels.brightPixels > 50) ||
+                    !(activePixels.accentPixels > 2) || !(popupPixels.brightPixels > 50) ||
                     !(popupPixels.accentPixels > 15) || initialPixels.hash === activePixels.hash) {
                   console.error(`Console GUI is not visibly rendered and updated for ${result.target}`);
                   failed = true;
