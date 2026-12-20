@@ -1,5 +1,11 @@
-export const INTRODUCTION_DURATION_SECONDS = 0.42;
+export const INTRODUCTION_DURATION_SECONDS = 0.56;
+export const DISC_FLIP_LAMBDA = 6;
+export const TURN_TOKEN_FLIP_LAMBDA = 5.5;
+export const MARKER_MOTION_LAMBDA = 8;
+export const CAMERA_DAMPING_FACTOR = 0.06;
 export const GHOST_REST_Y = 0.43;
+export const GHOST_BOB_FREQUENCY = 2.2;
+export const GHOST_YAW_SPEED = 0.25;
 
 /** Three.js MathUtils.damp equivalent, with an explicit reduced-motion path. */
 export function dampMotion(
@@ -35,9 +41,9 @@ export function flipLift(
 export function ghostHeight(elapsedSeconds: number, reducedMotion: boolean): number {
   return reducedMotion
     ? GHOST_REST_Y
-    : GHOST_REST_Y + Math.sin(elapsedSeconds * 3) * 0.035;
+    : GHOST_REST_Y + Math.sin(elapsedSeconds * GHOST_BOB_FREQUENCY) * 0.035;
 }
 
 export function ghostYaw(elapsedSeconds: number, reducedMotion: boolean): number {
-  return reducedMotion ? 0 : elapsedSeconds * 0.35;
+  return reducedMotion ? 0 : elapsedSeconds * GHOST_YAW_SPEED;
 }

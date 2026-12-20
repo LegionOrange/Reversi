@@ -5,8 +5,13 @@ class Vector3 {
 function getCameraPose(aspect: number) {
   if (aspect < 1.15) {
     const factor = Math.max(1, 0.88 / aspect);
+    const responsiveScale = aspect < 0.85 ? 0.92 : 1;
     return {
-      position: new Vector3(0, 15.5 * factor, 9.5 * factor),
+      position: new Vector3(
+        0,
+        -0.1 + (15.5 * factor + 0.1) * responsiveScale,
+        0.85 + (9.5 * factor - 0.85) * responsiveScale,
+      ),
       target: new Vector3(0, -0.1, 0.85),
       fov: 38,
     };
@@ -30,7 +35,8 @@ close(wide.position.y, 11.5, "Wide camera height");
 close(wide.target.z, 0.45, "Wide target");
 const portrait = getCameraPose(0.5);
 close(portrait.fov, 38, "Portrait FOV");
-close(portrait.position.y, 15.5 * 1.76, "Portrait camera height");
+close(portrait.position.y, 25.0896, "Portrait camera height with responsive framing");
+close(portrait.position.z, 15.4504, "Portrait camera depth with responsive framing");
 close(portrait.target.z, 0.85, "Portrait target");
 assert(distance(portrait) / 2.8 > 5, "Close zoom is over five times nearer than the default portrait view");
 for (const aspect of [0.5, 0.75, 1, 1.15, 1.6, 2.4]) {

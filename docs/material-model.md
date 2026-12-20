@@ -42,7 +42,7 @@ Den aktuella generationen har grön albedo med standardavvikelse cirka 1,19, hö
 - Samma albedo-, normal- och roughness-mapp på desktop, mobil och alla LOD-nivåer.
 - `generateMipmaps = true`, `LinearMipmapLinearFilter` och anisotropi upp till min(16, hårdvarans max) på alla tre mapparna.
 
-Brädet är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå, inte separata ringar eller cirklar. Gridlinjerna är 18 instanserade plan med bredden 0,020, färgen `#0a3524` och opacitet 0,62 / 0,58 / 0,50. De använder `MeshBasicMaterial`: ett belyst standardmaterial fick en stark Fresnel-reflex i macro och gjorde linjerna ljusa i stället för mörka. En separat procedurell alfamapp mörknar filtens kant nära ramen.
+Brädets yta är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå. Gridlinjerna är 18 instanserade plan med bredden 0,020, färgen `#0a3524` och opacitet 0,62 / 0,58 / 0,50. De fyra prickarna är platta `CircleGeometry`-instanser med radie 0,058 på exakt samma Y-koordinat som linjerna. Prickarna och linjerna delar samma `MeshBasicMaterial`-instans på varje LOD-nivå, så prickarna är släta med ytan och kan inte kasta plastskuggor. Ett belyst standardmaterial fick en stark Fresnel-reflex i macro och gjorde markeringen ljus i stället för mörk. En separat procedurell alfamapp mörknar filtens kant nära ramen.
 
 ## Filt: macrofibrer och dynamisk LOD
 
@@ -64,7 +64,7 @@ Fyra delade geometrivarianter har deterministisk mikroformning. Den uppmätta ma
 
 Lathe-geometrins V-koordinat räknas om från profilens verkliga båglängd i stället för punktindex. Den stora centerytan får därmed tillräckligt med texlar för plastens mikro-slitage. Efter mikroformningen medelvärdesbildas de duplicerade söm- och axelnormalerna, så att en synlig vertikal söm eller skuggartefakt inte uppstår vid macro-avstånd.
 
-Materialgrupperna är ordnade för mörk sida, kant och ljus sida. Kanten byter material vid flippens mittpunkt medan de två ansiktena behåller sina material. Samma LOD-objekt återanvänds under hela animationen.
+Materialgrupperna är ordnade för mörkt ansikte, mörk kant, ljus kant och ljust ansikte. Alla fyra material är fasta i geometrin: en vändning avslöjar den motsatta sidan utan att brickan eller kanten byter färg mitt i animationen. Samma LOD-objekt och samma materialuppsättning återanvänds under hela animationen.
 
 ## Pjäser: plast och mikro-slitage
 
@@ -85,7 +85,7 @@ Transmission, thickness och attenuation är avstängda. Det håller brickorna op
 
 - Varm riktningsljuskälla med intensitet 1,85 som huvudljus och en kall spot med intensitet 8 som kant-/fyllljus
 - Ambient 0,18 och hemisfär 0,38 multiplicerade med debug-reglagets fyllnadsfaktor, som har standardvärdet 1. Lightformers behåller intensiteterna 3,4 / 4,0 / 2,4 / 1,2 och påverkas inte av fyllnadsreglaget
-- `ACESFilmicToneMapping` och standardexponering 1,05
+- `ACESFilmicToneMapping` och standardexponering 1,20 för en något ljusare scen
 - `PCFShadowMap`, shadow radius 4, normalBias 0,006 och bias −0,00005
 - Shadow map 2048 på smal mobilviewport och 4096 på desktop
 
@@ -93,13 +93,15 @@ Brickornas kontaktocklusion är en radial gradient i en enda `InstancedMesh` med
 
 ## Debugg och resurslivscykel
 
-`?debug=1` visar reglage för filtnormaler, sheen, fiberdensitet, fiber-LOD, plastroughness, clearcoat, slitage, exponering, fyllnadsljus och kameraavstånd. De två senare har standardvärdet 1 och lämnar därmed den tidigare ljussättningen och standardkameran oförändrade. Panelen kan döljas utan att nollställa experimentvärdena. Ingen `lil-gui`-dependens krävs. Filtmaterial, plastmappar, pjäsmaterial och geometrier har separata cleanup-effekter så att ett debug-reglage inte disposar texturer som fortfarande delas. De två ansiktsmaterialen förekommer i båda kantuppsättningarna och disposas därför via en `Set`.
+`?debug=1` visar reglage för filtnormaler, sheen, fiberdensitet, fiber-LOD, plastroughness, clearcoat, slitage, exponering, fyllnadsljus och kameraavstånd. Fyllnadsljus och kameraavstånd har standardvärdet 1, vilket motsvarar den aktuella standardscenen och den responsiva standardkameran. Panelen kan döljas utan att nollställa experimentvärdena. Ingen `lil-gui`-dependens krävs. Filtmaterial, plastmappar, pjäsmaterial och geometrier har separata cleanup-effekter så att ett debug-reglage inte disposar texturer som fortfarande delas. Brickans fyra fasta material disposas en gång vardera.
 
-Kamerans avståndsreglage skalar standardkamerans position kring ett oförändrat mål och ändrar varken FOV eller zoomgränser. De uttryckliga kameralägena `capture=macro` och `capture=disc` går inte genom den skalningen. Standardvärdet 1 behåller de tidigare positionerna exakt.
+Kamerans avståndsreglage skalar standardkamerans position kring ett oförändrat mål och ändrar varken FOV eller zoomgränser. Vid bildförhållande under 0,85 ligger standardkameran 8 % närmare målet för att brädet ska bli större på små porträttskärmar. Desktop, kvadratiska vyer och bredare porträttvyer behåller de tidigare basposerna. De uttryckliga kameralägena `capture=macro` och `capture=disc` går inte genom skalningen. Debug-reglagets standardvärde 1 behåller den nya responsiva standardposen exakt.
 
 ## Animation och mätning
 
-`MotionPreference.tsx` delar operativsystemets `prefers-reduced-motion`-värde med samtliga R3F-animationer via en provider inuti Canvas. Reduced motion tar bort introduktionsförlopp, vändningslyft, ghost-rörelse, hover-dämpning och kameradamping utan att ändra spelstate eller P2P-protokollet. De rena funktionerna i `motion.ts` regressionstestas mot den ursprungliga bildrutesekvensen.
+`MotionPreference.tsx` delar operativsystemets `prefers-reduced-motion`-värde med samtliga R3F-animationer via en provider inuti Canvas. Reduced motion tar bort introduktionsförlopp, vändningslyft, ghost-rörelse, hover-dämpning och kameradamping utan att ändra spelstate eller P2P-protokollet. De rena funktionerna i `motion.ts` regressionstestas mot den matematiska bildrutesekvensen. Normalläget använder introduktion 0,56 sekunder, flip-dämpning 6,0 för brickor och 5,5 för turmarkören, hover-dämpning 8,0 samt kameradämpning 0,06. Ghost-rörelsens frekvenser är 2,2 och 0,25. Standardvärdena är långsammare än tidigare men ändrar inte spellogiken.
+
+`.game-surface` och dess Canvas har `user-select: none`, `-webkit-user-select: none`, `-webkit-touch-callout: none` och transparent tap-highlight för att förhindra Safaris markering av brädet. Canvas har också `touch-action: none` och `-webkit-user-drag: none`. Textfält och redigerbart innehåll behåller uttryckligen textmarkering.
 
 `?perf=1` aktiverar `PerformanceDiagnostics.tsx`. `performance.ts` behåller högst 240 giltiga R3F-delta i ett fast rullande fält och beräknar median samt nearest-rank p95 först när värdena publiceras. Panelen uppdateras var 500:e ms i egen React-komponent, medan mätaren läser `renderer.info` och buffertdata utan att ändra pixelratio, skuggor eller kvalitetsinställningar. Mätvärdena har inga automatiska gränsvärden och ska inte förväxlas med isolerad GPU-tid eller fysiska enhetstester.
 

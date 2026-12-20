@@ -26,6 +26,28 @@ body {
   overscroll-behavior: none;
 }
 
+/* Safari must not select or callout the 3D board during touch and drag. */
+.game-surface,
+.game-surface canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game-surface canvas {
+  -webkit-user-drag: none;
+  touch-action: none;
+}
+
+.game-surface input,
+.game-surface textarea,
+.game-surface [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 button,
 select {
   font: inherit;

@@ -9,22 +9,24 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - CPU-motståndare med tre nivåer och lokalt spel för två personer
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
 - Ångra, nytt spel och fri orbitkamera
-- Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer och kantocklusion
+- Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer, fyra platta prickar i exakt samma material och kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 240 000 korta krusade fibrer, 600 längre fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
 - 4×4 chunkade 3D-fiberband med högst 32 768 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
-- Vändbara brickor med 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
+- Fysiskt tvåsidiga brickor med fast ljus och mörk sida, 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
 - Varm elfenben och varm svart plast med cirkulära hårfina repor, hanteringsmärken, kantnötning, satinroughness och clearcoat
 - Procedurell studiomiljö med Lightformers, varmt huvudljus, kallt kantljus och ACES-tonmappning
 - En instanserad draw call för brickornas kontaktocklusion samt separat kontaktskugga under ramen
 - Three.js LOD för bräde, brickor och markörer samt explicit raycasting för klick och hover
 
+Standardexponeringen är 1,20 för en något ljusare scen. Små porträttskärmar med bildförhållande under 0,85 får en 8 % närmare standardkamera, medan desktop och kvadratiska vyer behåller sina tidigare poser. Introduktion, vändningar, hover och ghost-rörelse är dämpade till långsammare standardvärden. Safari kan inte markera eller visa textmenyn för spelplanen vid drag och touch; textfält behåller normal markering och kopiering.
+
 Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: den aktuella normalkartan använder sju numrerade block om högst 240 000 binära byte och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
 
 ## Materialdebugg
 
-Lägg till `?debug=1` i adressen för att visa ett litet inspektionspanel. Reglagen ändrar filtnormaler och sheen, fiberdensitet och LOD-avstånd, plastens roughness, clearcoat och slitage samt scenens exponering, fyllnadsljus och kameraavstånd. Fyllnadsljus och kameraavstånd har standardvärdet 1, vilket motsvarar den tidigare scenen. Panelen visas bara när query-parametern finns, kan döljas inför bildjämförelse och kräver inget extra GUI-beroende. Resurser som delas mellan material städas separat från resurser som ägs av en enskild materialinstans.
+Lägg till `?debug=1` i adressen för att visa ett litet inspektionspanel. Reglagen ändrar filtnormaler och sheen, fiberdensitet och LOD-avstånd, plastens roughness, clearcoat och slitage samt scenens exponering, fyllnadsljus och kameraavstånd. Fyllnadsljus och kameraavstånd har standardvärdet 1, vilket motsvarar den aktuella standardscenen och den responsiva standardkameran. Panelen visas bara när query-parametern finns, kan döljas inför bildjämförelse och kräver inget extra GUI-beroende. Resurser som delas mellan material städas separat från resurser som ägs av en enskild materialinstans.
 
 Fiberlagret använder tunna, avsmalnande band i stället för tuber eller shell-fuzz. Endast chunks nära kameran aktiveras och instansantal samt opacitet fasas mjukt. Shell-fuzz och transmissiv SSS är fortfarande bortvalda för mobilversionen; pjäsernas form, mikrotextur och kontaktskugga ger närbilden dess djup.
 
@@ -85,7 +87,7 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna jämför den nya dämpningen och vändningskurvan bildruta för bildruta med originalet samt kontrollerar reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna kontrollerar dämpningens och vändningskurvans matematiska bildrutesekvens, de långsammare standardvärdena samt reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
 
 ## Arkiv
 

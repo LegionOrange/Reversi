@@ -75,3 +75,18 @@ test("encoded normal-map documentation matches the actual chunk set", () => {
     assert.equal(documentation.includes(stale), false, `Stale documentation: ${stale}`);
   }
 });
+
+test("interaction feedback documentation matches the executable defaults", () => {
+  const app = read("src/App.tsx");
+  const debug = read("src/visuals/MaterialDebugPanel.tsx");
+  const motion = read("src/visuals/motion.ts");
+  assert.match(debug, /exposure: 1\.20/);
+  assert.ok(documentation.includes("1,20"));
+  assert.match(app, /aspect < 0\.85 \? 0\.92 : 1/);
+  assert.ok(documentation.includes("8 %"));
+  assert.match(motion, /INTRODUCTION_DURATION_SECONDS = 0\.56/);
+  assert.ok(documentation.includes("0,56"));
+  assert.match(materialDoc, /samma `MeshBasicMaterial`-instans/);
+  assert.match(materialDoc, /utan att brickan eller kanten byter färg/);
+  assert.doesNotMatch(materialDoc, /standardexponering 1,05|Kanten byter material|tidigare positionerna exakt/);
+});

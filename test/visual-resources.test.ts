@@ -130,6 +130,10 @@ class PlaneGeometry {
   constructor(width, height) { this.parameters = { width, height }; }
   dispose() { this.disposed = true; }
 }
+class CircleGeometry {
+  constructor(radius, segments) { this.parameters = { radius, segments }; }
+  dispose() { this.disposed = true; }
+}
 class Material {
   constructor(parameters = {}) { Object.assign(this, parameters); }
   dispose() { this.disposed = true; }
@@ -150,7 +154,7 @@ function region(startMarker, endMarker) {
   if (start < 0 || end < 0) throw new Error(`Missing production region ${startMarker}`);
   return app.slice(start, end);
 }
-const gridEnd = "const GRID_LINES = createGridLineInstances();";
+const gridEnd = "const INTERSECTION_MARKER_RADIUS = 0.058;";
 const gridStart = app.indexOf("const BOARD_TOP_Y");
 const gridEndIndex = app.indexOf(gridEnd, gridStart);
 if (gridStart < 0 || gridEndIndex < 0) throw new Error("Missing production grid constants");
@@ -171,6 +175,7 @@ const sandbox = {
   LatheGeometry,
   BoxGeometry,
   PlaneGeometry,
+  CircleGeometry,
   MeshBasicMaterial,
   MeshStandardMaterial,
   MeshPhysicalMaterial,
@@ -183,11 +188,13 @@ createContext(sandbox);
 runInContext(`${stripTypeScriptTypes(source, { mode: "transform" })}\nthis.production = {
   BOARD_TOP_Y, GRID_LINE_Y, GRID_LINE_WIDTH, DISC_HALF_HEIGHT, DISC_REST_Y, DISC_RADIUS, DISC_VARIANT_COUNT,
   BOARD_LOD_DISTANCES, DISC_LOD_DISTANCES, MARKER_LOD_DISTANCES, GRID_LINES,
+  INTERSECTION_MARKERS, INTERSECTION_MARKER_RADIUS,
   createDiscProfile, createDiscGeometry, createDiscGeometryVariants, createDiscMaterials,
-  createMarkerGeometries, createLatheLod, updateDiscMaterials, discYaw, discVariant, createBoardLod,
+  createMarkerGeometries, createLatheLod, discYaw, discVariant, createIntersectionMarkerMesh, createBoardLod,
 };`, sandbox);
 const {
   BOARD_TOP_Y,
+  GRID_LINE_Y,
   GRID_LINE_WIDTH,
   DISC_HALF_HEIGHT,
   DISC_REST_Y,
@@ -197,15 +204,17 @@ const {
   DISC_LOD_DISTANCES,
   MARKER_LOD_DISTANCES,
   GRID_LINES,
+  INTERSECTION_MARKERS,
+  INTERSECTION_MARKER_RADIUS,
   createDiscProfile,
   createDiscGeometry,
   createDiscGeometryVariants,
   createDiscMaterials,
   createMarkerGeometries,
   createLatheLod,
-  updateDiscMaterials,
   discYaw,
   discVariant,
+  createIntersectionMarkerMesh,
   createBoardLod,
 } = sandbox.production;
 
@@ -231,6 +240,20 @@ function verifyGridMesh(mesh) {
     close(matrix.elements[10], 0, `Line normal z ${index}`);
   });
 }
+function verifyIntersectionMesh(mesh, material) {
+  assert(mesh.count === 4 && mesh.matrices.length === 4, "All four flat intersection dots are written");
+  assert(mesh.material === material, "Intersection dots share the exact grid material instance");
+  assert(!mesh.castShadow && mesh.receiveShadow && mesh.renderOrder === 1, "Flat dots do not cast raised-plastic shadows");
+  INTERSECTION_MARKERS.forEach(([x, z], index) => {
+    const matrix = mesh.matrices[index];
+    close(matrix.elements[12], x, `Intersection x ${index}`);
+    close(matrix.elements[13], GRID_LINE_Y, `Intersection is flush at ${index}`);
+    close(matrix.elements[14], z, `Intersection z ${index}`);
+    close(matrix.elements[8], 0, `Intersection normal x ${index}`);
+    close(matrix.elements[9], 1, `Intersection normal y ${index}`);
+    close(matrix.elements[10], 0, `Intersection normal z ${index}`);
+  });
+}
 console.log(JSON.stringify({ test: "production grid instances", instances: GRID_LINES.length, width: GRID_LINE_WIDTH, status: "passed" }));
 
 const profile = createDiscProfile();
@@ -245,6 +268,7 @@ for (let index = 0; index < 15; index += 1) {
   close(profile.points[index].y, -profile.points[opposite].y, `Profile height symmetry ${index}`);
 }
 close(profile.points[15].y, 0, "Equatorial mold parting line");
+assert([0, 1, 2, 3].every((index) => profile.materialIndices.includes(index)), "Both faces and both rim halves have fixed material indices");
 assert(profile.points[15].x > profile.points[14].x && profile.points[15].x > profile.points[16].x, "Parting line is a microscopic raised equator");
 assert(profile.points.some((point) => Math.abs(point.y) === 0.0394) && profile.points.some((point) => Math.abs(point.y) === 0.046), "Recessed face groove and raised molding ring");
 assert(profile.points.some((point) => Math.abs(point.y) === 0.0405), "Recessed center face");
@@ -257,8 +281,8 @@ for (const [variantIndex, variant] of variants.entries()) {
   for (const geometry of Object.values(variant)) {
     const segments = geometry.segments;
     assert(geometry.userData.variant === variantIndex && geometry.userData.profilePoints === 31, "Shared variant metadata");
-    assert(geometry.groups.length === 3, "Three disc material groups");
-    assert(geometry.groups.map((group) => group.materialIndex).join(",") === "2,0,1", "Reversible disc material order");
+    assert(geometry.groups.length === 4, "Four fixed two-sided disc material groups");
+    assert(geometry.groups.map((group) => group.materialIndex).join(",") === "2,3,0,1", "Fixed dark face, dark rim, light rim and light face order");
     assert(geometry.groups.every((group) => group.count > 0 && group.count % (segments * 6) === 0), "Complete radial material groups");
     assert(geometry.groups.reduce((sum, group) => sum + group.count, 0) === segments * 180, "All thirty profile segments are indexed");
     assert(geometry.index.array.length === segments * 180, "Complete disc index");
@@ -296,18 +320,20 @@ for (let index = 0; index < warped.count; index += 1) {
   maxWarp = Math.max(maxWarp, Math.hypot(warped.getX(index) - rawPositions.getX(index), warped.getY(index) - rawPositions.getY(index), warped.getZ(index) - rawPositions.getZ(index)));
 }
 assert(maxWarp > 0.00001 && maxWarp < 0.002, `Micro-warp remains sub-visible rather than deforming the disc: ${maxWarp}`);
-console.log(JSON.stringify({ test: "production molded lathe geometry", variants: variants.length, discSegments: [96, 48, 24], profilePoints: 31, profileSegments: 30, materialGroups: [2, 0, 1], maxWarp, uvSeamClosed: true, status: "passed" }));
+console.log(JSON.stringify({ test: "production molded lathe geometry", variants: variants.length, discSegments: [96, 48, 24], profilePoints: 31, profileSegments: 30, materialGroups: [2, 3, 0, 1], maxWarp, uvSeamClosed: true, status: "passed" }));
 
 const texture = (name) => ({ name, userData: { bumpMap: { name: `${name}-height` }, roughnessMap: { name: `${name}-roughness` } } });
 const discTextures = { discLight: texture("ivory"), discDark: texture("black") };
 const discMaterials = createDiscMaterials(discTextures);
-assert(discMaterials.materials.length === 3 && discMaterials.darkMaterials.length === 3, "Light and dark edge material sets");
-assert(discMaterials.materials[1] === discMaterials.darkMaterials[1] && discMaterials.materials[2] === discMaterials.darkMaterials[2], "Reversible faces are shared between edge sets");
-assert(discMaterials.materials[0] !== discMaterials.darkMaterials[0], "Edge color switches with the visible face");
+assert(discMaterials.materials.length === 4 && !("darkMaterials" in discMaterials), "One fixed material set for a physical two-sided piece");
+assert(discMaterials.materials[0].map === discTextures.discLight && discMaterials.materials[3].map === discTextures.discDark, "Light and dark rim halves remain fixed");
+assert(discMaterials.materials[1].map === discTextures.discLight && discMaterials.materials[2].map === discTextures.discDark, "Light and dark faces remain fixed");
 close(discMaterials.materials[1].roughness, 0.3, "Satin face roughness");
-close(discMaterials.materials[0].roughness, 0.32, "Slightly rougher molded edge");
+close(discMaterials.materials[0].roughness, 0.32, "Slightly rougher light molded edge");
+close(discMaterials.materials[3].roughness, 0.32, "Slightly rougher dark molded edge");
 close(discMaterials.materials[1].clearcoat, 0.5, "Dielectric clearcoat");
 close(discMaterials.materials[0].clearcoat, 0.425, "Subtle molded-edge clearcoat");
+close(discMaterials.materials[3].clearcoat, 0.425, "Matching dark molded-edge clearcoat");
 assert(discMaterials.materials.every((material) => material.clearcoatRoughness === 0.24 && material.metalness === 0 && material.ior === 1.46), "Physical dielectric plastic response");
 close(discMaterials.materials[2].envMapIntensity, 1.15, "Dark plastic retains readable studio reflections");
 assert(discMaterials.materials[1].map === discTextures.discLight && discMaterials.materials[2].map === discTextures.discDark, "Warm ivory and black albedo maps");
@@ -339,17 +365,11 @@ for (const [distance, expected] of [[25, 0], [27, 1], [47, 2]]) {
   discLod.update(new Vector3(distance, 0, 0));
   assert(discLod.active === expected, `Disc LOD at ${distance}`);
 }
-const materialLod = { levels: [{ object: { material: discMaterials.materials } }] };
-updateDiscMaterials(materialLod, discMaterials, 0);
-assert(materialLod.levels[0].object.material === discMaterials.materials, "Light face uses a light molded edge");
-updateDiscMaterials(materialLod, discMaterials, Math.PI * 0.75);
-assert(materialLod.levels[0].object.material === discMaterials.darkMaterials, "Dark face uses a dark molded edge at the flip midpoint");
-updateDiscMaterials(materialLod, discMaterials, Math.PI * 2);
-assert(materialLod.levels[0].object.material === discMaterials.materials, "The same LOD returns to the light edge after a flip");
+assert(discLod.levels.every((level) => level.object.material === discMaterials.materials), "Every LOD keeps the same fixed materials throughout a physical flip");
 assert(discYaw(20) === discYaw(20) && discYaw(20) >= 0 && discYaw(20) < Math.PI * 2, "Stable per-cell yaw");
 assert(new Set(Array.from({ length: 16 }, (_, index) => discYaw(index))).size > 12, "Wear does not align artificially");
 assert(Array.from({ length: 8 }, (_, index) => discVariant(index)).join(",") === "0,1,2,3,0,1,2,3", "Cells share four mold variants");
-console.log(JSON.stringify({ test: "production plastic materials and LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), matchingEdgeMaterials: true, stableYaw: true, status: "passed" }));
+console.log(JSON.stringify({ test: "production plastic materials and LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), fixedTwoSidedMaterials: true, stableYaw: true, status: "passed" }));
 
 const albedoMap = { name: "felt-albedo" };
 const detailMap = { name: "felt-roughness" };
@@ -358,6 +378,9 @@ const felt = { albedo: albedoMap, roughness: detailMap, normal: normalMap };
 const board = createBoardLod(felt);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
+assert(board.intersectionGeometry instanceof CircleGeometry, "Intersection dots use flat circle geometry");
+close(board.intersectionGeometry.parameters.radius, INTERSECTION_MARKER_RADIUS, "Intersection dot radius");
+assert(board.intersectionGeometry.parameters.segments === 32, "Smooth intersection circle segments");
 assert(board.materials[0] instanceof MeshPhysicalMaterial && board.materials[1] instanceof MeshPhysicalMaterial && board.materials[2] instanceof MeshStandardMaterial && !(board.materials[2] instanceof MeshPhysicalMaterial), "Physical sheen only where it is visible");
 for (const [index, normalScale] of [[0, 1.8], [1, 1.35], [2, 0.7]]) {
   const material = board.materials[index];
@@ -374,10 +397,12 @@ for (const [index, sheen] of [[0, 0.95], [1, 0.72]]) {
 }
 board.lod.levels.forEach((level, index) => {
   assert(level.distance === BOARD_LOD_DISTANCES[index], "Board LOD distance");
-  assert(level.object.children.length === 2, "Felt first and painted grid second");
-  assert(level.object.children[0] instanceof Mesh && level.object.children[1] instanceof InstancedMesh, "Board and grid object types");
+  assert(level.object.children.length === 3, "Felt, painted grid and flat intersection dots");
+  assert(level.object.children[0] instanceof Mesh && level.object.children[1] instanceof InstancedMesh && level.object.children[2] instanceof InstancedMesh, "Board, grid and intersection object types");
   assert(level.object.children[1].count === 18, "Grid present at every LOD level");
   verifyGridMesh(level.object.children[1]);
+  assert(level.object.children[2].geometry === board.intersectionGeometry, "One shared flat circle geometry");
+  verifyIntersectionMesh(level.object.children[2], board.lineMaterials[index]);
   assert(board.lineMaterials[index].polygonOffset && board.lineMaterials[index].polygonOffsetFactor === -2, "Grid anti-z-fighting");
   assert(board.lineMaterials[index] instanceof MeshBasicMaterial, "Unlit ink cannot turn white from grazing-angle Fresnel");
   assert(board.lineMaterials[index].color === "#0a3524" && board.lineMaterials[index].depthWrite === false, "Thin dark green worn grid material");
@@ -387,7 +412,7 @@ for (const [distance, expected] of [[5, 0], [35, 1], [59, 2]]) {
   assert(board.lod.active === expected, `Board LOD at ${distance}`);
   assert(board.lod.levels.filter((level) => level.object.visible).length === 1, "Only one board LOD level visible");
 }
-const portraitCamera = new Vector3(0, 27.28, 16.72);
+const portraitCamera = new Vector3(0, 25.0896, 15.4504);
 const portraitDistance = portraitCamera.distanceTo(new Vector3());
 board.lod.update(portraitCamera);
 assert(portraitDistance < BOARD_LOD_DISTANCES[1] && board.lod.active === 0, "Default portrait camera keeps the high-detail felt");
