@@ -1,40 +1,91 @@
-# Materialmodell: grön filt
+# Materialmodell: filt, plast och ljus
 
-## Visuellt mål
+## Visuellt mål och avgränsning
 
-Ytan ska läsas som tät, nålfiltad ull: matt, lätt fjunig och utan vävmönster. Det är en visuell modell, inte en atom- eller fiberfysiksimulering. Målet är att fibrerna ska ge fin relief i ljuset utan att färgen blir fläckig.
+Ytan ska läsas som tät, nålfiltad ull och pjäserna som använda, formsprutade ABS-/thermosetbrickor. Det är en visuell modell, inte en atom- eller fiberfysiksimulering. Spelregler, CPU, lokal multiplayer, WebRTC P2P, gränssnitt och kamerabeteende ska inte påverkas av materialarbetet.
 
-## Från fysisk yta till digitala mappar
+För mobilversionen är tusentals transparenta fiber-tuber, 6–8 shell-fuzzlager och transmissiv SSS medvetet bortvalda. De skulle ge stor overdraw och flera extra renderpassar utan garanti för bättre bild. Filtens relief kommer från en gemensam höjdmodell och pjäsernas djup från verklig geometri, dielektriska material och kontaktocklusion.
 
-Brädet är 8×8 världsenheter. Den sömlösa texturen repeteras 3×3, så en textur täcker 8/3 världsenheter. Om en spelruta motsvarar ungefär 30 mm blir en textur ungefär 80 mm bred och en 1024 px-textur cirka 0,08 mm per pixel. Fiberskalan är avsiktligt något förstorad för att överleva webbläsarens minifiering; det är en visuell skala, inte ett mätningsanspråk.
+## Filt: från fysisk yta till digitala mappar
 
-Generatorn bygger en icke-vävd bädd av:
+Brädet är 8×8 världsenheter. Den sömlösa texturen repeteras 3×3, så en textur täcker 8/3 världsenheter. Om en spelruta motsvarar ungefär 30 mm blir en textur ungefär 80 mm bred och en 1024 px-textur cirka 0,078 mm per pixel. Fiberskalan är en visuell skala som ska överleva minifiering, inte ett mätningsanspråk.
+
+Generatorn arbetar i 2048×2048 och downsamplar till 1024×1024. Den bygger en icke-vävd bädd av:
 
 - 120 000 korta, krusade fibrer i slumpmässiga riktningar
 - 1 500 längre fibrer med låg kontrast
 - 700 mycket små fibernepsar
 - periodiska brusfält och fiberstämplar som wrap:ar över texturkanterna
 
-Samma höjdmodell används för att härleda normaler med wrap-medvetna derivator. Därför beskriver färg, höjd, normaler och grovhet samma yta i stället för att vara oberoende effekter.
+Basfärgen är `#114b2b`. Samma höjdmodell används för att härleda normaler med wrap-medvetna derivator. Därför beskriver färg, höjd, normaler och grovhet samma yta i stället för att vara oberoende effekter. Normalkartan sparas som förlustfri WebP eftersom förlustkomprimering gav mätbara artefakter i normaldata.
 
 | Mapp | Fil | Tolkning i Three.js |
 | --- | --- | --- |
-| Albedo | `felt-albedo.jpg` | sRGB. Mycket låg färgvariation; inga stora makrofläckar. |
+| Albedo | `felt-albedo.jpg` | sRGB. Låg färgvariation och inga avsiktliga marmorfläckar. |
 | Normal | `felt-normal.webp` | Förlustfria linjära normaldata, `NoColorSpace`. Härledd från fiberhöjden. |
-| Roughness | `felt-roughness.jpg` | Linjära data, `NoColorSpace`. Medel cirka 0,885, alltså mycket matt. |
+| Roughness | `felt-roughness.jpg` | Linjära data, `NoColorSpace`. Medel cirka 230/255, alltså mycket matt. |
 | Höjd | `felt-height.png` | Referens och felsökning. Den laddas inte av appen. |
 
-## Materialrespons
+Den aktuella generationen har grön albedo med standardavvikelse cirka 1,75, höjd med standardavvikelse cirka 8,93 och normalernas blåkanal i medel cirka 233. Värdena är diagnostik, inte ensamma ett visuellt godkännande.
+
+## Filt: material och LOD
 
 `src/visuals/felt.ts` samlar inställningarna för alla LOD-nivåer:
 
-- Normalstyrka 1,8 / 1,4 / 0,85 för hög, medel och låg detaljnivå.
+- Normalstyrka 1,8 / 1,4 / 0,85 för hög, medel och låg detaljnivå, multiplicerad med debug-reglaget.
 - `metalness = 0`, `roughness = 1` multiplicerat med roughness-mappen och `clearcoat = 0`.
-- Låg dielektrisk spegling (`specularIntensity = 0,18`, `ior = 1,45`).
-- Mjuk fibersheen med hög sheen-grovhet, inte plast- eller metallglans.
-- Samma albedo-, normal- och roughness-map på desktop och mobil.
+- Dielektrisk spegling med `specularIntensity = 0,22` och `ior = 1,45`.
+- Sheen `#3b8c5a`, styrka 0,9 / 0,7 på hög och medel LOD samt `sheenRoughness = 0,85`.
+- Låg LOD använder `MeshStandardMaterial`; hög och medel använder `MeshPhysicalMaterial` för sheen.
+- Samma albedo-, normal- och roughness-mapp på desktop, mobil och alla LOD-nivåer.
+- `generateMipmaps = true`, `LinearMipmapLinearFilter` och anisotropi upp till min(16, hårdvarans max) på alla tre mapparna.
 
-## Återskapa och granska
+Brädet är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå, inte separata ringar eller cirklar. Gridlinjerna är 18 instanserade plan med bredden 0,022 och färgen `#082519`. En separat procedurell alfamapp mörknar filtens kant nära ramen.
+
+## Pjäser: formsprutad geometri
+
+`src/visuals/pieces.ts` bygger en sluten lathe-profil med 31 punkter och 30 segment:
+
+- Radie 0,383 och halv höjd 0,046 världsenheter.
+- Försänkt center, en formring med dal på 0,0345 och upphöjd ring på 0,046.
+- Rundad ytterkant och en svagt upphöjd delningslinje vid ekvatorn.
+- Radiella LOD-segment 96 / 48 / 24, alltså 5 760 / 2 880 / 1 440 trianglar per bricka.
+- Ett fullt bräde med 64 brickor blir 368 640 trianglar på hög, 184 320 på medel och 92 160 på låg LOD.
+
+Fyra delade geometrivarianter har deterministisk mikroformning. Den uppmätta maximala förskjutningen i testet är cirka 0,00075 världsenheter, ungefär 0,023 mm om en ruta är 30 mm. Formningen är periodisk runt omkretsen så att UV-sömmen förblir stängd. Varje cell får variant via `index % 4` och en stabil hash-baserad Y-rotation. Inga geometrier skapas om vid varje flip.
+
+Materialgrupperna är ordnade för mörk sida, kant och ljus sida. Kanten byter material vid flippens mittpunkt medan de två ansiktena behåller sina material. Samma LOD-objekt återanvänds under hela animationen.
+
+## Pjäser: plast och mikro-slitage
+
+`src/visuals/plastic.ts` skapar deterministiska albedo-, bump- och roughness-mappar utan externa bilder. Brickorna använder 512 px-mappar och små props 256 px. Modellens slitage består av:
+
+- 34 smala, lätt vågiga hårstrån i lathe-UV, som blir cirkulära repor på brickans ansikte
+- 18 korta nötningar nära ekvatorn
+- Fem mjuka hanteringsmärken som främst påverkar roughness
+- Fin orange-peel- och pit-struktur i höjd och grovhet
+
+Standardfärgerna är varm elfenben `#ebe7de` och varm svart `#16171a`, inte helt vit och helt svart. Materialet har `metalness = 0`, `ior = 1,46`, roughness 0,34 multiplicerad med roughness-mappen, clearcoat 0,35 och clearcoat-roughness 0,25. Kanten är något mattare och har lägre clearcoat än ansiktet.
+
+Transmission, thickness och attenuation är avstängda. Det håller brickorna opaka och undviker ett extra transmissivt renderpass på mobil. En mycket svag varm emissive-terme på elfenbenssidan förhindrar att skuggade ytor blir helt döda, men ersätter inte ljus eller SSS.
+
+## Studio, skuggor och kontakt
+
+`src/visuals/SceneSetup.tsx` innehåller en procedurell `Environment` med upplösning 256, `frames = 1` och fyra Lightformers. Inga externa HDRI-länkar behövs. Scenen har dessutom:
+
+- Varm riktningsljuskälla som huvudljus och en kall spot som kant-/fyllljus
+- Låg ambient- och hemisfärbelysning
+- `ACESFilmicToneMapping` och standardexponering 1,0
+- `PCFShadowMap`, shadow radius 4, normalBias 0,006 och bias −0,00005
+- Shadow map 2048 på smal mobilviewport och 4096 på desktop
+
+Brickornas kontaktocklusion är en radial gradient i en enda `InstancedMesh` med plats för 64 celler. Den ligger precis ovanför filten och uppdateras när brädet ändras. Ramen behåller en separat statisk `ContactShadows`-pass. Depth of field och bloom är inte aktiverade eftersom de skulle minska läsbarheten och kosta mobilprestanda.
+
+## Debugg och resurslivscykel
+
+`?debug=1` visar reglage för filtnormaler, sheen, plastroughness, clearcoat, slitage och exponering. Ingen `lil-gui`-dependens krävs. Filtmaterial, plastmappar, pjäsmaterial och geometrier har separata cleanup-effekter så att ett debug-reglage inte disposar texturer som fortfarande delas. De två ansiktsmaterialen förekommer i båda kantuppsättningarna och disposas därför via en `Set`.
+
+## Återskapa och granska filt
 
 Generatorn kräver Python med NumPy, SciPy och Pillow:
 
@@ -44,6 +95,6 @@ node scripts/materials/encode-textures.mjs
 node scripts/materials/decode-textures.mjs
 ```
 
-Generatorn skriver produktionsfilerna till `public/materials/felt/` och granskningsbilder till `.work/felt-preview/`. De binära filerna är genererade och ignoreras av Git. Deras exakta innehåll lagras som text i `scripts/materials/encoded/`; `decode-textures.mjs` återskapar och hashverifierar dem automatiskt före dev, test, build och preview.
+Generatorn skriver produktionsfilerna till `public/materials/felt/` och granskningsbilder till `.work/felt-preview/`. De binära filerna är genererade och ignoreras av Git. Deras exakta innehåll lagras som text i `scripts/materials/encoded/`. Filer över 720 000 byte delas före base64-kodning i numrerade block med högst 720 000 binära byte per block, så att varje textkälla kan överföras separat. `decode-textures.mjs` sätter ihop blocken och hashverifierar hela filen automatiskt före dev, test, build och preview. En filt får inte ha både en gammal enskild källa och numrerade block samtidigt.
 
-Manifestet innehåller frön, fiberantal, bildstatistik, sömlöshetsmått och SHA-256-hashar. Tester kontrollerar filintegritet och materialkoppling, men det slutliga godkännandet måste göras på de faktiska webbläsarbilderna.
+Manifestet innehåller frön, fiberantal, bildstatistik, sömlöshetsmått och SHA-256-hashar. Tester kontrollerar filintegritet, materialkoppling, geometrins stängda söm, LOD och resursägande. Det slutliga godkännandet måste göras på standardbild, närbild och macrobild i både Chromium och WebKit. WebKit-profilen är inte ett fysiskt iPhone- eller iOS-versionstest. Photorealism-workflowen deployar inte till GitHub Pages.

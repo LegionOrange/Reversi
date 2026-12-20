@@ -9,15 +9,23 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - CPU-motståndare med tre nivåer och lokalt spel för två personer
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
 - Ångra, nytt spel och fri orbitkamera
-- Sammanhängande grön filtmatta med målade svarta gridlinjer
-- Sömlös 1024 px PBR-filt med 120 000 korta krusade fibrer, albedo, höjdderiverade normaler och roughness; samma material på mobilens LOD-nivåer
-- Statiska texturer som laddas utan proceduriell texturgenerering vid start
-- Svarta och vita vändbara brickor med symmetrisk formsprutad profil, djupare formringar, mikrotextur, satinplast och matchande kantfärg
-- Solida plastmarkörer och fysiska poängskyltar
-- Three.js LOD för bräde, brickor och markörer
-- Explicit raycasting för spelplanens klick och hover
+- Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer och kantocklusion
+- Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 120 000 korta krusade fibrer, albedo, höjdderiverade normaler och roughness
+- Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
+- Vändbara brickor med 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
+- Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
+- Varm elfenben och varm svart plast med cirkulära hårfina repor, hanteringsmärken, kantnötning, satinroughness och clearcoat
+- Procedurell studiomiljö med Lightformers, varmt huvudljus, kallt kantljus och ACES-tonmappning
+- En instanserad draw call för brickornas kontaktocklusion samt separat kontaktskugga under ramen
+- Three.js LOD för bräde, brickor och markörer samt explicit raycasting för klick och hover
 
-Filtens skala, mappar och ljusrespons beskrivs i [materialmodellen](docs/material-model.md). De genererade bildfilerna återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`.
+Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i 720 000-bytes block som sätts ihop före hashverifieringen. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
+
+## Materialdebugg
+
+Lägg till `?debug=1` i adressen för att visa ett litet inspektionspanel. Reglagen ändrar filtnormaler och sheen, plastens roughness, clearcoat och slitage samt scenens exponering. Panelen laddas bara när query-parametern finns och kräver ingen extra GUI-beroende. Resurser som delas mellan material städas separat från resurser som ägs av en enskild materialinstans.
+
+Tusentals transparenta 3D-fiberstrån, shell-fuzz och transmissiv SSS är avsiktligt bortvalda för mobilversionen. Fiberreliefen kommer i stället från den sömlösa höjd- och normalmodellen, medan pjäsernas form och mikrotextur ger närbilden dess djup.
 
 ## Peer to peer
 
@@ -26,7 +34,7 @@ Filtens skala, mappar och ljusrespons beskrivs i [materialmodellen](docs/materia
 3. Gästen väljer **Anslut som gäst**, klistrar in inbjudan och skickar tillbaka svarskoden.
 4. Värden klistrar in svarskoden och väljer **Anslut med svarskoden**.
 
-Värden spelar ljusa brickor och är auktorativ för spelet. Gästen spelar mörka brickor. Drag valideras mot värdens bräde och dragnummer, varefter ett kompakt speltillstånd synkas till gästen. Nytt spel synkas åt båda håll. Ångra är avstängt i P2P-läget.
+Värden spelar ljusa brickor och är auktoritativ för spelet. Gästen spelar mörka brickor. Drag valideras mot värdens bräde och dragnummer, varefter ett kompakt speltillstånd synkas till gästen. Nytt spel synkas åt båda håll. Ångra är avstängt i P2P-läget.
 
 Handskakningen är manuell och kräver ingen signaleringsserver. Google STUN används för att upptäcka nätverksadresser. Speltrafiken går sedan direkt och krypterat mellan webbläsarna via WebRTC. Vissa brandväggar och NAT-typer kan inte ansluta utan en TURN-relätjänst, som inte ingår. Delade koder innehåller tillfälliga nätverksuppgifter och ska bara skickas till den avsedda motspelaren.
 
@@ -46,11 +54,17 @@ npm run build
 npm run preview
 ```
 
+## Visuell verifiering på testgrenen
+
+Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild och macrobild i både Chromium och WebKit. Bilderna och diagnostiken commitas tillbaka till `vibe/photorealism-mobile` för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
+
+WebKit-körningen använder en mobil iPhone-profil. Den är inte ett test på en fysisk iPhone eller en verifiering av en specifik iOS-version. Gröna tester är inte ensamma ett visuellt godkännande, utan de faktiska bilderna ska också granskas.
+
 ## Publicering till GitHub Pages
 
-`vite.config.ts` sätter `base` till `/Reversi/`, så att Vite skriver korrekta sökvägar för projektets Pages-adress. Workflowen `.github/workflows/build.yml` kör tester, skapar produktionsbygget i `dist` och publicerar därefter resultatet med GitHub Actions. Deploy körs inte för pull requests.
+`vite.config.ts` sätter `base` till `/Reversi/`, så att Vite skriver korrekta sökvägar för projektets Pages-adress. Den separata workflowen `.github/workflows/build.yml` kör tester, skapar produktionsbygget i `dist` och publicerar därefter resultatet med GitHub Actions. Deploy körs inte för pull requests. Photorealism-arbetet ska inte pushas till `main` eller den workflowen förrän det uttryckligen godkänts.
 
-Under **Settings → Pages → Build and deployment → Source** måste **GitHub Actions** vara valt. **Deploy from a branch** publicerar källfilerna direkt och kan inte köra det Vite-bygge som React-versionen kräver. Efter att inställningen ändrats kan workflowen köras manuellt via **Actions → Build, test and deploy → Run workflow**.
+Under **Settings → Pages → Build and deployment → Source** måste **GitHub Actions** vara valt. **Deploy from a branch** publicerar källfilerna direkt och kan inte köra det Vite-bygge som React-versionen kräver.
 
 ## Tester
 
@@ -58,7 +72,7 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Gröna tester är inte ensamma ett visuellt godkännande; preview-bilderna ska också granskas.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag.
 
 ## Arkiv
 
@@ -69,13 +83,17 @@ Den nya React-versionen på `main` har tre CPU-nivåer, lokalt två spelarläge 
 ## Struktur
 
 ```text
-index.html              Vite-ingång och sidmetadata
-src/main.tsx            React-montering
-src/App.tsx             Spel, 3D-scen och gränssnitt
-src/visuals/felt.ts     Filtens texturkonfiguration och PBR-material
-src/styles.css          Tailwind och globala stilar
-public/materials/felt/  Statiska filttexturer och verifieringsmanifest
-scripts/materials/      Texturgenerator samt textkodade original och decode-steg
-docs/material-model.md  Filtens fysiska och digitala materialmodell
-test/                   Regressionstester för denna version
+index.html                         Vite-ingång och sidmetadata
+src/main.tsx                       React-montering
+src/App.tsx                        Spel, 3D-scen och gränssnitt
+src/visuals/felt.ts                Filtens texturkonfiguration och PBR-material
+src/visuals/plastic.ts             Deterministiska plast- och slitagemappar
+src/visuals/pieces.ts              Gjutprofiler, varianter, material och LOD
+src/visuals/SceneSetup.tsx         Studioljus, kant-AO och kontaktocklusion
+src/visuals/MaterialDebugPanel.tsx Query-styrd materialdebugg
+src/styles.css                     Tailwind och globala stilar
+public/materials/felt/             Statiska filttexturer och verifieringsmanifest
+scripts/materials/                 Texturgenerator samt textkodade original och decode-steg
+docs/material-model.md             Filtens och pjäsernas materialmodell
+test/                              Regressionstester för denna version
 ```

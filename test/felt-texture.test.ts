@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 import { createContext, runInContext } from "node:vm";
@@ -8,6 +8,19 @@ import { createContext, runInContext } from "node:vm";
 const directory = new URL("../public/materials/felt/", import.meta.url);
 const encodedDirectory = new URL("../scripts/materials/encoded/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("felt-manifest.json", directory), "utf8"));
+let normalPartCount = 0;
+
+function readEncoded(name: string) {
+  const single = new URL(`${name}.b64`, encodedDirectory);
+  const prefix = `${name}.b64.`;
+  const parts = readdirSync(encodedDirectory)
+    .filter((entry) => entry.startsWith(prefix) && /^\d{3}$/.test(entry.slice(prefix.length)))
+    .sort();
+  assert.equal(parts.length > 0 && existsSync(single), false, `${name} must not mix single and chunked sources`);
+  const sources = parts.length ? parts : [`${name}.b64`];
+  const binaries = sources.map((source) => Buffer.from(readFileSync(new URL(source, encodedDirectory), "utf8").replace(/\s/g, ""), "base64"));
+  return { binary: Buffer.concat(binaries), parts: sources };
+}
 
 function pngSize(buffer: Buffer) {
   assert.equal(buffer.subarray(1, 4).toString("ascii"), "PNG");
@@ -66,8 +79,15 @@ test("production felt assets are complete, deterministic and seamless", () => {
   assert.equal(manifest.neps, 700);
 
   for (const [name, expected] of Object.entries(manifest.files) as [string, { bytes: number; sha256: string }][]) {
-    const encoded = readFileSync(new URL(`${name}.b64`, encodedDirectory), "utf8").replace(/\s/g, "");
-    const buffer = Buffer.from(encoded, "base64");
+    const encoded = readEncoded(name);
+    const buffer = encoded.binary;
+    if (name === "felt-normal.webp") {
+      normalPartCount = encoded.parts.length;
+      assert(normalPartCount > 1, "Large lossless normal data uses connector-sized chunks");
+      for (const part of encoded.parts) {
+        assert(statSync(new URL(part, encodedDirectory)).size < 1000000, `${part} remains below one million text bytes`);
+      }
+    }
     assert.equal(buffer.length, expected.bytes, `${name} byte length`);
     assert.equal(createHash("sha256").update(buffer).digest("hex"), expected.sha256, `${name} hash`);
     const size = name.endsWith(".png") ? pngSize(buffer) : name.endsWith(".webp") ? webpSize(buffer) : jpegSize(buffer);
@@ -81,7 +101,7 @@ test("production felt assets are complete, deterministic and seamless", () => {
   assert(manifest.albedoGreen.max - manifest.albedoGreen.min < 24, "Restrained fiber color range");
   assert(manifest.height.std > 3 && manifest.height.std < 10, "Dense but soft fiber height");
   assert(manifest.roughness.mean > 215 && manifest.roughness.mean < 235, "Almost fully rough dielectric cloth");
-  assert(manifest.normalBlueMean > 235, "Normals remain upward facing");
+  assert(manifest.normalBlueMean > 225 && manifest.normalBlueMean < 245, "Fiber relief remains strong but predominantly upward facing");
   assert(manifest.albedoSeamRatio > 0.75 && manifest.albedoSeamRatio < 1.25, "Albedo wraps without a seam");
   assert(manifest.heightSeamRatio > 0.75 && manifest.heightSeamRatio < 1.25, "Height wraps without a seam");
 });
@@ -93,7 +113,12 @@ test("production felt configuration shares one repeat and separates color from d
   const end = moduleSource.indexOf("\n}\n", start) + 3;
   assert(repeat && start >= 0 && end > start, "Production felt configuration is present");
   const source = `${repeat}\n${moduleSource.slice(start, end)}`.replaceAll("export ", "");
-  const sandbox = { RepeatWrapping: "repeat", SRGBColorSpace: "srgb", NoColorSpace: "linear" };
+  const sandbox = {
+    RepeatWrapping: "repeat",
+    SRGBColorSpace: "srgb",
+    NoColorSpace: "linear",
+    LinearMipmapLinearFilter: "linear-mipmap-linear",
+  };
   createContext(sandbox);
   runInContext(`${stripTypeScriptTypes(source, { mode: "transform" })}\nthis.configure = configureFeltTextures;`, sandbox);
 
@@ -102,6 +127,8 @@ test("production felt configuration shares one repeat and separates color from d
     wrapT: "",
     repeat: { x: 1, y: 1, set(x, y) { this.x = x; this.y = y; } },
     anisotropy: 0,
+    generateMipmaps: false,
+    minFilter: "",
     needsUpdate: false,
     colorSpace: "",
   });
@@ -113,6 +140,8 @@ test("production felt configuration shares one repeat and separates color from d
     assert.equal(map.repeat.x, 3);
     assert.equal(map.repeat.y, 3);
     assert.equal(map.anisotropy, 8);
+    assert.equal(map.generateMipmaps, true);
+    assert.equal(map.minFilter, "linear-mipmap-linear");
     assert.equal(map.needsUpdate, true);
   }
   assert.equal(maps.albedo.colorSpace, "srgb");
@@ -129,6 +158,7 @@ console.log(JSON.stringify({
   albedoGreenStd: manifest.albedoGreen.std,
   heightStd: manifest.height.std,
   normalBlueMean: manifest.normalBlueMean,
+  normalPartCount,
   albedoSeamRatio: manifest.albedoSeamRatio,
   heightSeamRatio: manifest.heightSeamRatio,
   status: "passed",
