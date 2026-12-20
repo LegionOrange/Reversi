@@ -34,7 +34,7 @@ Den aktuella generationen har grön albedo med standardavvikelse cirka 1,02, hö
 
 `src/visuals/felt.ts` samlar inställningarna för alla LOD-nivåer:
 
-- Normalstyrka 1,0 / 0,8 / 0,45 för hög, medel och låg detaljnivå, multiplicerad med debug-reglaget. Den mjuka höjdmodellen och den dämpade styrkan undviker sprick- och sandpappersartefakter i närbild.
+- Normalstyrka 1,15 / 0,90 / 0,45 för hög, medel och låg detaljnivå, multiplicerad med debug-reglaget. Den mjuka höjdmodellen och den dämpade styrkan undviker sprick- och sandpappersartefakter i närbild.
 - `metalness = 0`, `roughness = 1` multiplicerat med roughness-mappen och `clearcoat = 0`.
 - Dielektrisk spegling med `specularIntensity = 0,18` och `ior = 1,45`.
 - Sheen `#3b8c5a`, styrka 0,75 / 0,60 på hög och medel LOD samt `sheenRoughness = 0,88`.
@@ -46,7 +46,7 @@ Brädet är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå, inte separata
 
 ## Filt: macrofibrer och dynamisk LOD
 
-`src/visuals/FeltLODSystem.tsx` delar brädet i 4×4 chunks, var och en med 2×2 spelrutor. Varje chunk har 256 deterministiskt placerade fiberband, alltså högst 4 096 instanser. Fyra delade geometrier med fem segment ger tio trianglar per band och högst 40 960 trianglar totalt. Banden är avsmalnande, lätt böjda och förankrade nära filtytan; de är inte transparenta shell-lager.
+`src/visuals/FeltLODSystem.tsx` delar brädet i 4×4 chunks, var och en med 2×2 spelrutor. Varje chunk har 512 deterministiskt placerade fiberband, alltså högst 8 192 instanser. Fyra delade geometrier med fem segment ger tio trianglar per band och högst 81 920 trianglar totalt. Endast 3,5 % är långa strån, så den dubblerade densiteten ger fler korta ullfibrer utan att öka mängden långa hår. Banden är avsmalnande, lätt böjda och förankrade nära filtytan; de är inte transparenta shell-lager.
 
 I översikten är alla fiber-mesh osynliga och har `count = 0`, så lagret kostar inga fiber-draw calls. Nära kameran fasas chunkarnas instansantal och opacitet mjukt in. `frustumCulled = true` låter Three.js hoppa över chunks utanför kameran. Inga matris- eller vektorobjekt allokeras i renderloopen. Debug-reglagen styr densitet och det avstånd där lagret har fasats ut helt.
 
@@ -107,4 +107,4 @@ node scripts/materials/decode-textures.mjs
 
 Generatorn skriver produktionsfilerna till `public/materials/felt/` och granskningsbilder till `.work/felt-preview/`. De binära filerna är genererade och ignoreras av Git. Deras exakta innehåll lagras som text i `scripts/materials/encoded/`. Normalkartan delas före base64-kodning i fyra balanserade block om högst 240 000 binära byte, så att den befintliga numrerade källuppsättningen kan ersättas utan obsoleta block. Övriga filer använder högst 720 000 byte per block. Varje textkälla kan därför överföras separat. `decode-textures.mjs` sätter ihop blocken och hashverifierar hela filen automatiskt före dev, test, build och preview. En filt får inte ha både en gammal enskild källa och numrerade block samtidigt.
 
-Manifestet innehåller frön, fiberantal, bildstatistik, sömlöshetsmått och SHA-256-hashar. Tester kontrollerar filintegritet, materialkoppling, geometrins stängda söm, LOD, fiberbudget och resursägande. Det slutliga godkännandet måste göras på standardbild, närbild och macrobild i både Chromium och WebKit. Macrobilden använder den uttryckliga query-posen `?capture=macro` (kamera 0,72 / 1,1 och 30° FOV), inte den vanliga kamerans `minDistance = 2,8`; utan query-parametern är spelarens kamerabeteende oförändrat. WebKit-profilen är inte ett fysiskt iPhone- eller iOS-versionstest. Photorealism-workflowen deployar inte till GitHub Pages.
+Manifestet innehåller frön, fiberantal, bildstatistik, sömlöshetsmått och SHA-256-hashar. Tester kontrollerar filintegritet, materialkoppling, geometrins stängda söm, LOD, fiberbudget och resursägande. Det slutliga godkännandet måste göras på standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` med mål i en tom rutas mitt och en kamera 0,32 / 0,48 enheter ovanför och framför målet vid 30° FOV. Pjäsmacrot använder `?capture=disc` mot den första ljusa brickans framkant med offset 0,12 / 0,24 / 0,40 och 32° FOV. Ingen av query-poserna ändrar den vanliga kamerans `minDistance = 2,8`. WebKit-profilen är inte ett fysiskt iPhone- eller iOS-versionstest. Photorealism-workflowen deployar inte till GitHub Pages.

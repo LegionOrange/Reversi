@@ -12,7 +12,7 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer och kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 120 000 korta krusade fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
-- 4×4 chunkade 3D-fiberband med högst 4 096 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
+- 4×4 chunkade 3D-fiberband med högst 8 192 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
 - Vändbara brickor med 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
 - Varm elfenben och varm svart plast med cirkulära hårfina repor, hanteringsmärken, kantnötning, satinroughness och clearcoat
@@ -57,7 +57,7 @@ npm run preview
 
 ## Visuell verifiering på testgrenen
 
-Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild och macrobild i både Chromium och WebKit. Macrobilden använder `?capture=macro` för en verkligt närgången inspektionspose; den parametern påverkar inte den vanliga spelkameran. Bilderna och diagnostiken commitas tillbaka till `vibe/photorealism-mobile` för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
+Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` mot en tom ruta och pjäsmacrot `?capture=disc` mot en brickas framkant. Dessa query-parametrar påverkar inte den vanliga spelkameran. Bilderna och diagnostiken commitas tillbaka till `vibe/photorealism-mobile` för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
 
 WebKit-körningen använder en mobil iPhone-profil. Den är inte ett test på en fysisk iPhone eller en verifiering av en specifik iOS-version. Gröna tester är inte ensamma ett visuellt godkännande, utan de faktiska bilderna ska också granskas.
 

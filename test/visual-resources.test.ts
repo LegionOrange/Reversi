@@ -359,7 +359,7 @@ const board = createBoardLod(felt);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
 assert(board.materials[0] instanceof MeshPhysicalMaterial && board.materials[1] instanceof MeshPhysicalMaterial && board.materials[2] instanceof MeshStandardMaterial && !(board.materials[2] instanceof MeshPhysicalMaterial), "Physical sheen only where it is visible");
-for (const [index, normalScale] of [[0, 1], [1, 0.8], [2, 0.45]]) {
+for (const [index, normalScale] of [[0, 1.15], [1, 0.9], [2, 0.45]]) {
   const material = board.materials[index];
   assert(material.map === albedoMap, `Felt color map at LOD ${index}`);
   assert(material.normalMap === normalMap && material.roughnessMap === detailMap, `Felt retains normal and roughness at LOD ${index}`);
@@ -394,7 +394,7 @@ assert(portraitDistance < BOARD_LOD_DISTANCES[1] && board.lod.active === 0, "Def
 board.lod.update(new Vector3(0, 31, 20));
 assert(board.lod.active === 1 && board.materials[1].normalMap === normalMap, "Even medium distance keeps felt normal and roughness");
 const adjusted = createBoardLod(felt, { normal: 2, sheen: 0.5 });
-close(adjusted.materials[0].normalScale.x, 2, "Debug normal multiplier reaches high LOD");
+close(adjusted.materials[0].normalScale.x, 2.3, "Debug normal multiplier reaches high LOD");
 close(adjusted.materials[0].sheen, 0.375, "Debug sheen multiplier reaches high LOD");
 close(adjusted.materials[2].normalScale.x, 0.9, "Debug normal multiplier reaches low LOD");
 console.log(JSON.stringify({ test: "production board LOD and mobile felt detail", distances: Array.from(BOARD_LOD_DISTANCES), portraitDistance, portraitActive: 0, mediumNormalScale: board.materials[1].normalScale.x, debugMultipliers: true, status: "passed" }));

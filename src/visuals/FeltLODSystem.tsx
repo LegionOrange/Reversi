@@ -14,7 +14,7 @@ import {
 } from "three";
 
 export const FELT_FIBER_CHUNK_COUNT = 4;
-export const FELT_FIBERS_PER_CHUNK = 256;
+export const FELT_FIBERS_PER_CHUNK = 512;
 export const FELT_FIBER_GEOMETRY_VARIANTS = 4;
 
 const BOARD_SIZE = 8;
@@ -73,7 +73,7 @@ function createFiberGeometry(variant: number) {
     const arch = envelope * (0.78 + variant * 0.07)
       + Math.sin(t * Math.PI * 4 + phase) * envelope * 0.12;
     for (const side of [-1, 1]) {
-      positions.push(t - 0.5, arch, curve + side * taper * 0.009);
+      positions.push(t - 0.5, arch, curve + side * taper * 0.014);
     }
   }
   for (let step = 0; step < segments; step += 1) {
@@ -145,7 +145,7 @@ export function createFeltFiberSystem(
       const scale = new Vector3();
       const color = new Color();
       for (let index = 0; index < capacity; index += 1) {
-        const length = random() < 0.08
+        const length = random() < 0.035
           ? 0.06 + random() * 0.025
           : 0.018 + random() * 0.037;
         const height = 0.0007 + random() * 0.0012;
@@ -197,7 +197,7 @@ export function updateFeltFiberLOD(
     const count = Math.floor(chunk.capacity * fade);
     chunk.mesh.count = count;
     chunk.mesh.visible = count > 0 && fade > 0.001;
-    chunk.material.opacity = fade * 0.72;
+    chunk.material.opacity = fade * 0.82;
   }
 }
 

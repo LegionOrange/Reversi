@@ -51,7 +51,7 @@ export function createFeltMaterial(
 ) {
   const normalMultiplier = settings.normal ?? 1;
   const sheenMultiplier = settings.sheen ?? 1;
-  const normalStrength = (detail === "high" ? 1 : detail === "medium" ? 0.8 : 0.45) * normalMultiplier;
+  const normalStrength = (detail === "high" ? 1.15 : detail === "medium" ? 0.9 : 0.45) * normalMultiplier;
   const common = {
     map: textures.albedo,
     normalMap: textures.normal,
