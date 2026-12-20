@@ -16,45 +16,45 @@ TAP version 13
 # Subtest: test/camera.test.ts
 ok 1 - test/camera.test.ts
   ---
-  duration_ms: 112.460848
+  duration_ms: 79.335889
   type: 'test'
   ...
 # Subtest: Vite rewrites assets for the Reversi project Pages path
 ok 2 - Vite rewrites assets for the Reversi project Pages path
   ---
-  duration_ms: 1.413916
+  duration_ms: 3.839383
   type: 'test'
   ...
 # Subtest: Pages receives the production dist build after tests and build
 ok 3 - Pages receives the production dist build after tests and build
   ---
-  duration_ms: 0.392392
+  duration_ms: 0.342801
   type: 'test'
   ...
 # Subtest: Pages deployment has the required permissions and never runs for pull requests
 ok 4 - Pages deployment has the required permissions and never runs for pull requests
   ---
-  duration_ms: 0.493189
+  duration_ms: 0.285346
   type: 'test'
   ...
-# {"test":"static seamless PBR felt","size":1024,"repeat":3,"shortFibers":120000,"longFibers":1500,"albedoGreenStd":1.7467865943908691,"heightStd":8.930923461914062,"normalBlueMean":233.16222381591797,"normalPartCount":0,"albedoSeamRatio":1.0197908878326416,"heightSeamRatio":0.959458589553833,"status":"passed"}
+# {"test":"static seamless PBR felt","size":1024,"repeat":3,"shortFibers":120000,"longFibers":1500,"albedoGreenStd":1.7467865943908691,"heightStd":8.930923461914062,"normalBlueMean":233.16222381591797,"normalPartCount":4,"albedoSeamRatio":1.0197908878326416,"heightSeamRatio":0.959458589553833,"status":"passed"}
 # Subtest: production felt assets are complete, deterministic and seamless
 ok 5 - production felt assets are complete, deterministic and seamless
   ---
-  duration_ms: 43.247043
+  duration_ms: 43.024581
   type: 'test'
   ...
 # Subtest: production felt configuration shares one repeat and separates color from data maps
 ok 6 - production felt configuration shares one repeat and separates color from data maps
   ---
-  duration_ms: 19.139699
+  duration_ms: 13.479627
   type: 'test'
   ...
 # {"test":"actual first-move component lifecycle without LOD.dispose","initialMarkers":4,"nextMarkers":3,"placedDisc":"light","moveNumber":1,"lodDisposeMethod":false,"status":"passed"}
 # Subtest: test/first-move-lifecycle.test.ts
 ok 4 - test/first-move-lifecycle.test.ts
   ---
-  duration_ms: 127.108967
+  duration_ms: 92.967711
   type: 'test'
   ...
 # {"initialMoves":[20,29,34,43],"cpuLevels":3,"completedGames":40,"observedPasses":16,"status":"all checks passed"}
@@ -64,111 +64,111 @@ ok 4 - test/first-move-lifecycle.test.ts
 # Subtest: test/game-logic.test.ts
 ok 5 - test/game-logic.test.ts
   ---
-  duration_ms: 320.984186
+  duration_ms: 192.647615
   type: 'test'
   ...
 # Subtest: compressed offer and answer codes round-trip through the actual source
 ok 9 - compressed offer and answer codes round-trip through the actual source
   ---
-  duration_ms: 86.172469
+  duration_ms: 44.401616
   type: 'test'
   ...
 # Subtest: uncompressed fallback round-trips without changing global objects
 ok 10 - uncompressed fallback round-trips without changing global objects
   ---
-  duration_ms: 0.528946
+  duration_ms: 0.303833
   type: 'test'
   ...
 # Subtest: malformed and unsupported signal codes are rejected
 ok 11 - malformed and unsupported signal codes are rejected
   ---
-  duration_ms: 1.096485
+  duration_ms: 0.554558
   type: 'test'
   ...
 # Subtest: ICE gathering resolves on completion and removes its listener
 ok 12 - ICE gathering resolves on completion and removes its listener
   ---
-  duration_ms: 0.630695
+  duration_ms: 0.329221
   type: 'test'
   ...
 # Subtest: network snapshots are strictly validated
 ok 13 - network snapshots are strictly validated
   ---
-  duration_ms: 0.4775
+  duration_ms: 0.212868
   type: 'test'
   ...
 # Subtest: host rejects wrong turn, stale and illegal moves but accepts a valid guest move
 ok 14 - host rejects wrong turn, stale and illegal moves but accepts a valid guest move
   ---
-  duration_ms: 9.801782
+  duration_ms: 3.030194
   type: 'test'
   ...
 # Subtest: a complete simulated P2P game keeps host and guest identical after every move
 ok 15 - a complete simulated P2P game keeps host and guest identical after every move
   ---
-  duration_ms: 29.869301
+  duration_ms: 15.27697
   type: 'test'
   ...
 # Subtest: React menu and WebRTC handlers are connected
 ok 16 - React menu and WebRTC handlers are connected
   ---
-  duration_ms: 0.38619
+  duration_ms: 0.360218
   type: 'test'
   ...
 # {"test":"LOD, shared geometry and contact-shadow performance","discTriangles":[5760,2880,1440],"markerTriangles":[448,224,112],"fullGameHigh":368640,"fullGameMedium":184320,"fullGameLow":92160,"savedTriangles":276480,"sharedMoldVariants":4,"contactOccluderDrawCalls":1,"status":"passed"}
 # Subtest: test/performance.test.ts
 ok 7 - test/performance.test.ts
   ---
-  duration_ms: 120.08111
+  duration_ms: 78.17524
   type: 'test'
   ...
 # {"test":"production injection-molded plastic textures","size":64,"mapsPerMaterial":3,"deterministic":true,"circularScratches":34,"equatorialScuffs":18,"lightColorMean":230.5458984375,"darkMean":23.1259765625,"heightRange":59,"roughnessMean":219.190185546875,"roughnessRange":54,"status":"passed"}
 # Subtest: test/plastic-texture.test.ts
 ok 8 - test/plastic-texture.test.ts
   ---
-  duration_ms: 294.377819
+  duration_ms: 205.903579
   type: 'test'
   ...
 # Subtest: public name is Reversi everywhere
 ok 19 - public name is Reversi everywhere
   ---
-  duration_ms: 1.9045
+  duration_ms: 0.940654
   type: 'test'
   ...
 # Subtest: first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
 ok 20 - first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
   ---
-  duration_ms: 0.513547
+  duration_ms: 0.350744
   type: 'test'
   ...
 # Subtest: felt is one continuous surface with static seamless PBR maps at every LOD
 ok 21 - felt is one continuous surface with static seamless PBR maps at every LOD
   ---
-  duration_ms: 0.779263
+  duration_ms: 0.497102
   type: 'test'
   ...
 # Subtest: plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
 ok 22 - plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
   ---
-  duration_ms: 0.36452
+  duration_ms: 0.191917
   type: 'test'
   ...
 # Subtest: studio lighting, contact occlusion and debug controls are modular and query-only
 ok 23 - studio lighting, contact occlusion and debug controls are modular and query-only
   ---
-  duration_ms: 0.328783
+  duration_ms: 0.170986
   type: 'test'
   ...
 # Subtest: portrait LOD distances preserve detail and preview requires true macro captures
 ok 24 - portrait LOD distances preserve detail and preview requires true macro captures
   ---
-  duration_ms: 0.231912
+  duration_ms: 0.112739
   type: 'test'
   ...
 # Subtest: previous PWA is linked to its verified archive
 ok 25 - previous PWA is linked to its verified archive
   ---
-  duration_ms: 0.189393
+  duration_ms: 0.083274
   type: 'test'
   ...
 # {"test":"production grid instances","instances":18,"width":0.022,"status":"passed"}
@@ -178,7 +178,7 @@ ok 25 - previous PWA is linked to its verified archive
 # Subtest: test/visual-resources.test.ts
 ok 10 - test/visual-resources.test.ts
   ---
-  duration_ms: 265.254348
+  duration_ms: 184.911601
   type: 'test'
   ...
 1..26
@@ -189,7 +189,7 @@ ok 10 - test/visual-resources.test.ts
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 839.513793
+# duration_ms 570.166983
 
 > reversi@2.0.0 prebuild
 > node scripts/materials/decode-textures.mjs
@@ -202,7 +202,17 @@ felt-height.png: restored 653622 bytes from 1 source
 > reversi@2.0.0 build
 > tsc --noEmit && vite build
 
-src/visuals/plastic.ts(165,18): error TS2352: Conversion of type 'CanvasTexture<HTMLCanvasElement>' to type 'PlasticTexture' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
-  Type 'CanvasTexture<HTMLCanvasElement>' is not comparable to type '{ userData: { bumpMap: Texture<unknown, TextureEventMap>; roughnessMap: Texture<unknown, TextureEventMap>; }; }'.
-    Types of property 'userData' are incompatible.
-      Type 'Record<string, any>' is missing the following properties from type '{ bumpMap: Texture<unknown, TextureEventMap>; roughnessMap: Texture<unknown, TextureEventMap>; }': bumpMap, roughnessMap
+[36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 596 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m    0.67 kB[22m[1m[22m[2m │ gzip:   0.40 kB[22m
+[2mdist/[22m[2massets/[22m[35mindex-BB4K4kp2.css  [39m[1m[2m   15.32 kB[22m[1m[22m[2m │ gzip:   3.78 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-Cfn3GIwy.js   [39m[1m[33m1,297.32 kB[39m[22m[2m │ gzip: 365.91 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 3.63s[39m
