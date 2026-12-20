@@ -11,6 +11,8 @@ on:
       - package.json
       - .github/workflows/photorealism-preview.yml
       - .github/preview/**
+      - README.md
+      - docs/**
   workflow_dispatch:
 
 permissions:
