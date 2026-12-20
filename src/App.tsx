@@ -1752,3 +1752,728 @@ export default function App() {
     if (!menuOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (menuRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
+      // Canvas-klick hanteras av raycastern så att klick på brädet inte stänger menyn.
+      if (target instanceof HTMLCanvasElement) return;
+      closeMenu();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [closeMenu, menuOpen]);
+
+  const disposePeer = useCallback(() => {
+    peerGenerationRef.current += 1;
+    intentionalCloseRef.current = true;
+    connectedRef.current = false;
+    const channel = channelRef.current;
+    const pc = peerRef.current;
+    channelRef.current = null;
+    peerRef.current = null;
+    if (channel) {
+      channel.onopen = null;
+      channel.onmessage = null;
+      channel.onclose = null;
+      channel.onerror = null;
+      try { channel.close(); } catch { /* Kanalen är redan stängd. */ }
+    }
+    if (pc) {
+      pc.onconnectionstatechange = null;
+      pc.ondatachannel = null;
+      try { pc.close(); } catch { /* Anslutningen är redan stängd. */ }
+    }
+  }, []);
+
+  useEffect(() => () => disposePeer(), [disposePeer]);
+
+  const sendPeerMessage = useCallback((message: PeerMessage) => {
+    const channel = channelRef.current;
+    if (!channel || channel.readyState !== "open") return false;
+    try {
+      channel.send(JSON.stringify(message));
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const commitHostState = useCallback((next: GameState) => {
+    if (roleRef.current !== "host") return;
+    stateRef.current = next;
+    dispatch({ type: "sync", snapshot: next });
+    sendPeerMessage({ t: "state", snapshot: snapshotOf(next) });
+    setPeerSynced(true);
+    setPeerPending(false);
+    setResultDismissed(false);
+  }, [sendPeerMessage]);
+
+  const failPeer = useCallback((message: string) => {
+    if (intentionalCloseRef.current) return;
+    disposePeer();
+    setPeerStatus("error");
+    setPeerSynced(false);
+    setPeerPending(false);
+    setOfferCode("");
+    setAnswerCode("");
+    setCopiedCode(null);
+    setPeerMessage(message);
+    setHovered(null);
+  }, [disposePeer]);
+
+  const handlePeerMessage = useCallback((raw: string) => {
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw); } catch { return; }
+    if (!parsed || typeof parsed !== "object" || !("t" in parsed)) return;
+    const message = parsed as PeerMessage;
+
+    if (message.t === "bye") {
+      failPeer("Motspelaren lämnade spelet.");
+      return;
+    }
+    if (message.t === "error") {
+      if (typeof message.message === "string") {
+        setPeerPending(false);
+        setPeerMessage(message.message);
+      }
+      return;
+    }
+    if (message.t === "hello") {
+      if (roleRef.current === "host" && connectedRef.current) {
+        sendPeerMessage({ t: "state", snapshot: snapshotOf(stateRef.current) });
+      }
+      return;
+    }
+    if (message.t === "state") {
+      if (roleRef.current !== "guest" || !isSnapshot(message.snapshot)) return;
+      const restored: GameState = { ...message.snapshot, board: [...message.snapshot.board], history: [] };
+      stateRef.current = restored;
+      dispatch({ type: "sync", snapshot: restored });
+      setPeerSynced(true);
+      setPeerPending(false);
+      setResultDismissed(false);
+      setPeerMessage("Ansluten. Spelståndet är synkroniserat.");
+      return;
+    }
+    if ((message.t === "move" || message.t === "reset") && roleRef.current === "host" && connectedRef.current) {
+      const current = stateRef.current;
+      const result = reduceHostPeerMessage(current, message);
+      if (!result.accepted) {
+        sendPeerMessage({ t: "state", snapshot: snapshotOf(current) });
+        if (message.t === "move") sendPeerMessage({ t: "error", message: "Draget kunde inte verifieras på värdens bräde." });
+        return;
+      }
+      commitHostState(result.state);
+    }
+  }, [commitHostState, failPeer, sendPeerMessage]);
+
+  const setupChannel = useCallback((channel: RTCDataChannel, generation: number) => {
+    channelRef.current = channel;
+    channel.onopen = () => {
+      if (generation !== peerGenerationRef.current) return;
+      intentionalCloseRef.current = false;
+      connectedRef.current = true;
+      setPeerStatus("connected");
+      setHovered(null);
+      if (roleRef.current === "host") {
+        setPeerMessage("Ansluten. Du spelar ljusa och börjar.");
+        commitHostState(createInitialState());
+        sendPeerMessage({ t: "hello" });
+      } else {
+        setPeerSynced(false);
+        setPeerPending(false);
+        setPeerMessage("Ansluten. Synkroniserar spelet …");
+        sendPeerMessage({ t: "hello" });
+      }
+    };
+    channel.onmessage = (event) => {
+      if (generation === peerGenerationRef.current && typeof event.data === "string") handlePeerMessage(event.data);
+    };
+    channel.onclose = () => {
+      if (generation === peerGenerationRef.current) failPeer("P2P-kanalen stängdes. Motspelaren kan ha kopplat från.");
+    };
+    channel.onerror = () => {
+      if (generation === peerGenerationRef.current) failPeer("Ett fel uppstod i P2P-kanalen. Försök ansluta igen.");
+    };
+  }, [commitHostState, failPeer, handlePeerMessage, sendPeerMessage]);
+
+  const watchConnection = useCallback((pc: RTCPeerConnection, generation: number) => {
+    pc.onconnectionstatechange = () => {
+      if (generation !== peerGenerationRef.current) return;
+      if (pc.connectionState === "failed") {
+        failPeer("Direktanslutningen misslyckades. Nätverket kan kräva en TURN-relätjänst.");
+      } else if (pc.connectionState === "closed" && !intentionalCloseRef.current) {
+        failPeer("P2P-anslutningen stängdes.");
+      } else if (pc.connectionState === "disconnected" && connectedRef.current) {
+        connectedRef.current = false;
+        setPeerStatus("connecting");
+        setPeerSynced(false);
+        setPeerPending(false);
+        setPeerMessage("Tillfälligt nätverksavbrott. Försöker återansluta …");
+      } else if (pc.connectionState === "connected" && channelRef.current?.readyState === "open") {
+        connectedRef.current = true;
+        setPeerStatus("connected");
+        if (roleRef.current === "host") {
+          setPeerSynced(true);
+          sendPeerMessage({ t: "state", snapshot: snapshotOf(stateRef.current) });
+        } else {
+          setPeerSynced(false);
+          sendPeerMessage({ t: "hello" });
+        }
+        setPeerMessage("P2P-anslutningen är återställd.");
+      }
+    };
+  }, [failPeer, sendPeerMessage]);
+
+  const leavePeer = () => {
+    disposePeer();
+    roleRef.current = null;
+    setPeerRole(null);
+    setPeerStatus("idle");
+    setPeerMessage("Välj om du vill vara värd eller gäst.");
+    setPeerSynced(false);
+    setPeerPending(false);
+    setOfferCode("");
+    setAnswerCode("");
+    setOfferInput("");
+    setAnswerInput("");
+    setCopiedCode(null);
+    const fresh = createInitialState();
+    stateRef.current = fresh;
+    dispatch({ type: "sync", snapshot: fresh });
+    setHovered(null);
+    setResultDismissed(false);
+  };
+
+  const choosePeerRole = (role: PeerRole) => {
+    disposePeer();
+    intentionalCloseRef.current = false;
+    roleRef.current = role;
+    setPeerRole(role);
+    setPeerStatus("idle");
+    setPeerMessage(role === "host" ? "Skapa en inbjudningskod och skicka den till din motspelare." : "Klistra in värdens inbjudningskod för att skapa ett svar.");
+    setPeerSynced(false);
+    setPeerPending(false);
+    setOfferCode("");
+    setAnswerCode("");
+    setAnswerInput("");
+    setCopiedCode(null);
+    const fresh = createInitialState();
+    stateRef.current = fresh;
+    dispatch({ type: "sync", snapshot: fresh });
+    setHovered(null);
+    setResultDismissed(false);
+  };
+
+  const startHost = async () => {
+    if (!isPeerSupported()) {
+      setPeerStatus("error");
+      setPeerMessage("Den här webbläsaren stöder inte WebRTC.");
+      return;
+    }
+    disposePeer();
+    const generation = peerGenerationRef.current;
+    intentionalCloseRef.current = false;
+    roleRef.current = "host";
+    setPeerRole("host");
+    setPeerStatus("preparing");
+    setPeerMessage("Skapar inbjudan …");
+    setPeerSynced(false);
+    setPeerPending(false);
+    setOfferCode("");
+    setAnswerCode("");
+    setAnswerInput("");
+    setCopiedCode(null);
+    const fresh = createInitialState();
+    stateRef.current = fresh;
+    dispatch({ type: "sync", snapshot: fresh });
+
+    try {
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      peerRef.current = pc;
+      watchConnection(pc, generation);
+      setupChannel(pc.createDataChannel("reversi", { ordered: true }), generation);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      if (generation !== peerGenerationRef.current) return;
+      setPeerMessage("Samlar nätverkskandidater …");
+      await waitForIceGathering(pc);
+      if (generation !== peerGenerationRef.current) return;
+      const sdp = pc.localDescription?.sdp;
+      if (!sdp) throw new Error("Webbläsaren skapade ingen giltig inbjudan.");
+      const code = await packSignal("offer", sdp);
+      if (generation !== peerGenerationRef.current) return;
+      setOfferCode(code);
+      setPeerStatus("waiting");
+      setPeerMessage("Skicka inbjudningskoden till gästen och klistra sedan in svarskoden.");
+    } catch (error) {
+      if (generation !== peerGenerationRef.current) return;
+      disposePeer();
+      setPeerStatus("error");
+      setPeerSynced(false);
+      setPeerPending(false);
+      setPeerMessage(peerErrorMessage(error));
+    }
+  };
+
+  const startGuest = async () => {
+    if (!isPeerSupported()) {
+      setPeerStatus("error");
+      setPeerMessage("Den här webbläsaren stöder inte WebRTC.");
+      return;
+    }
+    disposePeer();
+    const generation = peerGenerationRef.current;
+    intentionalCloseRef.current = false;
+    roleRef.current = "guest";
+    setPeerRole("guest");
+    setPeerStatus("preparing");
+    setPeerMessage("Läser inbjudan …");
+    setPeerSynced(false);
+    setPeerPending(false);
+    setOfferCode("");
+    setAnswerCode("");
+    setCopiedCode(null);
+    const fresh = createInitialState();
+    stateRef.current = fresh;
+    dispatch({ type: "sync", snapshot: fresh });
+
+    try {
+      const payload = await unpackSignal(offerInput);
+      if (generation !== peerGenerationRef.current) return;
+      if (payload.kind !== "offer") throw new Error("Koden är en svarskod, inte en inbjudan.");
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      peerRef.current = pc;
+      watchConnection(pc, generation);
+      pc.ondatachannel = (event) => {
+        if (generation === peerGenerationRef.current) setupChannel(event.channel, generation);
+      };
+      await pc.setRemoteDescription({ type: "offer", sdp: payload.sdp });
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      if (generation !== peerGenerationRef.current) return;
+      setPeerMessage("Samlar nätverkskandidater …");
+      await waitForIceGathering(pc);
+      if (generation !== peerGenerationRef.current) return;
+      const sdp = pc.localDescription?.sdp;
+      if (!sdp) throw new Error("Webbläsaren skapade inget giltigt svar.");
+      const code = await packSignal("answer", sdp);
+      if (generation !== peerGenerationRef.current) return;
+      setAnswerCode(code);
+      setPeerStatus("waiting");
+      setPeerMessage("Skicka svarskoden till värden. Kanalen öppnas när värden aktiverar den.");
+    } catch (error) {
+      if (generation !== peerGenerationRef.current) return;
+      disposePeer();
+      setPeerStatus("error");
+      setPeerSynced(false);
+      setPeerPending(false);
+      setPeerMessage(peerErrorMessage(error));
+    }
+  };
+
+  const acceptAnswer = async () => {
+    const pc = peerRef.current;
+    const generation = peerGenerationRef.current;
+    if (!pc || roleRef.current !== "host") {
+      setPeerMessage("Skapa en inbjudan först.");
+      return;
+    }
+    setPeerStatus("connecting");
+    setPeerMessage("Aktiverar svarskoden …");
+    try {
+      const payload = await unpackSignal(answerInput);
+      if (generation !== peerGenerationRef.current) return;
+      if (payload.kind !== "answer") throw new Error("Koden är en inbjudan, inte en svarskod.");
+      await pc.setRemoteDescription({ type: "answer", sdp: payload.sdp });
+      if (generation !== peerGenerationRef.current) return;
+      setPeerStatus("waiting");
+      setPeerMessage("Svarskoden är aktiverad. Väntar på den direkta kanalen …");
+    } catch (error) {
+      if (generation !== peerGenerationRef.current) return;
+      setPeerStatus("error");
+      setPeerMessage(peerErrorMessage(error));
+    }
+  };
+
+  const copyCode = async (code: string, kind: "offer" | "answer") => {
+    const copied = await copyText(code);
+    setCopiedCode(copied ? kind : null);
+    if (!copied) setPeerMessage("Kopieringen misslyckades. Markera koden och kopiera den manuellt.");
+  };
+
+  const resetCamera = useCallback(() => {
+    setCameraResetKey((value) => value + 1);
+    setHovered(null);
+  }, []);
+
+  const play = useCallback((index: number) => {
+    if (!interactive) return;
+    if (mode === "p2p") {
+      const current = stateRef.current;
+      if (peerRole === "host" && current.current === "light") {
+        const next = gameReducer(current, { type: "play", index });
+        if (next !== current) commitHostState(next);
+      } else if (peerRole === "guest" && current.current === "dark") {
+        const sent = sendPeerMessage({ t: "move", index, moveNumber: current.moveNumber });
+        if (sent) {
+          setPeerPending(true);
+          setPeerMessage("Draget skickat till värden …");
+        } else {
+          setPeerMessage("Draget kunde inte skickas. Kontrollera anslutningen.");
+        }
+      }
+    } else {
+      dispatch({ type: "play", index });
+    }
+    setHovered(null);
+  }, [commitHostState, interactive, mode, peerRole, sendPeerMessage]);
+
+  const reset = () => {
+    if (mode === "p2p") {
+      if (peerStatus !== "connected") return;
+      if (peerRole === "host") {
+        commitHostState(createInitialState());
+      } else if (peerRole === "guest") {
+        const sent = sendPeerMessage({ t: "reset" });
+        if (sent) {
+          setPeerPending(true);
+          setPeerMessage("Begäran om nytt spel skickad till värden …");
+        }
+      }
+    } else {
+      dispatch({ type: "reset" });
+    }
+    setHovered(null);
+    setResultDismissed(false);
+  };
+
+  const changeMode = (nextMode: GameMode) => {
+    if (nextMode === mode) return;
+    if (mode === "p2p") leavePeer();
+    setMode(nextMode);
+    const fresh = createInitialState();
+    stateRef.current = fresh;
+    dispatch({ type: "sync", snapshot: fresh });
+    setHovered(null);
+    setResultDismissed(false);
+  };
+
+  const undo = () => {
+    if (mode === "p2p") return;
+    dispatch({ type: "undo", steps: mode === "cpu" ? 2 : 1 });
+    setHovered(null);
+    setResultDismissed(false);
+  };
+
+  const selectConsoleAction = (action: ConsoleAction) => {
+    if (action === "undo") {
+      if (mode !== "p2p" && state.history.length > 0) undo();
+    } else if (mode === "cpu") {
+      setDifficulty(action);
+    }
+  };
+
+  const turnText = mode === "cpu"
+    ? (state.current === HUMAN_PLAYER ? "Din tur" : "Datorns tur")
+    : mode === "local"
+      ? `${state.current === "light" ? "Ljus" : "Mörk"} spelares tur`
+      : peerStatus !== "connected"
+        ? "P2P är inte ansluten"
+        : !peerSynced
+          ? "Synkroniserar P2P …"
+          : peerPending
+            ? "Väntar på värden …"
+            : state.current === localPeerPlayer
+              ? "Din tur · P2P"
+              : "Motspelarens tur · P2P";
+  const status = mode === "p2p" && !peerConnected
+    ? `P2P · ${peerMessage}`
+    : isGameOver
+      ? "Spelet är slut"
+      : thinking
+        ? "Datorn tänker …"
+        : state.notice
+          ? `${state.notice} · ${turnText}`
+          : `${turnText} · ${validMoves.length} möjliga drag`;
+
+  const resultTitle = scores.light === scores.dark
+    ? "Oavgjort"
+    : mode === "cpu"
+      ? (scores.light > scores.dark ? "Du vinner" : "Datorn vinner")
+      : mode === "local"
+        ? `${scores.light > scores.dark ? "Ljusa" : "Mörka"} vinner`
+        : localPeerPlayer && scores[localPeerPlayer] > scores[otherPlayer(localPeerPlayer)]
+          ? "Du vinner"
+          : "Motspelaren vinner";
+
+  const lightLabel = mode === "cpu"
+    ? "Du · ljus"
+    : mode === "local"
+      ? "Spelare 1 · ljus"
+      : peerRole === "host"
+        ? "Du · ljus"
+        : peerRole === "guest"
+          ? "Motspelare · ljus"
+          : "Värd · ljus";
+  const darkLabel = mode === "cpu"
+    ? "Datorn · mörk"
+    : mode === "local"
+      ? "Spelare 2 · mörk"
+      : peerRole === "guest"
+        ? "Du · mörk"
+        : peerRole === "host"
+          ? "Motspelare · mörk"
+          : "Gäst · mörk";
+  const gameInProgress = state.moveNumber > 0 && !isGameOver && !menuOpen;
+  const consoleState: TableConsoleState = {
+    lightScore: scores.light,
+    darkScore: scores.dark,
+    lightLabel,
+    darkLabel,
+    current: state.current,
+    status,
+    moveNumber: state.moveNumber,
+    mode,
+    difficulty,
+    canUndo: state.history.length > 0,
+    isGameOver,
+  };
+
+  return (
+    <div
+      className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#0b100f] font-sans text-[#eef4f0]"
+      data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-testid="game-state"
+      data-mode={mode}
+      data-difficulty={difficulty}
+      data-current={state.current}
+      data-move-number={state.moveNumber}
+      data-light-score={scores.light}
+      data-dark-score={scores.dark}
+      data-can-undo={consoleState.canUndo ? "true" : "false"}
+      data-console-mounted={diagnosticCapture ? "false" : "true"}
+      data-console-kind="3d"
+    >
+      <header className={`game-header relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#0b100f] px-4 sm:h-20 sm:px-6${gameInProgress ? " game-header-dimmed" : ""}`}>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <div className="font-serif text-xl tracking-[0.16em] text-[#f2f6f3] sm:text-2xl">REVERSI</div>
+            {mode === "p2p" && (
+              <span className={`rounded-full border px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] ${peerStatus === "connected" ? "border-[#72c495]/40 text-[#9bd7ae]" : "border-[#72c495]/20 text-[#899a90]"}`}>
+                {peerStatus === "connected" ? "P2P ansluten" : "P2P"}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#a7b8ae] sm:max-w-none" aria-live="polite" title={status}>
+            {status}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <IconButton label="Nytt spel" onClick={reset} disabled={mode === "p2p" && !peerConnected}>
+            <ResetIcon />
+          </IconButton>
+          <div ref={menuButtonRef} className="contents">
+            <IconButton
+              label={menuOpen ? "Stäng spelmeny" : "Öppna spelmeny"}
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              <MenuIcon />
+            </IconButton>
+          </div>
+        </div>
+      </header>
+
+      <main className="game-surface relative min-h-0 flex-1">
+        <Canvas
+          className="absolute inset-0"
+          shadows
+          dpr={[1, 2]}
+          camera={{ position: [0, 15.5, 9.5], fov: 38, near: 0.1, far: 120 }}
+          gl={{ antialias: true, powerPreference: "high-performance" }}
+          onCreated={({ gl }) => {
+            gl.toneMapping = ACESFilmicToneMapping;
+            gl.toneMappingExposure = DEFAULT_VISUAL_SETTINGS.exposure;
+            gl.shadowMap.enabled = true;
+            gl.shadowMap.type = PCFShadowMap;
+          }}
+        >
+          <MotionPreferenceContext.Provider value={reducedMotion}>
+            {performanceDiagnostics && <PerformanceRecorder target={performanceTarget} />}
+            <Suspense fallback={null}>
+              <GameScene
+                board={state.board}
+                current={state.current}
+                lastMove={state.lastMove}
+                moveNumber={state.moveNumber}
+                validMoves={validMoves}
+                interactive={interactive}
+                hovered={hovered}
+                setHovered={setHovered}
+                onPlay={play}
+                onOutsideBoard={closeMenu}
+                cameraResetKey={cameraResetKey}
+                visualSettings={visualSettings}
+                consoleState={diagnosticCapture ? null : consoleState}
+                onConsoleAction={selectConsoleAction}
+              />
+            </Suspense>
+          </MotionPreferenceContext.Provider>
+        </Canvas>
+        {!diagnosticCapture && (
+          <div className="console-a11y-controls" role="group" aria-label="Spelkonsolens kontroller" data-testid="console-accessible">
+            <button
+              type="button"
+              data-testid="console-undo-accessible"
+              onClick={() => selectConsoleAction("undo")}
+              disabled={!isConsoleActionEnabled("undo", consoleState)}
+            >
+              Ångra senaste draget
+            </button>
+            {DIFFICULTY_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                data-accessible-difficulty={option.value}
+                aria-pressed={difficulty === option.value}
+                onClick={() => selectConsoleAction(option.value)}
+                disabled={!isConsoleActionEnabled(option.value, consoleState)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}
+        {performanceDiagnostics && <PerformancePanel target={performanceTarget} />}
+        <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
+          <span className="hidden rounded-full border border-[#72c495]/20 bg-[#19211d]/90 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#a7b8ae] backdrop-blur-sm sm:inline">
+            Fri kamera
+          </span>
+          <IconButton label="Återställ kamera" onClick={resetCamera}>
+            <CameraIcon />
+          </IconButton>
+        </div>
+      </main>
+
+      {isGameOver && !resultDismissed && (
+        <div className="absolute inset-0 z-20 grid place-items-center bg-black/45 p-6 backdrop-blur-[2px]">
+          <div className="w-full max-w-sm rounded-3xl border border-[#72c495]/30 bg-[#18211c]/95 p-8 text-center shadow-2xl">
+            <div className="text-[10px] uppercase tracking-[0.3em] text-[#a7b8ae]">Spelet är slut</div>
+            <h2 className="mt-3 font-serif text-4xl text-[#f2f6f3]">{resultTitle}</h2>
+            <div className="mt-6 flex items-center justify-center gap-8">
+              <div>
+                <div className="font-serif text-4xl text-[#f2f6f3]">{scores.light}</div>
+                <div className="mt-1 text-[10px] uppercase tracking-widest text-[#899a90]">Ljusa</div>
+              </div>
+              <div className="h-10 w-px bg-[#72c495]/25" />
+              <div>
+                <div className="font-serif text-4xl text-[#aeb9b2]">{scores.dark}</div>
+                <div className="mt-1 text-[10px] uppercase tracking-widest text-[#899a90]">Mörka</div>
+              </div>
+            </div>
+            <div className="mt-8 flex flex-col gap-2">
+              <button type="button" onClick={reset} disabled={mode === "p2p" && !peerConnected} className="rounded-full bg-[#72c495] px-5 py-3 text-sm font-semibold text-[#0b1810] transition hover:bg-[#93d9ae] disabled:cursor-not-allowed disabled:opacity-40">Spela igen</button>
+              <button type="button" onClick={() => setResultDismissed(true)} className="rounded-full px-5 py-2 text-xs text-[#a7b8ae] transition hover:text-white">Visa slutbrädet</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {menuOpen && (
+        <div
+          ref={menuRef}
+          id="game-menu"
+          role="dialog"
+          aria-label="Spelmeny"
+          className="absolute right-3 top-[72px] z-30 max-h-[75dvh] w-80 max-w-[90vw] overflow-y-auto rounded-3xl border border-[#72c495]/30 bg-[#18211c]/95 p-5 shadow-2xl backdrop-blur-md sm:right-6 sm:top-[88px] sm:w-[22rem]"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[10px] uppercase tracking-[0.24em] text-[#a7b8ae]">Reversi</div>
+              <h2 className="mt-1 font-serif text-2xl text-[#f2f6f3]">Spelmeny</h2>
+            </div>
+            <button type="button" onClick={closeMenu} className="rounded-full px-3 py-2 text-xs text-[#a7b8ae] transition hover:bg-[#243029] hover:text-white">Stäng</button>
+          </div>
+
+          <div className="mt-5 text-[10px] uppercase tracking-[0.2em] text-[#899a90]">Motståndare</div>
+          <div className="mt-2 grid grid-cols-3 rounded-full border border-[#72c495]/20 bg-[#19211d] p-1">
+            <button
+              type="button"
+              aria-pressed={mode === "cpu"}
+              onClick={() => changeMode("cpu")}
+              className={`rounded-full px-2 py-2 text-xs transition ${mode === "cpu" ? "bg-[#72c495] text-[#0b1810]" : "text-[#a7b8ae] hover:text-white"}`}
+            >
+              Dator
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "local"}
+              onClick={() => changeMode("local")}
+              className={`rounded-full px-2 py-2 text-xs transition ${mode === "local" ? "bg-[#72c495] text-[#0b1810]" : "text-[#a7b8ae] hover:text-white"}`}
+            >
+              Lokalt
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "p2p"}
+              onClick={() => changeMode("p2p")}
+              className={`rounded-full px-2 py-2 text-xs transition ${mode === "p2p" ? "bg-[#72c495] text-[#0b1810]" : "text-[#a7b8ae] hover:text-white"}`}
+            >
+              P2P
+            </button>
+          </div>
+
+          {mode === "cpu" && (
+            <p className="mt-3 text-xs leading-relaxed text-[#a7b8ae]">
+              Välj Lätt, Normal, Svår eller Expert på 3D-konsolen framför brädet.
+            </p>
+          )}
+
+          {mode === "p2p" && (
+            <PeerSettings
+              role={peerRole}
+              status={peerStatus}
+              message={peerMessage}
+              offerCode={offerCode}
+              answerCode={answerCode}
+              offerInput={offerInput}
+              answerInput={answerInput}
+              copiedCode={copiedCode}
+              pending={peerPending}
+              onChooseRole={choosePeerRole}
+              onOfferInput={setOfferInput}
+              onAnswerInput={setAnswerInput}
+              onStartHost={startHost}
+              onStartGuest={startGuest}
+              onAcceptAnswer={acceptAnswer}
+              onLeave={leavePeer}
+              onCopy={copyCode}
+            />
+          )}
+
+          <details className="mt-5 rounded-2xl border border-[#72c495]/15 bg-[#19211d] p-4 text-xs leading-relaxed text-[#c6d2cb]">
+            <summary className="cursor-pointer font-medium text-[#e2ebe5]">Regler och kamera</summary>
+            <ul className="mt-3 list-disc space-y-2 pl-4">
+              <li>Ljusa börjar. Små solida plastmarkörer visar giltiga drag.</li>
+              <li>Stäng in motståndarens brickor för att vända dem. Har du inget drag står du över.</li>
+              <li>De fyra gridkorsen har platta prickar i samma mörka material som rutnätet.</li>
+              <li>Varje spelmark har en ljus och en mörk sida som vänds fysiskt.</li>
+              <li>3D-konsolen på bordet samlar poäng, turstatus, ångra och fyra CPU-nivåer.</li>
+              {mode === "p2p" && <li>Ångra är avstängt i P2P. Nytt spel synkas mellan båda spelarna.</li>}
+            </ul>
+            <p className="mt-3 text-[#a7b8ae]">Dra för att rotera, scrolla eller nyp för zoom och använd högerdrag eller två fingrar för panorama. Kameraknappen återställer vyn.</p>
+            <p className="mt-2 text-[#899a90]">Klick utanför spelplanen stänger menyn. Escape fungerar också.</p>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}
