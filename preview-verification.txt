@@ -1,20 +1,6 @@
 BUILD_OUTCOME: success
 BROWSERS_OUTCOME: success
 SERVER_OUTCOME: success
-CAPTURE_OUTCOME: failure
-chromium-desktop: FAIL
-Missing performance samples for chromium-desktop
-Reduced motion was not active for chromium-desktop
-Missing performance screenshot for chromium-desktop
-Missing 3D console screenshot for chromium-desktop
-Missing active-game 3D console screenshot for chromium-desktop
-Missing transparent difficulty popup screenshot for chromium-desktop
-Blank or unreadable 3D console texture for chromium-desktop
-Console GUI is not visibly rendered and updated for chromium-desktop
-3D console GUI interaction failed for chromium-desktop
-Active-game console or header dimming failed for chromium-desktop
-Console undo failed for chromium-desktop
-Console reset failed for chromium-desktop
-Expected five single-variable captures for chromium-desktop
-webkit-portrait: FAIL
-Console GUI is not visibly rendered and updated for webkit-portrait
+CAPTURE_OUTCOME: success
+chromium-desktop: PASS
+webkit-portrait: PASS
