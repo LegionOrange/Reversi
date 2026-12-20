@@ -60,6 +60,11 @@ import {
 import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiagnostics";
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
+import {
+  OLED_PORTRAIT_POSITION,
+  OLED_WIDE_POSITION,
+  getOledViewOffsetY,
+} from "./visuals/oledLayout";
 import { OledConsole } from "./OledConsole";
 import type { Difficulty, GameMode, Player } from "./gameTypes";
 
@@ -519,7 +524,24 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
     camera.position.copy(pose.position);
     instance.target.copy(pose.target);
     perspective.fov = pose.fov;
+    perspective.clearViewOffset();
     camera.lookAt(pose.target);
+    camera.updateProjectionMatrix();
+    instance.update();
+    camera.updateMatrixWorld();
+
+    // Reserve real pixel space below the wide board for the DOM console.
+    // A positive view offset moves the projected scene up without moving the
+    // orbit target. Macro lenses and portrait poses keep their exact framing.
+    const wide = size.width / Math.max(1, size.height) >= 1.15;
+    if (wide && !captureMacro && !captureDisc) {
+      const projectedConsole = new Vector3(...OLED_WIDE_POSITION).project(camera);
+      const projectedCenterY = (1 - projectedConsole.y) * size.height / 2;
+      const offsetY = getOledViewOffsetY(projectedCenterY, size.height);
+      if (offsetY > 0) {
+        perspective.setViewOffset(size.width, size.height, 0, offsetY, size.width, size.height);
+      }
+    }
     camera.updateProjectionMatrix();
     instance.update();
     instance.saveState();
@@ -1240,7 +1262,7 @@ function GameScene({
       )}
 
       <Html
-        position={wide ? [0, -0.18, 5.9] : [0, -0.18, 6.15]}
+        position={wide ? OLED_WIDE_POSITION : OLED_PORTRAIT_POSITION}
         center
         wrapperClass="oled-html"
         zIndexRange={[15, 0]}

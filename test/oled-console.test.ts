@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import {
+  OLED_CONSOLE_HALF_HEIGHT,
+  OLED_PORTRAIT_POSITION,
+  OLED_VIEWPORT_BOTTOM_MARGIN,
+  OLED_WIDE_POSITION,
+  getOledViewOffsetY,
+} from "../src/visuals/oledLayout.ts";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const app = read("src/App.tsx");
@@ -24,11 +31,28 @@ test("four shared CPU levels include a deeper expert minimax search", () => {
 test("one centered OLED replaces both score plaques in front of the board", () => {
   assert.equal([...app.matchAll(/<OledConsole/g)].length, 1);
   assert.doesNotMatch(app, /ScorePlaque/);
-  assert.match(app, /<Html\n\s+position=\{wide \? \[0, -0\.18, 5\.9\] : \[0, -0\.18, 6\.15\]\}/);
+  assert.match(app, /<Html\n\s+position=\{wide \? OLED_WIDE_POSITION : OLED_PORTRAIT_POSITION\}/);
+  assert.deepEqual(OLED_WIDE_POSITION, [0, -0.18, 5.9]);
+  assert.deepEqual(OLED_PORTRAIT_POSITION, [0, -0.18, 7.2]);
   assert.match(app, /<Html[\s\S]*?center\n\s+wrapperClass="oled-html"/);
   assert.match(app, /zIndexRange=\{\[15, 0\]\}/);
   assert.match(styles, /\.oled-html \{[\s\S]*?pointer-events: auto/);
   assert.match(styles, /\.oled-console \{[\s\S]*?width: min\(24rem, calc\(100vw - 24px\)\)/);
+});
+
+test("wide view offset reserves real pixel space without changing macro or portrait poses", () => {
+  const projectedCenterY = 806.8833173614983;
+  const offset = getOledViewOffsetY(projectedCenterY, 820);
+  const expected = projectedCenterY - (820 - OLED_VIEWPORT_BOTTOM_MARGIN - OLED_CONSOLE_HALF_HEIGHT);
+  assert.ok(Math.abs(offset - expected) < 1e-9);
+  assert.ok(offset > 100 && offset < 101);
+  assert.equal(getOledViewOffsetY(500, 820), 0);
+  assert.equal(getOledViewOffsetY(Number.NaN, 820), 0);
+  assert.equal(getOledViewOffsetY(500, 0), 0);
+  assert.match(app, /perspective\.clearViewOffset\(\)/);
+  assert.match(app, /if \(wide && !captureMacro && !captureDisc\)/);
+  assert.match(app, /new Vector3\(\.\.\.OLED_WIDE_POSITION\)\.project\(camera\)/);
+  assert.match(app, /perspective\.setViewOffset\(size\.width, size\.height, 0, offsetY, size\.width, size\.height\)/);
 });
 
 test("OLED scores, status, undo and difficulty buttons are wired to real game state", () => {

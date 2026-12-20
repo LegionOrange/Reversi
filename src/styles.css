@@ -269,7 +269,7 @@ select {
 
 .oled-undo,
 .oled-difficulty__button {
-  min-height: 30px;
+  min-height: 34px;
   padding: 4px 3px;
   color: #83c99e;
   font-family: inherit;
@@ -306,7 +306,7 @@ select {
 .oled-difficulty__button {
   min-width: 0;
   padding-inline: 1px;
-  font-size: 6.5px;
+  font-size: 7px;
 }
 
 .oled-undo:hover:not(:disabled),

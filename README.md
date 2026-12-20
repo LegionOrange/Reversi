@@ -27,7 +27,7 @@ Standardexponeringen är 1,20 för en något ljusare scen. Små porträttskärma
 
 ## OLED-konsol och CPU-nivåer
 
-De två tidigare poängplattorna är ersatta av en centrerad OLED-enhet framför brädet. Dess React-baserade gränssnitt följer en 3D-ankare men behåller skärmläsbar pixelstorlek och fungerande touch-kontroller. Konsolen visar aktuella poäng, aktiv spelare, status och dragnummer. **Ångra** använder samma spelhistorik som tidigare, med ett steg i lokalt läge och två steg mot CPU. Ångra är avstängt i P2P.
+De två tidigare poängplattorna är ersatta av en centrerad OLED-enhet framför brädet. Dess React-baserade gränssnitt följer en 3D-ankare men behåller skärmläsbar pixelstorlek och fungerande touch-kontroller. Konsolen visar aktuella poäng, aktiv spelare, status och dragnummer. **Ångra** använder samma spelhistorik som tidigare, med ett steg i lokalt läge och två steg mot CPU. Ångra är avstängt i P2P. Wide-vyer reserverar utrymme under brädet med en projicerad view offset, medan porträtt använder ett ankare längre fram så att konsolen hamnar nedanför ramen i stället för ovanpå spelrutorna. Macro- och disc-kamerorna behåller sina exakta poser.
 
 Nivåerna väljs direkt på konsolen. **Lätt** väljer ett slumpmässigt giltigt drag, **Normal** använder positionsvärdering med lätt slumpvariation, **Svår** använder minimax med alfa-beta-beskärning på djup 3 och **Expert** på djup 4. CPU:ns betänketid är oförändrad. Nivåknapparna är inaktiva i lokalt och P2P-läge. Toppmenyns gamla ångra- och nivåkontroller är borttagna; menyn förklarar var nivån väljs.
 
@@ -120,6 +120,7 @@ src/visuals/SceneSetup.tsx         Studioljus, kant-AO och kontaktocklusion
 src/visuals/MaterialDebugPanel.tsx Query-styrd materialdebugg
 src/visuals/MotionPreference.tsx   Delad reduced-motion-inställning för R3F
 src/visuals/motion.ts              Testbara animations- och dämpningsfunktioner
+src/visuals/oledLayout.ts          OLED-ankare och responsiv view offset
 src/visuals/PerformanceDiagnostics.tsx Opt-in mätare och isolerad mätpanel
 src/visuals/performance.ts         Rullande frame-tidsstatistik
 src/styles.css                     Tailwind och globala stilar

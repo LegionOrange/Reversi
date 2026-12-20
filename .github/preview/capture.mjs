@@ -295,7 +295,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       oled.expertSelected !== true || oled.expertPressed !== true ||
       oled.centerDelta > 2 || oled.bounds.width < 300 || oled.bounds.height < 120 ||
       oled.bounds.left < 0 || oled.bounds.top < 0 ||
-      oled.bounds.right > oled.viewport.width + 1 || oled.bounds.bottom > oled.viewport.height + 1;
+      oled.bounds.right > oled.viewport.width + 1 || oled.bounds.bottom > oled.viewport.height - 12;
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
       variantsFailed || oledFailed ||
