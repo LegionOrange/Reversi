@@ -8,7 +8,7 @@ file:///home/runner/work/Reversi/Reversi/scripts/materials/decode-textures.mjs:2
     throw new Error(`${name}: decoded ${binary.length} bytes, expected ${expected.bytes}`);
           ^
 
-Error: felt-normal.webp: decoded 2201678 bytes, expected 951310
+Error: felt-normal.webp: decoded 1241678 bytes, expected 951310
     at file:///home/runner/work/Reversi/Reversi/scripts/materials/decode-textures.mjs:29:11
     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
