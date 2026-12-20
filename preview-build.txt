@@ -3,10 +3,10 @@ v22.24.0
 > reversi@2.0.0 pretest
 > node scripts/materials/decode-textures.mjs
 
-felt-albedo.jpg: restored 77897 bytes from 1 source
-felt-normal.webp: restored 951310 bytes from 4 sources
-felt-roughness.jpg: restored 100444 bytes from 1 source
-felt-height.png: restored 413145 bytes from 1 source
+felt-albedo.jpg: restored 91202 bytes from 1 source
+felt-normal.webp: restored 1506068 bytes from 7 sources
+felt-roughness.jpg: restored 100807 bytes from 1 source
+felt-height.png: restored 530272 bytes from 1 source
 
 > reversi@2.0.0 test
 > node --experimental-strip-types --no-warnings --test test/*.test.ts
@@ -16,63 +16,63 @@ TAP version 13
 # Subtest: test/camera.test.ts
 ok 1 - test/camera.test.ts
   ---
-  duration_ms: 96.926362
+  duration_ms: 88.423818
   type: 'test'
   ...
 # Subtest: Vite rewrites assets for the Reversi project Pages path
 ok 2 - Vite rewrites assets for the Reversi project Pages path
   ---
-  duration_ms: 1.089453
+  duration_ms: 0.851489
   type: 'test'
   ...
 # Subtest: Pages receives the production dist build after tests and build
 ok 3 - Pages receives the production dist build after tests and build
   ---
-  duration_ms: 0.33782
+  duration_ms: 0.283133
   type: 'test'
   ...
 # Subtest: Pages deployment has the required permissions and never runs for pull requests
 ok 4 - Pages deployment has the required permissions and never runs for pull requests
   ---
-  duration_ms: 0.501793
+  duration_ms: 0.295812
   type: 'test'
   ...
 # Subtest: fiber LOD has a bounded deterministic 4x4 instance budget
 ok 5 - fiber LOD has a bounded deterministic 4x4 instance budget
   ---
-  duration_ms: 228.935468
+  duration_ms: 315.75152
   type: 'test'
   ...
 # Subtest: fiber LOD is absent at overview and fades in only near the camera
 ok 6 - fiber LOD is absent at overview and fades in only near the camera
   ---
-  duration_ms: 134.711719
+  duration_ms: 140.038288
   type: 'test'
   ...
 # Subtest: fiber resources are disposed with their shared owners
 ok 7 - fiber resources are disposed with their shared owners
   ---
-  duration_ms: 53.140675
+  duration_ms: 71.234829
   type: 'test'
   ...
-# {"test":"static seamless PBR felt","size":1024,"repeat":3,"shortFibers":120000,"longFibers":1500,"albedoGreenStd":1.0175223350524902,"heightStd":2.210697650909424,"normalBlueMean":253.95716857910156,"normalPartCount":4,"albedoSeamRatio":1.0317200422286987,"heightSeamRatio":1.021034836769104,"status":"passed"}
+# {"test":"static seamless PBR felt","size":1024,"repeat":3,"shortFibers":240000,"longFibers":600,"albedoGreenStd":1.1892904043197632,"heightStd":4.836762428283691,"normalBlueMean":249.66886615753174,"normalPartCount":7,"albedoSeamRatio":0.9776229858398438,"heightSeamRatio":1.0575886964797974,"status":"passed"}
 # Subtest: production felt assets are complete, deterministic and seamless
 ok 8 - production felt assets are complete, deterministic and seamless
   ---
-  duration_ms: 22.220351
+  duration_ms: 25.161219
   type: 'test'
   ...
 # Subtest: production felt configuration shares one repeat and separates color from data maps
 ok 9 - production felt configuration shares one repeat and separates color from data maps
   ---
-  duration_ms: 11.601777
+  duration_ms: 8.809083
   type: 'test'
   ...
 # {"test":"actual first-move component lifecycle without LOD.dispose","initialMarkers":4,"nextMarkers":3,"placedDisc":"light","moveNumber":1,"lodDisposeMethod":false,"status":"passed"}
 # Subtest: test/first-move-lifecycle.test.ts
 ok 5 - test/first-move-lifecycle.test.ts
   ---
-  duration_ms: 178.45172
+  duration_ms: 105.39466
   type: 'test'
   ...
 # {"initialMoves":[20,29,34,43],"cpuLevels":3,"completedGames":40,"observedPasses":16,"status":"all checks passed"}
@@ -82,127 +82,127 @@ ok 5 - test/first-move-lifecycle.test.ts
 # Subtest: test/game-logic.test.ts
 ok 6 - test/game-logic.test.ts
   ---
-  duration_ms: 224.170406
+  duration_ms: 212.673171
   type: 'test'
   ...
 # Subtest: compressed offer and answer codes round-trip through the actual source
 ok 12 - compressed offer and answer codes round-trip through the actual source
   ---
-  duration_ms: 88.350509
+  duration_ms: 39.292848
   type: 'test'
   ...
 # Subtest: uncompressed fallback round-trips without changing global objects
 ok 13 - uncompressed fallback round-trips without changing global objects
   ---
-  duration_ms: 0.526432
+  duration_ms: 0.365654
   type: 'test'
   ...
 # Subtest: malformed and unsupported signal codes are rejected
 ok 14 - malformed and unsupported signal codes are rejected
   ---
-  duration_ms: 0.9752
+  duration_ms: 0.539409
   type: 'test'
   ...
 # Subtest: ICE gathering resolves on completion and removes its listener
 ok 15 - ICE gathering resolves on completion and removes its listener
   ---
-  duration_ms: 0.584885
+  duration_ms: 0.370678
   type: 'test'
   ...
 # Subtest: network snapshots are strictly validated
 ok 16 - network snapshots are strictly validated
   ---
-  duration_ms: 0.373197
+  duration_ms: 0.211774
   type: 'test'
   ...
 # Subtest: host rejects wrong turn, stale and illegal moves but accepts a valid guest move
 ok 17 - host rejects wrong turn, stale and illegal moves but accepts a valid guest move
   ---
-  duration_ms: 4.966102
+  duration_ms: 3.962824
   type: 'test'
   ...
 # Subtest: a complete simulated P2P game keeps host and guest identical after every move
 ok 18 - a complete simulated P2P game keeps host and guest identical after every move
   ---
-  duration_ms: 14.599409
+  duration_ms: 13.409107
   type: 'test'
   ...
 # Subtest: React menu and WebRTC handlers are connected
 ok 19 - React menu and WebRTC handlers are connected
   ---
-  duration_ms: 0.386068
+  duration_ms: 0.35929
   type: 'test'
   ...
-# {"test":"LOD, shared geometry and contact-shadow performance","discTriangles":[5760,2880,1440],"markerTriangles":[448,224,112],"fullGameHigh":368640,"fullGameMedium":184320,"fullGameLow":92160,"savedTriangles":276480,"sharedMoldVariants":4,"contactOccluderDrawCalls":1,"fiberInstances":16384,"fiberTriangles":163840,"fiberChunkDrawCalls":16,"status":"passed"}
+# {"test":"LOD, shared geometry and contact-shadow performance","discTriangles":[5760,2880,1440],"markerTriangles":[448,224,112],"fullGameHigh":368640,"fullGameMedium":184320,"fullGameLow":92160,"savedTriangles":276480,"sharedMoldVariants":4,"contactOccluderDrawCalls":1,"fiberInstances":32768,"fiberTriangles":327680,"fiberChunkDrawCalls":16,"status":"passed"}
 # Subtest: test/performance.test.ts
 ok 8 - test/performance.test.ts
   ---
-  duration_ms: 123.754865
+  duration_ms: 77.659406
   type: 'test'
   ...
 # {"test":"production injection-molded plastic textures","size":64,"mapsPerMaterial":3,"deterministic":true,"circularScratches":34,"equatorialScuffs":18,"lightColorMean":230.5458984375,"darkMean":23.1259765625,"heightRange":71,"roughnessMean":219.66943359375,"roughnessRange":58,"status":"passed"}
 # Subtest: test/plastic-texture.test.ts
 ok 9 - test/plastic-texture.test.ts
   ---
-  duration_ms: 279.120982
+  duration_ms: 305.750249
   type: 'test'
   ...
 # Subtest: public name is Reversi everywhere
 ok 22 - public name is Reversi everywhere
   ---
-  duration_ms: 1.28561
+  duration_ms: 1.150388
   type: 'test'
   ...
 # Subtest: first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
 ok 23 - first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
   ---
-  duration_ms: 0.508094
+  duration_ms: 0.489457
   type: 'test'
   ...
 # Subtest: felt is one continuous surface with static seamless PBR maps at every LOD
 ok 24 - felt is one continuous surface with static seamless PBR maps at every LOD
   ---
-  duration_ms: 0.665739
+  duration_ms: 0.550097
   type: 'test'
   ...
 # Subtest: close-up fiber ribbons are integrated with bounded query-only controls
 ok 25 - close-up fiber ribbons are integrated with bounded query-only controls
   ---
-  duration_ms: 0.293596
+  duration_ms: 0.220877
   type: 'test'
   ...
 # Subtest: plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
 ok 26 - plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
   ---
-  duration_ms: 0.389358
+  duration_ms: 0.270151
   type: 'test'
   ...
 # Subtest: studio lighting, contact occlusion and debug controls are modular and query-only
 ok 27 - studio lighting, contact occlusion and debug controls are modular and query-only
   ---
-  duration_ms: 0.273246
+  duration_ms: 0.227314
   type: 'test'
   ...
 # Subtest: portrait LOD distances preserve detail and preview requires true macro captures
 ok 28 - portrait LOD distances preserve detail and preview requires true macro captures
   ---
-  duration_ms: 0.218214
+  duration_ms: 0.195192
   type: 'test'
   ...
 # Subtest: previous PWA is linked to its verified archive
 ok 29 - previous PWA is linked to its verified archive
   ---
-  duration_ms: 0.150413
+  duration_ms: 0.113589
   type: 'test'
   ...
 # {"test":"production grid instances","instances":18,"width":0.02,"status":"passed"}
 # {"test":"production molded lathe geometry","variants":4,"discSegments":[96,48,24],"profilePoints":31,"profileSegments":30,"materialGroups":[2,0,1],"maxWarp":0.0007525518691994868,"uvSeamClosed":true,"status":"passed"}
 # {"test":"production plastic materials and LOD switching","markerDistances":[0,22,40],"discDistances":[0,26,46],"matchingEdgeMaterials":true,"stableYaw":true,"status":"passed"}
-# {"test":"production board LOD and mobile felt detail","distances":[0,34,58],"portraitDistance":31.996199774348206,"portraitActive":0,"mediumNormalScale":0.9,"debugMultipliers":true,"status":"passed"}
+# {"test":"production board LOD and mobile felt detail","distances":[0,34,58],"portraitDistance":31.996199774348206,"portraitActive":0,"mediumNormalScale":1.35,"debugMultipliers":true,"status":"passed"}
 # Subtest: test/visual-resources.test.ts
 ok 11 - test/visual-resources.test.ts
   ---
-  duration_ms: 281.870509
+  duration_ms: 192.890871
   type: 'test'
   ...
 1..30
@@ -213,15 +213,15 @@ ok 11 - test/visual-resources.test.ts
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 925.011223
+# duration_ms 832.339822
 
 > reversi@2.0.0 prebuild
 > node scripts/materials/decode-textures.mjs
 
-felt-albedo.jpg: restored 77897 bytes from 1 source
-felt-normal.webp: restored 951310 bytes from 4 sources
-felt-roughness.jpg: restored 100444 bytes from 1 source
-felt-height.png: restored 413145 bytes from 1 source
+felt-albedo.jpg: restored 91202 bytes from 1 source
+felt-normal.webp: restored 1506068 bytes from 7 sources
+felt-roughness.jpg: restored 100807 bytes from 1 source
+felt-height.png: restored 530272 bytes from 1 source
 
 > reversi@2.0.0 build
 > tsc --noEmit && vite build
@@ -233,10 +233,10 @@ rendering chunks...
 computing gzip size...
 [2mdist/[22m[32mindex.html                 [39m[1m[2m    0.67 kB[22m[1m[22m[2m │ gzip:   0.40 kB[22m
 [2mdist/[22m[2massets/[22m[35mindex-D9SavuEB.css  [39m[1m[2m   15.38 kB[22m[1m[22m[2m │ gzip:   3.79 kB[22m
-[2mdist/[22m[2massets/[22m[36mindex-Bjkx2dBh.js   [39m[1m[33m1,301.35 kB[39m[22m[2m │ gzip: 367.38 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-C9eanDU2.js   [39m[1m[33m1,301.35 kB[39m[22m[2m │ gzip: 367.38 kB[22m
 [33m
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[32m✓ built in 4.77s[39m
+[32m✓ built in 3.98s[39m
