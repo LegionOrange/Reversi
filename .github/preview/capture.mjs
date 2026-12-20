@@ -25,7 +25,6 @@ const targets = [
     browserType: chromium,
     contextOptions: { viewport: { width: 1280, height: 900 } },
     closeUp: true,
-    movePoint: { x: 675 / 1280, y: 280 / 900 },
   },
   {
     key: 'webkit-portrait',
@@ -38,7 +37,6 @@ const targets = [
       userAgent: devices['iPhone 13'].userAgent,
     },
     closeUp: true,
-    movePoint: { x: 213 / 390, y: 372 / 844 },
   },
 ];
 const selected = new Set((process.env.BROWSERS || 'chromium-desktop,webkit-portrait').split(',').map((value) => value.trim()).filter(Boolean));
@@ -85,6 +83,76 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         saveResults();
       }
     });
+
+    const readGameState = () => page.evaluate(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      const canvas = document.querySelector('canvas');
+      const header = document.querySelector('header');
+      if (!root || !canvas) return null;
+      let actions = {};
+      let validMoves = [];
+      try { actions = JSON.parse(canvas.dataset.consoleActions || '{}'); } catch {}
+      try { validMoves = JSON.parse(canvas.dataset.validMoves || '[]'); } catch {}
+      const rect = canvas.getBoundingClientRect();
+      const expert = document.querySelector('[data-accessible-difficulty="expert"]');
+      return {
+        mode: root.getAttribute('data-mode'),
+        difficulty: root.getAttribute('data-difficulty'),
+        current: root.getAttribute('data-current'),
+        moveNumber: Number(root.getAttribute('data-move-number')),
+        lightScore: root.getAttribute('data-light-score'),
+        darkScore: root.getAttribute('data-dark-score'),
+        undoDisabled: root.getAttribute('data-can-undo') !== 'true',
+        consoleMounted: root.getAttribute('data-console-mounted') === 'true',
+        consoleKind: root.getAttribute('data-console-kind'),
+        console3d: canvas.dataset.console3d === 'true',
+        difficultyButtons: document.querySelectorAll('[data-accessible-difficulty]').length,
+        expertPressed: expert ? expert.getAttribute('aria-pressed') === 'true' : false,
+        headerDimmed: header ? header.classList.contains('game-header-dimmed') : null,
+        headerOpacity: header ? Number(getComputedStyle(header).opacity) : null,
+        center: actions.center || null,
+        actions,
+        validMoves,
+        canvasBounds: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+      };
+    });
+
+    const clickNormalizedPoint = async (point, label) => {
+      if (!point || !point.visible) throw new Error(`${label} is not visible in the 3D viewport`);
+      const bounds = await page.locator('canvas').first().boundingBox();
+      if (!bounds) throw new Error(`Canvas has no bounds for ${label}`);
+      const x = bounds.x + point.x * bounds.width;
+      const y = bounds.y + point.y * bounds.height;
+      if (target.contextOptions.hasTouch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      return { x, y };
+    };
+
+    const clickConsoleAction = async (action) => {
+      const point = await page.evaluate((actionName) => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        try { return JSON.parse(canvas.dataset.consoleActions || '{}')[actionName] || null; } catch { return null; }
+      }, action);
+      return clickNormalizedPoint(point, `Console action ${action}`);
+    };
+
+    const clickValidMove = async () => {
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return false;
+        try { return JSON.parse(canvas.dataset.validMoves || '[]').some((move) => move.visible); } catch { return false; }
+      }, null, { timeout: 15000 });
+      const move = await page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        try { return JSON.parse(canvas.dataset.validMoves || '[]').find((item) => item.visible) || null; } catch { return null; }
+      });
+      if (!move) throw new Error('No projected valid move is available');
+      const point = await clickNormalizedPoint(move, `Board move ${move.index}`);
+      return { index: move.index, point };
+    };
 
     const captureVariant = async (name, capture, label, value) => {
       mark(result, `capturing-variant-${name}`);
@@ -189,18 +257,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       await page.waitForTimeout(2000);
       result.closeUpScreenshot = `preview-${target.key}-close.jpg`;
       await page.screenshot({ path: result.closeUpScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
-      result.closeUpOled = await page.locator('[data-testid="oled-console"]').evaluate((consoleElement) => {
-        const bounds = consoleElement.getBoundingClientRect();
-        return {
-          left: bounds.left,
-          top: bounds.top,
-          right: bounds.right,
-          bottom: bounds.bottom,
-          width: bounds.width,
-          height: bounds.height,
-          viewport: { width: window.innerWidth, height: window.innerHeight },
-        };
-      });
+      result.closeUpConsole = await readGameState();
 
       mark(result, 'capturing-macro');
       // Use an explicit query-only pose instead of pretending that the
@@ -212,7 +269,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       result.macroFinalUrl = page.url();
       await page.waitForSelector('canvas', { timeout: 60000 });
       await page.waitForTimeout(15000);
-      result.macroOledCount = await page.locator('[data-testid="oled-console"]').count();
+      result.macroConsoleMounted = await page.locator('[data-testid="game-state"]').getAttribute('data-console-mounted');
       result.macroScreenshot = `preview-${target.key}-macro.jpg`;
       await page.screenshot({ path: result.macroScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
 
@@ -224,7 +281,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       result.discFinalUrl = page.url();
       await page.waitForSelector('canvas', { timeout: 60000 });
       await page.waitForTimeout(15000);
-      result.discOledCount = await page.locator('[data-testid="oled-console"]').count();
+      result.discConsoleMounted = await page.locator('[data-testid="game-state"]').getAttribute('data-console-mounted');
       result.discScreenshot = `preview-${target.key}-disc.jpg`;
       await page.screenshot({ path: result.discScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
     }
@@ -256,135 +313,89 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     result.performanceScreenshot = `preview-${target.key}-performance.jpg`;
     await page.screenshot({ path: result.performanceScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
 
-    mark(result, 'testing-oled-gui');
+    mark(result, 'testing-console-gui');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    const oledResponse = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    result.oledNavigationStatus = oledResponse ? oledResponse.status() : null;
+    const consoleResponse = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    result.consoleNavigationStatus = consoleResponse ? consoleResponse.status() : null;
     await page.waitForSelector('canvas', { timeout: 60000 });
-    await page.waitForSelector('[data-testid="oled-console"]', { state: 'visible', timeout: 60000 });
-    await page.waitForTimeout(2000);
-    result.oledGui = await page.locator('[data-testid="oled-console"]').evaluate((consoleElement) => {
-      const bounds = consoleElement.getBoundingClientRect();
-      const undo = consoleElement.querySelector('[data-testid="oled-undo"]');
-      const light = consoleElement.querySelector('[data-testid="oled-light-score"]');
-      const dark = consoleElement.querySelector('[data-testid="oled-dark-score"]');
-      return {
-        mode: consoleElement.getAttribute('data-mode'),
-        difficulty: consoleElement.getAttribute('data-difficulty'),
-        lightScore: light ? light.getAttribute('data-value') : null,
-        darkScore: dark ? dark.getAttribute('data-value') : null,
-        difficultyButtons: consoleElement.querySelectorAll('button[data-difficulty]').length,
-        undoDisabled: undo ? undo.disabled : null,
-        centerDelta: Math.abs((bounds.left + bounds.right) / 2 - window.innerWidth / 2),
-        bounds: {
-          left: bounds.left,
-          top: bounds.top,
-          right: bounds.right,
-          bottom: bounds.bottom,
-          width: bounds.width,
-          height: bounds.height,
-        },
-        viewport: { width: window.innerWidth, height: window.innerHeight },
-      };
-    });
-    await page.locator('button[data-difficulty="expert"]').click();
     await page.waitForFunction(() => {
-      const consoleElement = document.querySelector('[data-testid="oled-console"]');
-      const expert = document.querySelector('button[data-difficulty="expert"]');
-      return consoleElement && consoleElement.getAttribute('data-difficulty') === 'expert' &&
-        expert && expert.getAttribute('aria-pressed') === 'true';
-    }, null, { timeout: 10000 });
-    result.oledGui.expertSelected = await page.locator('[data-testid="oled-console"]').getAttribute('data-difficulty') === 'expert';
-    result.oledGui.expertPressed = await page.locator('button[data-difficulty="expert"]').getAttribute('aria-pressed') === 'true';
-    result.oledScreenshot = `preview-${target.key}-oled.jpg`;
-    await page.screenshot({ path: result.oledScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+      const root = document.querySelector('[data-testid="game-state"]');
+      const canvas = document.querySelector('canvas');
+      if (!root || !canvas || root.getAttribute('data-console-mounted') !== 'true' || canvas.dataset.console3d !== 'true') return false;
+      try {
+        const actions = JSON.parse(canvas.dataset.consoleActions || '{}');
+        return actions.center?.visible && ['undo', 'easy', 'normal', 'hard', 'expert'].every((action) => actions[action]?.visible);
+      } catch { return false; }
+    }, null, { timeout: 60000 });
+    await page.waitForTimeout(2000);
+    result.consoleGui = await readGameState();
 
-    const readOledInteraction = () => page.evaluate(() => {
-      const consoleElement = document.querySelector('[data-testid="oled-console"]');
-      if (!consoleElement) return null;
-      const bounds = consoleElement.getBoundingClientRect();
-      const undo = consoleElement.querySelector('[data-testid="oled-undo"]');
-      const light = consoleElement.querySelector('[data-testid="oled-light-score"]');
-      const dark = consoleElement.querySelector('[data-testid="oled-dark-score"]');
-      const header = document.querySelector('header');
-      return {
-        moveNumber: Number(consoleElement.getAttribute('data-move-number')),
-        current: consoleElement.getAttribute('data-current'),
-        difficulty: consoleElement.getAttribute('data-difficulty'),
-        lightScore: light ? light.getAttribute('data-value') : null,
-        darkScore: dark ? dark.getAttribute('data-value') : null,
-        undoDisabled: undo ? undo.disabled : null,
-        headerDimmed: header ? header.classList.contains('game-header-dimmed') : null,
-        headerOpacity: header ? Number(getComputedStyle(header).opacity) : null,
-        centerDelta: Math.abs((bounds.left + bounds.right) / 2 - window.innerWidth / 2),
-        bottomMargin: window.innerHeight - bounds.bottom,
-      };
-    });
+    await clickConsoleAction('expert');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      const expert = document.querySelector('[data-accessible-difficulty="expert"]');
+      return root?.getAttribute('data-difficulty') === 'expert' && expert?.getAttribute('aria-pressed') === 'true';
+    }, null, { timeout: 10000 });
+    result.consoleGui.expertSelected = (await readGameState())?.difficulty === 'expert';
+    result.consoleGui.expertPressed = (await readGameState())?.expertPressed === true;
+    result.consoleScreenshot = `preview-${target.key}-console.jpg`;
+    await page.screenshot({ path: result.consoleScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
 
     mark(result, 'playing-real-move');
-    const moveX = await page.evaluate(() => window.innerWidth) * target.movePoint.x;
-    const moveY = await page.evaluate(() => window.innerHeight) * target.movePoint.y;
-    if (target.contextOptions.hasTouch) await page.touchscreen.tap(moveX, moveY);
-    else await page.mouse.click(moveX, moveY);
+    result.playedMove = await clickValidMove();
     await page.waitForFunction(() => {
-      const consoleElement = document.querySelector('[data-testid="oled-console"]');
-      return consoleElement && Number(consoleElement.getAttribute('data-move-number')) >= 2 &&
-        consoleElement.getAttribute('data-current') === 'light';
+      const root = document.querySelector('[data-testid="game-state"]');
+      return root && Number(root.getAttribute('data-move-number')) >= 2 && root.getAttribute('data-current') === 'light';
     }, null, { timeout: 30000 });
     await page.waitForTimeout(1400);
-    result.oledActive = await readOledInteraction();
-    result.oledActiveScreenshot = `preview-${target.key}-oled-active.jpg`;
-    await page.screenshot({ path: result.oledActiveScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+    result.consoleActive = await readGameState();
+    result.consoleActiveScreenshot = `preview-${target.key}-console-active.jpg`;
+    await page.screenshot({ path: result.consoleActiveScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
 
-    mark(result, 'undoing-through-oled');
-    await page.locator('[data-testid="oled-undo"]').click();
+    mark(result, 'undoing-through-console');
+    await clickConsoleAction('undo');
     await page.waitForFunction(() => {
-      const consoleElement = document.querySelector('[data-testid="oled-console"]');
-      return consoleElement && consoleElement.getAttribute('data-move-number') === '0';
+      const root = document.querySelector('[data-testid="game-state"]');
+      return root?.getAttribute('data-move-number') === '0';
     }, null, { timeout: 10000 });
     await page.waitForTimeout(350);
-    result.oledUndo = await readOledInteraction();
+    result.consoleUndo = await readGameState();
     saveResults();
 
     const variantsFailed = !result.variants || result.variants.length !== 5 || result.variants.some((variant) => {
       return !variant.navigationStatus || variant.navigationStatus >= 400;
     });
-    const oled = result.oledGui;
-    const oledFailed = !oled ||
-      oled.mode !== 'cpu' || oled.difficulty !== 'normal' ||
-      oled.lightScore !== '2' || oled.darkScore !== '2' ||
-      oled.difficultyButtons !== 4 || oled.undoDisabled !== true ||
-      oled.expertSelected !== true || oled.expertPressed !== true ||
-      oled.centerDelta > 2 || oled.bounds.width < 300 || oled.bounds.height < 120 ||
-      oled.bounds.left < 0 || oled.bounds.top < 0 ||
-      oled.bounds.right > oled.viewport.width + 1 || oled.bounds.bottom > oled.viewport.height - 12;
-    const closeUp = result.closeUpOled;
-    const closeUpFailed = target.closeUp && (!closeUp ||
-      closeUp.width < 300 || closeUp.height < 120 ||
-      closeUp.left < 0 || closeUp.top < 0 ||
-      closeUp.right > closeUp.viewport.width + 1 ||
-      closeUp.bottom > closeUp.viewport.height - 12);
-    const active = result.oledActive;
-    const undone = result.oledUndo;
+    const initial = result.consoleGui;
+    const projectedActions = initial?.actions || {};
+    const consoleFailed = !initial ||
+      initial.mode !== 'cpu' || initial.difficulty !== 'normal' ||
+      initial.lightScore !== '2' || initial.darkScore !== '2' ||
+      initial.difficultyButtons !== 4 || initial.undoDisabled !== true ||
+      initial.expertSelected !== true || initial.expertPressed !== true ||
+      initial.consoleMounted !== true || initial.consoleKind !== '3d' || initial.console3d !== true ||
+      !initial.center?.visible || Math.abs(initial.center.x - 0.5) > 0.02 || initial.center.y < 0.5 ||
+      ['undo', 'easy', 'normal', 'hard', 'expert'].some((action) => !projectedActions[action]?.visible);
+    const active = result.consoleActive;
+    const undone = result.consoleUndo;
     const interactionFailed = !active || active.moveNumber < 2 || active.current !== 'light' ||
       active.difficulty !== 'expert' || active.lightScore !== '3' || active.darkScore !== '3' ||
       active.undoDisabled !== false || active.headerDimmed !== true ||
-      Math.abs(active.headerOpacity - 0.42) > 0.02 || active.centerDelta > 2 || active.bottomMargin < 12 ||
-      !result.oledActiveScreenshot || !undone || undone.moveNumber !== 0 || undone.current !== 'light' ||
+      Math.abs(active.headerOpacity - 0.42) > 0.02 || active.consoleMounted !== true ||
+      !result.consoleActiveScreenshot || !undone || undone.moveNumber !== 0 || undone.current !== 'light' ||
       undone.difficulty !== 'expert' || undone.lightScore !== '2' || undone.darkScore !== '2' ||
       undone.undoDisabled !== true || undone.headerDimmed !== false || undone.headerOpacity < 0.99 ||
-      undone.centerDelta > 2 || undone.bottomMargin < 12;
+      undone.consoleMounted !== true;
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
-      variantsFailed || oledFailed || closeUpFailed || interactionFailed ||
-      !result.oledNavigationStatus || result.oledNavigationStatus >= 400 || !result.oledScreenshot ||
+      variantsFailed || consoleFailed || interactionFailed ||
+      !result.consoleNavigationStatus || result.consoleNavigationStatus >= 400 || !result.consoleScreenshot ||
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||
       !result.performance || result.performance.sampleCount < 2 ||
       (target.closeUp && (
         !result.macroNavigationStatus || result.macroNavigationStatus >= 400 ||
         !result.discNavigationStatus || result.discNavigationStatus >= 400 ||
-        result.macroOledCount !== 0 || result.discOledCount !== 0
+        result.macroConsoleMounted !== 'false' || result.discConsoleMounted !== 'false'
       )) ||
       result.pageErrors.length || result.requestFailures.length || result.httpErrors.length ||
       result.consoleMessages.some((message) => message.type === 'error') ||

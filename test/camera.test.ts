@@ -20,7 +20,7 @@ function getCameraPose(aspect: number) {
   const factor = Math.max(1, 1.5 / aspect);
   return {
     position: new Vector3(0, 11.5 * factor, 10.5 * factor),
-    target: new Vector3(0, -0.1, 0.45),
+    target: new Vector3(0, -0.1, 2.55),
     fov: 40,
   };
 }
@@ -32,7 +32,7 @@ const distance = (pose) => Math.hypot(pose.position.x - pose.target.x, pose.posi
 const wide = getCameraPose(1.6);
 close(wide.fov, 40, "Wide FOV");
 close(wide.position.y, 11.5, "Wide camera height");
-close(wide.target.z, 0.45, "Wide target");
+close(wide.target.z, 2.55, "Wide target includes the physical table console");
 const portrait = getCameraPose(0.5);
 close(portrait.fov, 38, "Portrait FOV");
 close(portrait.position.y, 25.0896, "Portrait camera height with responsive framing");

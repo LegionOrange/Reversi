@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/oled-console]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console]
     paths:
       - src/**
       - public/**
@@ -182,13 +182,6 @@ jobs:
                   console.error(`Missing close-up screenshot for ${result.target}`);
                   failed = true;
                 }
-                const closeUp = result.closeUpOled;
-                if (!closeUp || closeUp.left < 0 || closeUp.top < 0 ||
-                    closeUp.right > closeUp.viewport.width + 1 ||
-                    closeUp.bottom > closeUp.viewport.height - 12) {
-                  console.error(`OLED was clipped in close-up for ${result.target}`);
-                  failed = true;
-                }
                 if (!result.macroScreenshot || !existsSync(result.macroScreenshot)) {
                   console.error(`Missing macro screenshot for ${result.target}`);
                   failed = true;
@@ -209,37 +202,42 @@ jobs:
                   console.error(`Missing performance screenshot for ${result.target}`);
                   failed = true;
                 }
-                if (!result.oledScreenshot || !existsSync(result.oledScreenshot)) {
-                  console.error(`Missing OLED screenshot for ${result.target}`);
+                if (!result.consoleScreenshot || !existsSync(result.consoleScreenshot)) {
+                  console.error(`Missing 3D console screenshot for ${result.target}`);
                   failed = true;
                 }
-                if (!result.oledActiveScreenshot || !existsSync(result.oledActiveScreenshot)) {
-                  console.error(`Missing active-game OLED screenshot for ${result.target}`);
+                if (!result.consoleActiveScreenshot || !existsSync(result.consoleActiveScreenshot)) {
+                  console.error(`Missing active-game 3D console screenshot for ${result.target}`);
                   failed = true;
                 }
-                const oled = result.oledGui;
-                if (!oled || oled.lightScore !== "2" || oled.darkScore !== "2" ||
-                    oled.difficultyButtons !== 4 || oled.undoDisabled !== true ||
-                    oled.expertSelected !== true || oled.expertPressed !== true) {
-                  console.error(`OLED GUI interaction failed for ${result.target}`);
+                const initial = result.consoleGui;
+                const projectedActions = initial?.actions || {};
+                if (!initial || initial.lightScore !== "2" || initial.darkScore !== "2" ||
+                    initial.difficultyButtons !== 4 || initial.undoDisabled !== true ||
+                    initial.expertSelected !== true || initial.expertPressed !== true ||
+                    initial.consoleMounted !== true || initial.consoleKind !== "3d" || initial.console3d !== true ||
+                    !initial.center?.visible || Math.abs(initial.center.x - 0.5) > 0.02 || initial.center.y < 0.5 ||
+                    ["undo", "easy", "normal", "hard", "expert"].some((action) => !projectedActions[action]?.visible)) {
+                  console.error(`3D console GUI interaction failed for ${result.target}`);
                   failed = true;
                 }
-                const active = result.oledActive;
-                const undone = result.oledUndo;
+                const active = result.consoleActive;
+                const undone = result.consoleUndo;
                 if (!active || active.moveNumber < 2 || active.current !== "light" ||
                     active.difficulty !== "expert" || active.lightScore !== "3" || active.darkScore !== "3" ||
                     active.undoDisabled !== false || active.headerDimmed !== true ||
-                    Math.abs(active.headerOpacity - 0.42) > 0.02 || active.bottomMargin < 12) {
-                  console.error(`Active-game OLED or header dimming failed for ${result.target}`);
+                    Math.abs(active.headerOpacity - 0.42) > 0.02 || active.consoleMounted !== true) {
+                  console.error(`Active-game console or header dimming failed for ${result.target}`);
                   failed = true;
                 }
                 if (!undone || undone.moveNumber !== 0 || undone.lightScore !== "2" || undone.darkScore !== "2" ||
-                    undone.undoDisabled !== true || undone.headerDimmed !== false || undone.headerOpacity < 0.99) {
-                  console.error(`OLED undo failed for ${result.target}`);
+                    undone.undoDisabled !== true || undone.headerDimmed !== false || undone.headerOpacity < 0.99 ||
+                    undone.consoleMounted !== true) {
+                  console.error(`Console undo failed for ${result.target}`);
                   failed = true;
                 }
-                if (result.macroOledCount !== 0 || result.discOledCount !== 0) {
-                  console.error(`Diagnostic macro captured the OLED for ${result.target}`);
+                if (result.macroConsoleMounted !== "false" || result.discConsoleMounted !== "false") {
+                  console.error(`Diagnostic macro captured the 3D console for ${result.target}`);
                   failed = true;
                 }
                 if (!result.variants || result.variants.length !== 5) {
