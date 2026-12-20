@@ -9,7 +9,7 @@ import type { BufferAttribute } from "three";
 import type { PlasticTexture } from "./plastic";
 
 export const DISC_HALF_HEIGHT = 0.046;
-export const DISC_RADIUS = 0.383;
+export const DISC_RADIUS = 0.382;
 export const DISC_VARIANT_COUNT = 4;
 export const DISC_LOD_DISTANCES = [0, 26, 46] as const;
 export const MARKER_LOD_DISTANCES = [0, 22, 40] as const;
@@ -46,8 +46,8 @@ export function createDiscMaterials(
   textures: { discLight: PlasticTexture; discDark: PlasticTexture },
   settings: DiscMaterialSettings = {},
 ): Pick<DiscResources, "materials" | "darkMaterials"> {
-  const roughness = settings.roughness ?? 0.34;
-  const clearcoat = settings.clearcoat ?? 0.42;
+  const roughness = settings.roughness ?? 0.3;
+  const clearcoat = settings.clearcoat ?? 0.5;
   const environment = settings.envMapIntensity ?? 1;
   const material = (texture: PlasticTexture, edge: boolean, dark: boolean) => new MeshPhysicalMaterial({
     map: texture,
@@ -56,11 +56,11 @@ export function createDiscMaterials(
     clearcoatRoughnessMap: texture.userData.roughnessMap,
     bumpScale: edge ? 0.0016 : 0.0022,
     color: "#ffffff",
-    roughness: edge ? Math.min(1, roughness + 0.04) : roughness,
+    roughness: edge ? Math.min(1, roughness + 0.02) : roughness,
     metalness: 0,
-    clearcoat: edge ? clearcoat * 0.7 : clearcoat,
-    clearcoatRoughness: 0.3,
-    envMapIntensity: environment * (edge ? 0.8 : dark ? 0.85 : 1),
+    clearcoat: edge ? clearcoat * 0.85 : clearcoat,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: environment * (dark ? 1.15 : 1) * (edge ? 0.9 : 1),
     ior: 1.46,
     specularIntensity: 0.5,
     emissive: !edge && !dark ? "#2b251d" : "#000000",

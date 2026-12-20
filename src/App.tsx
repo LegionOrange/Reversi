@@ -26,6 +26,7 @@ import {
 import type { PerspectiveCamera } from "three";
 import { configureFeltTextures, createFeltMaterial } from "./visuals/felt";
 import type { FeltMaterialSettings, FeltTextureSet } from "./visuals/felt";
+import { FeltFiberLOD } from "./visuals/FeltLODSystem";
 import { createPlasticTexture, disposePlasticTexture } from "./visuals/plastic";
 import {
   DISC_HALF_HEIGHT,
@@ -120,7 +121,7 @@ function boardIndexFromPoint(x: number, z: number): number | null {
 
 const BOARD_TOP_Y = 0.06;
 const GRID_LINE_Y = 0.0615;
-const GRID_LINE_WIDTH = 0.014;
+const GRID_LINE_WIDTH = 0.02;
 const DISC_REST_Y = BOARD_TOP_Y + DISC_HALF_HEIGHT + 0.003;
 // Porträttkameran ligger cirka 30–35 enheter bort. Behåll detaljerna på det avståndet.
 const BOARD_LOD_DISTANCES = [0, 34, 58] as const;
@@ -871,29 +872,21 @@ function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {
     createFeltMaterial(felt, "medium", settings),
     createFeltMaterial(felt, "low", settings),
   ];
+  // Ink must stay dark at grazing angles. A lit standard material develops a
+  // strong Fresnel reflection in macro view and makes the grid look white.
   const lineParameters = {
-    color: "#0b3426",
-    roughness: 1,
-    metalness: 0,
+    color: "#0a3524",
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.62,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
     depthWrite: false,
   };
   const lineMaterials: BoardLodResources["lineMaterials"] = [
-    new MeshStandardMaterial(lineParameters),
-    new MeshStandardMaterial(lineParameters),
-    new MeshBasicMaterial({
-      color: "#0b3426",
-      transparent: true,
-      opacity: 0.4,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-      depthWrite: false,
-    }),
+    new MeshBasicMaterial(lineParameters),
+    new MeshBasicMaterial({ ...lineParameters, opacity: 0.58 }),
+    new MeshBasicMaterial({ ...lineParameters, opacity: 0.5 }),
   ];
   const lod = new LOD();
   lod.name = "felt-board-lod";
@@ -1176,6 +1169,11 @@ function GameScene({
       ))}
 
       <FeltBoard felt={felt} settings={feltSettings} />
+      <FeltFiberLOD
+        boardTopY={BOARD_TOP_Y}
+        density={visualSettings.fiberDensity}
+        distance={visualSettings.fiberDistance}
+      />
       <FeltEdgeOcclusion boardTopY={BOARD_TOP_Y} />
       <DiscContactShadows board={board} boardTopY={BOARD_TOP_Y} squareX={squareX} squareZ={squareZ} />
       <IntersectionMarkers resources={markerResources.intersection} />
@@ -2190,7 +2188,7 @@ export default function App() {
           gl={{ antialias: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.toneMapping = ACESFilmicToneMapping;
-            gl.toneMappingExposure = 0.86;
+            gl.toneMappingExposure = DEFAULT_VISUAL_SETTINGS.exposure;
             gl.shadowMap.enabled = true;
             gl.shadowMap.type = PCFShadowMap;
           }}

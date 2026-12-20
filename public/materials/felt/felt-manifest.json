@@ -12,42 +12,42 @@
     43
   ],
   "albedoGreen": {
-    "min": 68.0,
-    "max": 89.0,
-    "mean": 74.50567626953125,
-    "std": 1.7467865943908691
+    "min": 70.0,
+    "max": 80.0,
+    "mean": 74.49675750732422,
+    "std": 1.0175223350524902
   },
   "height": {
-    "min": 94.0,
-    "max": 172.0,
-    "mean": 132.3787078857422,
-    "std": 8.930923461914062
+    "min": 119.0,
+    "max": 139.0,
+    "mean": 128.96865844726562,
+    "std": 2.210697650909424
   },
   "roughness": {
-    "min": 219.0,
-    "max": 241.0,
-    "mean": 229.69691467285156,
-    "std": 2.2554752826690674
+    "min": 223.0,
+    "max": 236.0,
+    "mean": 229.5237579345703,
+    "std": 1.4302211999893188
   },
-  "normalBlueMean": 233.16222381591797,
-  "albedoSeamRatio": 1.0197908878326416,
-  "heightSeamRatio": 0.959458589553833,
+  "normalBlueMean": 253.95716857910156,
+  "albedoSeamRatio": 1.0317200422286987,
+  "heightSeamRatio": 1.021034836769104,
   "files": {
     "felt-albedo.jpg": {
-      "bytes": 122328,
-      "sha256": "a931a87c6dafbd78c07c7d28806d95b3c8040a4c7f4b0d859c7bd130d50d4c94"
+      "bytes": 77897,
+      "sha256": "093bc93a54c86ccfd88125a628faf4833880f595b1ecbb5951819bf8a1a4093a"
     },
     "felt-normal.webp": {
-      "bytes": 2201678,
-      "sha256": "2a194a56540cf08922863c4d708f8889eb038e7a3c6872aed3bccc3b87caa5b1"
+      "bytes": 951310,
+      "sha256": "6805b6874b71afa375b0058e4348cbb32e42dfba9882592cb9d600c7e03843b4"
     },
     "felt-roughness.jpg": {
-      "bytes": 141811,
-      "sha256": "1e106cd17543e09a9c46a67e863aee2719fed6868cda02eef904b11b9bea3b02"
+      "bytes": 100444,
+      "sha256": "992b059d6d3f64f566a9af2f3b0ad4cfd5d4421cf0e0e93b66000756dc3e1845"
     },
     "felt-height.png": {
-      "bytes": 653622,
-      "sha256": "37c8a6c067f1547b59fdce5b052b48054cbe2042b03cd1e78102361d9dc8df97"
+      "bytes": 413145,
+      "sha256": "2b9282f83a9e319faa069095e8ea4c11bdd83cf563f35718fb8288371f62e246"
     }
   }
 }

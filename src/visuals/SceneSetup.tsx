@@ -48,18 +48,18 @@ export function StudioLighting({ shadowMapSize }: { shadowMapSize: number }) {
   return (
     <>
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#171a18"]} />
-        <Lightformer form="rect" intensity={2.6} color="#fff0d8" position={[0, 8, 0]} scale={[3.5, 3.5, 1]} rotation={[Math.PI / 2, 0, 0]} />
-        <Lightformer form="rect" intensity={3.2} color="#fff7ec" position={[-5, 4, 3]} scale={[1.5, 5, 1]} rotation={[0, -Math.PI / 2, 0]} />
-        <Lightformer form="rect" intensity={1.8} color="#dce8ff" position={[5, 3, -1]} scale={[1.2, 4, 1]} rotation={[0, Math.PI / 2, 0]} />
-        <Lightformer form="rect" intensity={0.9} color="#ffffff" position={[0, 4, 7]} scale={[5, 1.5, 1]} rotation={[0, Math.PI, 0]} />
+        <color attach="background" args={["#1b1e1c"]} />
+        <Lightformer form="rect" intensity={3.4} color="#fff0d8" position={[0, 8, 0]} scale={[3.5, 3.5, 1]} rotation={[Math.PI / 2, 0, 0]} />
+        <Lightformer form="rect" intensity={4} color="#fff7ec" position={[-5, 4, 3]} scale={[1.5, 5, 1]} rotation={[0, -Math.PI / 2, 0]} />
+        <Lightformer form="rect" intensity={2.4} color="#dce8ff" position={[5, 3, -1]} scale={[1.2, 4, 1]} rotation={[0, Math.PI / 2, 0]} />
+        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 4, 7]} scale={[5, 1.5, 1]} rotation={[0, Math.PI, 0]} />
       </Environment>
 
-      <ambientLight intensity={0.1} color="#f4f7f5" />
-      <hemisphereLight args={["#e8eef5", "#101713", 0.24]} />
+      <ambientLight intensity={0.18} color="#f4f7f5" />
+      <hemisphereLight args={["#e8eef5", "#101713", 0.38]} />
       <directionalLight
         position={[-4, 9, 5]}
-        intensity={1.45}
+        intensity={1.85}
         color="#fff0d8"
         castShadow
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
@@ -113,7 +113,7 @@ export function DiscContactShadows({
       map: texture,
       color: "#000000",
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.52,
       depthWrite: false,
       toneMapped: false,
       polygonOffset: true,

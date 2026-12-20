@@ -99,9 +99,9 @@ test("production felt assets are complete, deterministic and seamless", () => {
   // Color stays quiet; relief comes from the height-derived normal map instead.
   assert(manifest.albedoGreen.std > 0.5 && manifest.albedoGreen.std < 2.5, "No marble-like albedo clouds");
   assert(manifest.albedoGreen.max - manifest.albedoGreen.min < 24, "Restrained fiber color range");
-  assert(manifest.height.std > 3 && manifest.height.std < 10, "Dense but soft fiber height");
+  assert(manifest.height.std > 1.5 && manifest.height.std < 6, "Shallow fiber height will not read as cracked stone");
   assert(manifest.roughness.mean > 215 && manifest.roughness.mean < 235, "Almost fully rough dielectric cloth");
-  assert(manifest.normalBlueMean > 225 && manifest.normalBlueMean < 245, "Fiber relief remains strong but predominantly upward facing");
+  assert(manifest.normalBlueMean > 245 && manifest.normalBlueMean < 255, "Soft base relief stays predominantly upward; macro ribbons add silhouette");
   assert(manifest.albedoSeamRatio > 0.75 && manifest.albedoSeamRatio < 1.25, "Albedo wraps without a seam");
   assert(manifest.heightSeamRatio > 0.75 && manifest.heightSeamRatio < 1.25, "Height wraps without a seam");
   console.log(JSON.stringify({
@@ -162,3 +162,4 @@ test("production felt configuration shares one repeat and separates color from d
   assert.equal(maps.normal.colorSpace, "linear");
   assert.equal(maps.roughness.colorSpace, "linear");
 });
+

@@ -8,6 +8,9 @@ const inputDirectory = join(repository, "public", "materials", "felt");
 const outputDirectory = join(scriptDirectory, "encoded");
 const manifest = JSON.parse(readFileSync(join(inputDirectory, "felt-manifest.json"), "utf8"));
 const CHUNK_BYTES = 720000;
+// Four balanced normal-map sources replace the existing numbered set in place.
+// Smaller text payloads also make connector retries less expensive.
+const NORMAL_CHUNK_BYTES = 240000;
 mkdirSync(outputDirectory, { recursive: true });
 
 function wrappedBase64(binary) {
@@ -26,8 +29,9 @@ for (const name of Object.keys(manifest.files)) {
   }
 
   const chunks = [];
-  for (let offset = 0; offset < binary.length; offset += CHUNK_BYTES) {
-    chunks.push(binary.subarray(offset, Math.min(binary.length, offset + CHUNK_BYTES)));
+  const chunkBytes = name === "felt-normal.webp" ? NORMAL_CHUNK_BYTES : CHUNK_BYTES;
+  for (let offset = 0; offset < binary.length; offset += chunkBytes) {
+    chunks.push(binary.subarray(offset, Math.min(binary.length, offset + chunkBytes)));
   }
   if (chunks.length <= 1) {
     writeFileSync(singlePath, wrappedBase64(binary));

@@ -213,7 +213,7 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
 const close = (actual, expected, message, tolerance = 1e-8) => assert(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} != ${expected}`);
 
 assert(GRID_LINES.length === 18, "Actual grid has eighteen lines");
-close(GRID_LINE_WIDTH, 0.014, "Thin worn grid width");
+close(GRID_LINE_WIDTH, 0.02, "Thin worn grid width");
 function verifyGridMesh(mesh) {
   assert(mesh.count === 18 && mesh.matrices.length === 18, "All grid instances written");
   assert(!mesh.castShadow && mesh.receiveShadow && mesh.renderOrder === 1, "Painted lines do not cast shadows");
@@ -304,11 +304,12 @@ const discMaterials = createDiscMaterials(discTextures);
 assert(discMaterials.materials.length === 3 && discMaterials.darkMaterials.length === 3, "Light and dark edge material sets");
 assert(discMaterials.materials[1] === discMaterials.darkMaterials[1] && discMaterials.materials[2] === discMaterials.darkMaterials[2], "Reversible faces are shared between edge sets");
 assert(discMaterials.materials[0] !== discMaterials.darkMaterials[0], "Edge color switches with the visible face");
-close(discMaterials.materials[1].roughness, 0.34, "Satin face roughness");
-close(discMaterials.materials[0].roughness, 0.38, "Slightly rougher molded edge");
-close(discMaterials.materials[1].clearcoat, 0.42, "Dielectric clearcoat");
-close(discMaterials.materials[0].clearcoat, 0.294, "Restrained edge clearcoat");
-assert(discMaterials.materials.every((material) => material.clearcoatRoughness === 0.3 && material.metalness === 0 && material.ior === 1.46), "Physical dielectric plastic response");
+close(discMaterials.materials[1].roughness, 0.3, "Satin face roughness");
+close(discMaterials.materials[0].roughness, 0.32, "Slightly rougher molded edge");
+close(discMaterials.materials[1].clearcoat, 0.5, "Dielectric clearcoat");
+close(discMaterials.materials[0].clearcoat, 0.425, "Subtle molded-edge clearcoat");
+assert(discMaterials.materials.every((material) => material.clearcoatRoughness === 0.24 && material.metalness === 0 && material.ior === 1.46), "Physical dielectric plastic response");
+close(discMaterials.materials[2].envMapIntensity, 1.15, "Dark plastic retains readable studio reflections");
 assert(discMaterials.materials[1].map === discTextures.discLight && discMaterials.materials[2].map === discTextures.discDark, "Warm ivory and black albedo maps");
 assert(discMaterials.materials[1].bumpMap === discTextures.discLight.userData.bumpMap && discMaterials.materials[1].roughnessMap === discTextures.discLight.userData.roughnessMap, "Independent micro-wear maps");
 const customMaterials = createDiscMaterials(discTextures, { roughness: 0.5, clearcoat: 0.6, envMapIntensity: 0.7 });
@@ -358,7 +359,7 @@ const board = createBoardLod(felt);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
 assert(board.materials[0] instanceof MeshPhysicalMaterial && board.materials[1] instanceof MeshPhysicalMaterial && board.materials[2] instanceof MeshStandardMaterial && !(board.materials[2] instanceof MeshPhysicalMaterial), "Physical sheen only where it is visible");
-for (const [index, normalScale] of [[0, 1.15], [1, 0.9], [2, 0.55]]) {
+for (const [index, normalScale] of [[0, 1], [1, 0.8], [2, 0.45]]) {
   const material = board.materials[index];
   assert(material.map === albedoMap, `Felt color map at LOD ${index}`);
   assert(material.normalMap === normalMap && material.roughnessMap === detailMap, `Felt retains normal and roughness at LOD ${index}`);
@@ -366,10 +367,10 @@ for (const [index, normalScale] of [[0, 1.15], [1, 0.9], [2, 0.55]]) {
   close(material.normalScale.y, normalScale, `Felt normal Y at LOD ${index}`);
   assert(material.roughness === 1 && material.metalness === 0, `Non-metallic rough cloth at LOD ${index}`);
 }
-for (const [index, sheen] of [[0, 0.62], [1, 0.48]]) {
+for (const [index, sheen] of [[0, 0.75], [1, 0.6]]) {
   const material = board.materials[index];
   close(material.sheen, sheen, `Soft fiber sheen at LOD ${index}`);
-  assert(material.sheenColor === "#2f6f49" && material.sheenRoughness === 0.9 && material.clearcoat === 0, "Wool sheen rather than plastic gloss");
+  assert(material.sheenColor === "#3b8c5a" && material.sheenRoughness === 0.88 && material.clearcoat === 0, "Wool sheen rather than plastic gloss");
 }
 board.lod.levels.forEach((level, index) => {
   assert(level.distance === BOARD_LOD_DISTANCES[index], "Board LOD distance");
@@ -378,7 +379,8 @@ board.lod.levels.forEach((level, index) => {
   assert(level.object.children[1].count === 18, "Grid present at every LOD level");
   verifyGridMesh(level.object.children[1]);
   assert(board.lineMaterials[index].polygonOffset && board.lineMaterials[index].polygonOffsetFactor === -2, "Grid anti-z-fighting");
-  assert(board.lineMaterials[index].color === "#0b3426" && board.lineMaterials[index].depthWrite === false, "Thin dark green worn grid material");
+  assert(board.lineMaterials[index] instanceof MeshBasicMaterial, "Unlit ink cannot turn white from grazing-angle Fresnel");
+  assert(board.lineMaterials[index].color === "#0a3524" && board.lineMaterials[index].depthWrite === false, "Thin dark green worn grid material");
 });
 for (const [distance, expected] of [[5, 0], [35, 1], [59, 2]]) {
   board.lod.update(new Vector3(distance, 0, 0));
@@ -392,7 +394,7 @@ assert(portraitDistance < BOARD_LOD_DISTANCES[1] && board.lod.active === 0, "Def
 board.lod.update(new Vector3(0, 31, 20));
 assert(board.lod.active === 1 && board.materials[1].normalMap === normalMap, "Even medium distance keeps felt normal and roughness");
 const adjusted = createBoardLod(felt, { normal: 2, sheen: 0.5 });
-close(adjusted.materials[0].normalScale.x, 2.3, "Debug normal multiplier reaches high LOD");
-close(adjusted.materials[0].sheen, 0.31, "Debug sheen multiplier reaches high LOD");
-close(adjusted.materials[2].normalScale.x, 1.1, "Debug normal multiplier reaches low LOD");
+close(adjusted.materials[0].normalScale.x, 2, "Debug normal multiplier reaches high LOD");
+close(adjusted.materials[0].sheen, 0.375, "Debug sheen multiplier reaches high LOD");
+close(adjusted.materials[2].normalScale.x, 0.9, "Debug normal multiplier reaches low LOD");
 console.log(JSON.stringify({ test: "production board LOD and mobile felt detail", distances: Array.from(BOARD_LOD_DISTANCES), portraitDistance, portraitActive: 0, mediumNormalScale: board.materials[1].normalScale.x, debugMultipliers: true, status: "passed" }));

@@ -12,6 +12,7 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer och kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 120 000 korta krusade fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
+- 4×4 chunkade 3D-fiberband med högst 4 096 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
 - Vändbara brickor med 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
 - Varm elfenben och varm svart plast med cirkulära hårfina repor, hanteringsmärken, kantnötning, satinroughness och clearcoat
@@ -19,13 +20,13 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - En instanserad draw call för brickornas kontaktocklusion samt separat kontaktskugga under ramen
 - Three.js LOD för bräde, brickor och markörer samt explicit raycasting för klick och hover
 
-Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i 720 000-bytes block som sätts ihop före hashverifieringen. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
+Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: normalkartan använder fyra balanserade 240 000-bytesblock och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
 
 ## Materialdebugg
 
-Lägg till `?debug=1` i adressen för att visa ett litet inspektionspanel. Reglagen ändrar filtnormaler och sheen, plastens roughness, clearcoat och slitage samt scenens exponering. Panelen laddas bara när query-parametern finns och kräver ingen extra GUI-beroende. Resurser som delas mellan material städas separat från resurser som ägs av en enskild materialinstans.
+Lägg till `?debug=1` i adressen för att visa ett litet inspektionspanel. Reglagen ändrar filtnormaler och sheen, fiberdensitet och LOD-avstånd, plastens roughness, clearcoat och slitage samt scenens exponering. Panelen laddas bara när query-parametern finns och kräver ingen extra GUI-beroende. Resurser som delas mellan material städas separat från resurser som ägs av en enskild materialinstans.
 
-Tusentals transparenta 3D-fiberstrån, shell-fuzz och transmissiv SSS är avsiktligt bortvalda för mobilversionen. Fiberreliefen kommer i stället från den sömlösa höjd- och normalmodellen, medan pjäsernas form och mikrotextur ger närbilden dess djup.
+Fiberlagret använder tunna, avsmalnande band i stället för tuber eller shell-fuzz. Endast chunks nära kameran aktiveras och instansantal samt opacitet fasas mjukt. Shell-fuzz och transmissiv SSS är fortfarande bortvalda för mobilversionen; pjäsernas form, mikrotextur och kontaktskugga ger närbilden dess djup.
 
 ## Peer to peer
 
@@ -87,6 +88,7 @@ index.html                         Vite-ingång och sidmetadata
 src/main.tsx                       React-montering
 src/App.tsx                        Spel, 3D-scen och gränssnitt
 src/visuals/felt.ts                Filtens texturkonfiguration och PBR-material
+src/visuals/FeltLODSystem.tsx      Chunkade macrofibrer och dynamisk LOD
 src/visuals/plastic.ts             Deterministiska plast- och slitagemappar
 src/visuals/pieces.ts              Gjutprofiler, varianter, material och LOD
 src/visuals/SceneSetup.tsx         Studioljus, kant-AO och kontaktocklusion

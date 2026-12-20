@@ -4,7 +4,7 @@
 
 Ytan ska läsas som tät, nålfiltad ull och pjäserna som använda, formsprutade ABS-/thermosetbrickor. Det är en visuell modell, inte en atom- eller fiberfysiksimulering. Spelregler, CPU, lokal multiplayer, WebRTC P2P, gränssnitt och kamerabeteende ska inte påverkas av materialarbetet.
 
-För mobilversionen är tusentals transparenta fiber-tuber, 6–8 shell-fuzzlager och transmissiv SSS medvetet bortvalda. De skulle ge stor overdraw och flera extra renderpassar utan garanti för bättre bild. Filtens relief kommer från en gemensam höjdmodell och pjäsernas djup från verklig geometri, dielektriska material och kontaktocklusion.
+För mobilversionen är 6–8 shell-fuzzlager och transmissiv SSS medvetet bortvalda eftersom de ger stor overdraw och extra renderpassar. Macro-detaljen kommer i stället från en liten, budgeterad samling verkliga fiberband ovanpå den mjuka PBR-basen. Pjäsernas djup kommer från verklig geometri, dielektriska material och kontaktocklusion.
 
 ## Filt: från fysisk yta till digitala mappar
 
@@ -17,6 +17,8 @@ Generatorn arbetar i 2048×2048 och downsamplar till 1024×1024. Den bygger en i
 - 700 mycket små fibernepsar
 - periodiska brusfält och fiberstämplar som wrap:ar över texturkanterna
 
+Fiberstämplarna är medvetet grunda och till 96 % upphöjda. Djupa mörka stämplar gav en sprucken stenliknande macrobild och används därför inte. Den verkliga fibersilhuetten tillhör det separata LOD-lagret nedan.
+
 Basfärgen är `#114b2b`. Samma höjdmodell används för att härleda normaler med wrap-medvetna derivator. Därför beskriver färg, höjd, normaler och grovhet samma yta i stället för att vara oberoende effekter. Normalkartan sparas som förlustfri WebP eftersom förlustkomprimering gav mätbara artefakter i normaldata.
 
 | Mapp | Fil | Tolkning i Three.js |
@@ -26,27 +28,33 @@ Basfärgen är `#114b2b`. Samma höjdmodell används för att härleda normaler 
 | Roughness | `felt-roughness.jpg` | Linjära data, `NoColorSpace`. Medel cirka 230/255, alltså mycket matt. |
 | Höjd | `felt-height.png` | Referens och felsökning. Den laddas inte av appen. |
 
-Den aktuella generationen har grön albedo med standardavvikelse cirka 1,75, höjd med standardavvikelse cirka 8,93 och normalernas blåkanal i medel cirka 233. Värdena är diagnostik, inte ensamma ett visuellt godkännande.
+Den aktuella generationen har grön albedo med standardavvikelse cirka 1,02, höjd med standardavvikelse cirka 2,21 och normalernas blåkanal i medel cirka 253,96. Den mjuka basen är avsiktlig: macrofibrerna nedan står för den synliga silhuetten. Värdena är diagnostik, inte ensamma ett visuellt godkännande.
 
 ## Filt: material och LOD
 
 `src/visuals/felt.ts` samlar inställningarna för alla LOD-nivåer:
 
-- Normalstyrka 1,15 / 0,9 / 0,55 för hög, medel och låg detaljnivå, multiplicerad med debug-reglaget. Den lägre styrkan undviker att den fina fiberhöjden blir sandpapperslik i närbild.
+- Normalstyrka 1,0 / 0,8 / 0,45 för hög, medel och låg detaljnivå, multiplicerad med debug-reglaget. Den mjuka höjdmodellen och den dämpade styrkan undviker sprick- och sandpappersartefakter i närbild.
 - `metalness = 0`, `roughness = 1` multiplicerat med roughness-mappen och `clearcoat = 0`.
-- Dielektrisk spegling med `specularIntensity = 0,16` och `ior = 1,45`.
-- Sheen `#2f6f49`, styrka 0,62 / 0,48 på hög och medel LOD samt `sheenRoughness = 0,9`.
+- Dielektrisk spegling med `specularIntensity = 0,18` och `ior = 1,45`.
+- Sheen `#3b8c5a`, styrka 0,75 / 0,60 på hög och medel LOD samt `sheenRoughness = 0,88`.
 - Låg LOD använder `MeshStandardMaterial`; hög och medel använder `MeshPhysicalMaterial` för sheen.
 - Samma albedo-, normal- och roughness-mapp på desktop, mobil och alla LOD-nivåer.
 - `generateMipmaps = true`, `LinearMipmapLinearFilter` och anisotropi upp till min(16, hårdvarans max) på alla tre mapparna.
 
-Brädet är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå, inte separata ringar eller cirklar. Gridlinjerna är 18 instanserade plan med bredden 0,014, färgen `#0b3426` och låg opacitet (0,46 / 0,46 / 0,40), så att de ligger dämpat i filten i stället för att dominera bilden. En separat procedurell alfamapp mörknar filtens kant nära ramen.
+Brädet är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå, inte separata ringar eller cirklar. Gridlinjerna är 18 instanserade plan med bredden 0,020, färgen `#0a3524` och opacitet 0,62 / 0,58 / 0,50. De använder `MeshBasicMaterial`: ett belyst standardmaterial fick en stark Fresnel-reflex i macro och gjorde linjerna ljusa i stället för mörka. En separat procedurell alfamapp mörknar filtens kant nära ramen.
+
+## Filt: macrofibrer och dynamisk LOD
+
+`src/visuals/FeltLODSystem.tsx` delar brädet i 4×4 chunks, var och en med 2×2 spelrutor. Varje chunk har 256 deterministiskt placerade fiberband, alltså högst 4 096 instanser. Fyra delade geometrier med fem segment ger tio trianglar per band och högst 40 960 trianglar totalt. Banden är avsmalnande, lätt böjda och förankrade nära filtytan; de är inte transparenta shell-lager.
+
+I översikten är alla fiber-mesh osynliga och har `count = 0`, så lagret kostar inga fiber-draw calls. Nära kameran fasas chunkarnas instansantal och opacitet mjukt in. `frustumCulled = true` låter Three.js hoppa över chunks utanför kameran. Inga matris- eller vektorobjekt allokeras i renderloopen. Debug-reglagen styr densitet och det avstånd där lagret har fasats ut helt.
 
 ## Pjäser: formsprutad geometri
 
 `src/visuals/pieces.ts` bygger en sluten lathe-profil med 31 punkter och 30 segment:
 
-- Radie 0,383 och halv höjd 0,046 världsenheter.
+- Radie 0,382 och halv höjd 0,046 världsenheter. Delningslinjen höjer ekvatorn endast 0,001 enhet över den omgivande profilen.
 - Försänkt center på 0,0405, en dämpad formring med dal på 0,0394 och upphöjd ring på 0,046. Den mindre höjdskillnaden tar bort de hårda koncentriska ringarna utan att ta bort den formsprutade profilen.
 - Rundad ytterkant och en svagt upphöjd delningslinje vid ekvatorn. Brickan vilar 0,003 världsenheter ovanför filten, med kontaktocklusion som visuellt pressar den mot ytan.
 - Radiella LOD-segment 96 / 48 / 24, alltså 5 760 / 2 880 / 1 440 trianglar per bricka.
@@ -67,7 +75,7 @@ Materialgrupperna är ordnade för mörk sida, kant och ljus sida. Kanten byter 
 - Fem mjuka hanteringsmärken som främst påverkar roughness
 - Fin orange-peel- och pit-struktur i höjd och grovhet
 
-Standardfärgerna är varm elfenben `#ebe7de` och varm svart `#16171a`, inte helt vit och helt svart. Materialet har `metalness = 0`, `ior = 1,46`, roughness 0,34 multiplicerad med roughness-mappen, clearcoat 0,42 och clearcoat-roughness 0,30. Samma slitagemapp styr även clearcoat-roughness, medan elfenbenet får starkare miljörespons än den svarta plasten. Kanten är något mattare och har lägre clearcoat än ansiktet.
+Standardfärgerna är varm elfenben `#ebe7de` och varm svart `#16171a`, inte helt vit och helt svart. Materialet har `metalness = 0`, `ior = 1,46`, roughness 0,30 multiplicerad med roughness-mappen, clearcoat 0,50 och clearcoat-roughness 0,24. Samma slitagemapp styr även clearcoat-roughness. Den svarta plasten får 1,15× miljörespons så att studioreflexerna förblir läsbara i de mörka ytorna. Kanten är 0,02 mattare och har 85 % av ansiktets clearcoat; delningslinjen är medvetet subtil.
 
 Transmission, thickness och attenuation är avstängda. Det håller brickorna opaka och undviker ett extra transmissivt renderpass på mobil. En mycket svag varm emissive-terme på elfenbenssidan förhindrar att skuggade ytor blir helt döda, men ersätter inte ljus eller SSS.
 
@@ -75,9 +83,9 @@ Transmission, thickness och attenuation är avstängda. Det håller brickorna op
 
 `src/visuals/SceneSetup.tsx` innehåller en procedurell `Environment` med upplösning 256, `frames = 1` och fyra Lightformers. Inga externa HDRI-länkar behövs. Scenen har dessutom:
 
-- Varm riktningsljuskälla med intensitet 1,45 som huvudljus och en kall spot med intensitet 8 som kant-/fyllljus
-- Låg ambient- och hemisfärbelysning samt dämpade Lightformers (2,6 / 3,2 / 1,8 / 0,9), så att filtens gröna färg inte överexponeras
-- `ACESFilmicToneMapping` och standardexponering 0,86
+- Varm riktningsljuskälla med intensitet 1,85 som huvudljus och en kall spot med intensitet 8 som kant-/fyllljus
+- Ambient 0,18, hemisfär 0,38 och Lightformers (3,4 / 4,0 / 2,4 / 1,2), så att filt och mörk plast är läsbara utan överexponering
+- `ACESFilmicToneMapping` och standardexponering 1,05
 - `PCFShadowMap`, shadow radius 4, normalBias 0,006 och bias −0,00005
 - Shadow map 2048 på smal mobilviewport och 4096 på desktop
 
@@ -85,7 +93,7 @@ Brickornas kontaktocklusion är en radial gradient i en enda `InstancedMesh` med
 
 ## Debugg och resurslivscykel
 
-`?debug=1` visar reglage för filtnormaler, sheen, plastroughness, clearcoat, slitage och exponering. Ingen `lil-gui`-dependens krävs. Filtmaterial, plastmappar, pjäsmaterial och geometrier har separata cleanup-effekter så att ett debug-reglage inte disposar texturer som fortfarande delas. De två ansiktsmaterialen förekommer i båda kantuppsättningarna och disposas därför via en `Set`.
+`?debug=1` visar reglage för filtnormaler, sheen, fiberdensitet, fiber-LOD, plastroughness, clearcoat, slitage och exponering. Ingen `lil-gui`-dependens krävs. Filtmaterial, plastmappar, pjäsmaterial och geometrier har separata cleanup-effekter så att ett debug-reglage inte disposar texturer som fortfarande delas. De två ansiktsmaterialen förekommer i båda kantuppsättningarna och disposas därför via en `Set`.
 
 ## Återskapa och granska filt
 
@@ -97,6 +105,6 @@ node scripts/materials/encode-textures.mjs
 node scripts/materials/decode-textures.mjs
 ```
 
-Generatorn skriver produktionsfilerna till `public/materials/felt/` och granskningsbilder till `.work/felt-preview/`. De binära filerna är genererade och ignoreras av Git. Deras exakta innehåll lagras som text i `scripts/materials/encoded/`. Filer över 720 000 byte delas före base64-kodning i numrerade block med högst 720 000 binära byte per block, så att varje textkälla kan överföras separat. `decode-textures.mjs` sätter ihop blocken och hashverifierar hela filen automatiskt före dev, test, build och preview. En filt får inte ha både en gammal enskild källa och numrerade block samtidigt.
+Generatorn skriver produktionsfilerna till `public/materials/felt/` och granskningsbilder till `.work/felt-preview/`. De binära filerna är genererade och ignoreras av Git. Deras exakta innehåll lagras som text i `scripts/materials/encoded/`. Normalkartan delas före base64-kodning i fyra balanserade block om högst 240 000 binära byte, så att den befintliga numrerade källuppsättningen kan ersättas utan obsoleta block. Övriga filer använder högst 720 000 byte per block. Varje textkälla kan därför överföras separat. `decode-textures.mjs` sätter ihop blocken och hashverifierar hela filen automatiskt före dev, test, build och preview. En filt får inte ha både en gammal enskild källa och numrerade block samtidigt.
 
-Manifestet innehåller frön, fiberantal, bildstatistik, sömlöshetsmått och SHA-256-hashar. Tester kontrollerar filintegritet, materialkoppling, geometrins stängda söm, LOD och resursägande. Det slutliga godkännandet måste göras på standardbild, närbild och macrobild i både Chromium och WebKit. Macrobilden använder den uttryckliga query-posen `?capture=macro` (kamera 0,72 / 1,1 och 30° FOV), inte den vanliga kamerans `minDistance = 2,8`; utan query-parametern är spelarens kamerabeteende oförändrat. WebKit-profilen är inte ett fysiskt iPhone- eller iOS-versionstest. Photorealism-workflowen deployar inte till GitHub Pages.
+Manifestet innehåller frön, fiberantal, bildstatistik, sömlöshetsmått och SHA-256-hashar. Tester kontrollerar filintegritet, materialkoppling, geometrins stängda söm, LOD, fiberbudget och resursägande. Det slutliga godkännandet måste göras på standardbild, närbild och macrobild i både Chromium och WebKit. Macrobilden använder den uttryckliga query-posen `?capture=macro` (kamera 0,72 / 1,1 och 30° FOV), inte den vanliga kamerans `minDistance = 2,8`; utan query-parametern är spelarens kamerabeteende oförändrat. WebKit-profilen är inte ett fysiskt iPhone- eller iOS-versionstest. Photorealism-workflowen deployar inte till GitHub Pages.

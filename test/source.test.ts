@@ -46,8 +46,8 @@ test("felt is one continuous surface with static seamless PBR maps at every LOD"
   assert.match(felt, /textures\.roughness\.colorSpace = NoColorSpace/);
   assert.match(felt, /normalMap: textures\.normal/);
   assert.match(felt, /roughnessMap: textures\.roughness/);
-  assert.match(felt, /sheenColor: "#2f6f49"/);
-  assert.match(felt, /sheenRoughness: 0\.9/);
+  assert.match(felt, /sheenColor: "#3b8c5a"/);
+  assert.match(felt, /sheenRoughness: 0\.88/);
   assert.match(felt, /clearcoat: 0/);
   assert.doesNotMatch(app, /function createFeltTexture|18000|6000 knots/);
   assert.match(app, /useTexture\(FELT_TEXTURE_URLS\)/);
@@ -58,6 +58,15 @@ test("felt is one continuous surface with static seamless PBR maps at every LOD"
   assert.match(app, /createFeltMaterial\(felt, "high", settings\)/);
   assert.match(app, /createFeltMaterial\(felt, "medium", settings\)/);
   assert.match(app, /createFeltMaterial\(felt, "low", settings\)/);
+});
+
+test("close-up fiber ribbons are integrated with bounded query-only controls", () => {
+  assert.match(app, /import \{ FeltFiberLOD \} from "\.\/visuals\/FeltLODSystem"/);
+  assert.match(app, /<FeltFiberLOD[\s\S]*?density=\{visualSettings\.fiberDensity\}[\s\S]*?distance=\{visualSettings\.fiberDistance\}/);
+  assert.match(debug, /fiberDensity: 1/);
+  assert.match(debug, /fiberDistance: 8/);
+  assert.match(debug, /Fibrer · densitet/);
+  assert.match(debug, /Fibrer · LOD-avstånd/);
 });
 
 test("plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections", () => {
@@ -72,9 +81,9 @@ test("plastic pieces use molded geometry, circular micro-wear and dielectric sat
   assert.match(pieces, /applyArcLengthUVs\(geometry, points, segments\)/);
   assert.match(pieces, /smoothLatheNormals\(geometry, points, segments\)/);
   assert.match(pieces, /DISC_VARIANT_COUNT = 4/);
-  assert.match(pieces, /roughness = settings\.roughness \?\? 0\.34/);
-  assert.match(pieces, /clearcoat = settings\.clearcoat \?\? 0\.42/);
-  assert.match(pieces, /clearcoatRoughness: 0\.3/);
+  assert.match(pieces, /roughness = settings\.roughness \?\? 0\.3/);
+  assert.match(pieces, /clearcoat = settings\.clearcoat \?\? 0\.5/);
+  assert.match(pieces, /clearcoatRoughness: 0\.24/);
   assert.match(pieces, /clearcoatRoughnessMap: texture\.userData\.roughnessMap/);
   assert.match(pieces, /metalness: 0/);
   assert.match(pieces, /export function discYaw/);

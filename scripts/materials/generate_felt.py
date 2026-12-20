@@ -2,7 +2,8 @@
 
 The model is intentionally visual rather than atomic: a dense non-woven bed of
 short crimped fibers, occasional longer fibers, and very small fiber neps.
-All random fields and fiber stamps wrap at the tile boundaries.
+Height stamps are shallow and predominantly raised so grazing light reads as
+wool rather than cracked stone. All random fields and stamps wrap at tile edges.
 """
 from __future__ import annotations
 
@@ -66,8 +67,8 @@ def fiber_points(length: float, max_bend: float) -> list[tuple[float, float]]:
     steps = max(6, int(length / 2))
     t = np.linspace(0.0, 1.0, steps + 1)
     phase = float(rng.uniform(0, np.pi * 2))
-    frequency = float(rng.uniform(1.1, 2.6))
-    bend = float(rng.uniform(0.35, max_bend))
+    frequency = float(rng.uniform(0.65, 1.8))
+    bend = float(rng.uniform(0.25, max_bend))
     crimp = np.sin(t * np.pi * 2 * frequency + phase) * np.sin(t * np.pi) * bend
     center = np.array([cx, cy]) + (t[:, None] - 0.5) * length * direction + crimp[:, None] * perpendicular
     return [(float(x), float(y)) for x, y in center]
@@ -80,12 +81,12 @@ def make_base() -> tuple[Image.Image, Image.Image, np.ndarray, np.ndarray]:
 
     # Keep macro color quiet, but retain enough fine variation to read as wool.
     color = np.empty((WORK_SIZE, WORK_SIZE, 3), dtype=np.float32)
-    luminance = fine * 0.9 + middle * 0.85 + broad * 0.22
+    luminance = fine * 0.55 + middle * 0.55 + broad * 0.18
     color[:] = BASE_RGB
     color += luminance[..., None] * np.array([0.8, 1.25, 0.95], dtype=np.float32)
     color_image = Image.fromarray(np.uint8(np.clip(color, 0, 255)), "RGB").convert("RGBA")
 
-    height = 128.0 + fine * 4.2 + middle * 2.8 + broad * 0.9
+    height = 128.0 + fine * 1.6 + middle * 1.2 + broad * 0.45
     height_image = Image.fromarray(np.uint8(np.clip(height, 0, 255)), "L").convert("RGBA")
     return color_image, height_image, fine, broad
 
@@ -98,37 +99,39 @@ def add_fibers(color_image: Image.Image, height_image: Image.Image) -> tuple[Ima
 
     for index in range(SHORT_FIBERS + LONG_FIBERS):
         long_fiber = index >= SHORT_FIBERS
-        length = float(rng.uniform(20, 45) if long_fiber else rng.uniform(4, 17))
-        points = fiber_points(length, 2.2 if long_fiber else 1.8)
-        width = int(rng.choice([1, 1, 1, 2] if long_fiber else [1, 1, 1, 2, 2]))
+        length = float(rng.uniform(45, 100) if long_fiber else rng.uniform(10, 28))
+        points = fiber_points(length, 1.8 if long_fiber else 1.2)
+        width = int(rng.choice([1, 1, 1, 2] if long_fiber else [1, 1, 1, 1, 1, 2]))
 
         # Most fibers are close to the base color; a small minority catch the light.
         selector = float(rng.random())
         if selector < 0.56:
-            delta = np.array([-4.0, -7.0, -5.0])
+            delta = np.array([-2.5, -4.5, -3.5])
         elif selector < 0.91:
-            delta = np.array([4.0, 7.0, 5.0])
+            delta = np.array([2.5, 4.5, 3.5])
         elif selector < 0.985:
-            delta = np.array([9.0, 15.0, 11.0])
+            delta = np.array([5.0, 9.0, 7.0])
         else:
-            delta = np.array([16.0, 25.0, 18.0])
+            delta = np.array([10.0, 16.0, 12.0])
         delta *= float(rng.uniform(0.65, 1.25))
         rgb = np.clip(BASE_RGB + delta, 0, 255).astype(int)
-        alpha = int(rng.uniform(12, 30) if long_fiber else rng.uniform(42, 104))
+        alpha = int(rng.uniform(10, 24) if long_fiber else rng.uniform(20, 58))
         periodic_line(color_draw, points, (int(rgb[0]), int(rgb[1]), int(rgb[2]), alpha), width)
 
-        raised = float(rng.random()) < 0.82
-        height_value = int(rng.uniform(154, 218) if raised else rng.uniform(62, 108))
-        height_alpha = int(rng.uniform(18, 42) if long_fiber else rng.uniform(48, 118))
+        # Almost every stamp is a shallow raised fiber. Deep dark stamps read
+        # as cracks in stone under a grazing macro camera, not as wool pile.
+        raised = float(rng.random()) < 0.96
+        height_value = int(rng.uniform(140, 172) if raised else rng.uniform(118, 127))
+        height_alpha = int(rng.uniform(8, 18) if long_fiber else rng.uniform(18, 44))
         periodic_line(height_draw, points, (height_value, height_value, height_value, height_alpha), width)
 
     # Rare tiny neps add irregularity without becoming dark knots or marble spots.
     for _ in range(NEPS):
         x = float(rng.uniform(0, WORK_SIZE))
         y = float(rng.uniform(0, WORK_SIZE))
-        radius = float(rng.uniform(0.5, 1.25))
-        value = int(rng.uniform(138, 178))
-        alpha = int(rng.uniform(24, 52))
+        radius = float(rng.uniform(0.4, 0.9))
+        value = int(rng.uniform(140, 165))
+        alpha = int(rng.uniform(12, 30))
         for x_shift in ([0, WORK_SIZE, -WORK_SIZE] if x < 4 or x > WORK_SIZE - 4 else [0]):
             for y_shift in ([0, WORK_SIZE, -WORK_SIZE] if y < 4 or y > WORK_SIZE - 4 else [0]):
                 box = [x + x_shift - radius, y + y_shift - radius, x + x_shift + radius, y + y_shift + radius]
@@ -170,7 +173,7 @@ def main() -> None:
 
     color_image = color_image.convert("RGB").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
     height_image = height_image.convert("L").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-    height_image = height_image.filter(ImageFilter.GaussianBlur(0.28))
+    height_image = height_image.filter(ImageFilter.GaussianBlur(0.45))
 
     color = np.asarray(color_image).astype(np.float32)
     height_u8 = np.asarray(height_image).astype(np.float32)
@@ -179,7 +182,7 @@ def main() -> None:
     # Wrap-aware derivatives produce a tangent-space normal map with no seam.
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5
-    strength = 24.0
+    strength = 18.0
     nx = -dx * strength
     ny = dy * strength
     nz = np.ones_like(height)
@@ -188,7 +191,7 @@ def main() -> None:
     normal_u8 = np.uint8(np.clip((normal * 0.5 + 0.5) * 255.0 + 0.5, 0, 255))
 
     fine_roughness = normalized_noise(SIZE, 0.65)
-    roughness = 230.0 + (height_u8 - 128.0) * 0.045 + fine_roughness * 2.2
+    roughness = 230.0 + (height_u8 - 128.0) * 0.025 + fine_roughness * 1.4
     roughness_u8 = np.uint8(np.clip(roughness, 210, 246))
 
     albedo_path = OUTPUT / "felt-albedo.jpg"

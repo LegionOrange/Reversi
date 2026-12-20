@@ -18,6 +18,15 @@ assert(fullGameLow === 92160 && fullGameHigh - fullGameLow === 276480, "Low LOD 
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const scene = readFileSync(new URL("../src/visuals/SceneSetup.tsx", import.meta.url), "utf8");
 const pieces = readFileSync(new URL("../src/visuals/pieces.ts", import.meta.url), "utf8");
+const fibers = readFileSync(new URL("../src/visuals/FeltLODSystem.tsx", import.meta.url), "utf8");
+const fiberChunks = Number(fibers.match(/FELT_FIBER_CHUNK_COUNT = (\d+)/)?.[1]);
+const fibersPerChunk = Number(fibers.match(/FELT_FIBERS_PER_CHUNK = (\d+)/)?.[1]);
+const fiberInstances = fiberChunks * fiberChunks * fibersPerChunk;
+assert(fiberChunks === 4 && fibersPerChunk === 256 && fiberInstances === 4096, "Fiber budget is bounded to 4x4 chunks and 4096 instances");
+assert(/const segments = 5/.test(fibers), "Five ribbon segments make ten triangles");
+const fiberTriangles = fiberInstances * 10;
+assert(fiberTriangles === 40960, "Full fiber budget stays at 40960 triangles");
+assert(/chunk\.mesh\.visible = count > 0 && fade > 0\.001/.test(fibers) && /mesh\.frustumCulled = true/.test(fibers), "Distance LOD and frustum culling bound fiber draw work");
 assert(/size\.width < 768 \? 2048 : 4096/.test(app), "Mobile and desktop retain bounded shadow-map sizes");
 assert(/new InstancedMesh\(geometry, material, 64\)/.test(scene) && /mesh\.count = count/.test(scene), "All disc contact occluders share one instanced draw call");
 assert(/DISC_VARIANT_COUNT = 4/.test(pieces) && /createDiscGeometryVariants/.test(pieces), "Four molds are shared instead of allocating geometry per disc");
@@ -32,5 +41,8 @@ console.log(JSON.stringify({
   savedTriangles: fullGameHigh - fullGameLow,
   sharedMoldVariants: 4,
   contactOccluderDrawCalls: 1,
+  fiberInstances,
+  fiberTriangles,
+  fiberChunkDrawCalls: fiberChunks * fiberChunks,
   status: "passed",
 }));

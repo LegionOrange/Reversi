@@ -103,13 +103,13 @@ export function createPlasticTexture(
       }
       colorImage.data[offset + 3] = 255;
 
-      const height = 128 + fine * 30 + orangePeel * 15 + pit - smudge * 8;
+      const height = 128 + fine * 36 + orangePeel * 18 + pit - smudge * 8;
       heightImage.data[offset] = height;
       heightImage.data[offset + 1] = height;
       heightImage.data[offset + 2] = height;
       heightImage.data[offset + 3] = 255;
 
-      const roughness = 218 + fine * 20 + orangePeel * 11 + pit * 0.2 + smudge * 20;
+      const roughness = 218 + fine * 20 + orangePeel * 11 + pit * 0.2 + smudge * 28;
       roughnessImage.data[offset] = roughness;
       roughnessImage.data[offset + 1] = roughness;
       roughnessImage.data[offset + 2] = roughness;
@@ -138,13 +138,13 @@ export function createPlasticTexture(
       else path.lineTo(x, yy);
     }
     const alpha = (0.025 + random() * 0.045) * wear;
-    colorTarget.context.strokeStyle = `rgba(255,255,255,${alpha * 0.35})`;
+    colorTarget.context.strokeStyle = `rgba(255,255,255,${alpha * 0.5})`;
     colorTarget.context.lineWidth = 0.45;
     colorTarget.context.stroke(path);
-    heightTarget.context.strokeStyle = `rgba(70,70,70,${alpha * 1.8})`;
+    heightTarget.context.strokeStyle = `rgba(70,70,70,${alpha * 2.1})`;
     heightTarget.context.lineWidth = 0.55;
     heightTarget.context.stroke(path);
-    roughnessTarget.context.strokeStyle = `rgba(255,255,255,${alpha * 2.4})`;
+    roughnessTarget.context.strokeStyle = `rgba(255,255,255,${alpha * 3})`;
     roughnessTarget.context.lineWidth = 0.5;
     roughnessTarget.context.stroke(path);
   }
