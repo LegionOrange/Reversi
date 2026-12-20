@@ -6,9 +6,10 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 
 ## Funktioner
 
-- CPU-motståndare med tre nivåer och lokalt spel för två personer
+- CPU-motståndare med fyra nivåer: Lätt, Normal, Svår och Expert, samt lokalt spel för två personer
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
-- Ångra, nytt spel och fri orbitkamera
+- Centrerad OLED-konsol framför brädet med poäng, turstatus, ångra och fungerande nivåval
+- Nytt spel och fri orbitkamera; toppmenyn dimmas under pågående spel men återställs vid hover, fokus och öppen meny
 - Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer, fyra platta prickar i exakt samma material och kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 240 000 korta krusade fibrer, 600 längre fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
@@ -18,10 +19,17 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
 - Varm elfenben och varm svart plast med cirkulära hårfina repor, hanteringsmärken, kantnötning, satinroughness och clearcoat
 - Procedurell studiomiljö med Lightformers, varmt huvudljus, kallt kantljus och ACES-tonmappning
+- Mörk charcoal-sten, radiell studio-ljuspool och clearcoat på ramens sidor för en mindre platt bakgrund
 - En instanserad draw call för brickornas kontaktocklusion samt separat kontaktskugga under ramen
 - Three.js LOD för bräde, brickor och markörer samt explicit raycasting för klick och hover
 
 Standardexponeringen är 1,20 för en något ljusare scen. Små porträttskärmar med bildförhållande under 0,85 får en 8 % närmare standardkamera, medan desktop och kvadratiska vyer behåller sina tidigare poser. Introduktion, vändningar, hover och ghost-rörelse är dämpade till långsammare standardvärden. Vid ett nytt drag vänds brickorna som en radiell puls: startfördröjningen är 0,12 s plus 0,075 s multiplicerat med det euklidiska rutavståndet från den lagda brickan. Ångra, reset och synkronisering utan ökat dragnummer startar utan pulsfördröjning. Safari kan inte markera eller visa textmenyn för spelplanen vid drag och touch; textfält behåller normal markering och kopiering.
+
+## OLED-konsol och CPU-nivåer
+
+De två tidigare poängplattorna är ersatta av en centrerad OLED-enhet framför brädet. Dess React-baserade gränssnitt följer en 3D-ankare men behåller skärmläsbar pixelstorlek och fungerande touch-kontroller. Konsolen visar aktuella poäng, aktiv spelare, status och dragnummer. **Ångra** använder samma spelhistorik som tidigare, med ett steg i lokalt läge och två steg mot CPU. Ångra är avstängt i P2P.
+
+Nivåerna väljs direkt på konsolen. **Lätt** väljer ett slumpmässigt giltigt drag, **Normal** använder positionsvärdering med lätt slumpvariation, **Svår** använder minimax med alfa-beta-beskärning på djup 3 och **Expert** på djup 4. CPU:ns betänketid är oförändrad. Nivåknapparna är inaktiva i lokalt och P2P-läge. Toppmenyns gamla ångra- och nivåkontroller är borttagna; menyn förklarar var nivån väljs.
 
 Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: den aktuella normalkartan använder sju numrerade block om högst 240 000 binära byte och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
 
@@ -70,7 +78,7 @@ npm run preview
 
 ## Visuell verifiering på testgrenen
 
-Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` mot en tom ruta och pjäsmacrot `?capture=disc` mot en brickas framkant. Dessa query-parametrar påverkar inte den vanliga spelkameran. Därefter emuleras reduced motion och `?perf=1` öppnas för strukturerade mätvärden, en DOM-kontroll och en extra skärmbild. Bilderna och diagnostiken commitas tillbaka till den aktuella testgrenen för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
+Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` mot en tom ruta och pjäsmacrot `?capture=disc` mot en brickas framkant. Dessa query-parametrar påverkar inte den vanliga spelkameran. Därefter emuleras reduced motion och `?perf=1` öppnas för strukturerade mätvärden, en DOM-kontroll och en extra skärmbild. En separat OLED-kontroll verifierar 02/02, fyra nivåknappar och inaktiv ångra före första draget, klickar på **Expert**, kontrollerar `aria-pressed` samt sparar `preview-*-oled.jpg`. Konsolens centrering, storlek och att den ligger inom viewportun kontrolleras också. Bilderna och diagnostiken commitas tillbaka till den aktuella testgrenen för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
 
 Fem ytterligare bilder ändrar en variabel i taget via den dolda debugpanelen: filtnormal 0,75, plastroughness 0,38, plastslitage 1,35, fyllnadsljus 1,35 och kameraavstånd 0,90. Det är A/B-kandidater med oförändrad standard, inte uppmätta förbättringar eller nya designbudgetar. Samma pose och webbläsarprofil ska jämföras med motsvarande standardbild innan något värde väljs.
 
@@ -88,13 +96,13 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna kontrollerar dämpningens och vändningskurvans matematiska bildrutesekvens, de långsammare standardvärdena, pulsens avståndsberoende starttider och reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och alla fyra CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. OLED-testerna kontrollerar den enda centrerade konsolen, riktiga state-kopplingar, flytten av ångra och nivåval, header-dimning samt bakgrundens nya material. CI klickar dessutom på den faktiska Expert-knappen i båda webbläsarprofilerna. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna kontrollerar dämpningens och vändningskurvans matematiska bildrutesekvens, de långsammare standardvärdena, pulsens avståndsberoende starttider och reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
 
 ## Arkiv
 
 Den tidigare statiska PWA-versionen finns bevarad i grenen `archive/pre-react-main`, vid commit [e4f53a2](https://github.com/LegionOrange/Reversi/commit/e4f53a24122eac2d9ab02ab29fa53ccda208a686). Den innehåller bland annat teman, den ursprungliga WebRTC-implementationen, fyra AI-nivåer, lokal poänglista, service worker och den tidigare testsviten.
 
-Den nya React-versionen på `main` har tre CPU-nivåer, lokalt två spelarläge och en ny WebRTC P2P-implementation. Övriga funktioner från den tidigare PWA-versionen finns kvar i arkivet men inte i den nya React-versionen.
+Den nya React-versionen på `main` har fyra CPU-nivåer, lokalt två spelarläge och en ny WebRTC P2P-implementation. Övriga funktioner från den tidigare PWA-versionen finns kvar i arkivet men inte i den nya React-versionen.
 
 ## Struktur
 
@@ -102,6 +110,8 @@ Den nya React-versionen på `main` har tre CPU-nivåer, lokalt två spelarläge 
 index.html                         Vite-ingång och sidmetadata
 src/main.tsx                       React-montering
 src/App.tsx                        Spel, 3D-scen och gränssnitt
+src/OledConsole.tsx               Interaktiv poängtavla och spelkontroller
+src/gameTypes.ts                  Delade spelar-, läges- och nivåtyper
 src/visuals/felt.ts                Filtens texturkonfiguration och PBR-material
 src/visuals/FeltLODSystem.tsx      Chunkade macrofibrer och dynamisk LOD
 src/visuals/plastic.ts             Deterministiska plast- och slitagemappar

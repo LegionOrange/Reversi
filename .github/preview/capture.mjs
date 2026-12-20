@@ -240,12 +240,66 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     result.performanceScreenshot = `preview-${target.key}-performance.jpg`;
     await page.screenshot({ path: result.performanceScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
 
+    mark(result, 'testing-oled-gui');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const oledResponse = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    result.oledNavigationStatus = oledResponse ? oledResponse.status() : null;
+    await page.waitForSelector('canvas', { timeout: 60000 });
+    await page.waitForSelector('[data-testid="oled-console"]', { state: 'visible', timeout: 60000 });
+    await page.waitForTimeout(2000);
+    result.oledGui = await page.locator('[data-testid="oled-console"]').evaluate((consoleElement) => {
+      const bounds = consoleElement.getBoundingClientRect();
+      const undo = consoleElement.querySelector('[data-testid="oled-undo"]');
+      const light = consoleElement.querySelector('[data-testid="oled-light-score"]');
+      const dark = consoleElement.querySelector('[data-testid="oled-dark-score"]');
+      return {
+        mode: consoleElement.getAttribute('data-mode'),
+        difficulty: consoleElement.getAttribute('data-difficulty'),
+        lightScore: light ? light.getAttribute('data-value') : null,
+        darkScore: dark ? dark.getAttribute('data-value') : null,
+        difficultyButtons: consoleElement.querySelectorAll('button[data-difficulty]').length,
+        undoDisabled: undo ? undo.disabled : null,
+        centerDelta: Math.abs((bounds.left + bounds.right) / 2 - window.innerWidth / 2),
+        bounds: {
+          left: bounds.left,
+          top: bounds.top,
+          right: bounds.right,
+          bottom: bounds.bottom,
+          width: bounds.width,
+          height: bounds.height,
+        },
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+      };
+    });
+    await page.locator('button[data-difficulty="expert"]').click();
+    await page.waitForFunction(() => {
+      const consoleElement = document.querySelector('[data-testid="oled-console"]');
+      const expert = document.querySelector('button[data-difficulty="expert"]');
+      return consoleElement && consoleElement.getAttribute('data-difficulty') === 'expert' &&
+        expert && expert.getAttribute('aria-pressed') === 'true';
+    }, null, { timeout: 10000 });
+    result.oledGui.expertSelected = await page.locator('[data-testid="oled-console"]').getAttribute('data-difficulty') === 'expert';
+    result.oledGui.expertPressed = await page.locator('button[data-difficulty="expert"]').getAttribute('aria-pressed') === 'true';
+    result.oledScreenshot = `preview-${target.key}-oled.jpg`;
+    await page.screenshot({ path: result.oledScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+    saveResults();
+
     const variantsFailed = !result.variants || result.variants.length !== 5 || result.variants.some((variant) => {
       return !variant.navigationStatus || variant.navigationStatus >= 400;
     });
+    const oled = result.oledGui;
+    const oledFailed = !oled ||
+      oled.mode !== 'cpu' || oled.difficulty !== 'normal' ||
+      oled.lightScore !== '2' || oled.darkScore !== '2' ||
+      oled.difficultyButtons !== 4 || oled.undoDisabled !== true ||
+      oled.expertSelected !== true || oled.expertPressed !== true ||
+      oled.centerDelta > 2 || oled.bounds.width < 300 || oled.bounds.height < 120 ||
+      oled.bounds.left < 0 || oled.bounds.top < 0 ||
+      oled.bounds.right > oled.viewport.width + 1 || oled.bounds.bottom > oled.viewport.height + 1;
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
-      variantsFailed ||
+      variantsFailed || oledFailed ||
+      !result.oledNavigationStatus || result.oledNavigationStatus >= 400 || !result.oledScreenshot ||
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||
       !result.performance || result.performance.sampleCount < 2 ||

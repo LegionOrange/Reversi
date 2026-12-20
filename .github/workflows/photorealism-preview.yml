@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/oled-console]
     paths:
       - src/**
       - public/**
@@ -200,6 +200,17 @@ jobs:
                 }
                 if (!result.performanceScreenshot || !existsSync(result.performanceScreenshot)) {
                   console.error(`Missing performance screenshot for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.oledScreenshot || !existsSync(result.oledScreenshot)) {
+                  console.error(`Missing OLED screenshot for ${result.target}`);
+                  failed = true;
+                }
+                const oled = result.oledGui;
+                if (!oled || oled.lightScore !== "2" || oled.darkScore !== "2" ||
+                    oled.difficultyButtons !== 4 || oled.undoDisabled !== true ||
+                    oled.expertSelected !== true || oled.expertPressed !== true) {
+                  console.error(`OLED GUI interaction failed for ${result.target}`);
                   failed = true;
                 }
                 if (!result.variants || result.variants.length !== 5) {

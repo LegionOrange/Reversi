@@ -3,7 +3,7 @@ type Cell = Player | null;
 type Board = Cell[];
 type Move = { index: number; flips: number[] };
 type GameMode = "cpu" | "local" | "p2p";
-type Difficulty = "easy" | "normal" | "hard";
+type Difficulty = "easy" | "normal" | "hard" | "expert";
 type PeerRole = "host" | "guest";
 type PeerStatus = "idle" | "preparing" | "waiting" | "connecting" | "connected" | "error";
 
@@ -300,9 +300,16 @@ function chooseCpuMove(board: Board, player: Player, difficulty: Difficulty): Mo
 
   for (const move of ordered) {
     const next = applyMove(board, move, player);
-    const score = difficulty === "hard"
-      ? minimax(next, otherPlayer(player), 3, -Infinity, Infinity, player)
-      : evaluateBoard(next, player) + Math.random() * 6;
+    const score = difficulty === "normal"
+      ? evaluateBoard(next, player) + Math.random() * 6
+      : minimax(
+          next,
+          otherPlayer(player),
+          difficulty === "expert" ? 4 : 3,
+          -Infinity,
+          Infinity,
+          player,
+        );
 
     if (score > bestScore + 0.001) {
       bestScore = score;
@@ -329,7 +336,7 @@ assert(played.current === "dark" && played.history.length === 1, "Turn and histo
 const undone = gameReducer(played, { type: "undo", steps: 1 });
 assert(undone.board.join(",") === initial.board.join(",") && undone.current === "light" && undone.history.length === 0, "Undo");
 
-for (const difficulty of ["easy", "normal", "hard"] as Difficulty[]) {
+for (const difficulty of ["easy", "normal", "hard", "expert"] as Difficulty[]) {
   const move = chooseCpuMove(initial.board, "light", difficulty);
   assert(move !== null && getValidMoves(initial.board, "light").some((item) => item.index === move.index), `CPU ${difficulty}`);
 }
@@ -365,7 +372,7 @@ for (let seed = 1; seed <= 40; seed += 1) {
   completedGames += 1;
 }
 
-console.log(JSON.stringify({ initialMoves: [20, 29, 34, 43], cpuLevels: 3, completedGames, observedPasses, status: "all checks passed" }));
+console.log(JSON.stringify({ initialMoves: [20, 29, 34, 43], cpuLevels: 4, completedGames, observedPasses, status: "all checks passed" }));
 
 const losingTerminal = Array<Cell>(64).fill("dark");
 losingTerminal[0] = "light";
