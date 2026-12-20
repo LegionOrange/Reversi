@@ -86,9 +86,11 @@ function boardIndexFromPoint(x: number, z: number): number | null {
 const BOARD_TOP_Y = 0.06;
 const GRID_LINE_Y = 0.0615;
 const GRID_LINE_WIDTH = 0.032;
-const BOARD_LOD_DISTANCES = [0, 24, 40] as const;
-const DISC_LOD_DISTANCES = [0, 18, 36] as const;
-const MARKER_LOD_DISTANCES = [0, 14, 28] as const;
+const DISC_HALF_HEIGHT = 0.046;
+const DISC_REST_Y = BOARD_TOP_Y + DISC_HALF_HEIGHT + 0.006;
+const BOARD_LOD_DISTANCES = [0, 34, 58] as const;
+const DISC_LOD_DISTANCES = [0, 26, 46] as const;
+const MARKER_LOD_DISTANCES = [0, 22, 40] as const;
 const LOD_KEYS = ["high", "medium", "low"] as const;
 
 function createGridLineInstances(): GridLineInstance[] {
@@ -395,7 +397,7 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
     const flipProgress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
     const lift = Math.sin(flipProgress * Math.PI) * 0.38;
 
-    object.position.y = 0.116 + (1 - ease) * 1.25 + lift;
+    object.position.y = DISC_REST_Y + (1 - ease) * 1.25 + lift;
     object.scale.setScalar(Math.max(0.001, ease));
   });
 

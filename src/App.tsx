@@ -1,17 +1,14 @@
-import React, { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import React, { memo, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
+import { ContactShadows, OrbitControls, RoundedBox, useTexture } from "@react-three/drei";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
   CanvasTexture,
-  ClampToEdgeWrapping,
   DoubleSide,
   Group,
   InstancedMesh,
-  LatheGeometry,
   LOD,
-  MathUtils,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -26,6 +23,32 @@ import {
   Vector3,
 } from "three";
 import type { PerspectiveCamera } from "three";
+import { configureFeltTextures, createFeltMaterial } from "./visuals/felt";
+import type { FeltMaterialSettings, FeltTextureSet } from "./visuals/felt";
+import { FeltFiberLOD } from "./visuals/FeltLODSystem";
+import { createPlasticTexture, disposePlasticTexture } from "./visuals/plastic";
+import {
+  DISC_HALF_HEIGHT,
+  DISC_LOD_DISTANCES,
+  LOD_KEYS,
+  MARKER_LOD_DISTANCES,
+  createDiscGeometryVariants,
+  createDiscMaterials,
+  createLatheLod,
+  createMarkerGeometries,
+  discVariant,
+  discYaw,
+  updateDiscMaterials,
+} from "./visuals/pieces";
+import type { DiscResources, MarkerResources } from "./visuals/pieces";
+import { DiscContactShadows, FeltEdgeOcclusion, StudioLighting } from "./visuals/SceneSetup";
+import { DEFAULT_VISUAL_SETTINGS, MaterialDebugPanel } from "./visuals/MaterialDebugPanel";
+import type { VisualSettings } from "./visuals/MaterialDebugPanel";
+import { MotionPreferenceContext, usePrefersReducedMotion } from "./visuals/MotionPreference";
+import { dampMotion, flipLift, ghostHeight, ghostYaw, introductionEase } from "./visuals/motion";
+import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiagnostics";
+import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
+import type { PerformanceSnapshot } from "./visuals/performance";
 
 type Player = "light" | "dark";
 type Cell = Player | null;
@@ -51,23 +74,6 @@ type GameAction =
   | { type: "reset" }
   | { type: "sync"; snapshot: GameState };
 
-type LodGeometries = {
-  high: LatheGeometry;
-  medium: LatheGeometry;
-  low: LatheGeometry;
-};
-
-type DiscResources = {
-  geometries: LodGeometries;
-  materials: MeshPhysicalMaterial[];
-};
-
-type MarkerResources = {
-  geometries: LodGeometries;
-  material: MeshPhysicalMaterial;
-  activeMaterial?: MeshPhysicalMaterial;
-};
-
 type GridLineInstance = {
   position: [number, number, number];
   scale: [number, number, number];
@@ -82,6 +88,11 @@ type BoardLodResources = {
 };
 
 const HUMAN_PLAYER: Player = "light";
+const FELT_TEXTURE_URLS = {
+  albedo: `${import.meta.env.BASE_URL}materials/felt/felt-albedo.jpg`,
+  normal: `${import.meta.env.BASE_URL}materials/felt/felt-normal.webp`,
+  roughness: `${import.meta.env.BASE_URL}materials/felt/felt-roughness.jpg`,
+};
 const DIRECTIONS = [
   [-1, -1], [-1, 0], [-1, 1],
   [0, -1], [0, 1],
@@ -114,11 +125,10 @@ function boardIndexFromPoint(x: number, z: number): number | null {
 
 const BOARD_TOP_Y = 0.06;
 const GRID_LINE_Y = 0.0615;
-const GRID_LINE_WIDTH = 0.032;
-const BOARD_LOD_DISTANCES = [0, 24, 40] as const;
-const DISC_LOD_DISTANCES = [0, 18, 36] as const;
-const MARKER_LOD_DISTANCES = [0, 14, 28] as const;
-const LOD_KEYS = ["high", "medium", "low"] as const;
+const GRID_LINE_WIDTH = 0.02;
+const DISC_REST_Y = BOARD_TOP_Y + DISC_HALF_HEIGHT + 0.003;
+// Porträttkameran ligger cirka 30–35 enheter bort. Behåll detaljerna på det avståndet.
+const BOARD_LOD_DISTANCES = [0, 34, 58] as const;
 
 function createGridLineInstances(): GridLineInstance[] {
   const lines: GridLineInstance[] = [];
@@ -409,235 +419,58 @@ function createStoneTexture() {
   return texture;
 }
 
-function createPlasticTexture(base: string, dark: string, light: string, seed: number) {
-  const canvas = document.createElement("canvas");
-  const heightCanvas = document.createElement("canvas");
-  canvas.width = canvas.height = heightCanvas.width = heightCanvas.height = 256;
-  const context = canvas.getContext("2d")!;
-  const heightContext = heightCanvas.getContext("2d")!;
-  context.scale(0.5, 0.5);
-  heightContext.scale(0.5, 0.5);
-  let value = seed;
-  const random = () => {
-    value = (value * 16807) % 2147483647;
-    return (value - 1) / 2147483646;
-  };
+function getCameraPose(aspect: number, distanceScale = 1) {
+  const portrait = aspect < 1.15;
+  const factor = portrait
+    ? Math.max(1, 0.88 / aspect)
+    : Math.max(1, 1.5 / aspect);
+  const target = portrait
+    ? new Vector3(0, -0.1, 0.85)
+    : new Vector3(0, -0.1, 0.45);
+  const position = portrait
+    ? new Vector3(0, 15.5 * factor, 9.5 * factor)
+    : new Vector3(0, 11.5 * factor, 10.5 * factor);
 
-  context.fillStyle = base;
-  context.fillRect(0, 0, 512, 512);
-  heightContext.fillStyle = "#808080";
-  heightContext.fillRect(0, 0, 512, 512);
-
-  for (let i = 0; i < 1300; i += 1) {
-    const x = random() * 512;
-    const y = random() * 512;
-    const size = 0.4 + random() * 1.8;
-    context.globalAlpha = 0.025 + random() * 0.065;
-    context.fillStyle = i % 2 ? dark : light;
-    context.fillRect(x, y, size, size);
-    heightContext.globalAlpha = 0.08;
-    heightContext.fillStyle = i % 2 ? "#686868" : "#989898";
-    heightContext.fillRect(x, y, size, size);
+  if (distanceScale !== 1) {
+    position.sub(target).multiplyScalar(distanceScale).add(target);
   }
-
-  for (let i = 0; i < 32; i += 1) {
-    const x = random() * 512;
-    const y = random() * 512;
-    const length = 18 + random() * 75;
-    context.globalAlpha = 0.025;
-    context.strokeStyle = i % 2 ? dark : light;
-    context.lineWidth = 0.6 + random();
-    context.beginPath();
-    context.moveTo(x, y);
-    context.quadraticCurveTo(x + length * 0.5, y + (random() - 0.5) * 5, x + length, y);
-    context.stroke();
-  }
-
-  context.globalAlpha = 1;
-  heightContext.globalAlpha = 1;
-  const texture = new CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  const bumpMap = new CanvasTexture(heightCanvas);
-  bumpMap.wrapS = bumpMap.wrapT = RepeatWrapping;
-  bumpMap.anisotropy = 8;
-  texture.userData.bumpMap = bumpMap;
-  return texture;
+  return { position, target, fov: portrait ? 38 : 40 };
 }
 
-function createFeltTexture(base: string, dark: string, light: string, seed: number) {
-  const size = 2048;
-  const macroSize = 256;
-  const canvas = document.createElement("canvas");
-  const heightCanvas = document.createElement("canvas");
-  canvas.width = canvas.height = heightCanvas.width = heightCanvas.height = size;
-  const context = canvas.getContext("2d")!;
-  const heightContext = heightCanvas.getContext("2d")!;
-  let value = seed;
-  const random = () => {
-    value = (value * 16807) % 2147483647;
-    return (value - 1) / 2147483646;
-  };
-
-  context.fillStyle = base;
-  context.fillRect(0, 0, size, size);
-  heightContext.fillStyle = "#808080";
-  heightContext.fillRect(0, 0, size, size);
-
-  // Icke-periodiskt makrolager som varierar över hela brädet utan synliga texturupprepningar.
-  const hash = (x: number, y: number) => {
-    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 1442695041);
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    h ^= h >>> 16;
-    return (h >>> 0) / 4294967295;
-  };
-  const fade = (t: number) => t * t * (3 - 2 * t);
-  const noise = (x: number, y: number) => {
-    const x0 = Math.floor(x);
-    const y0 = Math.floor(y);
-    const tx = fade(x - x0);
-    const ty = fade(y - y0);
-    const a = hash(x0, y0);
-    const b = hash(x0 + 1, y0);
-    const c = hash(x0, y0 + 1);
-    const d = hash(x0 + 1, y0 + 1);
-    const upper = a + (b - a) * tx;
-    const lower = c + (d - c) * tx;
-    return upper + (lower - upper) * ty;
-  };
-  const macro = new Float32Array(macroSize * macroSize);
-  for (let y = 0; y < macroSize; y += 1) {
-    for (let x = 0; x < macroSize; x += 1) {
-      const u = x / (macroSize - 1);
-      const v = y / (macroSize - 1);
-      const warpX = noise(u * 3.1 + 11.7, v * 3.1 + 7.2) - 0.5;
-      const warpY = noise(u * 3.1 + 31.4, v * 3.1 + 19.8) - 0.5;
-      const broad = noise(u * 5.2 + warpX * 1.8 + 3.4, v * 5.2 + warpY * 1.8 + 9.1) * 0.58
-        + noise(u * 11.7 + warpY + 17.3, v * 11.7 + warpX + 2.8) * 0.28
-        + noise(u * 23.9 + 4.1, v * 23.9 + 8.6) * 0.14;
-      macro[y * macroSize + x] = broad * 2 - 1;
-    }
-  }
-
-  // Fin kornstruktur kombineras med mjuk makrovariation över hela den enda texturytan.
-  const baseRgb = [1, 3, 5].map((start) => parseInt(base.slice(start, start + 2), 16));
-  const colorImage = context.createImageData(size, size);
-  const heightImage = heightContext.createImageData(size, size);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const offset = (y * size + x) * 4;
-      const macroX = (x / (size - 1)) * (macroSize - 1);
-      const macroY = (y / (size - 1)) * (macroSize - 1);
-      const left = Math.floor(macroX);
-      const top = Math.floor(macroY);
-      const right = Math.min(macroSize - 1, left + 1);
-      const bottom = Math.min(macroSize - 1, top + 1);
-      const fx = macroX - left;
-      const fy = macroY - top;
-      const upper = macro[top * macroSize + left] * (1 - fx) + macro[top * macroSize + right] * fx;
-      const lower = macro[bottom * macroSize + left] * (1 - fx) + macro[bottom * macroSize + right] * fx;
-      const broad = upper + (lower - upper) * fy;
-      const fine = random() - 0.5;
-      const grain = fine * 20 + broad * 12;
-      colorImage.data[offset] = Math.max(0, Math.min(255, baseRgb[0] + grain * 0.55));
-      colorImage.data[offset + 1] = Math.max(0, Math.min(255, baseRgb[1] + grain));
-      colorImage.data[offset + 2] = Math.max(0, Math.min(255, baseRgb[2] + grain * 0.8));
-      colorImage.data[offset + 3] = 255;
-      const height = 128 + fine * 54 + broad * 9;
-      heightImage.data[offset] = height;
-      heightImage.data[offset + 1] = height;
-      heightImage.data[offset + 2] = height;
-      heightImage.data[offset + 3] = 255;
-    }
-  }
-  context.putImageData(colorImage, 0, 0);
-  heightContext.putImageData(heightImage, 0, 0);
-
-  // Korta fibrer i slumpmässiga riktningar ger en mjuk och naturlig närbild.
-  for (let i = 0; i < 96000; i += 1) {
-    const x = random() * size;
-    const y = random() * size;
-    const angle = random() * Math.PI;
-    const length = 1.2 + random() * 4.8;
-    const dx = Math.cos(angle) * length;
-    const dy = Math.sin(angle) * length;
-    const bend = (random() - 0.5) * 1.8;
-    const controlX = x + dx * 0.5 - dy * bend * 0.08;
-    const controlY = y + dy * 0.5 + dx * bend * 0.08;
-
-    context.strokeStyle = i % 3 === 0 ? light : dark;
-    context.globalAlpha = 0.08 + random() * 0.12;
-    context.lineWidth = 0.25 + random() * 0.4;
-    context.beginPath();
-    context.moveTo(x, y);
-    context.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
-    context.stroke();
-
-    heightContext.strokeStyle = i % 2 === 0 ? "#5c5c5c" : "#a0a0a0";
-    heightContext.globalAlpha = 0.12 + random() * 0.18;
-    heightContext.lineWidth = 0.3 + random() * 0.4;
-    heightContext.beginPath();
-    heightContext.moveTo(x, y);
-    heightContext.quadraticCurveTo(controlX, controlY, x + dx, y + dy);
-    heightContext.stroke();
-  }
-
-  for (let i = 0; i < 24000; i += 1) {
-    const x = random() * size;
-    const y = random() * size;
-    const width = 0.4 + random() * 0.9;
-    const height = 0.4 + random() * 0.9;
-    context.fillStyle = i % 2 === 0 ? light : dark;
-    context.globalAlpha = 0.06 + random() * 0.12;
-    context.fillRect(x, y, width, height);
-    heightContext.fillStyle = i % 2 === 0 ? "#b0b0b0" : "#505050";
-    heightContext.globalAlpha = 0.1 + random() * 0.16;
-    heightContext.fillRect(x, y, width, height);
-  }
-
-  context.globalAlpha = 1;
-  heightContext.globalAlpha = 1;
-  const texture = new CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
-  texture.repeat.set(1, 1);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 16;
-  const bumpMap = new CanvasTexture(heightCanvas);
-  bumpMap.wrapS = bumpMap.wrapT = ClampToEdgeWrapping;
-  bumpMap.repeat.set(1, 1);
-  bumpMap.anisotropy = 16;
-  texture.userData.bumpMap = bumpMap;
-  return texture;
-}
-
-function getCameraPose(aspect: number) {
-  if (aspect < 1.15) {
-    const factor = Math.max(1, 0.88 / aspect);
-    return {
-      position: new Vector3(0, 15.5 * factor, 9.5 * factor),
-      target: new Vector3(0, -0.1, 0.85),
-      fov: 38,
-    };
-  }
-
-  const factor = Math.max(1, 1.5 / aspect);
-  return {
-    position: new Vector3(0, 11.5 * factor, 10.5 * factor),
-    target: new Vector3(0, -0.1, 0.45),
-    fov: 40,
-  };
-}
-
-function FreeCamera({ resetKey }: { resetKey: number }) {
+function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceScale: number }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const { camera, size } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls> | null>(null);
+  // Endast CI:s uttryckliga macro-URL:er får närgångna poser. Den vanliga
+  // kameran och dess zoomgränser är oförändrade för spelaren.
+  const captureMacro = useMemo(
+    () => new URLSearchParams(window.location.search).get("capture") === "macro",
+    [],
+  );
+  const captureDisc = useMemo(
+    () => new URLSearchParams(window.location.search).get("capture") === "disc",
+    [],
+  );
 
   const applyPose = useCallback(() => {
     const instance = controls.current;
     if (!instance) return;
 
-    const pose = getCameraPose(size.width / Math.max(1, size.height));
+    // Felt macro looks at the center of an empty square, away from ink and
+    // discs. Disc macro looks across the front rim of the initial light piece.
+    // These diagnostic lenses reveal texel- and fiber-scale detail that the
+    // ordinary playing camera deliberately never approaches.
+    const feltTarget = new Vector3(-1.5, BOARD_TOP_Y, -1.5);
+    const discTarget = new Vector3(squareX(27), DISC_REST_Y + 0.012, squareZ(27) + 0.27);
+    const pose = captureDisc ? {
+      position: discTarget.clone().add(new Vector3(0.12, 0.24, 0.4)),
+      target: discTarget,
+      fov: 32,
+    } : captureMacro ? {
+      position: feltTarget.clone().add(new Vector3(0, 0.32, 0.48)),
+      target: feltTarget,
+      fov: 30,
+    } : getCameraPose(size.width / Math.max(1, size.height), distanceScale);
     const perspective = camera as PerspectiveCamera;
     const damping = instance.enableDamping;
 
@@ -652,7 +485,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
     instance.update();
     instance.saveState();
     instance.enableDamping = damping;
-  }, [camera, size.width, size.height]);
+  }, [camera, captureDisc, captureMacro, distanceScale, size.width, size.height]);
 
   useEffect(() => applyPose(), [applyPose, resetKey]);
 
@@ -661,12 +494,12 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
       ref={controls}
       makeDefault
       enablePan
-      enableDamping
+      enableDamping={!reducedMotion}
       dampingFactor={0.08}
       rotateSpeed={0.65}
       panSpeed={0.75}
       zoomSpeed={0.85}
-      minDistance={2.8}
+      minDistance={captureMacro || captureDisc ? 0.12 : 2.8}
       maxDistance={55}
       minPolarAngle={0.12}
       maxPolarAngle={Math.PI / 2.15}
@@ -675,95 +508,20 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
   );
 }
 
-function createDiscGeometry(segments: number) {
-  const profile = [
-    new Vector2(0, -0.05),
-    new Vector2(0.3, -0.05),
-    new Vector2(0.35, -0.043),
-    new Vector2(0.38, -0.02),
-    new Vector2(0.38, 0.02),
-    new Vector2(0.35, 0.043),
-    new Vector2(0.3, 0.05),
-    new Vector2(0, 0.05),
-  ];
-  const geometry = new LatheGeometry(profile, segments);
-  const materialIndices = [2, 2, 0, 0, 0, 1, 1];
-  const source = geometry.getIndex()!;
-  const reordered: number[] = [];
-  for (let segment = 0; segment < materialIndices.length; segment += 1) {
-    for (let radial = 0; radial < segments; radial += 1) {
-      const start = (radial * materialIndices.length + segment) * 6;
-      for (let offset = 0; offset < 6; offset += 1) {
-        reordered.push(source.getX(start + offset));
-      }
-    }
-  }
-  geometry.setIndex(reordered);
-  geometry.clearGroups();
-  geometry.addGroup(0, segments * 12, 2);
-  geometry.addGroup(segments * 12, segments * 18, 0);
-  geometry.addGroup(segments * 30, segments * 12, 1);
-  geometry.computeBoundingSphere();
-  return geometry;
-}
-
-function createDiscGeometries(): LodGeometries {
-  return {
-    high: createDiscGeometry(96),
-    medium: createDiscGeometry(48),
-    low: createDiscGeometry(24),
-  };
-}
-
-function createMarkerGeometry(radius: number, height: number, segments: number) {
-  const profile = [
-    new Vector2(0, -height / 2),
-    new Vector2(radius * 0.72, -height / 2),
-    new Vector2(radius * 0.92, -height * 0.38),
-    new Vector2(radius, -height * 0.12),
-    new Vector2(radius, height * 0.18),
-    new Vector2(radius * 0.92, height * 0.38),
-    new Vector2(radius * 0.68, height / 2),
-    new Vector2(0, height / 2),
-  ];
-  const geometry = new LatheGeometry(profile, segments);
-  geometry.computeBoundingSphere();
-  return geometry;
-}
-
-function createMarkerGeometries(radius: number, height: number): LodGeometries {
-  return {
-    high: createMarkerGeometry(radius, height, 32),
-    medium: createMarkerGeometry(radius, height, 16),
-    low: createMarkerGeometry(radius, height, 8),
-  };
-}
-
-function createLatheLod(
-  geometries: LodGeometries,
-  material: MeshPhysicalMaterial | MeshPhysicalMaterial[],
-  distances: readonly number[],
-) {
-  const lod = new LOD();
-  lod.autoUpdate = true;
-  LOD_KEYS.forEach((key, index) => {
-    const mesh = new Mesh(geometries[key], material);
-    mesh.name = key;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    lod.addLevel(mesh, distances[index]);
-  });
-  // LOD-omslaget äger inga GPU-resurser. Delade geometrier och material städas av GameScene.
-  return lod;
-}
-
 const Disc = memo(function Disc({ index, color, resources }: { index: number; color: Player; resources: DiscResources }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
   const rotation = useRef(color === "dark" ? Math.PI : 0);
   const target = useRef(rotation.current);
   const previousColor = useRef(color);
   const born = useRef<number | null>(null);
-  const lod = useMemo(() => createLatheLod(resources.geometries, resources.materials, DISC_LOD_DISTANCES), [resources]);
+  const geometries = resources.geometries[discVariant(index)];
+  // Materialet för starten väljs här; senare byten sker i useFrame utan ny LOD.
+  const lod = useMemo(() => createLatheLod(
+    geometries,
+    color === "dark" ? resources.darkMaterials : resources.materials,
+    DISC_LOD_DISTANCES,
+  ), [geometries, resources]);
 
   useFrame((state, delta) => {
     const object = group.current;
@@ -775,34 +533,37 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
       previousColor.current = color;
     }
 
-    rotation.current = MathUtils.damp(rotation.current, target.current, 9, delta);
+    rotation.current = dampMotion(rotation.current, target.current, 9, delta, reducedMotion);
     object.rotation.x = rotation.current;
+    updateDiscMaterials(lod, resources, rotation.current);
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
-    const t = Math.min(1, age / 0.42);
-    const ease = 1 - Math.pow(1 - t, 3);
-    const remaining = Math.abs(target.current - rotation.current);
-    const flipProgress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
-    const lift = Math.sin(flipProgress * Math.PI) * 0.38;
+    const ease = introductionEase(age, reducedMotion);
+    const lift = flipLift(rotation.current, target.current, reducedMotion, 0.38);
 
-    object.position.y = 0.116 + (1 - ease) * 1.25 + lift;
+    object.position.y = DISC_REST_Y + (1 - ease) * 1.25 + lift;
     object.scale.setScalar(Math.max(0.001, ease));
   });
 
   return (
-    <group ref={group} position={[squareX(index), 1.4, squareZ(index)]}>
+    <group ref={group} position={[squareX(index), 1.4, squareZ(index)]} rotation={[0, discYaw(index), 0]}>
       <primitive object={lod} />
     </group>
   );
 });
 
 function TurnToken({ current, resources, position }: { current: Player; resources: DiscResources; position: [number, number, number] }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
   const rotation = useRef(current === "dark" ? Math.PI : 0);
   const target = useRef(rotation.current);
   const previousColor = useRef(current);
   const scale = 0.42;
-  const lod = useMemo(() => createLatheLod(resources.geometries, resources.materials, DISC_LOD_DISTANCES), [resources]);
+  const lod = useMemo(() => createLatheLod(
+    resources.geometries[0],
+    current === "dark" ? resources.darkMaterials : resources.materials,
+    DISC_LOD_DISTANCES,
+  ), [resources]);
 
   useFrame((_, delta) => {
     const object = group.current;
@@ -813,21 +574,21 @@ function TurnToken({ current, resources, position }: { current: Player; resource
       previousColor.current = current;
     }
 
-    rotation.current = MathUtils.damp(rotation.current, target.current, 8, delta);
-    const remaining = Math.abs(target.current - rotation.current);
-    const progress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
+    rotation.current = dampMotion(rotation.current, target.current, 8, delta, reducedMotion);
     object.rotation.x = rotation.current;
-    object.position.y = position[1] + Math.sin(progress * Math.PI) * 0.12;
+    updateDiscMaterials(lod, resources, rotation.current);
+    object.position.y = position[1] + flipLift(rotation.current, target.current, reducedMotion, 0.12);
   });
 
   return (
-    <group ref={group} position={position} scale={scale}>
+    <group ref={group} position={position} scale={scale} rotation={[0, 0.37, 0]}>
       <primitive object={lod} />
     </group>
   );
 }
 
 const MoveMarker = memo(function MoveMarker({ index, active, resources }: { index: number; active: boolean; resources: MarkerResources }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
   const lod = useMemo(() => createLatheLod(resources.geometries, resources.material, MARKER_LOD_DISTANCES), [resources]);
 
@@ -841,9 +602,9 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
   useFrame((_, delta) => {
     const object = group.current;
     if (!object) return;
-    const scale = MathUtils.damp(object.scale.x, active ? 1.16 : 1, 12, delta);
+    const scale = dampMotion(object.scale.x, active ? 1.16 : 1, 12, delta, reducedMotion);
     object.scale.setScalar(scale);
-    object.position.y = MathUtils.damp(object.position.y, active ? 0.088 : 0.074, 12, delta);
+    object.position.y = dampMotion(object.position.y, active ? 0.088 : 0.074, 12, delta, reducedMotion);
   });
 
   return (
@@ -854,24 +615,25 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
 });
 
 function GhostDisc({ index, color, resources }: { index: number; color: Player; resources: DiscResources }) {
+  const reducedMotion = React.useContext(MotionPreferenceContext);
   const group = useRef<Group | null>(null);
 
   useFrame((state) => {
     if (!group.current) return;
-    group.current.position.y = 0.43 + Math.sin(state.clock.elapsedTime * 3) * 0.035;
-    group.current.rotation.y = state.clock.elapsedTime * 0.35;
+    group.current.position.y = ghostHeight(state.clock.elapsedTime, reducedMotion);
+    group.current.rotation.y = ghostYaw(state.clock.elapsedTime, reducedMotion);
   });
 
   return (
     <group ref={group} position={[squareX(index), 0.43, squareZ(index)]}>
-      <mesh geometry={resources.geometries.high}>
+      <mesh geometry={resources.geometries[discVariant(index)].high}>
         <meshPhysicalMaterial
           color={color === "light" ? "#f4f5f0" : "#111514"}
           transparent
           opacity={0.35}
-          roughness={0.22}
-          metalness={0.05}
-          clearcoat={0.4}
+          roughness={0.38}
+          metalness={0}
+          clearcoat={0.18}
           depthWrite={false}
         />
       </mesh>
@@ -1120,54 +882,29 @@ function createGridLineMesh(geometry: PlaneGeometry, material: MeshStandardMater
   return mesh;
 }
 
-function createBoardLod(green: CanvasTexture): BoardLodResources {
+function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {}): BoardLodResources {
   const geometry = new BoxGeometry(8, 0.12, 8);
   const lineGeometry = new PlaneGeometry(1, 1);
-  const createFeltMaterial = (detail: "high" | "medium") => new MeshPhysicalMaterial({
-    map: green,
-    bumpMap: detail === "high" ? green.userData.bumpMap : null,
-    bumpScale: detail === "high" ? 0.022 : 0,
-    color: "#ffffff",
-    roughness: detail === "high" ? 0.94 : 0.96,
-    metalness: 0,
-    clearcoat: 0,
-    envMapIntensity: detail === "high" ? 0.2 : 0.16,
-    sheen: detail === "high" ? 0.26 : 0.12,
-    sheenColor: "#789c86",
-    sheenRoughness: 0.95,
-  });
-  const lowMaterial = new MeshStandardMaterial({
-    color: "#0a5c3c",
-    roughness: 1,
-    metalness: 0,
-    envMapIntensity: 0.12,
-  });
   const materials: BoardLodResources["materials"] = [
-    createFeltMaterial("high"),
-    createFeltMaterial("medium"),
-    lowMaterial,
+    createFeltMaterial(felt, "high", settings),
+    createFeltMaterial(felt, "medium", settings),
+    createFeltMaterial(felt, "low", settings),
   ];
+  // Ink must stay dark at grazing angles. A lit standard material develops a
+  // strong Fresnel reflection in macro view and makes the grid look white.
   const lineParameters = {
-    color: "#030605",
-    roughness: 0.88,
-    metalness: 0,
+    color: "#0a3524",
+    transparent: true,
+    opacity: 0.62,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
     depthWrite: false,
-    toneMapped: false,
   };
   const lineMaterials: BoardLodResources["lineMaterials"] = [
-    new MeshStandardMaterial(lineParameters),
-    new MeshStandardMaterial(lineParameters),
-    new MeshBasicMaterial({
-      color: "#030605",
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-      depthWrite: false,
-      toneMapped: false,
-    }),
+    new MeshBasicMaterial(lineParameters),
+    new MeshBasicMaterial({ ...lineParameters, opacity: 0.58 }),
+    new MeshBasicMaterial({ ...lineParameters, opacity: 0.5 }),
   ];
   const lod = new LOD();
   lod.name = "felt-board-lod";
@@ -1188,8 +925,8 @@ function createBoardLod(green: CanvasTexture): BoardLodResources {
   return { lod, geometry, lineGeometry, materials, lineMaterials };
 }
 
-const FeltBoard = memo(function FeltBoard({ green }: { green: CanvasTexture }) {
-  const resources = useMemo(() => createBoardLod(green), [green]);
+const FeltBoard = memo(function FeltBoard({ felt, settings }: { felt: FeltTextureSet; settings: FeltMaterialSettings }) {
+  const resources = useMemo(() => createBoardLod(felt, settings), [felt, settings]);
 
   useEffect(() => () => {
     resources.geometry.dispose();
@@ -1230,6 +967,7 @@ function GameScene({
   darkLabel,
   isGameOver,
   cameraResetKey,
+  visualSettings,
 }: {
   board: Board;
   current: Player;
@@ -1244,83 +982,82 @@ function GameScene({
   darkLabel: string;
   isGameOver: boolean;
   cameraResetKey: number;
+  visualSettings: VisualSettings;
 }) {
-  const { size } = useThree();
+  const { size, gl } = useThree();
   const wide = size.width / Math.max(1, size.height) >= 1.15;
   const shadowMapSize = size.width < 768 ? 2048 : 4096;
+  useEffect(() => {
+    gl.toneMappingExposure = visualSettings.exposure;
+  }, [gl, visualSettings.exposure]);
+  const loadedFelt = useTexture(FELT_TEXTURE_URLS);
+  const felt = useMemo(
+    () => configureFeltTextures(loadedFelt, Math.min(16, gl.capabilities.getMaxAnisotropy())),
+    [gl, loadedFelt.albedo, loadedFelt.normal, loadedFelt.roughness],
+  );
+  const feltSettings = useMemo<FeltMaterialSettings>(() => ({
+    normal: visualSettings.feltNormal,
+    sheen: visualSettings.feltSheen,
+  }), [visualSettings.feltNormal, visualSettings.feltSheen]);
   const textures = useMemo(() => {
     const result = {
-      green: createFeltTexture("#0a5c3c", "#063d2a", "#2c7a55", 131),
-      graphite: createPlasticTexture("#202623", "#0d1210", "#414a45", 139),
-      discLight: createPlasticTexture("#eef1ed", "#b8c0ba", "#ffffff", 149),
-      discDark: createPlasticTexture("#171c1a", "#050807", "#3d4641", 151),
+      graphite: createPlasticTexture("#202623", "#0d1210", "#414a45", 139, { size: 256, wear: 0.35 }),
       table: createStoneTexture(),
     };
     result.table.repeat.set(10, 10);
     result.table.userData.bumpMap.repeat.set(10, 10);
     return result;
   }, []);
+  const discTextures = useMemo(() => ({
+    discLight: createPlasticTexture("#ebe7de", "#b8b0a2", "#fffaf0", 149, {
+      size: 512,
+      wear: visualSettings.plasticWear,
+    }),
+    discDark: createPlasticTexture("#16171a", "#08090b", "#34363a", 151, {
+      size: 512,
+      wear: visualSettings.plasticWear,
+    }),
+  }), [visualSettings.plasticWear]);
 
-  const resources = useMemo<DiscResources>(() => {
-    const edge = new MeshPhysicalMaterial({
-      color: "#151a18",
-      metalness: 0.02,
-      roughness: 0.38,
-      clearcoat: 0.28,
-      clearcoatRoughness: 0.34,
-      envMapIntensity: 0.65,
-    });
-    const light = new MeshPhysicalMaterial({
-      map: textures.discLight,
-      bumpMap: textures.discLight.userData.bumpMap,
-      bumpScale: 0.0045,
-      color: "#ffffff",
-      roughness: 0.32,
-      metalness: 0.02,
-      clearcoat: 0.48,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 0.85,
-    });
-    const dark = new MeshPhysicalMaterial({
-      map: textures.discDark,
-      bumpMap: textures.discDark.userData.bumpMap,
-      bumpScale: 0.0045,
-      color: "#ffffff",
-      roughness: 0.34,
-      metalness: 0.04,
-      clearcoat: 0.42,
-      clearcoatRoughness: 0.3,
-      envMapIntensity: 0.75,
-    });
-    return { geometries: createDiscGeometries(), materials: [edge, light, dark] };
-  }, [textures]);
+  const discGeometries = useMemo(() => createDiscGeometryVariants(), []);
+  const discMaterials = useMemo(() => createDiscMaterials(discTextures, {
+    roughness: visualSettings.plasticRoughness,
+    clearcoat: visualSettings.plasticClearcoat,
+  }), [discTextures, visualSettings.plasticClearcoat, visualSettings.plasticRoughness]);
+  const resources = useMemo<DiscResources>(() => ({
+    geometries: discGeometries,
+    ...discMaterials,
+  }), [discGeometries, discMaterials]);
 
   const markerResources = useMemo<{ move: MarkerResources; intersection: MarkerResources }>(() => {
     const moveMaterial = new MeshPhysicalMaterial({
       color: "#c7d8cc",
-      roughness: 0.2,
+      roughness: 0.36,
       metalness: 0,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.15,
+      clearcoat: 0.32,
+      clearcoatRoughness: 0.38,
+      envMapIntensity: 0.7,
+      ior: 1.46,
       transparent: false,
     });
     const moveActiveMaterial = new MeshPhysicalMaterial({
       color: "#f4fff6",
-      roughness: 0.16,
+      roughness: 0.3,
       metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
-      envMapIntensity: 1.25,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.32,
+      envMapIntensity: 0.8,
+      ior: 1.46,
       transparent: false,
     });
     const intersectionMaterial = new MeshPhysicalMaterial({
       color: "#101a15",
-      roughness: 0.2,
+      roughness: 0.34,
       metalness: 0,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.1,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.4,
+      envMapIntensity: 0.65,
+      ior: 1.46,
       transparent: false,
     });
     return {
@@ -1339,36 +1076,56 @@ function GameScene({
   const frameMaterial = useMemo(() => new MeshPhysicalMaterial({
     map: textures.graphite,
     bumpMap: textures.graphite.userData.bumpMap,
-    bumpScale: 0.008,
+    roughnessMap: textures.graphite.userData.roughnessMap,
+    bumpScale: 0.003,
     color: "#ffffff",
-    roughness: 0.29,
-    metalness: 0.29,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.25,
-    envMapIntensity: 0.92,
+    roughness: 0.62,
+    metalness: 0,
+    clearcoat: 0.1,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.6,
+    ior: 1.46,
   }), [textures]);
 
   useEffect(() => () => {
-    Object.values(textures).forEach((texture) => {
-      const bumpMap = texture.userData.bumpMap;
-      if (bumpMap) bumpMap.dispose();
-      texture.dispose();
+    Object.values(felt).forEach((texture) => texture.dispose());
+  }, [felt]);
+
+  useEffect(() => () => {
+    disposePlasticTexture(textures.graphite);
+    textures.table.userData.bumpMap.dispose();
+    textures.table.dispose();
+    frameMaterial.dispose();
+  }, [frameMaterial, textures]);
+
+  useEffect(() => () => {
+    disposePlasticTexture(discTextures.discLight);
+    disposePlasticTexture(discTextures.discDark);
+  }, [discTextures]);
+
+  useEffect(() => () => {
+    discGeometries.forEach((variant) => {
+      Object.values(variant).forEach((geometry) => geometry.dispose());
     });
-    Object.values(resources.geometries).forEach((geometry) => geometry.dispose());
-    resources.materials.forEach((material) => material.dispose());
+  }, [discGeometries]);
+
+  useEffect(() => () => {
+    new Set([...discMaterials.materials, ...discMaterials.darkMaterials]).forEach((material) => material.dispose());
+  }, [discMaterials]);
+
+  useEffect(() => () => {
     Object.values(markerResources).forEach((marker) => {
       Object.values(marker.geometries).forEach((geometry) => geometry.dispose());
       marker.material.dispose();
       marker.activeMaterial?.dispose();
     });
-    frameMaterial.dispose();
-  }, [frameMaterial, markerResources, resources, textures]);
+  }, [markerResources]);
 
   const validSet = useMemo(() => new Set(validMoves.map((move) => move.index)), [validMoves]);
 
   return (
     <>
-      <FreeCamera resetKey={cameraResetKey} />
+      <FreeCamera resetKey={cameraResetKey} distanceScale={visualSettings.cameraDistance} />
       <RaycastController
         interactive={interactive}
         validSet={validSet}
@@ -1379,33 +1136,7 @@ function GameScene({
       <color attach="background" args={["#101513"]} />
       <fog attach="fog" args={["#101513", 35, 90]} />
 
-      <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#1c2421"]} />
-        <Lightformer form="rect" intensity={3} color="#f4f7f5" position={[-5, 7, 4]} scale={[7, 5, 1]} rotation={[0, -Math.PI / 2, 0]} />
-        <Lightformer form="rect" intensity={1.6} color="#dce8ff" position={[6, 4, 1]} scale={[6, 6, 1]} rotation={[0, Math.PI / 2, 0]} />
-        <Lightformer form="rect" intensity={2} color="#ffffff" position={[0, 6, -8]} scale={[9, 4, 1]} />
-        <Lightformer form="circle" intensity={1.2} color="#e6fff0" position={[0, 8, 5]} scale={[4, 4, 1]} rotation={[Math.PI / 2, 0, 0]} />
-      </Environment>
-
-      <ambientLight intensity={0.42} color="#f4f7f5" />
-      <hemisphereLight args={["#e8eef5", "#101713", 0.65]} />
-      <directionalLight
-        position={[-6, 10, 7]}
-        intensity={2.3}
-        color="#fff1dc"
-        castShadow
-        shadow-mapSize={[shadowMapSize, shadowMapSize]}
-        shadow-camera-left={-8.5}
-        shadow-camera-right={8.5}
-        shadow-camera-top={8.5}
-        shadow-camera-bottom={-8.5}
-        shadow-camera-near={1}
-        shadow-camera-far={30}
-        shadow-bias={-0.00008}
-        shadow-normalBias={0.015}
-        shadow-radius={4}
-      />
-      <spotLight position={[7, 8, -4]} intensity={28} angle={0.5} penumbra={1} color="#dce8ff" />
+      <StudioLighting shadowMapSize={shadowMapSize} fillLight={visualSettings.lightFill} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.43, 0]} receiveShadow>
         <planeGeometry args={[80, 80]} />
@@ -1413,9 +1144,9 @@ function GameScene({
           map={textures.table}
           bumpMap={textures.table.userData.bumpMap}
           bumpScale={0.02}
-          roughness={0.72}
-          metalness={0.08}
-          clearcoat={0.08}
+          roughness={0.82}
+          metalness={0}
+          clearcoat={0}
           clearcoatRoughness={0.8}
           envMapIntensity={0.45}
         />
@@ -1423,8 +1154,8 @@ function GameScene({
 
       <RoundedBox
         args={[9.25, 0.36, 9.25]}
-        radius={0.18}
-        smoothness={6}
+        radius={0.055}
+        smoothness={4}
         position={[0, -0.23, 0]}
         material={frameMaterial}
         castShadow
@@ -1445,8 +1176,8 @@ function GameScene({
         <RoundedBox
           key={index}
           args={rail.args}
-          radius={0.065}
-          smoothness={5}
+          radius={0.028}
+          smoothness={4}
           position={rail.position}
           material={frameMaterial}
           castShadow
@@ -1455,7 +1186,14 @@ function GameScene({
         />
       ))}
 
-      <FeltBoard green={textures.green} />
+      <FeltBoard felt={felt} settings={feltSettings} />
+      <FeltFiberLOD
+        boardTopY={BOARD_TOP_Y}
+        density={visualSettings.fiberDensity}
+        distance={visualSettings.fiberDistance}
+      />
+      <FeltEdgeOcclusion boardTopY={BOARD_TOP_Y} />
+      <DiscContactShadows board={board} boardTopY={BOARD_TOP_Y} squareX={squareX} squareZ={squareZ} />
       <IntersectionMarkers resources={markerResources.intersection} />
 
       {board.map((cell, index) => cell ? (
@@ -1491,7 +1229,7 @@ function GameScene({
         value={scores.dark}
         active={current === "dark" && !isGameOver}
       />
-      <TurnToken current={current} resources={resources} position={[3.65, 0.132, 4.23]} />
+      <TurnToken current={current} resources={resources} position={[3.65, 0.1 + DISC_HALF_HEIGHT * 0.42 + 0.006, 4.23]} />
 
       <ContactShadows
         position={[0, -0.425, 0]}
@@ -1874,6 +1612,7 @@ function PeerSettings({
 }
 
 export default function App() {
+  const reducedMotion = usePrefersReducedMotion();
   const [state, dispatch] = useReducer(gameReducer, createInitialState());
   const [mode, setMode] = useState<GameMode>("cpu");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -1881,6 +1620,9 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [resultDismissed, setResultDismissed] = useState(false);
   const [cameraResetKey, setCameraResetKey] = useState(0);
+  const [visualSettings, setVisualSettings] = useState<VisualSettings>(DEFAULT_VISUAL_SETTINGS);
+  const [debugMaterials] = useState(() => new URLSearchParams(window.location.search).get("debug") === "1");
+  const [performanceDiagnostics] = useState(() => new URLSearchParams(window.location.search).get("perf") === "1");
   const [peerRole, setPeerRole] = useState<PeerRole | null>(null);
   const [peerStatus, setPeerStatus] = useState<PeerStatus>("idle");
   const [peerMessage, setPeerMessage] = useState("Välj om du vill vara värd eller gäst.");
@@ -1891,6 +1633,7 @@ export default function App() {
   const [offerInput, setOfferInput] = useState("");
   const [answerInput, setAnswerInput] = useState("");
   const [copiedCode, setCopiedCode] = useState<"offer" | "answer" | null>(null);
+  const performanceTarget = useRef<PerformanceSnapshot>({ ...EMPTY_PERFORMANCE_SNAPSHOT });
   const menuRef = useRef<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLDivElement | null>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
@@ -2419,7 +2162,10 @@ export default function App() {
           : "Gäst · mörk";
 
   return (
-    <div className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#101513] font-sans text-[#eef4f0]">
+    <div
+      className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#101513] font-sans text-[#eef4f0]"
+      data-reduced-motion={reducedMotion ? "true" : "false"}
+    >
       <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#101513] px-4 sm:h-20 sm:px-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -2466,27 +2212,35 @@ export default function App() {
           gl={{ antialias: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.toneMapping = ACESFilmicToneMapping;
-            gl.toneMappingExposure = 1.12;
+            gl.toneMappingExposure = DEFAULT_VISUAL_SETTINGS.exposure;
             gl.shadowMap.enabled = true;
             gl.shadowMap.type = PCFShadowMap;
           }}
         >
-          <GameScene
-            board={state.board}
-            current={state.current}
-            validMoves={validMoves}
-            interactive={interactive}
-            hovered={hovered}
-            setHovered={setHovered}
-            onPlay={play}
-            onOutsideBoard={closeMenu}
-            scores={scores}
-            lightLabel={lightLabel}
-            darkLabel={darkLabel}
-            isGameOver={isGameOver}
-            cameraResetKey={cameraResetKey}
-          />
+          <MotionPreferenceContext.Provider value={reducedMotion}>
+            {performanceDiagnostics && <PerformanceRecorder target={performanceTarget} />}
+            <Suspense fallback={null}>
+              <GameScene
+                board={state.board}
+                current={state.current}
+                validMoves={validMoves}
+                interactive={interactive}
+                hovered={hovered}
+                setHovered={setHovered}
+                onPlay={play}
+                onOutsideBoard={closeMenu}
+                scores={scores}
+                lightLabel={lightLabel}
+                darkLabel={darkLabel}
+                isGameOver={isGameOver}
+                cameraResetKey={cameraResetKey}
+                visualSettings={visualSettings}
+              />
+            </Suspense>
+          </MotionPreferenceContext.Provider>
         </Canvas>
+        {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}
+        {performanceDiagnostics && <PerformancePanel target={performanceTarget} />}
         <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
           <span className="hidden rounded-full border border-[#72c495]/20 bg-[#19211d]/90 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#a7b8ae] backdrop-blur-sm sm:inline">
             Fri kamera

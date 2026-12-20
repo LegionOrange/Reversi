@@ -1,5 +1,11 @@
 node_modules/
 dist/
 .vite/
+.work/
 *.log
 .DS_Store
+
+# Generated from the text-encoded sources in scripts/materials/encoded/.
+public/materials/felt/*.jpg
+public/materials/felt/*.png
+public/materials/felt/*.webp

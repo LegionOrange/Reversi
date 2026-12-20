@@ -2,10 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-const felt = app.slice(app.indexOf("function createFeltTexture"), app.indexOf("function getCameraPose"));
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const app = read("src/App.tsx");
+const html = read("index.html");
+const readme = read("README.md");
+const packageJson = read("package.json");
+const felt = read("src/visuals/felt.ts");
+const plastic = read("src/visuals/plastic.ts");
+const pieces = read("src/visuals/pieces.ts");
+const scene = read("src/visuals/SceneSetup.tsx");
+const debug = read("src/visuals/MaterialDebugPanel.tsx");
+const capture = read(".github/preview/capture.mjs");
+const workflow = read(".github/workflows/photorealism-preview.yml");
 
 test("public name is Reversi everywhere", () => {
   assert.doesNotMatch(app, /Ateljé|atelje/i);
@@ -14,30 +22,109 @@ test("public name is Reversi everywhere", () => {
   assert.match(readme, /^# Reversi$/m);
 });
 
-test("first-move lifecycle cannot call LOD dispose", () => {
+test("first-move lifecycle cannot call LOD dispose and shared resources have distinct owners", () => {
   assert.doesNotMatch(app, /\blod\.dispose\s*\(/);
   assert.doesNotMatch(app, /\bmarker\.dispose\s*\(/);
-  assert.match(app, /Object\.values\(resources\.geometries\)[\s\S]*?\.dispose\(\)/);
-  assert.match(app, /resources\.materials\.forEach\(\(material\) => material\.dispose\(\)\)/);
+  assert.match(app, /discGeometries\.forEach\(\(variant\)[\s\S]*?Object\.values\(variant\)\.forEach\(\(geometry\) => geometry\.dispose\(\)\)/);
+  assert.match(app, /new Set\(\[\.\.\.discMaterials\.materials, \.\.\.discMaterials\.darkMaterials\]\)\.forEach/);
+  assert.match(app, /disposePlasticTexture\(discTextures\.discLight\)/);
+  assert.match(app, /disposePlasticTexture\(discTextures\.discDark\)/);
+  assert.match(app, /Object\.values\(felt\)\.forEach\(\(texture\) => texture\.dispose\(\)\)/);
+  assert.match(app, /\}, \[discTextures\]\);/);
+  assert.match(app, /\}, \[discMaterials\]\);/);
 });
 
-test("felt is continuous and non-repeating", () => {
-  assert.match(felt, /const size = 2048;/);
-  assert.match(felt, /texture\.repeat\.set\(1, 1\)/);
-  assert.match(felt, /bumpMap\.repeat\.set\(1, 1\)/);
-  assert.match(felt, /ClampToEdgeWrapping/);
-  assert.doesNotMatch(felt, /repeat\.set\(4, 4\)/);
+test("felt is one continuous surface with static seamless PBR maps at every LOD", () => {
+  assert.match(felt, /FELT_TEXTURE_REPEAT = 3/);
+  assert.match(felt, /texture\.wrapS = RepeatWrapping/);
+  assert.match(felt, /texture\.wrapT = RepeatWrapping/);
+  assert.match(felt, /texture\.repeat\.set\(FELT_TEXTURE_REPEAT, FELT_TEXTURE_REPEAT\)/);
+  assert.match(felt, /texture\.generateMipmaps = true/);
+  assert.match(felt, /texture\.minFilter = LinearMipmapLinearFilter/);
+  assert.match(felt, /textures\.albedo\.colorSpace = SRGBColorSpace/);
+  assert.match(felt, /textures\.normal\.colorSpace = NoColorSpace/);
+  assert.match(felt, /textures\.roughness\.colorSpace = NoColorSpace/);
+  assert.match(felt, /normalMap: textures\.normal/);
+  assert.match(felt, /roughnessMap: textures\.roughness/);
+  assert.match(felt, /sheenColor: "#3b8c5a"/);
+  assert.match(felt, /sheenRoughness: 0\.88/);
+  assert.match(felt, /clearcoat: 0/);
+  assert.doesNotMatch(app, /function createFeltTexture|18000|6000 knots/);
+  assert.match(app, /useTexture\(FELT_TEXTURE_URLS\)/);
+  assert.match(app, /materials\/felt\/felt-normal\.webp/);
+  assert.match(app, /<Suspense fallback=\{null\}>/);
   assert.match(app, /new BoxGeometry\(8, 0\.12, 8\)/);
   assert.doesNotMatch(app, /ringGeometry|circleGeometry|RingGeometry|CircleGeometry/);
+  assert.match(app, /createFeltMaterial\(felt, "high", settings\)/);
+  assert.match(app, /createFeltMaterial\(felt, "medium", settings\)/);
+  assert.match(app, /createFeltMaterial\(felt, "low", settings\)/);
 });
 
-test("photorealistic materials and supported soft shadows", () => {
+test("close-up fiber ribbons are integrated with bounded query-only controls", () => {
+  assert.match(app, /import \{ FeltFiberLOD \} from "\.\/visuals\/FeltLODSystem"/);
+  assert.match(app, /<FeltFiberLOD[\s\S]*?density=\{visualSettings\.fiberDensity\}[\s\S]*?distance=\{visualSettings\.fiberDistance\}/);
+  assert.match(debug, /fiberDensity: 1/);
+  assert.match(debug, /fiberDistance: 8/);
+  assert.match(debug, /Fibrer · densitet/);
+  assert.match(debug, /Fibrer · LOD-avstånd/);
+});
+
+test("plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections", () => {
+  assert.match(plastic, /export function createPlasticTexture/);
+  assert.match(plastic, /new Path2D\(\)/);
+  assert.match(plastic, /roughnessMap/);
+  assert.match(plastic, /bumpMap/);
+  assert.match(plastic, /albedo\.colorSpace = SRGBColorSpace/);
+  assert.match(plastic, /bumpMap\.colorSpace = NoColorSpace/);
+  assert.match(pieces, /export function createDiscProfile/);
+  assert.match(pieces, /new LatheGeometry\(points, segments\)/);
+  assert.match(pieces, /applyArcLengthUVs\(geometry, points, segments\)/);
+  assert.match(pieces, /smoothLatheNormals\(geometry, points, segments\)/);
+  assert.match(pieces, /DISC_VARIANT_COUNT = 4/);
+  assert.match(pieces, /roughness = settings\.roughness \?\? 0\.3/);
+  assert.match(pieces, /clearcoat = settings\.clearcoat \?\? 0\.5/);
+  assert.match(pieces, /clearcoatRoughness: 0\.24/);
+  assert.match(pieces, /clearcoatRoughnessMap: texture\.userData\.roughnessMap/);
+  assert.match(pieces, /metalness: 0/);
+  assert.match(pieces, /export function discYaw/);
+  assert.match(app, /#ebe7de/);
+  assert.match(app, /#16171a/);
+  assert.doesNotMatch(pieces, /transmission\s*:|thickness\s*:/);
+});
+
+test("studio lighting, contact occlusion and debug controls are modular and query-only", () => {
+  assert.match(scene, /<Environment resolution=\{256\} frames=\{1\}>/);
+  assert.match(scene, /<Lightformer/);
+  assert.match(scene, /export function DiscContactShadows/);
+  assert.match(scene, /new InstancedMesh\(geometry, material, 64\)/);
+  assert.match(scene, /export function FeltEdgeOcclusion/);
+  assert.match(app, /<StudioLighting shadowMapSize=\{shadowMapSize\} fillLight=\{visualSettings\.lightFill\} \/>/);
+  assert.match(app, /<DiscContactShadows/);
   assert.match(app, /PCFShadowMap/);
   assert.doesNotMatch(app, /PCFSoftShadowMap/);
-  assert.match(app, /shadow-radius=\{4\}/);
-  assert.match(app, /roughness: 0\.32,[\s\S]*?clearcoat: 0\.48,[\s\S]*?clearcoatRoughness: 0\.28,[\s\S]*?envMapIntensity: 0\.85/);
-  assert.match(app, /roughness: 0\.34,[\s\S]*?clearcoat: 0\.42,[\s\S]*?clearcoatRoughness: 0\.3,[\s\S]*?envMapIntensity: 0\.75/);
-  assert.doesNotMatch(app, /<pointLight/);
+  assert.match(app, /ACESFilmicToneMapping/);
+  assert.match(app, /new URLSearchParams\(window\.location\.search\)\.get\("debug"\) === "1"/);
+  assert.match(debug, /type="range"/);
+  assert.match(debug, /feltNormal/);
+  assert.match(debug, /plasticClearcoat/);
+  assert.doesNotMatch(packageJson, /lil-gui/);
+});
+
+test("portrait LOD distances preserve detail and preview requires true macro captures", () => {
+  assert.match(app, /const BOARD_LOD_DISTANCES = \[0, 34, 58\] as const/);
+  assert.match(pieces, /const DISC_LOD_DISTANCES = \[0, 26, 46\] as const/);
+  assert.match(pieces, /const MARKER_LOD_DISTANCES = \[0, 22, 40\] as const/);
+  assert.match(capture, /capturing-macro/);
+  assert.match(capture, /macroUrl\.searchParams\.set\('capture', 'macro'\)/);
+  assert.match(capture, /capturing-disc-macro/);
+  assert.match(capture, /discUrl\.searchParams\.set\('capture', 'disc'\)/);
+  assert.match(app, /get\("capture"\) === "macro"/);
+  assert.match(app, /get\("capture"\) === "disc"/);
+  assert.match(capture, /macroScreenshot = `preview-\$\{target\.key\}-macro\.jpg`/);
+  assert.match(capture, /discScreenshot = `preview-\$\{target\.key\}-disc\.jpg`/);
+  assert.match(workflow, /Missing macro screenshot/);
+  assert.match(workflow, /Missing disc macro screenshot/);
+  assert.match(workflow, /Deliberately no GitHub Pages or other deployment step/);
 });
 
 test("previous PWA is linked to its verified archive", () => {
