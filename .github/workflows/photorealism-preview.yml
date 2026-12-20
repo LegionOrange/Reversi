@@ -1,6 +1,16 @@
 name: Photorealism loopback preview
 
 on:
+  push:
+    branches: [vibe/photorealism-mobile]
+    paths:
+      - src/**
+      - public/**
+      - scripts/**
+      - test/**
+      - package.json
+      - .github/workflows/photorealism-preview.yml
+      - .github/preview/**
   workflow_dispatch:
 
 permissions:
