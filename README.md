@@ -10,11 +10,14 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
 - Ångra, nytt spel och fri orbitkamera
 - Sammanhängande grön filtmatta med målade svarta gridlinjer
-- Icke-repeterande 1024 px-filt med två synliga fiberskalor samt normal- och roughnesstextur även på mobilens LOD-nivåer
+- Sömlös 1024 px PBR-filt med 120 000 korta krusade fibrer, albedo, höjdderiverade normaler och roughness; samma material på mobilens LOD-nivåer
+- Statiska texturer som laddas utan proceduriell texturgenerering vid start
 - Svarta och vita vändbara brickor med symmetrisk formsprutad profil, djupare formringar, mikrotextur, satinplast och matchande kantfärg
 - Solida plastmarkörer och fysiska poängskyltar
 - Three.js LOD för bräde, brickor och markörer
 - Explicit raycasting för spelplanens klick och hover
+
+Filtens skala, mappar och ljusrespons beskrivs i [materialmodellen](docs/material-model.md). De genererade bildfilerna återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`.
 
 ## Peer to peer
 
@@ -55,7 +58,7 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material, skugginställningar samt de procedurella filt- och plasttexturerna. Textur- och geometritesterna läser funktionerna direkt från `src/App.tsx`. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Gröna tester är inte ensamma ett visuellt godkännande; preview-bilderna ska också granskas.
 
 ## Arkiv
 
@@ -69,6 +72,10 @@ Den nya React-versionen på `main` har tre CPU-nivåer, lokalt två spelarläge 
 index.html              Vite-ingång och sidmetadata
 src/main.tsx            React-montering
 src/App.tsx             Spel, 3D-scen och gränssnitt
+src/visuals/felt.ts     Filtens texturkonfiguration och PBR-material
 src/styles.css          Tailwind och globala stilar
+public/materials/felt/  Statiska filttexturer och verifieringsmanifest
+scripts/materials/      Texturgenerator samt textkodade original och decode-steg
+docs/material-model.md  Filtens fysiska och digitala materialmodell
 test/                   Regressionstester för denna version
 ```

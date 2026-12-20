@@ -1,0 +1,53 @@
+{
+  "model": "seamless non-woven crimped-fiber felt",
+  "seed": 20261220,
+  "size": 1024,
+  "repeat": 3,
+  "shortFibers": 120000,
+  "longFibers": 1500,
+  "neps": 700,
+  "baseColorSrgb": [
+    13,
+    82,
+    52
+  ],
+  "albedoGreen": {
+    "min": 77.0,
+    "max": 90.0,
+    "mean": 81.5022964477539,
+    "std": 1.0417312383651733
+  },
+  "height": {
+    "min": 112.0,
+    "max": 149.0,
+    "mean": 129.32843017578125,
+    "std": 4.1504435539245605
+  },
+  "roughness": {
+    "min": 217.0,
+    "max": 235.0,
+    "mean": 225.57342529296875,
+    "std": 1.8376002311706543
+  },
+  "normalBlueMean": 253.7594871520996,
+  "albedoSeamRatio": 1.031585454940796,
+  "heightSeamRatio": 1.0402213335037231,
+  "files": {
+    "felt-albedo.jpg": {
+      "bytes": 75968,
+      "sha256": "bddd6a8c818de2b0b59ef9f6da38ffe06ab4508f0ab9c899668055067af58eb3"
+    },
+    "felt-normal.webp": {
+      "bytes": 1258214,
+      "sha256": "8ae5dd6bb373e14f1f3854f99b908f3db98e0bdda2f7b84296c580f85341ce06"
+    },
+    "felt-roughness.jpg": {
+      "bytes": 121865,
+      "sha256": "7624356325e20af5289423d322bce97ca3a136044dc592b2270277ec79de74db"
+    },
+    "felt-height.png": {
+      "bytes": 493620,
+      "sha256": "9e4a2825b2418fea3f8e8d2d8628fd391c2ec382e814a2015d0e56e1506618aa"
+    }
+  }
+}
