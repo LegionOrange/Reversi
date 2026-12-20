@@ -120,8 +120,8 @@ function boardIndexFromPoint(x: number, z: number): number | null {
 
 const BOARD_TOP_Y = 0.06;
 const GRID_LINE_Y = 0.0615;
-const GRID_LINE_WIDTH = 0.022;
-const DISC_REST_Y = BOARD_TOP_Y + DISC_HALF_HEIGHT + 0.006;
+const GRID_LINE_WIDTH = 0.014;
+const DISC_REST_Y = BOARD_TOP_Y + DISC_HALF_HEIGHT + 0.003;
 // Porträttkameran ligger cirka 30–35 enheter bort. Behåll detaljerna på det avståndet.
 const BOARD_LOD_DISTANCES = [0, 34, 58] as const;
 
@@ -435,12 +435,22 @@ function getCameraPose(aspect: number) {
 function FreeCamera({ resetKey }: { resetKey: number }) {
   const { camera, size } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls> | null>(null);
+  // Endast CI:s uttryckliga macro-URL får en närgången pose. Den vanliga
+  // kameran och dess zoomgränser är oförändrade för spelaren.
+  const captureMacro = useMemo(
+    () => new URLSearchParams(window.location.search).get("capture") === "macro",
+    [],
+  );
 
   const applyPose = useCallback(() => {
     const instance = controls.current;
     if (!instance) return;
 
-    const pose = getCameraPose(size.width / Math.max(1, size.height));
+    const pose = captureMacro ? {
+      position: new Vector3(0, 0.72, 1.1),
+      target: new Vector3(0, BOARD_TOP_Y, 0),
+      fov: 30,
+    } : getCameraPose(size.width / Math.max(1, size.height));
     const perspective = camera as PerspectiveCamera;
     const damping = instance.enableDamping;
 
@@ -455,7 +465,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
     instance.update();
     instance.saveState();
     instance.enableDamping = damping;
-  }, [camera, size.width, size.height]);
+  }, [camera, captureMacro, size.width, size.height]);
 
   useEffect(() => applyPose(), [applyPose, resetKey]);
 
@@ -469,7 +479,7 @@ function FreeCamera({ resetKey }: { resetKey: number }) {
       rotateSpeed={0.65}
       panSpeed={0.75}
       zoomSpeed={0.85}
-      minDistance={2.8}
+      minDistance={captureMacro ? 0.45 : 2.8}
       maxDistance={55}
       minPolarAngle={0.12}
       maxPolarAngle={Math.PI / 2.15}
@@ -862,11 +872,11 @@ function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {
     createFeltMaterial(felt, "low", settings),
   ];
   const lineParameters = {
-    color: "#082519",
-    roughness: 0.96,
+    color: "#0b3426",
+    roughness: 1,
     metalness: 0,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.46,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
@@ -876,9 +886,9 @@ function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {
     new MeshStandardMaterial(lineParameters),
     new MeshStandardMaterial(lineParameters),
     new MeshBasicMaterial({
-      color: "#082519",
+      color: "#0b3426",
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.4,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
@@ -2180,7 +2190,7 @@ export default function App() {
           gl={{ antialias: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.toneMapping = ACESFilmicToneMapping;
-            gl.toneMappingExposure = 1.0;
+            gl.toneMappingExposure = 0.86;
             gl.shadowMap.enabled = true;
             gl.shadowMap.type = PCFShadowMap;
           }}

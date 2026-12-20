@@ -47,19 +47,20 @@ export function createDiscMaterials(
   settings: DiscMaterialSettings = {},
 ): Pick<DiscResources, "materials" | "darkMaterials"> {
   const roughness = settings.roughness ?? 0.34;
-  const clearcoat = settings.clearcoat ?? 0.35;
-  const environment = settings.envMapIntensity ?? 0.9;
+  const clearcoat = settings.clearcoat ?? 0.42;
+  const environment = settings.envMapIntensity ?? 1;
   const material = (texture: PlasticTexture, edge: boolean, dark: boolean) => new MeshPhysicalMaterial({
     map: texture,
     bumpMap: texture.userData.bumpMap,
     roughnessMap: texture.userData.roughnessMap,
+    clearcoatRoughnessMap: texture.userData.roughnessMap,
     bumpScale: edge ? 0.0016 : 0.0022,
     color: "#ffffff",
     roughness: edge ? Math.min(1, roughness + 0.04) : roughness,
     metalness: 0,
-    clearcoat: edge ? clearcoat * 0.8 : clearcoat,
-    clearcoatRoughness: 0.25,
-    envMapIntensity: environment * (edge ? 0.85 : dark ? 1.05 : 0.8),
+    clearcoat: edge ? clearcoat * 0.7 : clearcoat,
+    clearcoatRoughness: 0.3,
+    envMapIntensity: environment * (edge ? 0.8 : dark ? 0.85 : 1),
     ior: 1.46,
     specularIntensity: 0.5,
     emissive: !edge && !dark ? "#2b251d" : "#000000",
@@ -78,15 +79,15 @@ export function createDiscMaterials(
 /** A closed, reversible molding with a recessed face groove and rounded rim. */
 export function createDiscProfile() {
   const half: [number, number][] = [
-    [0, 0.0385],
-    [0.2, 0.0385],
-    [0.265, 0.0392],
-    [0.288, 0.0408],
-    [0.3, 0.0398],
-    [0.307, 0.035],
-    [0.317, 0.0345],
-    [0.326, 0.04],
-    [0.339, 0.0455],
+    [0, 0.0405],
+    [0.2, 0.0405],
+    [0.265, 0.0408],
+    [0.288, 0.0418],
+    [0.3, 0.0412],
+    [0.307, 0.0398],
+    [0.317, 0.0394],
+    [0.326, 0.041],
+    [0.339, 0.0438],
     [0.352, DISC_HALF_HEIGHT],
     [0.365, 0.04],
     [0.375, 0.03],

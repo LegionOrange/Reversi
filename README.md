@@ -56,7 +56,7 @@ npm run preview
 
 ## Visuell verifiering på testgrenen
 
-Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild och macrobild i både Chromium och WebKit. Bilderna och diagnostiken commitas tillbaka till `vibe/photorealism-mobile` för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
+Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild och macrobild i både Chromium och WebKit. Macrobilden använder `?capture=macro` för en verkligt närgången inspektionspose; den parametern påverkar inte den vanliga spelkameran. Bilderna och diagnostiken commitas tillbaka till `vibe/photorealism-mobile` för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
 
 WebKit-körningen använder en mobil iPhone-profil. Den är inte ett test på en fysisk iPhone eller en verifiering av en specifik iOS-version. Gröna tester är inte ensamma ett visuellt godkännande, utan de faktiska bilderna ska också granskas.
 

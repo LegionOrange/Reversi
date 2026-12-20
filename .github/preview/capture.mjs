@@ -145,27 +145,22 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       await page.screenshot({ path: result.closeUpScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
 
       mark(result, 'capturing-macro');
-      for (let index = 0; index < 8; index += 1) {
-        await page.evaluate(({ x, y }) => {
-          const canvas = document.querySelector('canvas');
-          if (!canvas) throw new Error('Canvas disappeared before macro capture');
-          canvas.dispatchEvent(new WheelEvent('wheel', {
-            deltaY: -500,
-            clientX: x,
-            clientY: y,
-            bubbles: true,
-            cancelable: true,
-          }));
-        }, point);
-        await page.waitForTimeout(300);
-      }
-      await page.waitForTimeout(1800);
+      // Use an explicit query-only pose instead of pretending that the
+      // ordinary camera's minDistance is a fiber-scale macro lens.
+      const macroUrl = new URL(url);
+      macroUrl.searchParams.set('capture', 'macro');
+      const macroResponse = await page.goto(macroUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
+      result.macroNavigationStatus = macroResponse ? macroResponse.status() : null;
+      result.macroFinalUrl = page.url();
+      await page.waitForSelector('canvas', { timeout: 60000 });
+      await page.waitForTimeout(15000);
       result.macroScreenshot = `preview-${target.key}-macro.jpg`;
-      await page.screenshot({ path: result.macroScreenshot, type: 'jpeg', quality: 92, fullPage: false, timeout: 30000, scale: 'css' });
+      await page.screenshot({ path: result.macroScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
     }
 
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
+      (target.closeUp && (!result.macroNavigationStatus || result.macroNavigationStatus >= 400)) ||
       result.pageErrors.length || result.requestFailures.length || result.httpErrors.length ||
       result.consoleMessages.some((message) => message.type === 'error') ||
       !result.dom || result.dom.rootChildElementCount === 0 || result.dom.canvasCount === 0 || !result.dom.webglSupported,

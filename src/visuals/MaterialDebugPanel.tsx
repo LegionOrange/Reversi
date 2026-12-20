@@ -13,9 +13,9 @@ export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
   feltNormal: 1,
   feltSheen: 1,
   plasticRoughness: 0.34,
-  plasticClearcoat: 0.35,
+  plasticClearcoat: 0.42,
   plasticWear: 1,
-  exposure: 1,
+  exposure: 0.86,
 };
 
 type SliderProps = {

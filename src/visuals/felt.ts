@@ -51,7 +51,7 @@ export function createFeltMaterial(
 ) {
   const normalMultiplier = settings.normal ?? 1;
   const sheenMultiplier = settings.sheen ?? 1;
-  const normalStrength = (detail === "high" ? 1.8 : detail === "medium" ? 1.4 : 0.85) * normalMultiplier;
+  const normalStrength = (detail === "high" ? 1.15 : detail === "medium" ? 0.9 : 0.55) * normalMultiplier;
   const common = {
     map: textures.albedo,
     normalMap: textures.normal,
@@ -60,7 +60,7 @@ export function createFeltMaterial(
     color: "#ffffff",
     roughness: 1,
     metalness: 0,
-    envMapIntensity: detail === "high" ? 0.28 : detail === "medium" ? 0.22 : 0.14,
+    envMapIntensity: detail === "high" ? 0.2 : detail === "medium" ? 0.16 : 0.1,
   };
   if (detail === "low") return new MeshStandardMaterial(common);
 
@@ -68,9 +68,9 @@ export function createFeltMaterial(
     ...common,
     clearcoat: 0,
     ior: 1.45,
-    specularIntensity: 0.22,
-    sheen: (detail === "high" ? 0.9 : 0.7) * sheenMultiplier,
-    sheenColor: "#3b8c5a",
-    sheenRoughness: 0.85,
+    specularIntensity: 0.16,
+    sheen: (detail === "high" ? 0.62 : 0.48) * sheenMultiplier,
+    sheenColor: "#2f6f49",
+    sheenRoughness: 0.9,
   });
 }
