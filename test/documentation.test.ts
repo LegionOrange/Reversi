@@ -86,6 +86,10 @@ test("interaction feedback documentation matches the executable defaults", () =>
   assert.ok(documentation.includes("8 %"));
   assert.match(motion, /INTRODUCTION_DURATION_SECONDS = 0\.56/);
   assert.ok(documentation.includes("0,56"));
+  assert.match(motion, /FLIP_PULSE_ORIGIN_DELAY_SECONDS = 0\.12/);
+  assert.match(motion, /FLIP_PULSE_CELL_DELAY_SECONDS = 0\.075/);
+  assert.ok(documentation.includes("0,12 s plus 0,075 s"));
+  assert.match(app, /flipPulseDelay\(index, isNewMove \? lastMove : null, reducedMotion\)/);
   assert.match(materialDoc, /samma `MeshBasicMaterial`-instans/);
   assert.match(materialDoc, /utan att brickan eller kanten byter färg/);
   assert.doesNotMatch(materialDoc, /standardexponering 1,05|Kanten byter material|tidigare positionerna exakt/);

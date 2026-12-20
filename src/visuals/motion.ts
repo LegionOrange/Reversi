@@ -1,5 +1,7 @@
 export const INTRODUCTION_DURATION_SECONDS = 0.56;
 export const DISC_FLIP_LAMBDA = 6;
+export const FLIP_PULSE_ORIGIN_DELAY_SECONDS = 0.12;
+export const FLIP_PULSE_CELL_DELAY_SECONDS = 0.075;
 export const TURN_TOKEN_FLIP_LAMBDA = 5.5;
 export const MARKER_MOTION_LAMBDA = 8;
 export const CAMERA_DAMPING_FACTOR = 0.06;
@@ -36,6 +38,13 @@ export function flipLift(
   const remaining = Math.abs(target - rotation);
   const progress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
   return Math.sin(progress * Math.PI) * height;
+}
+
+export function flipPulseDelay(index: number, origin: number | null, reducedMotion: boolean): number {
+  if (reducedMotion || origin === null) return 0;
+  const rowDistance = Math.abs(Math.floor(index / 8) - Math.floor(origin / 8));
+  const columnDistance = Math.abs((index % 8) - (origin % 8));
+  return FLIP_PULSE_ORIGIN_DELAY_SECONDS + Math.hypot(rowDistance, columnDistance) * FLIP_PULSE_CELL_DELAY_SECONDS;
 }
 
 export function ghostHeight(elapsedSeconds: number, reducedMotion: boolean): number {
