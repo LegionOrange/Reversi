@@ -124,14 +124,25 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       mark(result, 'capturing-close-up');
       const bounds = await page.locator('canvas').first().boundingBox();
       if (!bounds) throw new Error('Canvas has no bounds for close-up capture');
-      await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
       for (let index = 0; index < 12; index += 1) {
-        await page.mouse.wheel(0, -500);
+        // Synthetic WheelEvents work in mobile WebKit too; mouse.wheel does not.
+        await page.evaluate(({ x, y }) => {
+          const canvas = document.querySelector('canvas');
+          if (!canvas) throw new Error('Canvas disappeared before close-up capture');
+          canvas.dispatchEvent(new WheelEvent('wheel', {
+            deltaY: -500,
+            clientX: x,
+            clientY: y,
+            bubbles: true,
+            cancelable: true,
+          }));
+        }, point);
         await page.waitForTimeout(350);
       }
       await page.waitForTimeout(2000);
       result.closeUpScreenshot = `preview-${target.key}-close.jpg`;
-      await page.screenshot({ path: result.closeUpScreenshot, type: 'jpeg', quality: 82, fullPage: false, timeout: 30000, scale: 'css' });
+      await page.screenshot({ path: result.closeUpScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
     }
 
     result.failed = Boolean(

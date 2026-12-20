@@ -4,7 +4,9 @@ on:
   push:
     branches: [vibe/photorealism-mobile]
     paths:
-      - src/App.tsx
+      - src/**
+      - public/**
+      - scripts/**
       - test/**
       - package.json
       - .github/workflows/photorealism-preview.yml
@@ -173,6 +175,10 @@ jobs:
                 if (result.failed !== false) failed = true;
                 if (!result.defaultScreenshot || !existsSync(result.defaultScreenshot)) {
                   console.error(`Missing default screenshot for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.closeUpScreenshot || !existsSync(result.closeUpScreenshot)) {
+                  console.error(`Missing close-up screenshot for ${result.target}`);
                   failed = true;
                 }
               }

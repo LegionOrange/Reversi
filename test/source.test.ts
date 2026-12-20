@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-const felt = app.slice(app.indexOf("function createFeltTexture"), app.indexOf("function getCameraPose"));
-const plastic = app.slice(app.indexOf("function createPlasticTexture"), app.indexOf("function createFeltTexture"));
+const feltModule = readFileSync(new URL("../src/visuals/felt.ts", import.meta.url), "utf8");
+const plastic = app.slice(app.indexOf("function createPlasticTexture"), app.indexOf("function getCameraPose"));
 const discMaterials = app.slice(app.indexOf("const resources = useMemo<DiscResources>"), app.indexOf("const markerResources"));
 const markerMaterials = app.slice(app.indexOf("const markerResources"), app.indexOf("const frameMaterial"));
 
@@ -31,25 +31,29 @@ test("first-move lifecycle cannot call LOD dispose", () => {
   assert.match(app, /resources\.materials\.forEach\(\(material\) => material\.dispose\(\)\)/);
 });
 
-test("felt is continuous, non-repeating and textured at mobile LODs", () => {
-  assert.match(felt, /const size = 1024;/);
-  assert.match(felt, /for \(let i = 0; i < 18000; i \+= 1\)/);
-  assert.match(felt, /for \(let i = 0; i < 5000; i \+= 1\)/);
-  assert.match(felt, /texture\.repeat\.set\(1, 1\)/);
-  assert.match(felt, /normalMap\.repeat\.set\(1, 1\)/);
-  assert.match(felt, /roughnessMap\.repeat\.set\(1, 1\)/);
-  assert.match(felt, /const drawFiber =/);
-  assert.match(felt, /texture\.userData\.roughnessMap = roughnessMap/);
-  assert.match(felt, /texture\.userData\.normalMap = normalMap/);
-  assert.match(felt, /ClampToEdgeWrapping/);
-  assert.doesNotMatch(felt, /repeat\.set\(4, 4\)/);
+test("felt is one continuous surface with static seamless PBR maps at every LOD", () => {
+  assert.match(feltModule, /FELT_TEXTURE_REPEAT = 3/);
+  assert.match(feltModule, /texture\.wrapS = RepeatWrapping/);
+  assert.match(feltModule, /texture\.wrapT = RepeatWrapping/);
+  assert.match(feltModule, /texture\.repeat\.set\(FELT_TEXTURE_REPEAT, FELT_TEXTURE_REPEAT\)/);
+  assert.match(feltModule, /textures\.albedo\.colorSpace = SRGBColorSpace/);
+  assert.match(feltModule, /textures\.normal\.colorSpace = NoColorSpace/);
+  assert.match(feltModule, /textures\.roughness\.colorSpace = NoColorSpace/);
+  assert.match(feltModule, /normalMap: textures\.normal/);
+  assert.match(feltModule, /roughnessMap: textures\.roughness/);
+  assert.match(feltModule, /detail === "high" \? 1\.8 : detail === "medium" \? 1\.4 : 0\.85/);
+  assert.match(feltModule, /sheen: detail === "high"/);
+  assert.match(feltModule, /clearcoat: 0/);
+  assert.doesNotMatch(app, /function createFeltTexture|18000|6000 knots/);
+  assert.match(app, /useTexture\(FELT_TEXTURE_URLS\)/);
+  assert.match(app, /materials\/felt\/felt-normal\.webp/);
+  assert.match(app, /<Suspense fallback=\{null\}>/);
   assert.match(app, /new BoxGeometry\(8, 0\.12, 8\)/);
   assert.doesNotMatch(app, /ringGeometry|circleGeometry|RingGeometry|CircleGeometry/);
   const board = between("function createBoardLod", "const FeltBoard");
-  assert.match(board, /normalMap,/);
-  assert.match(board, /roughnessMap: detailMap/);
-  assert.match(board, /normalScale: new Vector2\(detail === "high" \? 0\.85 : 0\.65/);
-  assert.match(board, /const lowMaterial = new MeshStandardMaterial\(\{[\s\S]*?map: green/);
+  assert.match(board, /createFeltMaterial\(felt, "high"\)/);
+  assert.match(board, /createFeltMaterial\(felt, "medium"\)/);
+  assert.match(board, /createFeltMaterial\(felt, "low"\)/);
 });
 
 test("plastic uses microstructure and dielectric satin reflections instead of scratches and chrome", () => {
@@ -86,6 +90,7 @@ test("portrait LOD distances preserve detail and shared maps are disposed once",
   assert.match(app, /const MARKER_LOD_DISTANCES = \[0, 22, 40\] as const/);
   assert.match(app, /const maps = new Set\(\[texture\.userData\.bumpMap, texture\.userData\.roughnessMap, texture\.userData\.normalMap\]\.filter\(Boolean\)\)/);
   assert.match(app, /maps\.forEach\(\(map\) => map\.dispose\(\)\)/);
+  assert.match(app, /Object\.values\(felt\)\.forEach\(\(texture\) => texture\.dispose\(\)\)/);
 });
 
 test("photorealistic materials use supported soft shadows and closer contact", () => {

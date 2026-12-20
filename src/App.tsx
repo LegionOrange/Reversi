@@ -1,11 +1,10 @@
-import React, { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import React, { memo, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, OrbitControls, RoundedBox, useTexture } from "@react-three/drei";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
   CanvasTexture,
-  ClampToEdgeWrapping,
   DoubleSide,
   Group,
   InstancedMesh,
@@ -26,6 +25,8 @@ import {
   Vector3,
 } from "three";
 import type { PerspectiveCamera } from "three";
+import { configureFeltTextures, createFeltMaterial } from "./visuals/felt";
+import type { FeltTextureSet } from "./visuals/felt";
 
 type Player = "light" | "dark";
 type Cell = Player | null;
@@ -85,6 +86,11 @@ type BoardLodResources = {
 };
 
 const HUMAN_PLAYER: Player = "light";
+const FELT_TEXTURE_URLS = {
+  albedo: `${import.meta.env.BASE_URL}materials/felt/felt-albedo.jpg`,
+  normal: `${import.meta.env.BASE_URL}materials/felt/felt-normal.webp`,
+  roughness: `${import.meta.env.BASE_URL}materials/felt/felt-roughness.jpg`,
+};
 const DIRECTIONS = [
   [-1, -1], [-1, 0], [-1, 1],
   [0, -1], [0, 1],
@@ -483,232 +489,6 @@ function createPlasticTexture(base: string, dark: string, light: string, seed: n
   roughnessMap.anisotropy = 8;
   texture.userData.bumpMap = bumpMap;
   texture.userData.roughnessMap = roughnessMap;
-  return texture;
-}
-
-function createFeltTexture(base: string, dark: string, light: string, seed: number) {
-  // En enda färgyta över hela brädet. Fibrerna ritas direkt i pixelbuffertarna,
-  // vilket är mycket billigare än tusentals canvas-kurvor i WebKit.
-  const size = 1024;
-  const macroSize = 128;
-  const canvas = document.createElement("canvas");
-  const heightCanvas = document.createElement("canvas");
-  const normalCanvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  heightCanvas.width = heightCanvas.height = size;
-  normalCanvas.width = normalCanvas.height = size;
-  const context = canvas.getContext("2d")!;
-  const heightContext = heightCanvas.getContext("2d")!;
-  const normalContext = normalCanvas.getContext("2d")!;
-  let value = seed;
-  const random = () => {
-    value = (value * 16807) % 2147483647;
-    return (value - 1) / 2147483646;
-  };
-  const rgb = (color: string) => [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
-  const baseRgb = rgb(base);
-  const darkRgb = rgb(dark);
-  const lightRgb = rgb(light);
-
-  // Lågfrekvent, icke-periodisk variation som inte upprepas mellan rutorna.
-  const hash = (x: number, y: number) => {
-    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 1442695041);
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    h ^= h >>> 16;
-    return (h >>> 0) / 4294967295;
-  };
-  const fade = (t: number) => t * t * (3 - 2 * t);
-  const noise = (x: number, y: number) => {
-    const x0 = Math.floor(x);
-    const y0 = Math.floor(y);
-    const tx = fade(x - x0);
-    const ty = fade(y - y0);
-    const a = hash(x0, y0);
-    const b = hash(x0 + 1, y0);
-    const c = hash(x0, y0 + 1);
-    const d = hash(x0 + 1, y0 + 1);
-    const upper = a + (b - a) * tx;
-    const lower = c + (d - c) * tx;
-    return upper + (lower - upper) * ty;
-  };
-  const macro = new Float32Array(macroSize * macroSize);
-  for (let y = 0; y < macroSize; y += 1) {
-    for (let x = 0; x < macroSize; x += 1) {
-      const u = x / (macroSize - 1);
-      const v = y / (macroSize - 1);
-      const warpX = noise(u * 3.1 + 11.7, v * 3.1 + 7.2) - 0.5;
-      const warpY = noise(u * 3.1 + 31.4, v * 3.1 + 19.8) - 0.5;
-      const broad = noise(u * 5.2 + warpX * 1.8 + 3.4, v * 5.2 + warpY * 1.8 + 9.1) * 0.58
-        + noise(u * 11.7 + warpY + 17.3, v * 11.7 + warpX + 2.8) * 0.28
-        + noise(u * 23.9 + 4.1, v * 23.9 + 8.6) * 0.14;
-      macro[y * macroSize + x] = broad * 2 - 1;
-    }
-  }
-
-  const colorImage = context.createImageData(size, size);
-  const heightImage = heightContext.createImageData(size, size);
-  const height = new Float32Array(size * size);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const pixel = y * size + x;
-      const offset = pixel * 4;
-      const macroX = (x / (size - 1)) * (macroSize - 1);
-      const macroY = (y / (size - 1)) * (macroSize - 1);
-      const left = Math.floor(macroX);
-      const top = Math.floor(macroY);
-      const right = Math.min(macroSize - 1, left + 1);
-      const bottom = Math.min(macroSize - 1, top + 1);
-      const fx = macroX - left;
-      const fy = macroY - top;
-      const upper = macro[top * macroSize + left] * (1 - fx) + macro[top * macroSize + right] * fx;
-      const lower = macro[bottom * macroSize + left] * (1 - fx) + macro[bottom * macroSize + right] * fx;
-      const broad = upper + (lower - upper) * fy;
-      const fine = random() - 0.5;
-      const grain = fine * 30 + broad * 24;
-      colorImage.data[offset] = Math.max(0, Math.min(255, baseRgb[0] + grain * 0.6));
-      colorImage.data[offset + 1] = Math.max(0, Math.min(255, baseRgb[1] + grain));
-      colorImage.data[offset + 2] = Math.max(0, Math.min(255, baseRgb[2] + grain * 0.82));
-      colorImage.data[offset + 3] = 255;
-      // Högt grundvärde gör den delade höjdmap:en matt som roughnessMap.
-      const initialHeight = 226 + fine * 40 + broad * 20;
-      height[pixel] = initialHeight;
-      heightImage.data[offset] = initialHeight;
-      heightImage.data[offset + 1] = initialHeight;
-      heightImage.data[offset + 2] = initialHeight;
-      heightImage.data[offset + 3] = 255;
-    }
-  }
-
-  const blendPixel = (x: number, y: number, color: number[], alpha: number, heightTarget: number) => {
-    const ix = Math.round(x);
-    const iy = Math.round(y);
-    if (ix < 0 || ix >= size || iy < 0 || iy >= size) return;
-    const pixel = iy * size + ix;
-    const offset = pixel * 4;
-    const amount = Math.max(0, Math.min(1, alpha));
-    for (let channel = 0; channel < 3; channel += 1) {
-      colorImage.data[offset + channel] += (color[channel] - colorImage.data[offset + channel]) * amount;
-    }
-    const nextHeight = height[pixel] + (heightTarget - height[pixel]) * amount;
-    height[pixel] = nextHeight;
-    heightImage.data[offset] = nextHeight;
-    heightImage.data[offset + 1] = nextHeight;
-    heightImage.data[offset + 2] = nextHeight;
-  };
-  const stamp = (x: number, y: number, color: number[], alpha: number, heightTarget: number, width: number) => {
-    blendPixel(x, y, color, alpha, heightTarget);
-    if (width > 0.8) {
-      // Två svaga grannpixlar ger en mjuk fiber utan dyra canvas-paths.
-      blendPixel(x + 1, y, color, alpha * 0.24, heightTarget);
-      blendPixel(x, y + 1, color, alpha * 0.24, heightTarget);
-    }
-  };
-  const drawFiber = (
-    x: number,
-    y: number,
-    angle: number,
-    length: number,
-    bend: number,
-    color: number[],
-    alpha: number,
-    heightTarget: number,
-    width: number,
-  ) => {
-    const dx = Math.cos(angle) * length;
-    const dy = Math.sin(angle) * length;
-    const controlX = x + dx * 0.5 - dy * bend * 0.08;
-    const controlY = y + dy * 0.5 + dx * bend * 0.08;
-    const steps = Math.max(2, Math.ceil(length));
-    for (let step = 0; step <= steps; step += 1) {
-      const t = step / steps;
-      const inverse = 1 - t;
-      const px = inverse * inverse * x + 2 * inverse * t * controlX + t * t * (x + dx);
-      const py = inverse * inverse * y + 2 * inverse * t * controlY + t * t * (y + dy);
-      const taper = 0.7 + Math.sin(t * Math.PI) * 0.3;
-      stamp(px, py, color, alpha * taper, heightTarget, width);
-    }
-  };
-
-  // Korta fibrer för närbild och längre fibrer som överlever mobilens minifiering.
-  for (let i = 0; i < 18000; i += 1) {
-    const fiberLight = i % 3 === 0;
-    drawFiber(
-      random() * size,
-      random() * size,
-      random() * Math.PI,
-      2 + random() * 7,
-      (random() - 0.5) * 2.4,
-      fiberLight ? lightRgb : darkRgb,
-      0.16 + random() * 0.2,
-      fiberLight ? 255 : 170,
-      0.55 + random() * 0.65,
-    );
-  }
-  for (let i = 0; i < 5000; i += 1) {
-    const fiberLight = i % 3 === 0;
-    drawFiber(
-      random() * size,
-      random() * size,
-      random() * Math.PI,
-      10 + random() * 22,
-      (random() - 0.5) * 4,
-      fiberLight ? lightRgb : darkRgb,
-      0.1 + random() * 0.14,
-      fiberLight ? 255 : 170,
-      0.65 + random() * 0.75,
-    );
-  }
-  for (let i = 0; i < 6000; i += 1) {
-    const fiberLight = i % 2 === 0;
-    stamp(
-      random() * size,
-      random() * size,
-      fiberLight ? lightRgb : darkRgb,
-      0.12 + random() * 0.16,
-      fiberLight ? 255 : 170,
-      1.2,
-    );
-  }
-
-  context.putImageData(colorImage, 0, 0);
-  heightContext.putImageData(heightImage, 0, 0);
-
-  // Sobel-liknande derivata ger verklig ljusrelief från fibrerna, inte bara färgfläckar.
-  const normalImage = normalContext.createImageData(size, size);
-  const strength = 3;
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const offset = (y * size + x) * 4;
-      const left = height[y * size + Math.max(0, x - 1)];
-      const right = height[y * size + Math.min(size - 1, x + 1)];
-      const up = height[Math.max(0, y - 1) * size + x];
-      const down = height[Math.min(size - 1, y + 1) * size + x];
-      const nx = (left - right) * strength / 255;
-      const ny = (up - down) * strength / 255;
-      const inverseLength = 1 / Math.sqrt(nx * nx + ny * ny + 1);
-      normalImage.data[offset] = (-nx * inverseLength * 0.5 + 0.5) * 255;
-      normalImage.data[offset + 1] = (-ny * inverseLength * 0.5 + 0.5) * 255;
-      normalImage.data[offset + 2] = (inverseLength * 0.5 + 0.5) * 255;
-      normalImage.data[offset + 3] = 255;
-    }
-  }
-  normalContext.putImageData(normalImage, 0, 0);
-
-  const texture = new CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
-  texture.repeat.set(1, 1);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 16;
-  const roughnessMap = new CanvasTexture(heightCanvas);
-  roughnessMap.wrapS = roughnessMap.wrapT = ClampToEdgeWrapping;
-  roughnessMap.repeat.set(1, 1);
-  roughnessMap.anisotropy = 16;
-  const normalMap = new CanvasTexture(normalCanvas);
-  normalMap.wrapS = normalMap.wrapT = ClampToEdgeWrapping;
-  normalMap.repeat.set(1, 1);
-  normalMap.anisotropy = 16;
-  texture.userData.roughnessMap = roughnessMap;
-  texture.userData.normalMap = normalMap;
   return texture;
 }
 
@@ -1253,39 +1033,13 @@ function createGridLineMesh(geometry: PlaneGeometry, material: MeshStandardMater
   return mesh;
 }
 
-function createBoardLod(green: CanvasTexture): BoardLodResources {
+function createBoardLod(felt: FeltTextureSet): BoardLodResources {
   const geometry = new BoxGeometry(8, 0.12, 8);
   const lineGeometry = new PlaneGeometry(1, 1);
-  const detailMap = green.userData.roughnessMap ?? green.userData.bumpMap;
-  const normalMap = green.userData.normalMap;
-  const createFeltMaterial = (detail: "high" | "medium") => new MeshPhysicalMaterial({
-    map: green,
-    normalMap,
-    normalScale: new Vector2(detail === "high" ? 0.85 : 0.65, detail === "high" ? 0.85 : 0.65),
-    roughnessMap: detailMap,
-    color: "#ffffff",
-    roughness: 1,
-    metalness: 0,
-    clearcoat: 0,
-    envMapIntensity: detail === "high" ? 0.24 : 0.2,
-    sheen: detail === "high" ? 0.38 : 0.3,
-    sheenColor: "#789c86",
-    sheenRoughness: 0.92,
-  });
-  const lowMaterial = new MeshStandardMaterial({
-    map: green,
-    normalMap,
-    normalScale: new Vector2(0.4, 0.4),
-    roughnessMap: detailMap,
-    color: "#ffffff",
-    roughness: 1,
-    metalness: 0,
-    envMapIntensity: 0.12,
-  });
   const materials: BoardLodResources["materials"] = [
-    createFeltMaterial("high"),
-    createFeltMaterial("medium"),
-    lowMaterial,
+    createFeltMaterial(felt, "high"),
+    createFeltMaterial(felt, "medium"),
+    createFeltMaterial(felt, "low"),
   ];
   const lineParameters = {
     color: "#030605",
@@ -1328,8 +1082,8 @@ function createBoardLod(green: CanvasTexture): BoardLodResources {
   return { lod, geometry, lineGeometry, materials, lineMaterials };
 }
 
-const FeltBoard = memo(function FeltBoard({ green }: { green: CanvasTexture }) {
-  const resources = useMemo(() => createBoardLod(green), [green]);
+const FeltBoard = memo(function FeltBoard({ felt }: { felt: FeltTextureSet }) {
+  const resources = useMemo(() => createBoardLod(felt), [felt]);
 
   useEffect(() => () => {
     resources.geometry.dispose();
@@ -1388,9 +1142,10 @@ function GameScene({
   const { size } = useThree();
   const wide = size.width / Math.max(1, size.height) >= 1.15;
   const shadowMapSize = size.width < 768 ? 2048 : 4096;
+  const loadedFelt = useTexture(FELT_TEXTURE_URLS);
+  const felt = useMemo(() => configureFeltTextures(loadedFelt), [loadedFelt.albedo, loadedFelt.normal, loadedFelt.roughness]);
   const textures = useMemo(() => {
     const result = {
-      green: createFeltTexture("#0a5c3c", "#063d2a", "#2c7a55", 131),
       graphite: createPlasticTexture("#202623", "#0d1210", "#414a45", 139),
       discLight: createPlasticTexture("#eef1ed", "#b8c0ba", "#ffffff", 149),
       discDark: createPlasticTexture("#171c1a", "#050807", "#3d4641", 151),
@@ -1524,6 +1279,7 @@ function GameScene({
   }), [textures]);
 
   useEffect(() => () => {
+    Object.values(felt).forEach((texture) => texture.dispose());
     Object.values(textures).forEach((texture) => {
       const maps = new Set([texture.userData.bumpMap, texture.userData.roughnessMap, texture.userData.normalMap].filter(Boolean));
       maps.forEach((map) => map.dispose());
@@ -1540,7 +1296,7 @@ function GameScene({
       marker.activeMaterial?.dispose();
     });
     frameMaterial.dispose();
-  }, [frameMaterial, markerResources, resources, textures]);
+  }, [felt, frameMaterial, markerResources, resources, textures]);
 
   const validSet = useMemo(() => new Set(validMoves.map((move) => move.index)), [validMoves]);
 
@@ -1633,7 +1389,7 @@ function GameScene({
         />
       ))}
 
-      <FeltBoard green={textures.green} />
+      <FeltBoard felt={felt} />
       <IntersectionMarkers resources={markerResources.intersection} />
 
       {board.map((cell, index) => cell ? (
@@ -2649,21 +2405,23 @@ export default function App() {
             gl.shadowMap.type = PCFShadowMap;
           }}
         >
-          <GameScene
-            board={state.board}
-            current={state.current}
-            validMoves={validMoves}
-            interactive={interactive}
-            hovered={hovered}
-            setHovered={setHovered}
-            onPlay={play}
-            onOutsideBoard={closeMenu}
-            scores={scores}
-            lightLabel={lightLabel}
-            darkLabel={darkLabel}
-            isGameOver={isGameOver}
-            cameraResetKey={cameraResetKey}
-          />
+          <Suspense fallback={null}>
+            <GameScene
+              board={state.board}
+              current={state.current}
+              validMoves={validMoves}
+              interactive={interactive}
+              hovered={hovered}
+              setHovered={setHovered}
+              onPlay={play}
+              onOutsideBoard={closeMenu}
+              scores={scores}
+              lightLabel={lightLabel}
+              darkLabel={darkLabel}
+              isGameOver={isGameOver}
+              cameraResetKey={cameraResetKey}
+            />
+          </Suspense>
         </Canvas>
         <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
           <span className="hidden rounded-full border border-[#72c495]/20 bg-[#19211d]/90 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#a7b8ae] backdrop-blur-sm sm:inline">

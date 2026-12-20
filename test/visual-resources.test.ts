@@ -97,6 +97,10 @@ class MeshStandardMaterial extends Material {}
 class MeshPhysicalMaterial extends MeshStandardMaterial {}
 
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+const feltModule = readFileSync(new URL("../src/visuals/felt.ts", import.meta.url), "utf8");
+const feltMaterialStart = feltModule.indexOf("export function createFeltMaterial");
+if (feltMaterialStart < 0) throw new Error("Missing production felt material");
+const feltMaterialSource = feltModule.slice(feltMaterialStart).replace("export function", "function");
 function region(startMarker, endMarker) {
   const start = app.indexOf(startMarker);
   const end = app.indexOf(endMarker, start + startMarker.length);
@@ -108,6 +112,7 @@ const gridStart = app.indexOf("const BOARD_TOP_Y");
 const gridEndIndex = app.indexOf(gridEnd, gridStart);
 if (gridStart < 0 || gridEndIndex < 0) throw new Error("Missing production grid constants");
 const source = [
+  feltMaterialSource,
   app.slice(gridStart, gridEndIndex + gridEnd.length),
   region("function createDiscGeometry", "const Disc = memo"),
   region("function writeGridLineInstances", "const FeltBoard = memo"),
@@ -230,20 +235,23 @@ updateDiscMaterials(materialLod, materialResources, Math.PI * 2);
 assert(materialLod.levels[0].object.material === lightMaterials, "The same LOD returns to the light edge after a flip");
 console.log(JSON.stringify({ test: "production marker and disc LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), matchingEdgeMaterials: true, status: "passed" }));
 
-const detailMap = { name: "felt-detail" };
+const albedoMap = { name: "felt-albedo" };
+const detailMap = { name: "felt-roughness" };
 const normalMap = { name: "felt-normal" };
-const green = { userData: { roughnessMap: detailMap, normalMap } };
-const board = createBoardLod(green);
+const felt = { albedo: albedoMap, roughness: detailMap, normal: normalMap };
+const board = createBoardLod(felt);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
-for (const [index, normalScale] of [[0, 0.85], [1, 0.65]]) {
+for (const [index, normalScale] of [[0, 1.8], [1, 1.4]]) {
   const material = board.materials[index];
-  assert(material.map === green, `Felt color map at LOD ${index}`);
+  assert(material.map === albedoMap, `Felt color map at LOD ${index}`);
   assert(material.normalMap === normalMap && material.roughnessMap === detailMap, `Felt retains normal and roughness at LOD ${index}`);
   assert(material.normalScale.x === normalScale && material.normalScale.y === normalScale && material.roughness === 1, `Felt detail strength at LOD ${index}`);
   assert(material.metalness === 0 && material.clearcoat === 0, `Non-metallic cloth at LOD ${index}`);
+  assert(material.sheen > 0 && material.sheenRoughness === 0.9, `Soft fiber sheen at LOD ${index}`);
 }
-assert(board.materials[2].map === green && board.materials[2].normalMap === normalMap && board.materials[2].roughness === 1, "Even the distant low LOD retains felt texture");
+assert(board.materials[2].map === albedoMap && board.materials[2].normalMap === normalMap && board.materials[2].roughness === 1, "Even the distant low LOD retains felt texture");
+assert(board.materials[2].normalScale.x === 0.85, "Distant felt keeps a restrained normal strength");
 board.lod.levels.forEach((level, index) => {
   assert(level.distance === BOARD_LOD_DISTANCES[index], "Board LOD distance");
   assert(level.object.children.length === 2, "Felt first and painted grid second");

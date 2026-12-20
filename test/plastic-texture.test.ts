@@ -33,7 +33,7 @@ class CanvasTexture {
 const document = { createElement: () => new FakeCanvas() };
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const start = app.indexOf("function createPlasticTexture");
-const end = app.indexOf("function createFeltTexture", start);
+const end = app.indexOf("function getCameraPose", start);
 if (start < 0 || end < 0) throw new Error("Could not locate the production plastic texture");
 const sandbox = { document, CanvasTexture, RepeatWrapping: "repeat", SRGBColorSpace: "srgb" };
 createContext(sandbox);

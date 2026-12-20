@@ -1,146 +1,135 @@
-import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
+import test from "node:test";
 import { createContext, runInContext } from "node:vm";
 
-const canvases = [];
-class FakeContext {
-  constructor() {
-    this.putImageDataCalls = 0;
-  }
-  createImageData(width, height) {
-    return { width, height, data: new Uint8ClampedArray(width * height * 4) };
-  }
-  putImageData(image) {
-    this.image = image;
-    this.putImageDataCalls += 1;
-  }
-}
-class FakeCanvas {
-  constructor() {
-    this.width = 0;
-    this.height = 0;
-    this.context = new FakeContext();
-    canvases.push(this);
-  }
-  getContext() { return this.context; }
-}
-const document = { createElement: () => new FakeCanvas() };
-class CanvasTexture {
-  constructor(canvas) {
-    this.canvas = canvas;
-    this.userData = {};
-    this.repeat = { x: 1, y: 1, set(x, y) { this.x = x; this.y = y; } };
-  }
+const directory = new URL("../public/materials/felt/", import.meta.url);
+const encodedDirectory = new URL("../scripts/materials/encoded/", import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL("felt-manifest.json", directory), "utf8"));
+
+function pngSize(buffer: Buffer) {
+  assert.equal(buffer.subarray(1, 4).toString("ascii"), "PNG");
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
-const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-const start = app.indexOf("function createFeltTexture");
-const end = app.indexOf("function getCameraPose", start);
-if (start < 0 || end < 0) throw new Error("Could not locate the production felt texture");
-const source = app.slice(start, end);
-const sandbox = {
-  document,
-  CanvasTexture,
-  RepeatWrapping: "repeat",
-  ClampToEdgeWrapping: "clamp",
-  SRGBColorSpace: "srgb",
-};
-createContext(sandbox);
-runInContext(`${stripTypeScriptTypes(source, { mode: "transform" })}\nthis.createFeltTexture = createFeltTexture;`, sandbox);
-
-const assert = (condition, message) => { if (!condition) throw new Error(message); };
-const started = Date.now();
-const texture = sandbox.createFeltTexture("#0a5c3c", "#063d2a", "#2c7a55", 131);
-const elapsedMs = Date.now() - started;
-assert(canvases.length === 3, "Color, height/roughness and normal canvases");
-const [colorCanvas, heightCanvas, normalCanvas] = canvases;
-const size = colorCanvas.width;
-assert(size === 1024 && heightCanvas.width === size && normalCanvas.width === size, "One compact 1024 texture set spans the board");
-for (const canvas of canvases) {
-  assert(canvas.height === size, "Square texture maps");
-  assert(canvas.context.putImageDataCalls === 1, "Each pixel buffer is uploaded once");
-}
-const colorData = colorCanvas.context.image.data;
-const heightData = heightCanvas.context.image.data;
-const normalData = normalCanvas.context.image.data;
-assert(colorData.length === size * size * 4 && heightData.length === colorData.length && normalData.length === colorData.length, "Full pixel buffers");
-
-const squareSize = size / 8;
-const squareSums = new Array(64).fill(0);
-let min = 255, max = 0, sum = 0, sumSq = 0, count = 0;
-for (let index = 1; index < colorData.length; index += 4) {
-  const value = colorData[index];
-  const pixel = (index - 1) / 4;
-  const x = pixel % size;
-  const y = Math.floor(pixel / size);
-  const square = Math.floor(y / squareSize) * 8 + Math.floor(x / squareSize);
-  squareSums[square] += value;
-  min = Math.min(min, value);
-  max = Math.max(max, value);
-  sum += value;
-  sumSq += value * value;
-  count += 1;
-}
-const variance = sumSq / count - (sum / count) ** 2;
-assert(max - min > 20 && variance > 15, `Visible fine grain: range ${max - min}, variance ${variance}`);
-const squareMeans = squareSums.map((squareSum) => squareSum / (squareSize * squareSize));
-const squareMean = squareMeans.reduce((total, value) => total + value, 0) / 64;
-const squareMeanVariance = squareMeans.reduce((total, value) => total + (value - squareMean) ** 2, 0) / 64;
-const squareMeanStdDev = Math.sqrt(squareMeanVariance);
-const uniqueSquareMeans = new Set(squareMeans.map((value) => value.toFixed(3))).size;
-assert(uniqueSquareMeans === 64, "Every board square has a distinct macro color average");
-assert(squareMeanStdDev > 1.5, `Non-repeating macro variation between squares: ${squareMeanStdDev}`);
-
-let heightMin = 255, heightMax = 0, heightSum = 0, heightCount = 0;
-for (let index = 0; index < heightData.length; index += 4) {
-  const value = heightData[index];
-  heightMin = Math.min(heightMin, value);
-  heightMax = Math.max(heightMax, value);
-  heightSum += value;
-  heightCount += 1;
-}
-const heightMean = heightSum / heightCount;
-assert(heightMax - heightMin > 35, `Meaningful fiber height variation: ${heightMax - heightMin}`);
-assert(heightMean > 205 && heightMean < 240, `Shared detail map remains matte: ${heightMean}`);
-
-let normalMin = 255, normalMax = 0, normalBlueSum = 0, normalCount = 0;
-for (let index = 0; index < normalData.length; index += 4) {
-  for (let channel = 0; channel < 2; channel += 1) {
-    const value = normalData[index + channel];
-    normalMin = Math.min(normalMin, value);
-    normalMax = Math.max(normalMax, value);
+function jpegSize(buffer: Buffer) {
+  assert.equal(buffer.readUInt16BE(0), 0xffd8);
+  const startOfFrame = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+  let offset = 2;
+  while (offset + 9 < buffer.length) {
+    if (buffer[offset] !== 0xff) {
+      offset += 1;
+      continue;
+    }
+    const marker = buffer[offset + 1];
+    offset += 2;
+    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    const length = buffer.readUInt16BE(offset);
+    if (startOfFrame.has(marker)) {
+      return { width: buffer.readUInt16BE(offset + 5), height: buffer.readUInt16BE(offset + 3) };
+    }
+    offset += length;
   }
-  normalBlueSum += normalData[index + 2];
-  normalCount += 1;
+  throw new Error("JPEG dimensions not found");
 }
-const normalRange = normalMax - normalMin;
-const normalBlueMean = normalBlueSum / normalCount;
-assert(normalRange > 20, `Normal map contains actual fiber relief: ${normalRange}`);
-assert(normalBlueMean > 180 && normalBlueMean <= 255, `Normal map retains upward-facing normals: ${normalBlueMean}`);
 
-for (const map of [texture, texture.userData.roughnessMap, texture.userData.normalMap]) {
-  assert(map.repeat.x === 1 && map.repeat.y === 1, "No color or detail repetition");
-  assert(map.wrapS === "clamp" && map.wrapT === "clamp", "Clamped board edges");
-  assert(map.anisotropy === 16, "Close-angle anisotropy");
+function webpSize(buffer: Buffer) {
+  assert.equal(buffer.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.equal(buffer.subarray(8, 12).toString("ascii"), "WEBP");
+  const chunk = buffer.subarray(12, 16).toString("ascii");
+  if (chunk === "VP8X") {
+    return {
+      width: 1 + buffer.readUIntLE(24, 3),
+      height: 1 + buffer.readUIntLE(27, 3),
+    };
+  }
+  if (chunk === "VP8L") {
+    assert.equal(buffer[20], 0x2f);
+    const packed = buffer.readUInt32LE(21);
+    return { width: (packed & 0x3fff) + 1, height: ((packed >>> 14) & 0x3fff) + 1 };
+  }
+  if (chunk === "VP8 ") {
+    assert.equal(buffer.readUIntLE(23, 3), 0x9d012a);
+    return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
+  }
+  throw new Error(`Unsupported WebP chunk ${chunk}`);
 }
-assert(texture.userData.roughnessMap !== texture.userData.normalMap, "Independent roughness and normal textures");
-assert(texture.colorSpace === "srgb", "Color texture uses sRGB");
+
+test("production felt assets are complete, deterministic and seamless", () => {
+  assert.equal(manifest.model, "seamless non-woven crimped-fiber felt");
+  assert.equal(manifest.size, 1024);
+  assert.equal(manifest.repeat, 3);
+  assert.equal(manifest.shortFibers, 120000);
+  assert.equal(manifest.longFibers, 1500);
+  assert.equal(manifest.neps, 700);
+
+  for (const [name, expected] of Object.entries(manifest.files) as [string, { bytes: number; sha256: string }][]) {
+    const encoded = readFileSync(new URL(`${name}.b64`, encodedDirectory), "utf8").replace(/\s/g, "");
+    const buffer = Buffer.from(encoded, "base64");
+    assert.equal(buffer.length, expected.bytes, `${name} byte length`);
+    assert.equal(createHash("sha256").update(buffer).digest("hex"), expected.sha256, `${name} hash`);
+    const size = name.endsWith(".png") ? pngSize(buffer) : name.endsWith(".webp") ? webpSize(buffer) : jpegSize(buffer);
+    assert.deepEqual(size, { width: 1024, height: 1024 }, `${name} dimensions`);
+    const productionFile = new URL(name, directory);
+    if (existsSync(productionFile)) assert(readFileSync(productionFile).equals(buffer), `${name} decoded production bytes`);
+  }
+
+  // Color stays quiet; relief comes from the height-derived normal map instead.
+  assert(manifest.albedoGreen.std > 0.5 && manifest.albedoGreen.std < 2.5, "No marble-like albedo clouds");
+  assert(manifest.albedoGreen.max - manifest.albedoGreen.min < 24, "Restrained fiber color range");
+  assert(manifest.height.std > 3 && manifest.height.std < 10, "Dense but soft fiber height");
+  assert(manifest.roughness.mean > 215 && manifest.roughness.mean < 235, "Almost fully rough dielectric cloth");
+  assert(manifest.normalBlueMean > 235, "Normals remain upward facing");
+  assert(manifest.albedoSeamRatio > 0.75 && manifest.albedoSeamRatio < 1.25, "Albedo wraps without a seam");
+  assert(manifest.heightSeamRatio > 0.75 && manifest.heightSeamRatio < 1.25, "Height wraps without a seam");
+});
+
+test("production felt configuration shares one repeat and separates color from data maps", () => {
+  const moduleSource = readFileSync(new URL("../src/visuals/felt.ts", import.meta.url), "utf8");
+  const repeat = moduleSource.match(/export const FELT_TEXTURE_REPEAT = \d+;/)?.[0];
+  const start = moduleSource.indexOf("export function configureFeltTextures");
+  const end = moduleSource.indexOf("\n}\n", start) + 3;
+  assert(repeat && start >= 0 && end > start, "Production felt configuration is present");
+  const source = `${repeat}\n${moduleSource.slice(start, end)}`.replaceAll("export ", "");
+  const sandbox = { RepeatWrapping: "repeat", SRGBColorSpace: "srgb", NoColorSpace: "linear" };
+  createContext(sandbox);
+  runInContext(`${stripTypeScriptTypes(source, { mode: "transform" })}\nthis.configure = configureFeltTextures;`, sandbox);
+
+  const texture = () => ({
+    wrapS: "",
+    wrapT: "",
+    repeat: { x: 1, y: 1, set(x, y) { this.x = x; this.y = y; } },
+    anisotropy: 0,
+    needsUpdate: false,
+    colorSpace: "",
+  });
+  const maps = { albedo: texture(), normal: texture(), roughness: texture() };
+  sandbox.configure(maps);
+  for (const map of Object.values(maps)) {
+    assert.equal(map.wrapS, "repeat");
+    assert.equal(map.wrapT, "repeat");
+    assert.equal(map.repeat.x, 3);
+    assert.equal(map.repeat.y, 3);
+    assert.equal(map.anisotropy, 8);
+    assert.equal(map.needsUpdate, true);
+  }
+  assert.equal(maps.albedo.colorSpace, "srgb");
+  assert.equal(maps.normal.colorSpace, "linear");
+  assert.equal(maps.roughness.colorSpace, "linear");
+});
+
 console.log(JSON.stringify({
-  test: "production non-repeating normal-mapped felt texture",
-  size,
-  shortFibers: 18000,
-  longFibers: 5000,
-  knots: 6000,
-  colorRange: max - min,
-  colorVariance: variance,
-  heightRange: heightMax - heightMin,
-  heightMean,
-  normalRange,
-  normalBlueMean,
-  uniqueSquareMeans,
-  squareMeanStdDev,
-  elapsedMs,
-  repeat: 1,
-  wrapping: "clamp",
+  test: "static seamless PBR felt",
+  size: manifest.size,
+  repeat: manifest.repeat,
+  shortFibers: manifest.shortFibers,
+  longFibers: manifest.longFibers,
+  albedoGreenStd: manifest.albedoGreen.std,
+  heightStd: manifest.height.std,
+  normalBlueMean: manifest.normalBlueMean,
+  albedoSeamRatio: manifest.albedoSeamRatio,
+  heightSeamRatio: manifest.heightSeamRatio,
   status: "passed",
 }));
