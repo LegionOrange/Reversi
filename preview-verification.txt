@@ -1,6 +1,18 @@
-BUILD_OUTCOME: success
-BROWSERS_OUTCOME: success
-SERVER_OUTCOME: success
-CAPTURE_OUTCOME: success
+BUILD_OUTCOME: failure
+BROWSERS_OUTCOME: skipped
+SERVER_OUTCOME: skipped
+CAPTURE_OUTCOME: skipped
 chromium-desktop: PASS
+Missing 3D console screenshot for chromium-desktop
+Missing active-game 3D console screenshot for chromium-desktop
+3D console GUI interaction failed for chromium-desktop
+Active-game console or header dimming failed for chromium-desktop
+Console undo failed for chromium-desktop
+Diagnostic macro captured the 3D console for chromium-desktop
 webkit-portrait: PASS
+Missing 3D console screenshot for webkit-portrait
+Missing active-game 3D console screenshot for webkit-portrait
+3D console GUI interaction failed for webkit-portrait
+Active-game console or header dimming failed for webkit-portrait
+Console undo failed for webkit-portrait
+Diagnostic macro captured the 3D console for webkit-portrait
