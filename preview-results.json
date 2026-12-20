@@ -1,88 +1,88 @@
 {
   "url": "http://127.0.0.1:4173/Reversi/",
-  "updatedAt": "2026-12-20T09:59:12.093Z",
+  "updatedAt": "2026-12-20T10:13:20.666Z",
   "note": "Loopback CI only. The WebKit iPhone profile is not a physical iPhone or iOS 26 test.",
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-20T09:57:11.965Z",
+      "startedAt": "2026-12-20T10:11:08.291Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 283
+          "elapsedMs": 317
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xa9c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 341
+          "text": "[.WebGL-0x33140031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 387
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xa9c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 349
+          "text": "[.WebGL-0x33140031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 399
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xa9c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 356
+          "text": "[.WebGL-0x33140031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 631
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xa9c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 529
+          "text": "[.WebGL-0x33140031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 637
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 49360
+          "elapsedMs": 58287
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-20T09:58:25.300Z",
+      "updatedAt": "2026-12-20T10:12:32.240Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-20T09:57:11.965Z"
+          "at": "2026-12-20T10:11:08.291Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-20T09:57:12.009Z"
+          "at": "2026-12-20T10:11:08.354Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-20T09:57:12.069Z"
+          "at": "2026-12-20T10:11:08.405Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-20T09:57:12.193Z"
+          "at": "2026-12-20T10:11:08.565Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-20T09:57:32.207Z"
+          "at": "2026-12-20T10:11:28.571Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-20T09:57:35.885Z"
+          "at": "2026-12-20T10:11:33.861Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-20T09:57:36.582Z"
+          "at": "2026-12-20T10:11:34.847Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-20T09:58:00.168Z"
+          "at": "2026-12-20T10:12:05.045Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-20T09:58:25.267Z"
+          "at": "2026-12-20T10:12:32.201Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-20T09:58:25.300Z"
+          "at": "2026-12-20T10:12:32.240Z"
         }
       ],
       "navigationStatus": 200,
@@ -114,64 +114,64 @@
     },
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-20T09:58:25.300Z",
+      "startedAt": "2026-12-20T10:12:32.241Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 870
+          "elapsedMs": 2089
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 31037
+          "elapsedMs": 32470
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-20T09:59:12.092Z",
+      "updatedAt": "2026-12-20T10:13:20.665Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-20T09:58:25.300Z"
+          "at": "2026-12-20T10:12:32.241Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-20T09:58:25.570Z"
+          "at": "2026-12-20T10:12:32.712Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-20T09:58:25.996Z"
+          "at": "2026-12-20T10:12:34.085Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-20T09:58:26.121Z"
+          "at": "2026-12-20T10:12:34.243Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-20T09:58:46.142Z"
+          "at": "2026-12-20T10:12:54.265Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-20T09:58:46.718Z"
+          "at": "2026-12-20T10:12:55.138Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-20T09:58:47.060Z"
+          "at": "2026-12-20T10:12:55.143Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-20T09:58:55.785Z"
+          "at": "2026-12-20T10:13:04.544Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-20T09:59:11.731Z"
+          "at": "2026-12-20T10:13:20.234Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-20T09:59:12.092Z"
+          "at": "2026-12-20T10:13:20.665Z"
         }
       ],
       "navigationStatus": 200,
