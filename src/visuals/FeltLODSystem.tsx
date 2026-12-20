@@ -14,13 +14,13 @@ import {
 } from "three";
 
 export const FELT_FIBER_CHUNK_COUNT = 4;
-export const FELT_FIBERS_PER_CHUNK = 512;
+export const FELT_FIBERS_PER_CHUNK = 1024;
 export const FELT_FIBER_GEOMETRY_VARIANTS = 4;
 
 const BOARD_SIZE = 8;
 const UP = new Vector3(0, 1, 0);
-const FIBER_DARK = new Color("#164a30");
-const FIBER_LIGHT = new Color("#3a7350");
+const FIBER_DARK = new Color("#1d5238");
+const FIBER_LIGHT = new Color("#4f7f5c");
 
 export type FeltFiberSettings = {
   /** Multiplier for the close-up instance budget. Zero disables the layer. */
@@ -73,7 +73,7 @@ function createFiberGeometry(variant: number) {
     const arch = envelope * (0.78 + variant * 0.07)
       + Math.sin(t * Math.PI * 4 + phase) * envelope * 0.12;
     for (const side of [-1, 1]) {
-      positions.push(t - 0.5, arch, curve + side * taper * 0.014);
+      positions.push(t - 0.5, arch, curve + side * taper * 0.026);
     }
   }
   for (let step = 0; step < segments; step += 1) {
@@ -145,10 +145,12 @@ export function createFeltFiberSystem(
       const scale = new Vector3();
       const color = new Color();
       for (let index = 0; index < capacity; index += 1) {
-        const length = random() < 0.035
-          ? 0.06 + random() * 0.025
-          : 0.018 + random() * 0.037;
-        const height = 0.0007 + random() * 0.0012;
+        // Most instances are short, visible wool fibers. Keep the long,
+        // hair-like minority rare so macro reads as dense pile, not grass.
+        const length = random() < 0.012
+          ? 0.09 + random() * 0.04
+          : 0.024 + random() * 0.034;
+        const height = 0.0012 + random() * 0.0016;
         const widthFactor = 0.75 + random() * 0.5;
         position.set(
           center.x + (random() - 0.5) * chunkSize * 0.96,
@@ -159,7 +161,7 @@ export function createFeltFiberSystem(
         scale.set(length, height, length * widthFactor);
         matrix.compose(position, quaternion, scale);
         mesh.setMatrixAt(index, matrix);
-        color.copy(FIBER_DARK).lerp(FIBER_LIGHT, random() * 0.72);
+        color.copy(FIBER_DARK).lerp(FIBER_LIGHT, random() * 0.82);
         mesh.setColorAt(index, color);
       }
       mesh.instanceMatrix.needsUpdate = true;
@@ -197,7 +199,7 @@ export function updateFeltFiberLOD(
     const count = Math.floor(chunk.capacity * fade);
     chunk.mesh.count = count;
     chunk.mesh.visible = count > 0 && fade > 0.001;
-    chunk.material.opacity = fade * 0.82;
+    chunk.material.opacity = fade * 0.92;
   }
 }
 

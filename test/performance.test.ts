@@ -22,10 +22,10 @@ const fibers = readFileSync(new URL("../src/visuals/FeltLODSystem.tsx", import.m
 const fiberChunks = Number(fibers.match(/FELT_FIBER_CHUNK_COUNT = (\d+)/)?.[1]);
 const fibersPerChunk = Number(fibers.match(/FELT_FIBERS_PER_CHUNK = (\d+)/)?.[1]);
 const fiberInstances = fiberChunks * fiberChunks * fibersPerChunk;
-assert(fiberChunks === 4 && fibersPerChunk === 512 && fiberInstances === 8192, "Fiber budget is bounded to 4x4 chunks and 8192 instances");
+assert(fiberChunks === 4 && fibersPerChunk === 1024 && fiberInstances === 16384, "Fiber budget is bounded to 4x4 chunks and 16384 instances");
 assert(/const segments = 5/.test(fibers), "Five ribbon segments make ten triangles");
 const fiberTriangles = fiberInstances * 10;
-assert(fiberTriangles === 81920, "Full fiber budget stays at 81920 triangles");
+assert(fiberTriangles === 163840, "Full fiber budget stays at 163840 triangles");
 assert(/chunk\.mesh\.visible = count > 0 && fade > 0\.001/.test(fibers) && /mesh\.frustumCulled = true/.test(fibers), "Distance LOD and frustum culling bound fiber draw work");
 assert(/size\.width < 768 \? 2048 : 4096/.test(app), "Mobile and desktop retain bounded shadow-map sizes");
 assert(/new InstancedMesh\(geometry, material, 64\)/.test(scene) && /mesh\.count = count/.test(scene), "All disc contact occluders share one instanced draw call");

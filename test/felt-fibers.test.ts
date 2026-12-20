@@ -119,15 +119,15 @@ const api = (sandbox as unknown as { api: any }).api;
 test("fiber LOD has a bounded deterministic 4x4 instance budget", () => {
   const system = api.createFeltFiberSystem(0.06, { density: 1 });
   assert.equal(api.FELT_FIBER_CHUNK_COUNT, 4);
-  assert.equal(api.FELT_FIBERS_PER_CHUNK, 512);
+  assert.equal(api.FELT_FIBERS_PER_CHUNK, 1024);
   assert.equal(system.chunks.length, 16);
   assert.equal(system.group.children.length, 16);
   assert.equal(system.geometries.length, 4);
-  assert.equal(system.chunks.reduce((sum: number, chunk: any) => sum + chunk.capacity, 0), 8192);
+  assert.equal(system.chunks.reduce((sum: number, chunk: any) => sum + chunk.capacity, 0), 16384);
   for (const chunk of system.chunks) {
-    assert.equal(chunk.capacity, 512);
-    assert.equal(chunk.mesh.matrices.length, 512);
-    assert.equal(chunk.mesh.colors.length, 512);
+    assert.equal(chunk.capacity, 1024);
+    assert.equal(chunk.mesh.matrices.length, 1024);
+    assert.equal(chunk.mesh.colors.length, 1024);
     assert.equal(chunk.mesh.count, 0);
     assert.equal(chunk.mesh.visible, false);
     assert.equal(chunk.mesh.frustumCulled, true);
