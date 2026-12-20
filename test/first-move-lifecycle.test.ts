@@ -3,7 +3,7 @@ type Cell = Player | null;
 type Board = Cell[];
 type Move = { index: number; flips: number[] };
 type GameMode = "cpu" | "local" | "p2p";
-type Difficulty = "easy" | "normal" | "hard";
+type Difficulty = "easy" | "normal" | "hard" | "expert";
 type PeerRole = "host" | "guest";
 type PeerStatus = "idle" | "preparing" | "waiting" | "connecting" | "connected" | "error";
 
@@ -300,9 +300,16 @@ function chooseCpuMove(board: Board, player: Player, difficulty: Difficulty): Mo
 
   for (const move of ordered) {
     const next = applyMove(board, move, player);
-    const score = difficulty === "hard"
-      ? minimax(next, otherPlayer(player), 3, -Infinity, Infinity, player)
-      : evaluateBoard(next, player) + Math.random() * 6;
+    const score = difficulty === "normal"
+      ? evaluateBoard(next, player) + Math.random() * 6
+      : minimax(
+          next,
+          otherPlayer(player),
+          difficulty === "expert" ? 4 : 3,
+          -Infinity,
+          Infinity,
+          player,
+        );
 
     if (score > bestScore + 0.001) {
       bestScore = score;

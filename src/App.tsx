@@ -60,13 +60,16 @@ import {
 import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiagnostics";
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
+import {
+  OLED_WIDE_POSITION,
+  getOledViewOffsetY,
+} from "./visuals/oledLayout";
+import { OledConsole } from "./OledConsole";
+import type { Difficulty, GameMode, Player } from "./gameTypes";
 
-type Player = "light" | "dark";
 type Cell = Player | null;
 type Board = Cell[];
 type Move = { index: number; flips: number[] };
-type GameMode = "cpu" | "local" | "p2p";
-type Difficulty = "easy" | "normal" | "hard";
 type PeerRole = "host" | "guest";
 type PeerStatus = "idle" | "preparing" | "waiting" | "connecting" | "connected" | "error";
 
@@ -350,9 +353,16 @@ function chooseCpuMove(board: Board, player: Player, difficulty: Difficulty): Mo
 
   for (const move of ordered) {
     const next = applyMove(board, move, player);
-    const score = difficulty === "hard"
-      ? minimax(next, otherPlayer(player), 3, -Infinity, Infinity, player)
-      : evaluateBoard(next, player) + Math.random() * 6;
+    const score = difficulty === "normal"
+      ? evaluateBoard(next, player) + Math.random() * 6
+      : minimax(
+          next,
+          otherPlayer(player),
+          difficulty === "expert" ? 4 : 3,
+          -Infinity,
+          Infinity,
+          player,
+        );
 
     if (score > bestScore + 0.001) {
       bestScore = score;
@@ -379,20 +389,20 @@ function createStoneTexture() {
     return (value - 1) / 2147483646;
   };
 
-  context.fillStyle = "#302e2b";
+  context.fillStyle = "#242a28";
   context.fillRect(0, 0, 512, 512);
   heightContext.fillStyle = "#808080";
   heightContext.fillRect(0, 0, 512, 512);
 
-  for (let i = 0; i < 3000; i += 1) {
-    const shade = Math.floor(34 + random() * 38);
+  for (let i = 0; i < 4200; i += 1) {
+    const shade = Math.floor(25 + random() * 34);
     const heightShade = Math.floor(92 + random() * 72);
     const x = random() * 512;
     const y = random() * 512;
     const size = 0.5 + random() * 2.5;
     const alpha = 0.05 + random() * 0.11;
     context.globalAlpha = alpha;
-    context.fillStyle = `rgb(${shade}, ${shade - 2}, ${shade - 4})`;
+    context.fillStyle = `rgb(${shade - 2}, ${shade + 2}, ${shade})`;
     context.fillRect(x, y, size, size);
     heightContext.globalAlpha = alpha;
     heightContext.fillStyle = `rgb(${heightShade}, ${heightShade}, ${heightShade})`;
@@ -409,7 +419,7 @@ function createStoneTexture() {
       else path.lineTo(x, yy);
     }
     const alpha = 0.03 + random() * 0.04;
-    context.strokeStyle = i % 3 === 0 ? "#8a867e" : "#111110";
+    context.strokeStyle = i % 3 === 0 ? "#66736d" : "#0c100f";
     context.globalAlpha = alpha;
     context.lineWidth = 0.5 + random() * 1.4;
     context.stroke(path);
@@ -429,6 +439,22 @@ function createStoneTexture() {
   bumpMap.wrapS = bumpMap.wrapT = RepeatWrapping;
   bumpMap.anisotropy = 8;
   texture.userData.bumpMap = bumpMap;
+  return texture;
+}
+
+function createStudioPoolTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const context = canvas.getContext("2d")!;
+  const gradient = context.createRadialGradient(256, 256, 12, 256, 256, 252);
+  gradient.addColorStop(0, "rgba(154, 174, 161, 0.52)");
+  gradient.addColorStop(0.38, "rgba(112, 137, 121, 0.28)");
+  gradient.addColorStop(0.72, "rgba(62, 82, 70, 0.10)");
+  gradient.addColorStop(1, "rgba(20, 28, 24, 0)");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 512, 512);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
   return texture;
 }
 
@@ -497,7 +523,24 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
     camera.position.copy(pose.position);
     instance.target.copy(pose.target);
     perspective.fov = pose.fov;
+    perspective.clearViewOffset();
     camera.lookAt(pose.target);
+    camera.updateProjectionMatrix();
+    instance.update();
+    camera.updateMatrixWorld();
+
+    // Reserve real pixel space below the wide board for the DOM console.
+    // A positive view offset moves the projected scene up without moving the
+    // orbit target. Macro lenses and portrait poses keep their exact framing.
+    const wide = size.width / Math.max(1, size.height) >= 1.15;
+    if (wide && !captureMacro && !captureDisc) {
+      const projectedConsole = new Vector3(...OLED_WIDE_POSITION).project(camera);
+      const projectedCenterY = (1 - projectedConsole.y) * size.height / 2;
+      const offsetY = getOledViewOffsetY(projectedCenterY, size.height);
+      if (offsetY > 0) {
+        perspective.setViewOffset(size.width, size.height, 0, offsetY, size.width, size.height);
+      }
+    }
     camera.updateProjectionMatrix();
     instance.update();
     instance.saveState();
@@ -672,70 +715,6 @@ function GhostDisc({ index, color, resources }: { index: number; color: Player; 
           clearcoat={0.18}
           depthWrite={false}
         />
-      </mesh>
-    </group>
-  );
-}
-
-function ScorePlaque({
-  position,
-  rotation = [0, 0, 0],
-  tone,
-  label,
-  value,
-  active,
-}: {
-  position: [number, number, number];
-  rotation?: [number, number, number];
-  tone: Player;
-  label: string;
-  value: number;
-  active: boolean;
-}) {
-  const canvas = useMemo(() => {
-    const element = document.createElement("canvas");
-    element.width = 512;
-    element.height = 256;
-    return element;
-  }, []);
-  const texture = useMemo(() => {
-    const result = new CanvasTexture(canvas);
-    result.colorSpace = SRGBColorSpace;
-    return result;
-  }, [canvas]);
-
-  useEffect(() => {
-    const context = canvas.getContext("2d")!;
-    context.clearRect(0, 0, 512, 256);
-    context.textAlign = "center";
-    context.fillStyle = active ? "#dff5e6" : "#9eaea4";
-    context.font = "600 26px Arial, sans-serif";
-    context.fillText(label.toUpperCase(), 256, 52);
-    context.fillStyle = tone === "light" ? "#f5f7f4" : "#aab4ae";
-    context.font = "700 116px Georgia, serif";
-    context.fillText(String(value).padStart(2, "0"), 256, 174);
-    context.fillStyle = active ? "#69d89a" : "#465a4e";
-    context.fillRect(186, 207, 140, active ? 5 : 2);
-    texture.needsUpdate = true;
-  }, [active, canvas, label, texture, tone, value]);
-
-  useEffect(() => () => texture.dispose(), [texture]);
-
-  return (
-    <group position={position} rotation={rotation}>
-      <RoundedBox args={[3.15, 0.18, 1.35]} radius={0.07} smoothness={5} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          color={tone === "light" ? "#2b332f" : "#151a18"}
-          roughness={0.82}
-          metalness={0}
-          clearcoat={0}
-          clearcoatRoughness={1}
-          envMapIntensity={0.15}
-        />
-      </RoundedBox>
-      <mesh position={[0, 0.096, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-        <planeGeometry args={[2.7, 1.35]} />
-        <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -1007,10 +986,6 @@ function GameScene({
   setHovered,
   onPlay,
   onOutsideBoard,
-  scores,
-  lightLabel,
-  darkLabel,
-  isGameOver,
   cameraResetKey,
   visualSettings,
 }: {
@@ -1024,15 +999,10 @@ function GameScene({
   setHovered: (index: number | null) => void;
   onPlay: (index: number) => void;
   onOutsideBoard: () => void;
-  scores: Record<Player, number>;
-  lightLabel: string;
-  darkLabel: string;
-  isGameOver: boolean;
   cameraResetKey: number;
   visualSettings: VisualSettings;
 }) {
   const { size, gl } = useThree();
-  const wide = size.width / Math.max(1, size.height) >= 1.15;
   const shadowMapSize = size.width < 768 ? 2048 : 4096;
   useEffect(() => {
     gl.toneMappingExposure = visualSettings.exposure;
@@ -1048,8 +1018,9 @@ function GameScene({
   }), [visualSettings.feltNormal, visualSettings.feltSheen]);
   const textures = useMemo(() => {
     const result = {
-      graphite: createPlasticTexture("#202623", "#0d1210", "#414a45", 139, { size: 256, wear: 0.35 }),
+      graphite: createPlasticTexture("#252d29", "#101613", "#4b5650", 139, { size: 256, wear: 0.35 }),
       table: createStoneTexture(),
+      studioPool: createStudioPoolTexture(),
     };
     result.table.repeat.set(10, 10);
     result.table.userData.bumpMap.repeat.set(10, 10);
@@ -1112,11 +1083,11 @@ function GameScene({
     roughnessMap: textures.graphite.userData.roughnessMap,
     bumpScale: 0.003,
     color: "#ffffff",
-    roughness: 0.62,
-    metalness: 0,
-    clearcoat: 0.1,
-    clearcoatRoughness: 0.45,
-    envMapIntensity: 0.6,
+    roughness: 0.48,
+    metalness: 0.16,
+    clearcoat: 0.32,
+    clearcoatRoughness: 0.3,
+    envMapIntensity: 0.9,
     ior: 1.46,
   }), [textures]);
 
@@ -1128,6 +1099,7 @@ function GameScene({
     disposePlasticTexture(textures.graphite);
     textures.table.userData.bumpMap.dispose();
     textures.table.dispose();
+    textures.studioPool.dispose();
     frameMaterial.dispose();
   }, [frameMaterial, textures]);
 
@@ -1166,8 +1138,8 @@ function GameScene({
         onOutsideBoard={onOutsideBoard}
         setHovered={setHovered}
       />
-      <color attach="background" args={["#101513"]} />
-      <fog attach="fog" args={["#101513", 35, 90]} />
+      <color attach="background" args={["#0b100f"]} />
+      <fog attach="fog" args={["#0b100f", 32, 82]} />
 
       <StudioLighting shadowMapSize={shadowMapSize} fillLight={visualSettings.lightFill} />
 
@@ -1176,12 +1148,27 @@ function GameScene({
         <meshPhysicalMaterial
           map={textures.table}
           bumpMap={textures.table.userData.bumpMap}
-          bumpScale={0.02}
-          roughness={0.82}
+          bumpScale={0.014}
+          roughness={0.68}
           metalness={0}
-          clearcoat={0}
-          clearcoatRoughness={0.8}
-          envMapIntensity={0.45}
+          clearcoat={0.16}
+          clearcoatRoughness={0.55}
+          envMapIntensity={0.65}
+        />
+      </mesh>
+
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.428, 1.8]}
+        raycast={() => null}
+      >
+        <planeGeometry args={[28, 22]} />
+        <meshBasicMaterial
+          map={textures.studioPool}
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+          toneMapped={false}
         />
       </mesh>
 
@@ -1252,22 +1239,6 @@ function GameScene({
         <GhostDisc index={hovered} color={current} resources={resources} />
       )}
 
-      <ScorePlaque
-        position={wide ? [-6.35, -0.32, 0.8] : [-2.25, -0.32, 5.55]}
-        rotation={wide ? [0, -0.12, 0] : [0, 0, 0]}
-        tone="light"
-        label={lightLabel}
-        value={scores.light}
-        active={current === "light" && !isGameOver}
-      />
-      <ScorePlaque
-        position={wide ? [6.35, -0.32, 0.8] : [2.25, -0.32, 5.55]}
-        rotation={wide ? [0, 0.12, 0] : [0, 0, 0]}
-        tone="dark"
-        label={darkLabel}
-        value={scores.dark}
-        active={current === "dark" && !isGameOver}
-      />
       <TurnToken current={current} resources={resources} position={[3.65, 0.1 + DISC_HALF_HEIGHT * 0.42 + 0.006, 4.23]} />
 
       <ContactShadows
@@ -1484,15 +1455,6 @@ function IconButton({ label, onClick, disabled = false, children }: { label: str
   );
 }
 
-function UndoIcon() {
-  return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 14 4 9l5-5" />
-      <path d="M4 9h10a6 6 0 0 1 6 6v1" />
-    </svg>
-  );
-}
-
 function ResetIcon() {
   return (
     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1662,6 +1624,10 @@ export default function App() {
   const [visualSettings, setVisualSettings] = useState<VisualSettings>(DEFAULT_VISUAL_SETTINGS);
   const [debugMaterials] = useState(() => new URLSearchParams(window.location.search).get("debug") === "1");
   const [performanceDiagnostics] = useState(() => new URLSearchParams(window.location.search).get("perf") === "1");
+  const [diagnosticCapture] = useState(() => {
+    const capture = new URLSearchParams(window.location.search).get("capture");
+    return capture === "macro" || capture === "disc";
+  });
   const [peerRole, setPeerRole] = useState<PeerRole | null>(null);
   const [peerStatus, setPeerStatus] = useState<PeerStatus>("idle");
   const [peerMessage, setPeerMessage] = useState("Välj om du vill vara värd eller gäst.");
@@ -2199,13 +2165,14 @@ export default function App() {
         : peerRole === "host"
           ? "Motspelare · mörk"
           : "Gäst · mörk";
+  const gameInProgress = state.moveNumber > 0 && !isGameOver && !menuOpen;
 
   return (
     <div
-      className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#101513] font-sans text-[#eef4f0]"
+      className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#0b100f] font-sans text-[#eef4f0]"
       data-reduced-motion={reducedMotion ? "true" : "false"}
     >
-      <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#101513] px-4 sm:h-20 sm:px-6">
+      <header className={`game-header relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#0b100f] px-4 sm:h-20 sm:px-6${gameInProgress ? " game-header-dimmed" : ""}`}>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <div className="font-serif text-xl tracking-[0.16em] text-[#f2f6f3] sm:text-2xl">REVERSI</div>
@@ -2215,19 +2182,12 @@ export default function App() {
               </span>
             )}
           </div>
-          <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#a7b8ae] sm:max-w-none" aria-live="polite" title={status}>
+          <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#a7b8ae] sm:max-w-none" title={status}>
             {status}
           </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <IconButton
-            label={mode === "p2p" ? "Ångra är avstängt i P2P" : "Ångra senaste draget"}
-            onClick={undo}
-            disabled={mode === "p2p" || !state.history.length}
-          >
-            <UndoIcon />
-          </IconButton>
           <IconButton label="Nytt spel" onClick={reset} disabled={mode === "p2p" && !peerConnected}>
             <ResetIcon />
           </IconButton>
@@ -2270,16 +2230,31 @@ export default function App() {
                 setHovered={setHovered}
                 onPlay={play}
                 onOutsideBoard={closeMenu}
-                scores={scores}
-                lightLabel={lightLabel}
-                darkLabel={darkLabel}
-                isGameOver={isGameOver}
                 cameraResetKey={cameraResetKey}
                 visualSettings={visualSettings}
               />
             </Suspense>
           </MotionPreferenceContext.Provider>
         </Canvas>
+        {!diagnosticCapture && (
+          <div className="oled-overlay">
+            <OledConsole
+              lightScore={scores.light}
+              darkScore={scores.dark}
+              lightLabel={lightLabel}
+              darkLabel={darkLabel}
+              current={state.current}
+              status={status}
+              moveNumber={state.moveNumber}
+              mode={mode}
+              difficulty={difficulty}
+              canUndo={state.history.length > 0}
+              isGameOver={isGameOver}
+              onUndo={undo}
+              onDifficultyChange={setDifficulty}
+            />
+          </div>
+        )}
         {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}
         {performanceDiagnostics && <PerformancePanel target={performanceTarget} />}
         <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
@@ -2361,19 +2336,9 @@ export default function App() {
           </div>
 
           {mode === "cpu" && (
-            <div className="mt-4">
-              <label htmlFor="difficulty" className="block text-[10px] uppercase tracking-[0.2em] text-[#899a90]">Svårighetsgrad</label>
-              <select
-                id="difficulty"
-                value={difficulty}
-                onChange={(event) => setDifficulty(event.target.value as Difficulty)}
-                className={`${controlClass} mt-2 w-full cursor-pointer outline-none`}
-              >
-                <option value="easy">Lätt</option>
-                <option value="normal">Normal</option>
-                <option value="hard">Svår</option>
-              </select>
-            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[#a7b8ae]">
+              Välj Lätt, Normal, Svår eller Expert på OLED-konsolen framför brädet.
+            </p>
           )}
 
           {mode === "p2p" && (
@@ -2405,6 +2370,7 @@ export default function App() {
               <li>Stäng in motståndarens brickor för att vända dem. Har du inget drag står du över.</li>
               <li>De fyra gridkorsen har platta prickar i samma mörka material som rutnätet.</li>
               <li>Varje spelmark har en ljus och en mörk sida som vänds fysiskt.</li>
+              <li>OLED-konsolen samlar poäng, turstatus, ångra och fyra CPU-nivåer.</li>
               {mode === "p2p" && <li>Ångra är avstängt i P2P. Nytt spel synkas mellan båda spelarna.</li>}
             </ul>
             <p className="mt-3 text-[#a7b8ae]">Dra för att rotera, scrolla eller nyp för zoom och använd högerdrag eller två fingrar för panorama. Kameraknappen återställer vyn.</p>
