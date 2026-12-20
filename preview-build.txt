@@ -16,45 +16,45 @@ TAP version 13
 # Subtest: test/camera.test.ts
 ok 1 - test/camera.test.ts
   ---
-  duration_ms: 72.950494
+  duration_ms: 95.946789
   type: 'test'
   ...
 # Subtest: Vite rewrites assets for the Reversi project Pages path
 ok 2 - Vite rewrites assets for the Reversi project Pages path
   ---
-  duration_ms: 0.936138
+  duration_ms: 1.126355
   type: 'test'
   ...
 # Subtest: Pages receives the production dist build after tests and build
 ok 3 - Pages receives the production dist build after tests and build
   ---
-  duration_ms: 0.285439
+  duration_ms: 0.397426
   type: 'test'
   ...
 # Subtest: Pages deployment has the required permissions and never runs for pull requests
 ok 4 - Pages deployment has the required permissions and never runs for pull requests
   ---
-  duration_ms: 0.245765
+  duration_ms: 0.42913
   type: 'test'
   ...
 # {"test":"static seamless PBR felt","size":1024,"repeat":3,"shortFibers":120000,"longFibers":1500,"albedoGreenStd":1.7467865943908691,"heightStd":8.930923461914062,"normalBlueMean":233.16222381591797,"normalPartCount":4,"albedoSeamRatio":1.0197908878326416,"heightSeamRatio":0.959458589553833,"status":"passed"}
 # Subtest: production felt assets are complete, deterministic and seamless
 ok 5 - production felt assets are complete, deterministic and seamless
   ---
-  duration_ms: 27.24906
+  duration_ms: 37.731744
   type: 'test'
   ...
 # Subtest: production felt configuration shares one repeat and separates color from data maps
 ok 6 - production felt configuration shares one repeat and separates color from data maps
   ---
-  duration_ms: 8.926109
+  duration_ms: 13.051662
   type: 'test'
   ...
 # {"test":"actual first-move component lifecycle without LOD.dispose","initialMarkers":4,"nextMarkers":3,"placedDisc":"light","moveNumber":1,"lodDisposeMethod":false,"status":"passed"}
 # Subtest: test/first-move-lifecycle.test.ts
 ok 4 - test/first-move-lifecycle.test.ts
   ---
-  duration_ms: 77.045475
+  duration_ms: 104.52252
   type: 'test'
   ...
 # {"initialMoves":[20,29,34,43],"cpuLevels":3,"completedGames":40,"observedPasses":16,"status":"all checks passed"}
@@ -64,111 +64,111 @@ ok 4 - test/first-move-lifecycle.test.ts
 # Subtest: test/game-logic.test.ts
 ok 5 - test/game-logic.test.ts
   ---
-  duration_ms: 202.760249
+  duration_ms: 258.467925
   type: 'test'
   ...
 # Subtest: compressed offer and answer codes round-trip through the actual source
 ok 9 - compressed offer and answer codes round-trip through the actual source
   ---
-  duration_ms: 47.902564
+  duration_ms: 58.130224
   type: 'test'
   ...
 # Subtest: uncompressed fallback round-trips without changing global objects
 ok 10 - uncompressed fallback round-trips without changing global objects
   ---
-  duration_ms: 0.330736
+  duration_ms: 0.4425
   type: 'test'
   ...
 # Subtest: malformed and unsupported signal codes are rejected
 ok 11 - malformed and unsupported signal codes are rejected
   ---
-  duration_ms: 0.611064
+  duration_ms: 0.831942
   type: 'test'
   ...
 # Subtest: ICE gathering resolves on completion and removes its listener
 ok 12 - ICE gathering resolves on completion and removes its listener
   ---
-  duration_ms: 0.332739
+  duration_ms: 0.500339
   type: 'test'
   ...
 # Subtest: network snapshots are strictly validated
 ok 13 - network snapshots are strictly validated
   ---
-  duration_ms: 0.243844
+  duration_ms: 2.885362
   type: 'test'
   ...
 # Subtest: host rejects wrong turn, stale and illegal moves but accepts a valid guest move
 ok 14 - host rejects wrong turn, stale and illegal moves but accepts a valid guest move
   ---
-  duration_ms: 6.175743
+  duration_ms: 4.995747
   type: 'test'
   ...
 # Subtest: a complete simulated P2P game keeps host and guest identical after every move
 ok 15 - a complete simulated P2P game keeps host and guest identical after every move
   ---
-  duration_ms: 9.795685
+  duration_ms: 16.459007
   type: 'test'
   ...
 # Subtest: React menu and WebRTC handlers are connected
 ok 16 - React menu and WebRTC handlers are connected
   ---
-  duration_ms: 0.290884
+  duration_ms: 0.398402
   type: 'test'
   ...
 # {"test":"LOD, shared geometry and contact-shadow performance","discTriangles":[5760,2880,1440],"markerTriangles":[448,224,112],"fullGameHigh":368640,"fullGameMedium":184320,"fullGameLow":92160,"savedTriangles":276480,"sharedMoldVariants":4,"contactOccluderDrawCalls":1,"status":"passed"}
 # Subtest: test/performance.test.ts
 ok 7 - test/performance.test.ts
   ---
-  duration_ms: 77.005218
+  duration_ms: 165.838119
   type: 'test'
   ...
 # {"test":"production injection-molded plastic textures","size":64,"mapsPerMaterial":3,"deterministic":true,"circularScratches":34,"equatorialScuffs":18,"lightColorMean":230.5458984375,"darkMean":23.1259765625,"heightRange":59,"roughnessMean":219.190185546875,"roughnessRange":54,"status":"passed"}
 # Subtest: test/plastic-texture.test.ts
 ok 8 - test/plastic-texture.test.ts
   ---
-  duration_ms: 211.035995
+  duration_ms: 268.685723
   type: 'test'
   ...
 # Subtest: public name is Reversi everywhere
 ok 19 - public name is Reversi everywhere
   ---
-  duration_ms: 1.009136
+  duration_ms: 1.372955
   type: 'test'
   ...
 # Subtest: first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
 ok 20 - first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
   ---
-  duration_ms: 0.470125
+  duration_ms: 0.558166
   type: 'test'
   ...
 # Subtest: felt is one continuous surface with static seamless PBR maps at every LOD
 ok 21 - felt is one continuous surface with static seamless PBR maps at every LOD
   ---
-  duration_ms: 0.685643
+  duration_ms: 0.748745
   type: 'test'
   ...
 # Subtest: plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
 ok 22 - plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
   ---
-  duration_ms: 0.280492
+  duration_ms: 0.36166
   type: 'test'
   ...
 # Subtest: studio lighting, contact occlusion and debug controls are modular and query-only
 ok 23 - studio lighting, contact occlusion and debug controls are modular and query-only
   ---
-  duration_ms: 0.2315
+  duration_ms: 0.28909
   type: 'test'
   ...
 # Subtest: portrait LOD distances preserve detail and preview requires true macro captures
 ok 24 - portrait LOD distances preserve detail and preview requires true macro captures
   ---
-  duration_ms: 0.15888
+  duration_ms: 0.214246
   type: 'test'
   ...
 # Subtest: previous PWA is linked to its verified archive
 ok 25 - previous PWA is linked to its verified archive
   ---
-  duration_ms: 0.109236
+  duration_ms: 0.142335
   type: 'test'
   ...
 # {"test":"production grid instances","instances":18,"width":0.014,"status":"passed"}
@@ -178,7 +178,7 @@ ok 25 - previous PWA is linked to its verified archive
 # Subtest: test/visual-resources.test.ts
 ok 10 - test/visual-resources.test.ts
   ---
-  duration_ms: 215.999669
+  duration_ms: 263.292547
   type: 'test'
   ...
 1..26
@@ -189,7 +189,7 @@ ok 10 - test/visual-resources.test.ts
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 549.601186
+# duration_ms 703.787145
 
 > reversi@2.0.0 prebuild
 > node scripts/materials/decode-textures.mjs
@@ -207,12 +207,12 @@ transforming...
 [32m✓[39m 596 modules transformed.
 rendering chunks...
 computing gzip size...
-[2mdist/[22m[32mindex.html                 [39m[1m[2m    0.67 kB[22m[1m[22m[2m │ gzip:   0.40 kB[22m
+[2mdist/[22m[32mindex.html                 [39m[1m[2m    0.67 kB[22m[1m[22m[2m │ gzip:   0.41 kB[22m
 [2mdist/[22m[2massets/[22m[35mindex-BB4K4kp2.css  [39m[1m[2m   15.32 kB[22m[1m[22m[2m │ gzip:   3.78 kB[22m
-[2mdist/[22m[2massets/[22m[36mindex-Bp6CVhbw.js   [39m[1m[33m1,297.53 kB[39m[22m[2m │ gzip: 365.97 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-7jIShgR8.js   [39m[1m[33m1,298.35 kB[39m[22m[2m │ gzip: 366.28 kB[22m
 [33m
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[32m✓ built in 3.55s[39m
+[32m✓ built in 4.69s[39m
