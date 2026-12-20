@@ -81,3 +81,4 @@
 2026-12-20T17:35:25Z Checkout complete
 2026-12-20T17:35:44Z Build stage ended
 2026-12-20T17:36:22Z Browser installer stage ended
+2026-12-20T17:41:56Z Capture stage ended
