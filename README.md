@@ -8,7 +8,7 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 
 - CPU-motståndare med fyra nivåer: Lätt, Normal, Svår och Expert, samt lokalt spel för två personer
 - WebRTC peer to peer med manuella inbjudnings- och svarskoder
-- Centrerad OLED-konsol framför brädet med poäng, turstatus, ångra och fungerande nivåval
+- Ren 3D-konsol på bordet framför brädet med poäng, turstatus, ångra och fungerande nivåval
 - Nytt spel och fri orbitkamera; toppmenyn dimmas under pågående spel men återställs vid hover, fokus och öppen meny
 - Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer, fyra platta prickar i exakt samma material och kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 240 000 korta krusade fibrer, 600 längre fibrer, albedo, höjdderiverade normaler och roughness
@@ -25,9 +25,11 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 
 Standardexponeringen är 1,20 för en något ljusare scen. Små porträttskärmar med bildförhållande under 0,85 får en 8 % närmare standardkamera, medan desktop och kvadratiska vyer behåller sina tidigare poser. Introduktion, vändningar, hover och ghost-rörelse är dämpade till långsammare standardvärden. Vid ett nytt drag vänds brickorna som en radiell puls: startfördröjningen är 0,12 s plus 0,075 s multiplicerat med det euklidiska rutavståndet från den lagda brickan. Ångra, reset och synkronisering utan ökat dragnummer startar utan pulsfördröjning. Safari kan inte markera eller visa textmenyn för spelplanen vid drag och touch; textfält behåller normal markering och kopiering.
 
-## OLED-konsol och CPU-nivåer
+## 3D-konsol och CPU-nivåer
 
-De två tidigare poängplattorna är ersatta av en centrerad OLED-enhet i ett DOM-lager framför 3D-scenen. Det React-baserade gränssnittet behåller skärmläsbar pixelstorlek och fungerande touch-kontroller. Konsolen visar aktuella poäng, aktiv spelare, status och dragnummer. **Ångra** använder samma spelhistorik som tidigare, med ett steg i lokalt läge och två steg mot CPU. Ångra är avstängt i P2P. Wide-vyer reserverar utrymme under brädet med en projicerad view offset. Själva konsolen är centrerad 24 px från nederkanten, eller 16 px på smala skärmar, med safe-area-stöd. Den följer inte kamerans zoom och kan därför inte hamna utanför vyn vid närbild eller panorering. Query-styrda macro- och disc-bilder döljer konsolen så att materialgranskningen förblir ostörd.
+De två tidigare poängplattorna är ersatta av en centrerad konsol som är en fysisk del av 3D-scenen och ligger på bordet framför brädet. En rundad grafitram, en mörk skärmyta och en CanvasTexture ger ett rent uttryck utan synlig produkttext, scanlines eller glöd. Konsolen visar aktuella poäng, aktiv spelare, status, dragnummer, **Ångra** och fyra nivåval. Den följer kamerans perspektiv och kan därför zoomas och panoreras som en del av bordet. Query-styrda macro- och disc-bilder monterar inte konsolen, så materialgranskningen förblir ostörd.
+
+Konsolens klickzoner raycastas mot skärmens UV-koordinater. Samma spelstate och callbacks används som tidigare. **Ångra** tar ett steg i lokalt läge och två steg mot CPU, och är avstängt i P2P. En diskret HTML-panel finns kvar för tangentbord och skärmläsare och visas endast när den får tangentbordsfokus.
 
 Nivåerna väljs direkt på konsolen. **Lätt** väljer ett slumpmässigt giltigt drag, **Normal** använder positionsvärdering med lätt slumpvariation, **Svår** använder minimax med alfa-beta-beskärning på djup 3 och **Expert** på djup 4. CPU:ns betänketid är oförändrad. Nivåknapparna är inaktiva i lokalt och P2P-läge. Toppmenyns gamla ångra- och nivåkontroller är borttagna; menyn förklarar var nivån väljs.
 
@@ -78,7 +80,7 @@ npm run preview
 
 ## Visuell verifiering på testgrenen
 
-Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` mot en tom ruta och pjäsmacrot `?capture=disc` mot en brickas framkant. Dessa query-parametrar påverkar inte den vanliga spelkameran och döljer OLED-konsolen i materialbilderna. Därefter emuleras reduced motion och `?perf=1` öppnas för strukturerade mätvärden, en DOM-kontroll och en extra skärmbild. En separat OLED-kontroll verifierar 02/02, fyra nivåknappar och inaktiv ångra före första draget, klickar på **Expert** och kontrollerar `aria-pressed`. Därefter spelas ett riktigt drag via Canvas, CPU:s svar väntas in och CI kontrollerar 03/03, dragnummer, aktiv spelare, header-opacity 0,42 samt en fullt synlig konsol i både standard- och närbild. **Ångra** klickas sedan på riktigt och måste återställa 02/02, drag 0 och odimmad header. Bilderna `preview-*-oled.jpg` och `preview-*-oled-active.jpg` samt all diagnostik commitas tillbaka till testgrenen för granskning. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
+Workflowen `.github/workflows/photorealism-preview.yml` kör tester och produktionsbuild, startar en loopback-only preview och tar standardbild, närbild, filt-macro och pjäs-macro i både Chromium och WebKit. Filtmacrot använder `?capture=macro` mot en tom ruta och pjäsmacrot `?capture=disc` mot en brickas framkant. Dessa query-parametrar påverkar inte den vanliga spelkameran och monterar inte 3D-konsolen i materialbilderna. Därefter emuleras reduced motion och `?perf=1` öppnas för strukturerade mätvärden, en DOM-kontroll och en extra skärmbild. En separat konsolkontroll verifierar 02/02, fyra nivåknappar och inaktiv ångra före första draget. CI klickar på den projicerade 3D-knappen **Expert**, kontrollerar spelets state och den dolda panelens `aria-pressed`, spelar därefter ett riktigt drag via Canvas och väntar på CPU:s svar. Resultatet ska vara 03/03, dragnummer 2, aktiv ljus spelare och header-opacity 0,42. **Ångra** klickas sedan på den projicerade 3D-knappen och måste återställa 02/02, drag 0 och odimmad header. Bilderna `preview-*-console.jpg` och `preview-*-console-active.jpg` samt all diagnostik commitas tillbaka till testgrenen för granskning. CI sparar även den ritade `preview-*-console-texture.png` och mäter ljusa pixlar och accentfärg i det faktiska skärmområdet. Området måste ändras efter draget, så att en svart eller dold skärm inte kan passera enbart genom DOM-state och osynliga klickzoner. Workflowen har ingen GitHub Pages- eller annan deploy-regel.
 
 Fem ytterligare bilder ändrar en variabel i taget via den dolda debugpanelen: filtnormal 0,75, plastroughness 0,38, plastslitage 1,35, fyllnadsljus 1,35 och kameraavstånd 0,90. Det är A/B-kandidater med oförändrad standard, inte uppmätta förbättringar eller nya designbudgetar. Samma pose och webbläsarprofil ska jämföras med motsvarande standardbild innan något värde väljs.
 
@@ -96,7 +98,7 @@ Under **Settings → Pages → Build and deployment → Source** måste **GitHub
 npm test
 ```
 
-Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och alla fyra CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. OLED-testerna kontrollerar den enda centrerade konsolen, riktiga state-kopplingar, flytten av ångra och nivåval, header-dimning samt bakgrundens nya material. CI klickar dessutom på den faktiska Expert-knappen, spelar ett drag, kontrollerar dimningen och ångrar via OLED i båda webbläsarprofilerna. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna kontrollerar dämpningens och vändningskurvans matematiska bildrutesekvens, de långsammare standardvärdena, pulsens avståndsberoende starttider och reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
+Testerna använder Node 22:s inbyggda TypeScript-stöd. De kontrollerar spellogik och alla fyra CPU-nivåer, 40 fullständiga partier, raycast-mappning, första dragets komponentlivscykel, kamera, LOD, material och skugginställningar. Konsoltesterna kontrollerar den fysiska 3D-placeringen, UV-zonernas mappning, rena CanvasTexture-design, riktiga state-kopplingar, tangentbordsalternativet, header-dimning samt bakgrundens material. CI klickar dessutom på de projicerade 3D-knapparna, spelar ett drag, kontrollerar dimningen och ångrar via konsolen i båda webbläsarprofilerna. Geometritesterna kör den faktiska profil- och LOD-koden, inklusive stängd UV-söm, deterministisk mikroformning, materialgrupper och delade resurser. Filttester verifierar de faktiska PBR-filernas dimensioner, SHA-256-hashar, sömlöshetsmått och texturkonfiguration. Plasttesterna kontrollerar deterministiska mappar, cirkulära repor, kantnötning och disposal. P2P-testerna kör den faktiska signal-kodningen och värdens protokollvalidering samt en komplett simulerad match där båda brädena jämförs efter varje drag. Animationstesterna kontrollerar dämpningens och vändningskurvans matematiska bildrutesekvens, de långsammare standardvärdena, pulsens avståndsberoende starttider och reduced motion. Separata tester verifierar rullande median/p95, query-styrd diagnostik och att dokumentationens värden matchar koden, manifestet och de kodade texturblocken.
 
 ## Arkiv
 
@@ -110,7 +112,7 @@ Den nya React-versionen på `main` har fyra CPU-nivåer, lokalt två spelarläge
 index.html                         Vite-ingång och sidmetadata
 src/main.tsx                       React-montering
 src/App.tsx                        Spel, 3D-scen och gränssnitt
-src/OledConsole.tsx               Interaktiv poängtavla och spelkontroller
+src/TableConsole.tsx              Fysisk 3D-konsol, CanvasTexture och projicerade kontroller
 src/gameTypes.ts                  Delade spelar-, läges- och nivåtyper
 src/visuals/felt.ts                Filtens texturkonfiguration och PBR-material
 src/visuals/FeltLODSystem.tsx      Chunkade macrofibrer och dynamisk LOD
@@ -120,7 +122,7 @@ src/visuals/SceneSetup.tsx         Studioljus, kant-AO och kontaktocklusion
 src/visuals/MaterialDebugPanel.tsx Query-styrd materialdebugg
 src/visuals/MotionPreference.tsx   Delad reduced-motion-inställning för R3F
 src/visuals/motion.ts              Testbara animations- och dämpningsfunktioner
-src/visuals/oledLayout.ts          OLED-layoutankare och responsiv view offset
+src/visuals/tableConsole.ts        Konsollayout, UV-zoner och delade konsoltillstånd
 src/visuals/PerformanceDiagnostics.tsx Opt-in mätare och isolerad mätpanel
 src/visuals/performance.ts         Rullande frame-tidsstatistik
 src/styles.css                     Tailwind och globala stilar

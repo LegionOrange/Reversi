@@ -30,7 +30,7 @@ const distance = (pose: any) => Math.hypot(
   pose.position.z - pose.target.z,
 );
 
-test("small portrait cameras are eight percent closer and wide poses are unchanged", () => {
+test("small portrait cameras stay close and wide framing includes the table console", () => {
   const portrait = getCameraPose(0.5);
   close(portrait.position.y, 25.0896);
   close(portrait.position.z, 15.4504);
@@ -45,7 +45,7 @@ test("small portrait cameras are eight percent closer and wide poses are unchang
   const wide = getCameraPose(1.6);
   close(wide.position.y, 11.5);
   close(wide.position.z, 10.5);
-  close(wide.target.z, 0.45);
+  close(wide.target.z, 2.55);
   close(wide.fov, 40);
 });
 

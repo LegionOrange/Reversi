@@ -60,11 +60,9 @@ import {
 import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiagnostics";
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
-import {
-  OLED_WIDE_POSITION,
-  getOledViewOffsetY,
-} from "./visuals/oledLayout";
-import { OledConsole } from "./OledConsole";
+import { TableConsole } from "./TableConsole";
+import { consoleActionFromUv, DIFFICULTY_OPTIONS, isConsoleActionEnabled } from "./visuals/tableConsole";
+import type { ConsoleAction, TableConsoleState } from "./visuals/tableConsole";
 import type { Difficulty, GameMode, Player } from "./gameTypes";
 
 type Cell = Player | null;
@@ -465,7 +463,7 @@ function getCameraPose(aspect: number, distanceScale = 1) {
     : Math.max(1, 1.5 / aspect);
   const target = portrait
     ? new Vector3(0, -0.1, 0.85)
-    : new Vector3(0, -0.1, 0.45);
+    : new Vector3(0, -0.1, 2.55);
   const position = portrait
     ? new Vector3(0, 15.5 * factor, 9.5 * factor)
     : new Vector3(0, 11.5 * factor, 10.5 * factor);
@@ -528,19 +526,6 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
     camera.updateProjectionMatrix();
     instance.update();
     camera.updateMatrixWorld();
-
-    // Reserve real pixel space below the wide board for the DOM console.
-    // A positive view offset moves the projected scene up without moving the
-    // orbit target. Macro lenses and portrait poses keep their exact framing.
-    const wide = size.width / Math.max(1, size.height) >= 1.15;
-    if (wide && !captureMacro && !captureDisc) {
-      const projectedConsole = new Vector3(...OLED_WIDE_POSITION).project(camera);
-      const projectedCenterY = (1 - projectedConsole.y) * size.height / 2;
-      const offsetY = getOledViewOffsetY(projectedCenterY, size.height);
-      if (offsetY > 0) {
-        perspective.setViewOffset(size.width, size.height, 0, offsetY, size.width, size.height);
-      }
-    }
     camera.updateProjectionMatrix();
     instance.update();
     instance.saveState();
@@ -726,17 +711,47 @@ function RaycastController({
   onPlay,
   onOutsideBoard,
   setHovered,
+  consoleState,
+  onConsoleAction,
+  consolePickPlane,
 }: {
   interactive: boolean;
   validSet: Set<number>;
   onPlay: (index: number) => void;
   onOutsideBoard: () => void;
   setHovered: (index: number | null) => void;
+  consoleState: TableConsoleState | null;
+  onConsoleAction: (action: ConsoleAction) => void;
+  consolePickPlane: React.RefObject<Mesh | null>;
 }) {
   const { camera, gl } = useThree();
   const pickPlane = useRef<Mesh | null>(null);
   const raycaster = useMemo(() => new Raycaster(), []);
   const pointer = useMemo(() => new Vector2(), []);
+  const projected = useMemo(() => new Vector3(), []);
+
+  useFrame(() => {
+    camera.updateMatrixWorld();
+    const moves = [...validSet].sort((a, b) => a - b).map((index) => {
+      projected.set(squareX(index), 0.074, squareZ(index)).project(camera);
+      const x = (projected.x + 1) / 2;
+      const y = (1 - projected.y) / 2;
+      return {
+        index,
+        x: Number(x.toFixed(5)),
+        y: Number(y.toFixed(5)),
+        visible: projected.z >= -1 && projected.z <= 1 && x >= 0 && x <= 1 && y >= 0 && y <= 1,
+      };
+    });
+    const serialized = JSON.stringify(moves);
+    if (gl.domElement.dataset.validMoves !== serialized) {
+      gl.domElement.dataset.validMoves = serialized;
+    }
+  });
+
+  useEffect(() => () => {
+    delete gl.domElement.dataset.validMoves;
+  }, [gl]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -745,16 +760,29 @@ function RaycastController({
     let multiTouch = false;
     let suppressClickUntil = 0;
 
-    const pick = (clientX: number, clientY: number) => {
-      if (!pickPlane.current) return null;
+    const setRay = (clientX: number, clientY: number) => {
       const rect = element.getBoundingClientRect();
       pointer.set(
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1,
       );
       camera.updateMatrixWorld();
-      pickPlane.current.updateWorldMatrix(true, false);
       raycaster.setFromCamera(pointer, camera);
+    };
+
+    const pickConsole = (clientX: number, clientY: number) => {
+      const plane = consolePickPlane.current;
+      if (!consoleState || !plane) return null;
+      setRay(clientX, clientY);
+      plane.updateWorldMatrix(true, false);
+      const hit = raycaster.intersectObject(plane, false)[0];
+      return hit ? { action: hit.uv ? consoleActionFromUv(hit.uv) : null } : null;
+    };
+
+    const pick = (clientX: number, clientY: number) => {
+      if (!pickPlane.current) return null;
+      setRay(clientX, clientY);
+      pickPlane.current.updateWorldMatrix(true, false);
       const hit = raycaster.intersectObject(pickPlane.current, false)[0];
       return hit ? boardIndexFromPoint(hit.point.x, hit.point.z) : null;
     };
@@ -784,6 +812,14 @@ function RaycastController({
         clearHover(activePointers.size > 0 ? "grabbing" : "grab");
         return;
       }
+
+      const consoleHit = pickConsole(event.clientX, event.clientY);
+      if (consoleHit) {
+        const enabled = consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!);
+        setHovered(null);
+        element.style.cursor = enabled ? "pointer" : "grab";
+        return;
+      }
       if (!interactive) {
         clearHover();
         return;
@@ -811,6 +847,16 @@ function RaycastController({
       suppressClickUntil = 0;
       activePointers.clear();
       if (suppress || event.button !== 0) {
+        element.style.cursor = "grab";
+        return;
+      }
+
+      const consoleHit = pickConsole(event.clientX, event.clientY);
+      if (consoleHit) {
+        if (consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!)) {
+          onConsoleAction(consoleHit.action);
+        }
+        setHovered(null);
         element.style.cursor = "grab";
         return;
       }
@@ -863,7 +909,7 @@ function RaycastController({
       element.removeEventListener("pointerleave", handleLeave);
       element.style.cursor = "default";
     };
-  }, [camera, gl, interactive, onOutsideBoard, onPlay, pointer, raycaster, setHovered, validSet]);
+  }, [camera, consolePickPlane, consoleState, gl, interactive, onConsoleAction, onOutsideBoard, onPlay, pointer, raycaster, setHovered, validSet]);
 
   return (
     <mesh ref={pickPlane} position={[0, 0.074, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -988,6 +1034,8 @@ function GameScene({
   onOutsideBoard,
   cameraResetKey,
   visualSettings,
+  consoleState,
+  onConsoleAction,
 }: {
   board: Board;
   current: Player;
@@ -1001,8 +1049,11 @@ function GameScene({
   onOutsideBoard: () => void;
   cameraResetKey: number;
   visualSettings: VisualSettings;
+  consoleState: TableConsoleState | null;
+  onConsoleAction: (action: ConsoleAction) => void;
 }) {
   const { size, gl } = useThree();
+  const consolePickPlane = useRef<Mesh | null>(null);
   const shadowMapSize = size.width < 768 ? 2048 : 4096;
   useEffect(() => {
     gl.toneMappingExposure = visualSettings.exposure;
@@ -1137,6 +1188,9 @@ function GameScene({
         onPlay={onPlay}
         onOutsideBoard={onOutsideBoard}
         setHovered={setHovered}
+        consoleState={consoleState}
+        onConsoleAction={onConsoleAction}
+        consolePickPlane={consolePickPlane}
       />
       <color attach="background" args={["#0b100f"]} />
       <fog attach="fog" args={["#0b100f", 32, 82]} />
@@ -1240,6 +1294,10 @@ function GameScene({
       )}
 
       <TurnToken current={current} resources={resources} position={[3.65, 0.1 + DISC_HALF_HEIGHT * 0.42 + 0.006, 4.23]} />
+
+      {consoleState && (
+        <TableConsole state={consoleState} pickPlaneRef={consolePickPlane} />
+      )}
 
       <ContactShadows
         position={[0, -0.425, 0]}
@@ -2114,6 +2172,14 @@ export default function App() {
     setResultDismissed(false);
   };
 
+  const selectConsoleAction = (action: ConsoleAction) => {
+    if (action === "undo") {
+      if (mode !== "p2p" && state.history.length > 0) undo();
+    } else if (mode === "cpu") {
+      setDifficulty(action);
+    }
+  };
+
   const turnText = mode === "cpu"
     ? (state.current === HUMAN_PLAYER ? "Din tur" : "Datorns tur")
     : mode === "local"
@@ -2166,11 +2232,34 @@ export default function App() {
           ? "Motspelare · mörk"
           : "Gäst · mörk";
   const gameInProgress = state.moveNumber > 0 && !isGameOver && !menuOpen;
+  const consoleState: TableConsoleState = {
+    lightScore: scores.light,
+    darkScore: scores.dark,
+    lightLabel,
+    darkLabel,
+    current: state.current,
+    status,
+    moveNumber: state.moveNumber,
+    mode,
+    difficulty,
+    canUndo: state.history.length > 0,
+    isGameOver,
+  };
 
   return (
     <div
       className="relative flex h-[100dvh] min-h-[560px] w-full flex-col overflow-hidden bg-[#0b100f] font-sans text-[#eef4f0]"
       data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-testid="game-state"
+      data-mode={mode}
+      data-difficulty={difficulty}
+      data-current={state.current}
+      data-move-number={state.moveNumber}
+      data-light-score={scores.light}
+      data-dark-score={scores.dark}
+      data-can-undo={consoleState.canUndo ? "true" : "false"}
+      data-console-mounted={diagnosticCapture ? "false" : "true"}
+      data-console-kind="3d"
     >
       <header className={`game-header relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#0b100f] px-4 sm:h-20 sm:px-6${gameInProgress ? " game-header-dimmed" : ""}`}>
         <div className="min-w-0">
@@ -2182,7 +2271,7 @@ export default function App() {
               </span>
             )}
           </div>
-          <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#a7b8ae] sm:max-w-none" title={status}>
+          <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#a7b8ae] sm:max-w-none" aria-live="polite" title={status}>
             {status}
           </p>
         </div>
@@ -2232,27 +2321,34 @@ export default function App() {
                 onOutsideBoard={closeMenu}
                 cameraResetKey={cameraResetKey}
                 visualSettings={visualSettings}
+                consoleState={diagnosticCapture ? null : consoleState}
+                onConsoleAction={selectConsoleAction}
               />
             </Suspense>
           </MotionPreferenceContext.Provider>
         </Canvas>
         {!diagnosticCapture && (
-          <div className="oled-overlay">
-            <OledConsole
-              lightScore={scores.light}
-              darkScore={scores.dark}
-              lightLabel={lightLabel}
-              darkLabel={darkLabel}
-              current={state.current}
-              status={status}
-              moveNumber={state.moveNumber}
-              mode={mode}
-              difficulty={difficulty}
-              canUndo={state.history.length > 0}
-              isGameOver={isGameOver}
-              onUndo={undo}
-              onDifficultyChange={setDifficulty}
-            />
+          <div className="console-a11y-controls" role="group" aria-label="Spelkonsolens kontroller" data-testid="console-accessible">
+            <button
+              type="button"
+              data-testid="console-undo-accessible"
+              onClick={() => selectConsoleAction("undo")}
+              disabled={!isConsoleActionEnabled("undo", consoleState)}
+            >
+              Ångra senaste draget
+            </button>
+            {DIFFICULTY_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                data-accessible-difficulty={option.value}
+                aria-pressed={difficulty === option.value}
+                onClick={() => selectConsoleAction(option.value)}
+                disabled={!isConsoleActionEnabled(option.value, consoleState)}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
         )}
         {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}
@@ -2337,7 +2433,7 @@ export default function App() {
 
           {mode === "cpu" && (
             <p className="mt-3 text-xs leading-relaxed text-[#a7b8ae]">
-              Välj Lätt, Normal, Svår eller Expert på OLED-konsolen framför brädet.
+              Välj Lätt, Normal, Svår eller Expert på 3D-konsolen framför brädet.
             </p>
           )}
 
@@ -2370,7 +2466,7 @@ export default function App() {
               <li>Stäng in motståndarens brickor för att vända dem. Har du inget drag står du över.</li>
               <li>De fyra gridkorsen har platta prickar i samma mörka material som rutnätet.</li>
               <li>Varje spelmark har en ljus och en mörk sida som vänds fysiskt.</li>
-              <li>OLED-konsolen samlar poäng, turstatus, ångra och fyra CPU-nivåer.</li>
+              <li>3D-konsolen på bordet samlar poäng, turstatus, ångra och fyra CPU-nivåer.</li>
               {mode === "p2p" && <li>Ångra är avstängt i P2P. Nytt spel synkas mellan båda spelarna.</li>}
             </ul>
             <p className="mt-3 text-[#a7b8ae]">Dra för att rotera, scrolla eller nyp för zoom och använd högerdrag eller två fingrar för panorama. Kameraknappen återställer vyn.</p>
