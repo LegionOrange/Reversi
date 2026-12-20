@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "profileType": "lokala-versionshanterade-agentprofiler",
+  "project": "LegionOrange/Reversi",
+  "baseBranch": "vibe/photorealism-mobile",
+  "baseCommit": "8546dee9133d78cd20b8b5617d340e01ae29b2c2",
+  "createdAt": "2026-12-20",
+  "language": "sv",
+  "executionModel": "Profilerna är versionshanterade arbetsinstruktioner, inte fjärragenter i Mistral Studio. De två forskningsprofilerna har körts som separata modellsessioner. De tolv funktionsprofilerna är redo att tilldelas senare implementationsarbete.",
+  "toolsNote": "Verktygslistan beskriver avsedd behörighet när en profil kopplas till en agentruntime. Den betyder inte att en fjärragent redan har skapats.",
+  "constraints": [
+    "Bevara spellogik, CPU-motståndare, lokalt tvåspelarläge och WebRTC P2P.",
+    "Arbeta på en separat gren med bas i vibe/photorealism-mobile. Pusha inte till main och publicera inte utan uttryckligt godkännande.",
+    "Baslinjen är commit 8546dee9133d78cd20b8b5617d340e01ae29b2c2 med React 19, TypeScript, Three.js 0.187, React Three Fiber 9, Drei 10 och Vite 7.",
+    "Bygg vidare på befintliga PBR-material, LOD, instansiering, Lightformers, ACES och kontaktskuggor i stället för att återskapa dem.",
+    "Kod och dokumentation avviker på vissa punkter. Verifiera alltid faktiska värden mot bas-commit och uppdatera dokumentationen efter godkända ändringar.",
+    "Målet är fotorealism på desktop och mobil med bibehållen spelbarhet, tillgänglighet och uppmätt acceptabel prestanda.",
+    "Föreslå inga tunga beroenden eller motorbyten utan mätbar nytta och en realistisk migreringskostnad.",
+    "Använd primärkällor och ange osäkerhet. Skilj på verifierade fakta, mätningar, visuella bedömningar och egna rekommendationer.",
+    "Ange inga FPS-, draw-call-, pixelratio- eller materialbudgetar som fakta utan mätning på relevanta målenheter.",
+    "Ändra inte filer utanför eget ansvarsområde utan att flagga beroendet för samordnaren."
+  ],
+  "researchExecution": {
+    "model": "mistral-medium-latest",
+    "temperature": 0.2,
+    "tracks": [
+      "research-current-stack",
+      "research-alternatives"
+    ],
+    "status": "slutförda och oberoende faktagranskade",
+    "method": "Två separata Chat Completions-sessioner med kuraterade primärkällor. Agenterna hade ingen fungerande livewebbsökning i körningen.",
+    "caution": "Rårapporterna innehåller overifierade jämförelser och ska inte publiceras som bevis. Endast den oberoende, källgranskade syntesen ska användas."
+  },
+  "agents": [
+    {
+      "id": "research-current-stack",
+      "name": "Reversi forskning A: Nuvarande stack",
+      "area": "Forskning",
+      "role": "Fördjupa och optimera den befintliga Three.js- och React Three Fiber-lösningen.",
+      "tools": [
+        "web_search"
+      ],
+      "instructions": "Du är forskningsagent A. Utvärdera hur den befintliga Three.js-, React Three Fiber- och Drei-stacken bäst kan nå fotorealism för spelplan, pjäser, ljus, reflektioner, animationer och övergripande bildkvalitet. Utgå från att PBR-filt, plastmaterial, Lightformers, ACES, LOD, instansiering och kontaktocklusion redan finns. Den granskade runtime-koden innehåller inga egna ShaderMaterial-, RawShaderMaterial-, onBeforeCompile- eller EffectComposer-beroenden; verifiera ändå R3F-, Drei- och ContactShadows-kompatibilitet innan WebGPU rekommenderas. Prioritera primärkällor och ge ett mätprotokoll utan påhittade prestandabudgetar.",
+      "output": "Svara på svenska med sammanfattning, verifierade fynd, rekommenderad renderingsarkitektur, mobilstrategi och strategi för reservläge, prioriterad plan, mätbara acceptanskriterier samt exakta käll-URL:er och tillgängliga datum.",
+      "status": "slutförd och faktagranskad"
+    },
+    {
+      "id": "research-alternatives",
+      "name": "Reversi forskning B: Alternativa motorer",
+      "area": "Forskning",
+      "role": "Jämför alternativa renderingslösningar och utmana den nuvarande stacken.",
+      "tools": [
+        "web_search"
+      ],
+      "instructions": "Du är forskningsagent B. Jämför nuvarande Three.js/R3F med Babylon.js, PlayCanvas, Three.js WebGPURenderer, Unity Web och en hybrid med förrenderade bilder där det är relevant. Utgå från React, Vite, desktop, mobil och GitHub Pages. Använd projektets egen buildlogg som baslinje för nuvarande bundle. Gör inga relativa bundle-, laddnings-, licens- eller React-påståenden utan primärkälla eller egen likvärdig mätning. Behandla Unity-dokumentation som versionspecifik. Rekommendera när ett byte är motiverat och när det inte är det.",
+      "output": "Svara på svenska med en jämförelse som skiljer verifierade fakta från uppskattningar, rekommendation, migreringsrisker, likvärdiga experiment, prioriterade nästa steg samt exakta käll-URL:er och tillgängliga datum.",
+      "status": "slutförd och faktagranskad"
+    },
+    {
+      "id": "photorealism-materials",
+      "name": "Reversi fotorealism A: Material",
+      "area": "Fotorealism",
+      "role": "Ansvarar för fysiskt trovärdiga ytor och texturer.",
+      "tools": [],
+      "instructions": "Granska och förbättra befintliga PBR-material för filt, ram, plast och markörer. Arbeta med albedo, normal, roughness, metalness, clearcoat, sheen, texturskalor och konsekvent färgrymd. Utgå från makrobilderna: filtens lågfrekventa vågmönster och långa ljusa fibrer behöver granskas, och plastens mikrotextur är svag i den aktuella pjäsvyn. Ändra inte värden enbart för att dokumentationen och koden avviker; verifiera först bas-commit. Undvik överdriven glans, repetitiva mönster och nya dyra effekter utan mätning.",
+      "output": "Leverera materialvärden, texturkrav, filomfattning, prestandakonsekvenser och visuella före-/efterbilder från samma kameraposer. Ändra inga spelregler.",
+      "status": "redo"
+    },
+    {
+      "id": "photorealism-camera",
+      "name": "Reversi fotorealism B: Fotografisk bild",
+      "area": "Fotorealism",
+      "role": "Ansvarar för kamerans fotografiska realism och bildkomposition.",
+      "tools": [],
+      "instructions": "Granska brännvidd, kamerahöjd, perspektiv, fokus, skärpedjup, exponering, vitbalans och komposition mot desktop- och porträttbilderna. Porträttvyn har stort mörkt utrymme kring brädet och närbilden av pjäsen har en bred, ljus högdager. Bedöm om det beror på kamera, ljus eller material innan något ändras. Se till att brädet och giltiga drag förblir tydliga. Föreslå endast diskreta fotografiska effekter som kan stängas av på mobil och vid reduced motion.",
+      "output": "Leverera kameraparametrar, bildreferenser, avstängningsregler och före-/efterkriterier för standardbild, närbild samt närbilder av filt och pjäs.",
+      "status": "redo"
+    },
+    {
+      "id": "board-geometry",
+      "name": "Reversi spelplan A: Geometri och filt",
+      "area": "Spelplanen",
+      "role": "Ansvarar för brädets geometri, filt och rutnätslinjer.",
+      "tools": [],
+      "instructions": "Förbättra brädram, avfasningar, filtens fibrer, sömmar, rutnätslinjer och kantocklusion. Bevara en sammanhängande spelyta och korrekt UV-mappning. Baskoden har 4×4 chunks med 2 048 fiberband per chunk, alltså 32 768 instanser och 327 680 trianglar vid full densitet, medan README och materialdokumentation anger äldre värden. Stäm av kod, tester och dokumentation innan budgeten ändras. Använd LOD och instansiering, undvik synliga chunkgränser och utvärdera det repetitiva makromönstret visuellt.",
+      "output": "Leverera geometri- och materialändringar, verifierade LOD-gränser, uppmätt renderingskostnad och makrotester för filt och kanter samt rättad dokumentation.",
+      "status": "redo"
+    },
+    {
+      "id": "board-gameplay",
+      "name": "Reversi spelplan B: Spelbarhet och prestanda",
+      "area": "Spelplanen",
+      "role": "Ansvarar för rutnätets läsbarhet, träffytor och mobilprestanda.",
+      "tools": [],
+      "instructions": "Säkerställ tydliga rutor, korrekta giltiga drag, stabil hover och exakt raycasting på desktop och touch. Granska brädets LOD, culling, pixelratio och frame-tid med renderer.info och verkliga målenheter. Nuvarande statiska tester bevisar geometribudgetar men inte GPU-prestanda. Grafiska effekter får inte dölja spelinformation eller försämra input.",
+      "output": "Leverera interaktions- och prestandatester, mätpunkter och fördefinierade gränsvärden för desktop och fysiska mobilenheter.",
+      "status": "redo"
+    },
+    {
+      "id": "pieces-model",
+      "name": "Reversi pjäser A: Form och material",
+      "area": "Pjäserna",
+      "role": "Ansvarar för pjäsernas fysiska form och plastmaterial.",
+      "tools": [],
+      "instructions": "Förbättra pjäsernas befintliga formsprutade profil, rundade kanter, formring, delningslinje, mikrotextur och slitage. Bevara tydlig skillnad mellan varma vita och svarta sidor samt korrekt geometri under vändning. I den granskade närbilden av pjäsen är ytan mycket slät och högdagern bred; prova texturskala, bump/roughness och ljusvinkel innan clearcoat ökas. Undvik överdrivet slitage som ser smutsigt ut.",
+      "output": "Leverera profil- och materialspecifikation, UV-krav, närbilder och regressionstester för geometri och material.",
+      "status": "redo"
+    },
+    {
+      "id": "pieces-performance",
+      "name": "Reversi pjäser B: Variation och optimering",
+      "area": "Pjäserna",
+      "role": "Ansvarar för pjäsvarianter, instansiering och renderingskostnad.",
+      "tools": [],
+      "instructions": "Optimera delade geometrier och material, deterministiska varianter, stabil rotation per ruta, LOD och skuggor. Pjäserna använder i basläget separata LOD-objekt med delade resurser, inte ett gemensamt instansierat pjässystem. Utvärdera instansiering först efter mätning och bevara oberoende vändningar, materialgrupper och kontaktskuggor. Minimera draw calls utan att React renderar om hela scenen vid varje animationsruta. Bevara individuell variation utan synligt mönster.",
+      "output": "Leverera instansierings- och LOD-plan, minnes- och draw-call-mätningar samt tester för delade resurser och resursfrigöring.",
+      "status": "redo"
+    },
+    {
+      "id": "lighting-studio",
+      "name": "Reversi ljus A: Studio och skuggor",
+      "area": "Ljus och reflektioner",
+      "role": "Ansvarar för ljussättning och skuggors fysiska trovärdighet.",
+      "tools": [],
+      "instructions": "Utforma varmt huvudljus, mjukt fyllnadsljus och kallt kantljus med den befintliga procedurella studiomiljön. Basläget har fyra Lightformers, Environment med frames=1, riktningsljus, spot, PCF-skuggkartor, instansierad kontaktocklusion under pjäser och statisk ContactShadows under ramen. Balansera dessa innan nya ljuskällor läggs till. Undvik dubbla eller flytande skuggor och bevara läsbarheten på svarta pjäser och ramdetaljer i de mörka testbilderna.",
+      "output": "Leverera ljusparametrar, uppmätt skuggbudget, mobilt reservläge och visuella tester för kontakt, riktning och intensitet.",
+      "status": "redo"
+    },
+    {
+      "id": "lighting-reflections",
+      "name": "Reversi ljus B: Reflektioner och efterbearbetning",
+      "area": "Ljus och reflektioner",
+      "role": "Ansvarar för miljöreflektioner, tonmappning och bildens efterbearbetning.",
+      "tools": [],
+      "instructions": "Granska miljökartor, Lightformers, clearcoat-reflektioner, roughness, ACES-tonmappning, exponering, bloom och antialiasing. Basläget har ingen EffectComposer eller aktiv bloom/SSAO; skapa inte migreringsantaganden kring sådana beroenden. Reflektioner ska beskriva formen utan att blända eller tvätta ut färgerna. Håll efterbearbetning diskret, mät GPU-kostnaden och bevara korrekt OutputPass/färghantering om postprocessing senare införs.",
+      "output": "Leverera reflektions- och postprocessingplan, kvalitetslägen och mätbara kriterier för bandning, aliasing och högdagrar.",
+      "status": "redo"
+    },
+    {
+      "id": "animation-gameplay",
+      "name": "Reversi animation A: Spelrörelser",
+      "area": "Animationer",
+      "role": "Ansvarar för placering, vändning och rörelsernas timing.",
+      "tools": [],
+      "instructions": "Utforma placering, landning, vändning och sekvensering av flera pjäser med naturlig easing och tydlig orsak och verkan. Basläget använder MathUtils.damp, en introduktionsanimation på 0,42 sekunder och sinusbaserad lyftning. Animationerna ska vara avbrytbara, deterministiska och synkade med spelstate. Reduced motion hittades inte i den granskade runtime-koden och ska införas som ett explicit krav. Undvik fysiksimulering som kan ändra spelresultatet.",
+      "output": "Leverera animationstillståndsmaskin, tider och easing, avbrytregler samt tester för snabba drag och reduced motion.",
+      "status": "redo"
+    },
+    {
+      "id": "animation-camera-ui",
+      "name": "Reversi animation B: Kamera och gränssnitt",
+      "area": "Animationer",
+      "role": "Ansvarar för kamera-, hover- och gränssnittsanimationer.",
+      "tools": [],
+      "instructions": "Förbättra mjuka kameraövergångar, hover, markörer, poängändringar och menyövergångar utan att störa OrbitControls eller touch. Basläget har dämpad orbitkamera och flera kontinuerliga useFrame-uppdateringar. Om frameloop=demand testas måste kameramutationer och animationer invalidera frames korrekt. Undvik onödiga React-omrenderingar och respektera reduced motion.",
+      "output": "Leverera rörelsespecifikation, interaktionsregler, prestandaprofil och tester för avbrutna övergångar.",
+      "status": "redo"
+    },
+    {
+      "id": "quality-image",
+      "name": "Reversi kvalitet A: Teknisk bildkvalitet",
+      "area": "Grafisk kvalitet övergripande",
+      "role": "Ansvarar för upplösning, antialiasing, färg och bildstabilitet.",
+      "tools": [],
+      "instructions": "Granska pixelratio, MSAA eller SMAA, texturskärpa, anisotropisk filtrering, färgbandning, dithering, tonmappning och temporal stabilitet. Basläget använder dpr=[1,2], antialias=true, ACES och PCFShadowMap men ingen adaptiv PerformanceMonitor eller demand-rendering. Skapa kvalitetslägen för hög, balanserad och låg effekt först efter mätning, utan att ändra spelets läsbarhet.",
+      "output": "Leverera kvalitetsmatris, uppmätta tekniska gränsvärden och bildjämförelser för desktop och mobil.",
+      "status": "redo"
+    },
+    {
+      "id": "quality-assurance",
+      "name": "Reversi kvalitet B: Verifiering och prestanda",
+      "area": "Grafisk kvalitet övergripande",
+      "role": "Ansvarar för visuell regression, mätning och releasekriterier.",
+      "tools": [],
+      "instructions": "Bygg vidare på den repeterbara testmatrisen med Chromium och WebKit, standardbild, närbild och makrobilder. Baslinjens loggar visar 30 passerande tester och en produktionsbuild, men Chromium använde SwiftShader och WebKit var en emulerad iPhone-profil; detta är inte fysiska GPU-mätningar. Mät percentiler för frame-tid, renderer.info, minne, texturer och laddningstid på verkliga enheter. Granska faktiska bilder, hantera byggvarningen för stora chunks och skilj gröna tester från visuellt godkännande. Kontrollera även att dokumentationens fibervärden matchar koden.",
+      "output": "Leverera testmatris, mätprotokoll, feltrösklar och en checklista för visuellt godkännande före merge eller publicering.",
+      "status": "redo"
+    }
+  ]
+}
