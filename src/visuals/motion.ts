@@ -40,11 +40,26 @@ export function flipLift(
   return Math.sin(progress * Math.PI) * height;
 }
 
-export function flipPulseDelay(index: number, origin: number | null, reducedMotion: boolean): number {
-  if (reducedMotion || origin === null) return 0;
+export function flipWaveDistance(index: number, origin: number | null): number {
+  if (origin === null) return 0;
   const rowDistance = Math.abs(Math.floor(index / 8) - Math.floor(origin / 8));
   const columnDistance = Math.abs((index % 8) - (origin % 8));
-  return FLIP_PULSE_ORIGIN_DELAY_SECONDS + Math.hypot(rowDistance, columnDistance) * FLIP_PULSE_CELL_DELAY_SECONDS;
+  return Math.max(rowDistance, columnDistance);
+}
+
+/** Rotation axis whose positive turn tips the disc away from the placed piece. */
+export function flipWaveAxis(index: number, origin: number | null): [number, number, number] {
+  if (origin === null || index === origin) return [1, 0, 0];
+  const dx = (index % 8) - (origin % 8);
+  const dz = Math.floor(index / 8) - Math.floor(origin / 8);
+  const length = Math.hypot(dx, dz);
+  if (length === 0) return [1, 0, 0];
+  return [dz / length, 0, -dx / length];
+}
+
+export function flipPulseDelay(index: number, origin: number | null, reducedMotion: boolean): number {
+  if (reducedMotion || origin === null) return 0;
+  return FLIP_PULSE_ORIGIN_DELAY_SECONDS + flipWaveDistance(index, origin) * FLIP_PULSE_CELL_DELAY_SECONDS;
 }
 
 export function ghostHeight(elapsedSeconds: number, reducedMotion: boolean): number {

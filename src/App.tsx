@@ -53,6 +53,7 @@ import {
   dampMotion,
   flipLift,
   flipPulseDelay,
+  flipWaveAxis,
   ghostHeight,
   ghostYaw,
   introductionEase,
@@ -61,7 +62,7 @@ import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiag
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
 import { TableConsole } from "./TableConsole";
-import { consoleActionFromUv, DIFFICULTY_OPTIONS, isConsoleActionEnabled } from "./visuals/tableConsole";
+import { consoleActionFromUv, difficultyActionFromUv, DIFFICULTY_OPTIONS, isConsoleActionEnabled } from "./visuals/tableConsole";
 import type { ConsoleAction, TableConsoleState } from "./visuals/tableConsole";
 import type { Difficulty, GameMode, Player } from "./gameTypes";
 
@@ -573,6 +574,7 @@ const Disc = memo(function Disc({
   const previousColor = useRef(color);
   const previousMoveNumber = useRef(moveNumber);
   const flipStart = useRef<number | null>(null);
+  const flipAxis = useRef(new Vector3(1, 0, 0));
   const born = useRef<number | null>(null);
   const geometries = resources.geometries[discVariant(index)];
   // Samma fasta tvåsidiga material används före, under och efter vändningen.
@@ -590,17 +592,18 @@ const Disc = memo(function Disc({
     const isNewMove = moveNumber > previousMoveNumber.current;
     if (previousColor.current !== color) {
       target.current += Math.PI;
+      flipAxis.current.set(...flipWaveAxis(index, lastMove));
       flipStart.current = state.clock.elapsedTime + flipPulseDelay(index, isNewMove ? lastMove : null, reducedMotion);
       previousColor.current = color;
     }
     previousMoveNumber.current = moveNumber;
 
-    // Väntande brickor står still tills den radiella pulsen når dem.
+    // Väntande brickor står still tills vågen följer draglinjen till dem.
     const flipStarted = reducedMotion || flipStart.current === null || state.clock.elapsedTime >= flipStart.current;
     if (flipStarted) {
       rotation.current = dampMotion(rotation.current, target.current, DISC_FLIP_LAMBDA, delta, reducedMotion);
     }
-    object.rotation.x = rotation.current;
+    object.quaternion.setFromAxisAngle(flipAxis.current, rotation.current);
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
     const ease = introductionEase(age, reducedMotion);
@@ -611,8 +614,10 @@ const Disc = memo(function Disc({
   });
 
   return (
-    <group ref={group} position={[squareX(index), 1.4, squareZ(index)]} rotation={[0, discYaw(index), 0]}>
-      <primitive object={lod} />
+    <group ref={group} position={[squareX(index), 1.4, squareZ(index)]}>
+      <group rotation={[0, discYaw(index), 0]}>
+        <primitive object={lod} />
+      </group>
     </group>
   );
 });
@@ -714,6 +719,7 @@ function RaycastController({
   consoleState,
   onConsoleAction,
   consolePickPlane,
+  consolePopupPickPlane,
 }: {
   interactive: boolean;
   validSet: Set<number>;
@@ -723,6 +729,7 @@ function RaycastController({
   consoleState: TableConsoleState | null;
   onConsoleAction: (action: ConsoleAction) => void;
   consolePickPlane: React.RefObject<Mesh | null>;
+  consolePopupPickPlane: React.RefObject<Mesh | null>;
 }) {
   const { camera, gl } = useThree();
   const pickPlane = useRef<Mesh | null>(null);
@@ -770,13 +777,26 @@ function RaycastController({
       raycaster.setFromCamera(pointer, camera);
     };
 
-    const pickConsole = (clientX: number, clientY: number) => {
-      const plane = consolePickPlane.current;
-      if (!consoleState || !plane) return null;
+    const pickConsole = (clientX: number, clientY: number): {
+      action: ConsoleAction | null;
+      dismiss: boolean;
+    } | null => {
+      if (!consoleState) return null;
       setRay(clientX, clientY);
+      if (consoleState.difficultyOpen) {
+        const popup = consolePopupPickPlane.current;
+        if (popup) {
+          popup.updateWorldMatrix(true, false);
+          const hit = raycaster.intersectObject(popup, false)[0];
+          if (hit) return { action: hit.uv ? difficultyActionFromUv(hit.uv) : null, dismiss: false };
+        }
+        return { action: "closeDifficulty", dismiss: true };
+      }
+      const plane = consolePickPlane.current;
+      if (!plane) return null;
       plane.updateWorldMatrix(true, false);
       const hit = raycaster.intersectObject(plane, false)[0];
-      return hit ? { action: hit.uv ? consoleActionFromUv(hit.uv) : null } : null;
+      return hit ? { action: hit.uv ? consoleActionFromUv(hit.uv) : null, dismiss: false } : null;
     };
 
     const pick = (clientX: number, clientY: number) => {
@@ -817,7 +837,7 @@ function RaycastController({
       if (consoleHit) {
         const enabled = consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!);
         setHovered(null);
-        element.style.cursor = enabled ? "pointer" : "grab";
+        element.style.cursor = consoleHit.dismiss ? "default" : enabled ? "pointer" : "grab";
         return;
       }
       if (!interactive) {
@@ -853,7 +873,9 @@ function RaycastController({
 
       const consoleHit = pickConsole(event.clientX, event.clientY);
       if (consoleHit) {
-        if (consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!)) {
+        if (consoleHit.dismiss) {
+          onConsoleAction("closeDifficulty");
+        } else if (consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!)) {
           onConsoleAction(consoleHit.action);
         }
         setHovered(null);
@@ -909,7 +931,7 @@ function RaycastController({
       element.removeEventListener("pointerleave", handleLeave);
       element.style.cursor = "default";
     };
-  }, [camera, consolePickPlane, consoleState, gl, interactive, onConsoleAction, onOutsideBoard, onPlay, pointer, raycaster, setHovered, validSet]);
+  }, [camera, consolePickPlane, consolePopupPickPlane, consoleState, gl, interactive, onConsoleAction, onOutsideBoard, onPlay, pointer, raycaster, setHovered, validSet]);
 
   return (
     <mesh ref={pickPlane} position={[0, 0.074, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -1054,7 +1076,23 @@ function GameScene({
 }) {
   const { size, gl } = useThree();
   const consolePickPlane = useRef<Mesh | null>(null);
+  const consolePopupPickPlane = useRef<Mesh | null>(null);
+  const readyFrames = useRef(0);
   const shadowMapSize = size.width < 768 ? 2048 : 4096;
+
+  useEffect(() => {
+    readyFrames.current = 0;
+    delete gl.domElement.dataset.sceneReady;
+    return () => {
+      delete gl.domElement.dataset.sceneReady;
+    };
+  }, [gl]);
+
+  useFrame(() => {
+    if (readyFrames.current >= 3) return;
+    readyFrames.current += 1;
+    if (readyFrames.current === 3) gl.domElement.dataset.sceneReady = "true";
+  });
   useEffect(() => {
     gl.toneMappingExposure = visualSettings.exposure;
   }, [gl, visualSettings.exposure]);
@@ -1191,6 +1229,7 @@ function GameScene({
         consoleState={consoleState}
         onConsoleAction={onConsoleAction}
         consolePickPlane={consolePickPlane}
+        consolePopupPickPlane={consolePopupPickPlane}
       />
       <color attach="background" args={["#0b100f"]} />
       <fog attach="fog" args={["#0b100f", 32, 82]} />
@@ -1296,7 +1335,11 @@ function GameScene({
       <TurnToken current={current} resources={resources} position={[3.65, 0.1 + DISC_HALF_HEIGHT * 0.42 + 0.006, 4.23]} />
 
       {consoleState && (
-        <TableConsole state={consoleState} pickPlaneRef={consolePickPlane} />
+        <TableConsole
+          state={consoleState}
+          pickPlaneRef={consolePickPlane}
+          popupPickPlaneRef={consolePopupPickPlane}
+        />
       )}
 
       <ContactShadows
@@ -1513,15 +1556,6 @@ function IconButton({ label, onClick, disabled = false, children }: { label: str
   );
 }
 
-function ResetIcon() {
-  return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20 11a8 8 0 1 0-2.34 5.66" />
-      <path d="M20 4v7h-7" />
-    </svg>
-  );
-}
-
 function CameraIcon() {
   return (
     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1675,6 +1709,7 @@ export default function App() {
   const [state, dispatch] = useReducer(gameReducer, createInitialState());
   const [mode, setMode] = useState<GameMode>("cpu");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+  const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resultDismissed, setResultDismissed] = useState(false);
@@ -1768,6 +1803,15 @@ export default function App() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [closeMenu, menuOpen]);
+
+  useEffect(() => {
+    if (!difficultyOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDifficultyOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [difficultyOpen]);
 
   const disposePeer = useCallback(() => {
     peerGenerationRef.current += 1;
@@ -2136,6 +2180,7 @@ export default function App() {
   }, [commitHostState, interactive, mode, peerRole, sendPeerMessage]);
 
   const reset = () => {
+    setDifficultyOpen(false);
     if (mode === "p2p") {
       if (peerStatus !== "connected") return;
       if (peerRole === "host") {
@@ -2156,6 +2201,7 @@ export default function App() {
 
   const changeMode = (nextMode: GameMode) => {
     if (nextMode === mode) return;
+    setDifficultyOpen(false);
     if (mode === "p2p") leavePeer();
     setMode(nextMode);
     const fresh = createInitialState();
@@ -2173,8 +2219,19 @@ export default function App() {
   };
 
   const selectConsoleAction = (action: ConsoleAction) => {
+    if (action === "difficulty") {
+      if (mode === "cpu") setDifficultyOpen((value) => !value);
+      return;
+    }
+    if (action === "closeDifficulty") {
+      setDifficultyOpen(false);
+      return;
+    }
+    setDifficultyOpen(false);
     if (action === "undo") {
       if (mode !== "p2p" && state.history.length > 0) undo();
+    } else if (action === "reset") {
+      if (mode !== "p2p" || peerConnected) reset();
     } else if (mode === "cpu") {
       setDifficulty(action);
     }
@@ -2242,7 +2299,9 @@ export default function App() {
     moveNumber: state.moveNumber,
     mode,
     difficulty,
+    difficultyOpen,
     canUndo: state.history.length > 0,
+    canReset: mode !== "p2p" || peerConnected,
     isGameOver,
   };
 
@@ -2253,11 +2312,13 @@ export default function App() {
       data-testid="game-state"
       data-mode={mode}
       data-difficulty={difficulty}
+      data-difficulty-open={difficultyOpen ? "true" : "false"}
       data-current={state.current}
       data-move-number={state.moveNumber}
       data-light-score={scores.light}
       data-dark-score={scores.dark}
       data-can-undo={consoleState.canUndo ? "true" : "false"}
+      data-can-reset={consoleState.canReset ? "true" : "false"}
       data-console-mounted={diagnosticCapture ? "false" : "true"}
       data-console-kind="3d"
     >
@@ -2277,9 +2338,6 @@ export default function App() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <IconButton label="Nytt spel" onClick={reset} disabled={mode === "p2p" && !peerConnected}>
-            <ResetIcon />
-          </IconButton>
           <div ref={menuButtonRef} className="contents">
             <IconButton
               label={menuOpen ? "Stäng spelmeny" : "Öppna spelmeny"}
@@ -2337,7 +2395,24 @@ export default function App() {
             >
               Ångra senaste draget
             </button>
-            {DIFFICULTY_OPTIONS.map((option) => (
+            <button
+              type="button"
+              data-testid="console-reset-accessible"
+              onClick={() => selectConsoleAction("reset")}
+              disabled={!isConsoleActionEnabled("reset", consoleState)}
+            >
+              Nytt spel
+            </button>
+            <button
+              type="button"
+              data-testid="console-difficulty-accessible"
+              aria-expanded={difficultyOpen}
+              onClick={() => selectConsoleAction("difficulty")}
+              disabled={!isConsoleActionEnabled("difficulty", consoleState)}
+            >
+              Svårighetsgrad
+            </button>
+            {difficultyOpen && DIFFICULTY_OPTIONS.map((option) => (
               <button
                 key={option.value}
                 type="button"

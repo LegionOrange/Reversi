@@ -26,20 +26,24 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund --prefer-offline
+      - name: Prepare generated assets
+        run: node scripts/materials/decode-textures.mjs && node scripts/generate-pwa-icons.mjs
       - name: Run npm test
         shell: bash
         run: |
           set +e
-          output=$( { node --version; npm test; } 2>&1 )
+          output=$( { node --version; npm test --ignore-scripts; } 2>&1 )
           status=$?
           printf '%s\n' "$output"
           if [ "$status" -ne 0 ]; then
             printf '%s\n' "$output" | tail -n 80 | node -e 'let s=""; process.stdin.on("data", d => s += d); process.stdin.on("end", () => console.log("::error::" + s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")));'
             exit "$status"
           fi
-      - run: npm run build
+      - run: npm run build --ignore-scripts
       - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

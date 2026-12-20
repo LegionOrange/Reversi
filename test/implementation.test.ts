@@ -51,8 +51,11 @@ test("loopback CI records reduced motion and performance without deploying", () 
   assert.match(workflow, /vibe\/graphics-feedback/);
   assert.match(workflow, /vibe\/flip-pulse/);
   assert.match(workflow, /vibe\/table-console/);
+  assert.match(workflow, /vibe\/compact-console-pwa/);
   assert.match(capture, /testing-console-gui/);
-  assert.match(capture, /clickConsoleAction\('expert'\)/);
+  assert.match(capture, /clickConsoleAction\('difficulty'\)/);
+  assert.match(capture, /clickDifficultyAction\('expert'\)/);
+  assert.doesNotMatch(capture, /waitForTimeout\((20000|15000|8000)\)/);
   assert.match(workflow, /3D console GUI interaction failed/);
   assert.match(workflow, /Missing performance samples/);
   assert.match(workflow, /Reduced motion was not active/);

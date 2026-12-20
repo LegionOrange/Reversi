@@ -19,16 +19,45 @@ const mark = (result, stage) => {
   console.log(`[${result.target}] ${stage}`);
 };
 
+const settleFrames = async (page) => {
+  await page.evaluate(() => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)));
+  }));
+};
+
+const waitForSceneReady = async (page) => {
+  await page.waitForFunction(() => document.querySelector('canvas')?.dataset.sceneReady === 'true', null, { timeout: 60000 });
+  await settleFrames(page);
+};
+
 const consoleImageRegion = (state) => {
   if (!state?.center || !state.canvasBounds) return null;
-  const points = [state.center, ...['undo', 'easy', 'normal', 'hard', 'expert'].map((action) => state.actions?.[action])]
+  const points = [state.center, ...['undo', 'reset', 'difficulty'].map((action) => state.actions?.[action])]
     .filter((point) => point?.visible);
-  if (points.length < 6) return null;
+  if (points.length < 4) return null;
   const bounds = state.canvasBounds;
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);
   const padX = bounds.width * 0.035;
   const padY = bounds.height * 0.025;
+  return {
+    left: Math.max(bounds.left, bounds.left + Math.min(...xs) * bounds.width - padX),
+    top: Math.max(bounds.top, bounds.top + Math.min(...ys) * bounds.height - padY),
+    right: Math.min(bounds.left + bounds.width, bounds.left + Math.max(...xs) * bounds.width + padX),
+    bottom: Math.min(bounds.top + bounds.height, bounds.top + Math.max(...ys) * bounds.height + padY),
+  };
+};
+
+const consolePopupImageRegion = (state) => {
+  if (!state?.popupCenter || !state.canvasBounds) return null;
+  const points = [state.popupCenter, ...['easy', 'normal', 'hard', 'expert'].map((action) => state.popupActions?.[action])]
+    .filter((point) => point?.visible);
+  if (points.length < 5) return null;
+  const bounds = state.canvasBounds;
+  const xs = points.map((point) => point.x);
+  const ys = points.map((point) => point.y);
+  const padX = bounds.width * 0.025;
+  const padY = bounds.height * 0.02;
   return {
     left: Math.max(bounds.left, bounds.left + Math.min(...xs) * bounds.width - padX),
     top: Math.max(bounds.top, bounds.top + Math.min(...ys) * bounds.height - padY),
@@ -70,6 +99,48 @@ const measureConsoleImage = async (page, image, region) => {
     }
     return { brightPixels, accentPixels, hash: (hash >>> 0).toString(16), width: right - left, height: bottom - top };
   }, { base64: image.toString('base64'), area: region });
+};
+
+const captureTexture = async (page, kind, path) => {
+  const texture = await page.evaluate((textureKind) => {
+    const canvases = window.__reversiCaptureCanvases || [];
+    const canvas = canvases.find((candidate) => candidate.dataset.reversiTexture === textureKind);
+    if (!canvas) return { found: false, trackedCanvases: canvases.length };
+    try {
+      const context = canvas.getContext('2d');
+      if (!context) return { found: true, context: false };
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let brightPixels = 0;
+      let opaquePixels = 0;
+      let semiTransparentPixels = 0;
+      let transparentPixels = 0;
+      for (let index = 0; index < pixels.length; index += 4) {
+        const alpha = pixels[index + 3];
+        if (alpha > 0) opaquePixels += 1;
+        if (alpha > 0 && alpha < 250) semiTransparentPixels += 1;
+        if (alpha === 0) transparentPixels += 1;
+        if (pixels[index] > 145 && pixels[index + 1] > 145 && pixels[index + 2] > 145) brightPixels += 1;
+      }
+      return {
+        found: true,
+        context: true,
+        width: canvas.width,
+        height: canvas.height,
+        brightPixels,
+        opaquePixels,
+        semiTransparentPixels,
+        transparentPixels,
+        dataUrl: canvas.toDataURL('image/png'),
+      };
+    } catch (error) {
+      return { found: true, error: String(error) };
+    }
+  }, kind);
+  if (texture.dataUrl) {
+    writeFileSync(path, Buffer.from(texture.dataUrl.split(',')[1], 'base64'));
+    delete texture.dataUrl;
+  }
+  return texture;
 };
 
 const targets = [
@@ -143,28 +214,35 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       const header = document.querySelector('header');
       if (!root || !canvas) return null;
       let actions = {};
+      let popupActions = {};
       let validMoves = [];
       try { actions = JSON.parse(canvas.dataset.consoleActions || '{}'); } catch {}
+      try { popupActions = JSON.parse(canvas.dataset.consolePopupActions || '{}'); } catch {}
       try { validMoves = JSON.parse(canvas.dataset.validMoves || '[]'); } catch {}
       const rect = canvas.getBoundingClientRect();
       const expert = document.querySelector('[data-accessible-difficulty="expert"]');
       return {
         mode: root.getAttribute('data-mode'),
         difficulty: root.getAttribute('data-difficulty'),
+        difficultyOpen: root.getAttribute('data-difficulty-open') === 'true',
         current: root.getAttribute('data-current'),
         moveNumber: Number(root.getAttribute('data-move-number')),
         lightScore: root.getAttribute('data-light-score'),
         darkScore: root.getAttribute('data-dark-score'),
         undoDisabled: root.getAttribute('data-can-undo') !== 'true',
+        resetDisabled: root.getAttribute('data-can-reset') !== 'true',
         consoleMounted: root.getAttribute('data-console-mounted') === 'true',
         consoleKind: root.getAttribute('data-console-kind'),
         console3d: canvas.dataset.console3d === 'true',
+        sceneReady: canvas.dataset.sceneReady === 'true',
         difficultyButtons: document.querySelectorAll('[data-accessible-difficulty]').length,
         expertPressed: expert ? expert.getAttribute('aria-pressed') === 'true' : false,
         headerDimmed: header ? header.classList.contains('game-header-dimmed') : null,
         headerOpacity: header ? Number(getComputedStyle(header).opacity) : null,
         center: actions.center || null,
         actions,
+        popupCenter: popupActions.center || null,
+        popupActions,
         validMoves,
         canvasBounds: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
         viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -189,6 +267,15 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         try { return JSON.parse(canvas.dataset.consoleActions || '{}')[actionName] || null; } catch { return null; }
       }, action);
       return clickNormalizedPoint(point, `Console action ${action}`);
+    };
+
+    const clickDifficultyAction = async (action) => {
+      const point = await page.evaluate((actionName) => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        try { return JSON.parse(canvas.dataset.consolePopupActions || '{}')[actionName] || null; } catch { return null; }
+      }, action);
+      return clickNormalizedPoint(point, `Difficulty action ${action}`);
     };
 
     const clickValidMove = async () => {
@@ -216,6 +303,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       else variantUrl.searchParams.delete('capture');
       const variantResponse = await page.goto(variantUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForSelector('canvas', { timeout: 60000 });
+      await waitForSceneReady(page);
       await page.waitForSelector('aside[aria-label="Materialdebugg"]', { timeout: 60000 });
 
       const slider = page.locator('label').filter({ hasText: label }).locator('input[type="range"]');
@@ -235,7 +323,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
 
       await page.getByRole('button', { name: 'Dölj', exact: true }).click();
       await page.waitForSelector('aside[aria-label="Materialdebugg"]', { state: 'detached' });
-      await page.waitForTimeout(8000);
+      await settleFrames(page);
       const record = {
         name,
         label,
@@ -257,7 +345,40 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     result.finalUrl = page.url();
     await page.waitForSelector('canvas', { timeout: 60000 });
     mark(result, 'waiting-for-first-frame');
-    await page.waitForTimeout(20000);
+    await waitForSceneReady(page);
+
+    mark(result, 'checking-pwa');
+    await page.waitForFunction(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const registration = await navigator.serviceWorker.getRegistration();
+      return registration?.active?.state === 'activated';
+    }, null, { timeout: 20000 });
+    result.pwa = await page.evaluate(async () => {
+      const link = document.querySelector('link[rel="manifest"]');
+      if (!link) return { manifest: null, serviceWorker: false };
+      const manifestResponse = await fetch(link.href);
+      const manifest = await manifestResponse.json();
+      const iconStatuses = [];
+      for (const icon of manifest.icons || []) {
+        const response = await fetch(icon.src);
+        iconStatuses.push({ src: icon.src, status: response.status });
+      }
+      const workerResponse = await fetch(new URL('sw.js', link.href));
+      const workerSource = await workerResponse.text();
+      const registration = await navigator.serviceWorker.getRegistration();
+      return {
+        manifest: link.getAttribute('href'),
+        manifestStatus: manifestResponse.status,
+        name: manifest.name,
+        display: manifest.display,
+        iconStatuses,
+        serviceWorker: registration?.active?.state === 'activated',
+        controller: Boolean(navigator.serviceWorker.controller),
+        workerStatus: workerResponse.status,
+        workerVersion: workerSource.match(/const VERSION = "([^"]+)"/)?.[1] || null,
+        skipWaiting: workerSource.includes('self.skipWaiting()'),
+      };
+    });
 
     // Screenshot first: a busy WebKit main thread must not erase the visual evidence.
     mark(result, 'capturing-default-before-dom');
@@ -321,7 +442,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       result.macroNavigationStatus = macroResponse ? macroResponse.status() : null;
       result.macroFinalUrl = page.url();
       await page.waitForSelector('canvas', { timeout: 60000 });
-      await page.waitForTimeout(15000);
+      await waitForSceneReady(page);
       result.macroConsoleMounted = await page.locator('[data-testid="game-state"]').getAttribute('data-console-mounted');
       result.macroScreenshot = `preview-${target.key}-macro.jpg`;
       await page.screenshot({ path: result.macroScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
@@ -333,7 +454,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       result.discNavigationStatus = discResponse ? discResponse.status() : null;
       result.discFinalUrl = page.url();
       await page.waitForSelector('canvas', { timeout: 60000 });
-      await page.waitForTimeout(15000);
+      await waitForSceneReady(page);
       result.discConsoleMounted = await page.locator('[data-testid="game-state"]').getAttribute('data-console-mounted');
       result.discScreenshot = `preview-${target.key}-disc.jpg`;
       await page.screenshot({ path: result.discScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
@@ -353,6 +474,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     const performanceResponse = await page.goto(performanceUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
     result.performanceNavigationStatus = performanceResponse ? performanceResponse.status() : null;
     result.performanceFinalUrl = page.url();
+    await waitForSceneReady(page);
     await page.waitForSelector('[data-testid="performance-panel"]', { timeout: 60000 });
     await page.waitForFunction(() => {
       const panel = document.querySelector('[data-testid="performance-panel"]');
@@ -383,55 +505,63 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
       const canvas = document.querySelector('canvas');
-      if (!root || !canvas || root.getAttribute('data-console-mounted') !== 'true' || canvas.dataset.console3d !== 'true') return false;
+      if (!root || !canvas || root.getAttribute('data-console-mounted') !== 'true' ||
+          canvas.dataset.console3d !== 'true' || canvas.dataset.sceneReady !== 'true') return false;
       try {
         const actions = JSON.parse(canvas.dataset.consoleActions || '{}');
-        return actions.center?.visible && ['undo', 'easy', 'normal', 'hard', 'expert'].every((action) => actions[action]?.visible);
+        return actions.center?.visible && ['undo', 'reset', 'difficulty'].every((action) => actions[action]?.visible);
       } catch { return false; }
     }, null, { timeout: 60000 });
-    await page.waitForTimeout(2000);
-    const texture = await page.evaluate(() => {
-      const canvases = window.__reversiCaptureCanvases || [];
-      const canvas = canvases.find((candidate) => candidate.width === 1024 && candidate.height === 512);
-      if (!canvas) return { found: false, trackedCanvases: canvases.length };
-      try {
-        const context = canvas.getContext('2d');
-        if (!context) return { found: true, context: false };
-        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        let brightPixels = 0;
-        let opaquePixels = 0;
-        for (let index = 0; index < pixels.length; index += 4) {
-          if (pixels[index + 3] > 0) opaquePixels += 1;
-          if (pixels[index] > 145 && pixels[index + 1] > 145 && pixels[index + 2] > 145) brightPixels += 1;
-        }
-        return {
-          found: true,
-          context: true,
-          width: canvas.width,
-          height: canvas.height,
-          brightPixels,
-          opaquePixels,
-          dataUrl: canvas.toDataURL('image/png'),
-        };
-      } catch (error) {
-        return { found: true, error: String(error) };
-      }
-    });
-    if (texture.dataUrl) {
-      writeFileSync(`preview-${target.key}-console-texture.png`, Buffer.from(texture.dataUrl.split(',')[1], 'base64'));
-      delete texture.dataUrl;
-    }
-    result.consoleTexture = texture;
+    await settleFrames(page);
+    result.consoleTexture = await captureTexture(
+      page,
+      'table-console',
+      `preview-${target.key}-console-texture.png`,
+    );
     result.consoleGui = await readGameState();
 
-    await clickConsoleAction('expert');
+    mark(result, 'opening-difficulty-popup');
+    await clickConsoleAction('difficulty');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      const canvas = document.querySelector('canvas');
+      if (!root || !canvas || root.getAttribute('data-difficulty-open') !== 'true') return false;
+      try {
+        const actions = JSON.parse(canvas.dataset.consolePopupActions || '{}');
+        return actions.center?.visible && ['easy', 'normal', 'hard', 'expert'].every((action) => actions[action]?.visible) &&
+          document.querySelectorAll('[data-accessible-difficulty]').length === 4;
+      } catch { return false; }
+    }, null, { timeout: 10000 });
+    await settleFrames(page);
+    result.consolePopup = await readGameState();
+    result.difficultyTexture = await captureTexture(
+      page,
+      'difficulty-popup',
+      `preview-${target.key}-difficulty-texture.png`,
+    );
+    result.consolePopupScreenshot = `preview-${target.key}-console-difficulty.jpg`;
+    const popupImage = await page.screenshot({ path: result.consolePopupScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
+    result.consolePopupImagePixels = await measureConsoleImage(page, popupImage, consolePopupImageRegion(result.consolePopup));
+
+    await clickDifficultyAction('expert');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      return root?.getAttribute('data-difficulty') === 'expert' && root?.getAttribute('data-difficulty-open') === 'false';
+    }, null, { timeout: 10000 });
+    result.consoleGui.expertSelected = (await readGameState())?.difficulty === 'expert';
+
+    await clickConsoleAction('difficulty');
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
       const expert = document.querySelector('[data-accessible-difficulty="expert"]');
-      return root?.getAttribute('data-difficulty') === 'expert' && expert?.getAttribute('aria-pressed') === 'true';
+      return root?.getAttribute('data-difficulty-open') === 'true' && expert?.getAttribute('aria-pressed') === 'true';
     }, null, { timeout: 10000 });
-    result.consoleGui.expertSelected = (await readGameState())?.difficulty === 'expert';
-    result.consoleGui.expertPressed = (await readGameState())?.expertPressed === true;
+    result.consolePopupExpert = await readGameState();
+    result.consoleGui.expertPressed = result.consolePopupExpert.expertPressed === true;
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('[data-testid="game-state"]')?.getAttribute('data-difficulty-open') === 'false');
+    await settleFrames(page);
+
     result.consoleScreenshot = `preview-${target.key}-console.jpg`;
     const consoleImage = await page.screenshot({ path: result.consoleScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
     result.consoleImagePixels = await measureConsoleImage(page, consoleImage, consoleImageRegion(result.consoleGui));
@@ -456,42 +586,76 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     }, null, { timeout: 10000 });
     await page.waitForTimeout(350);
     result.consoleUndo = await readGameState();
+
+    mark(result, 'resetting-through-console');
+    result.resetSetupMove = await clickValidMove();
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      return root && Number(root.getAttribute('data-move-number')) >= 1;
+    }, null, { timeout: 10000 });
+    await clickConsoleAction('reset');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      return root?.getAttribute('data-move-number') === '0';
+    }, null, { timeout: 10000 });
+    await settleFrames(page);
+    result.consoleReset = await readGameState();
     saveResults();
 
     const variantsFailed = !result.variants || result.variants.length !== 5 || result.variants.some((variant) => {
       return !variant.navigationStatus || variant.navigationStatus >= 400;
     });
     const initial = result.consoleGui;
+    const popup = result.consolePopup;
+    const popupExpert = result.consolePopupExpert;
     const projectedActions = initial?.actions || {};
+    const projectedPopupActions = popup?.popupActions || {};
     const consoleFailed = !initial ||
-      initial.mode !== 'cpu' || initial.difficulty !== 'normal' ||
+      initial.mode !== 'cpu' || initial.difficulty !== 'normal' || initial.difficultyOpen !== false ||
       initial.lightScore !== '2' || initial.darkScore !== '2' ||
-      initial.difficultyButtons !== 4 || initial.undoDisabled !== true ||
+      initial.difficultyButtons !== 0 || initial.undoDisabled !== true || initial.resetDisabled !== false ||
       initial.expertSelected !== true || initial.expertPressed !== true ||
-      initial.consoleMounted !== true || initial.consoleKind !== '3d' || initial.console3d !== true ||
+      initial.consoleMounted !== true || initial.consoleKind !== '3d' || initial.console3d !== true || initial.sceneReady !== true ||
       !initial.center?.visible || Math.abs(initial.center.x - 0.5) > 0.02 || initial.center.y < 0.5 ||
-      ['undo', 'easy', 'normal', 'hard', 'expert'].some((action) => !projectedActions[action]?.visible);
+      ['undo', 'reset', 'difficulty'].some((action) => !projectedActions[action]?.visible) ||
+      !popup || popup.difficultyOpen !== true || popup.difficulty !== 'normal' || popup.difficultyButtons !== 4 ||
+      !popup.popupCenter?.visible ||
+      ['easy', 'normal', 'hard', 'expert'].some((action) => !projectedPopupActions[action]?.visible) ||
+      !popupExpert || popupExpert.difficultyOpen !== true || popupExpert.difficulty !== 'expert' || popupExpert.expertPressed !== true ||
+      !result.consolePopupScreenshot;
     const active = result.consoleActive;
     const undone = result.consoleUndo;
+    const reset = result.consoleReset;
     const interactionFailed = !active || active.moveNumber < 2 || active.current !== 'light' ||
-      active.difficulty !== 'expert' || active.lightScore !== '3' || active.darkScore !== '3' ||
+      active.difficulty !== 'expert' || active.difficultyOpen !== false || active.lightScore !== '3' || active.darkScore !== '3' ||
       active.undoDisabled !== false || active.headerDimmed !== true ||
       Math.abs(active.headerOpacity - 0.42) > 0.02 || active.consoleMounted !== true ||
       !result.consoleActiveScreenshot || !undone || undone.moveNumber !== 0 || undone.current !== 'light' ||
       undone.difficulty !== 'expert' || undone.lightScore !== '2' || undone.darkScore !== '2' ||
       undone.undoDisabled !== true || undone.headerDimmed !== false || undone.headerOpacity < 0.99 ||
-      undone.consoleMounted !== true;
+      undone.consoleMounted !== true || !reset || reset.moveNumber !== 0 || reset.current !== 'light' ||
+      reset.difficulty !== 'expert' || reset.lightScore !== '2' || reset.darkScore !== '2' ||
+      reset.resetDisabled !== false || reset.headerDimmed !== false || reset.headerOpacity < 0.99 || reset.consoleMounted !== true;
     const textureFailed = result.consoleTexture?.found !== true || result.consoleTexture?.context !== true ||
-      !(result.consoleTexture?.opaquePixels > 100000) || !(result.consoleTexture?.brightPixels > 500);
+      !(result.consoleTexture?.opaquePixels > 100000) || !(result.consoleTexture?.brightPixels > 500) ||
+      result.difficultyTexture?.found !== true || result.difficultyTexture?.context !== true ||
+      !(result.difficultyTexture?.semiTransparentPixels > 100000) || !(result.difficultyTexture?.brightPixels > 500);
     const initialPixels = result.consoleImagePixels;
     const activePixels = result.consoleActiveImagePixels;
-    const imageFailed = !initialPixels || !activePixels ||
-      !(initialPixels.brightPixels > 100) || !(initialPixels.accentPixels > 40) ||
-      !(activePixels.brightPixels > 100) || !(activePixels.accentPixels > 40) ||
+    const popupPixels = result.consolePopupImagePixels;
+    const imageFailed = !initialPixels || !activePixels || !popupPixels ||
+      !(initialPixels.brightPixels > 50) || !(initialPixels.accentPixels > 15) ||
+      !(activePixels.brightPixels > 50) || !(activePixels.accentPixels > 15) ||
+      !(popupPixels.brightPixels > 50) || !(popupPixels.accentPixels > 15) ||
       initialPixels.hash === activePixels.hash;
+    const pwa = result.pwa;
+    const pwaFailed = !pwa || pwa.manifest !== '/Reversi/manifest.webmanifest' || pwa.manifestStatus !== 200 ||
+      pwa.display !== 'standalone' || pwa.serviceWorker !== true || pwa.workerStatus !== 200 ||
+      !pwa.workerVersion || pwa.skipWaiting !== true || !pwa.iconStatuses || pwa.iconStatuses.length < 3 ||
+      pwa.iconStatuses.some((icon) => icon.status !== 200);
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
-      variantsFailed || consoleFailed || interactionFailed || textureFailed || imageFailed ||
+      variantsFailed || consoleFailed || interactionFailed || textureFailed || imageFailed || pwaFailed ||
       !result.consoleNavigationStatus || result.consoleNavigationStatus >= 400 || !result.consoleScreenshot ||
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||
