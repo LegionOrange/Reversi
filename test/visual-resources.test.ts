@@ -63,30 +63,65 @@ class LOD extends Object3D {
     this.levels.forEach((level, index) => { level.object.visible = index === active; });
   }
 }
+class BufferAttribute {
+  constructor(array, itemSize) {
+    this.array = array;
+    this.itemSize = itemSize;
+    this.count = array.length / itemSize;
+    this.needsUpdate = false;
+  }
+  getX(index) { return this.array[index * this.itemSize]; }
+  getY(index) { return this.array[index * this.itemSize + 1]; }
+  getZ(index) { return this.array[index * this.itemSize + 2]; }
+  setXYZ(index, x, y, z) {
+    const offset = index * this.itemSize;
+    this.array[offset] = x;
+    this.array[offset + 1] = y;
+    this.array[offset + 2] = z;
+  }
+}
 class LatheGeometry {
   constructor(profile, segments) {
     this.profile = profile;
     this.segments = segments;
     this.groups = [];
-    this.index = {
-      array: Array.from({ length: segments * (profile.length - 1) * 6 }, (_, index) => index),
-      getX(index) { return this.array[index]; },
-    };
+    this.userData = {};
+    const positions = [];
+    for (let radial = 0; radial <= segments; radial += 1) {
+      const phi = radial / segments * Math.PI * 2;
+      for (const point of profile) {
+        positions.push(point.x * Math.sin(phi), point.y, point.x * Math.cos(phi));
+      }
+    }
+    this.attributes = { position: new BufferAttribute(positions, 3) };
+    const indices = [];
+    for (let radial = 0; radial < segments; radial += 1) {
+      for (let segment = 0; segment < profile.length - 1; segment += 1) {
+        const a = segment + radial * profile.length;
+        const b = segment + (radial + 1) * profile.length;
+        const c = b + 1;
+        const d = a + 1;
+        indices.push(a, b, d, c, d, b);
+      }
+    }
+    this.index = new BufferAttribute(indices, 1);
   }
+  getAttribute(name) { return this.attributes[name]; }
   getIndex() { return this.index; }
-  setIndex(index) { this.index.array = index; }
+  setIndex(index) { this.index = new BufferAttribute(index, 1); }
   clearGroups() { this.groups = []; }
   addGroup(start, count, materialIndex) { this.groups.push({ start, count, materialIndex }); }
+  computeVertexNormals() { this.normalsComputed = true; }
   computeBoundingSphere() { this.boundingSphereComputed = true; }
   dispose() { this.disposed = true; }
 }
 class BoxGeometry {
   constructor(width, height, depth) { this.parameters = { width, height, depth }; }
-  dispose() {}
+  dispose() { this.disposed = true; }
 }
 class PlaneGeometry {
   constructor(width, height) { this.parameters = { width, height }; }
-  dispose() {}
+  dispose() { this.disposed = true; }
 }
 class Material {
   constructor(parameters = {}) { Object.assign(this, parameters); }
@@ -97,10 +132,11 @@ class MeshStandardMaterial extends Material {}
 class MeshPhysicalMaterial extends MeshStandardMaterial {}
 
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-const feltModule = readFileSync(new URL("../src/visuals/felt.ts", import.meta.url), "utf8");
-const feltMaterialStart = feltModule.indexOf("export function createFeltMaterial");
-if (feltMaterialStart < 0) throw new Error("Missing production felt material");
-const feltMaterialSource = feltModule.slice(feltMaterialStart).replace("export function", "function");
+function runtimeModule(path) {
+  return readFileSync(new URL(path, import.meta.url), "utf8")
+    .replace(/^import[\s\S]*?from\s*["'][^"']+["'];\s*/gm, "")
+    .replaceAll("export ", "");
+}
 function region(startMarker, endMarker) {
   const start = app.indexOf(startMarker);
   const end = app.indexOf(endMarker, start + startMarker.length);
@@ -112,9 +148,9 @@ const gridStart = app.indexOf("const BOARD_TOP_Y");
 const gridEndIndex = app.indexOf(gridEnd, gridStart);
 if (gridStart < 0 || gridEndIndex < 0) throw new Error("Missing production grid constants");
 const source = [
-  feltMaterialSource,
+  runtimeModule("../src/visuals/pieces.ts"),
+  runtimeModule("../src/visuals/felt.ts"),
   app.slice(gridStart, gridEndIndex + gridEnd.length),
-  region("function createDiscGeometry", "const Disc = memo"),
   region("function writeGridLineInstances", "const FeltBoard = memo"),
 ].join("\n");
 const sandbox = {
@@ -131,32 +167,46 @@ const sandbox = {
   MeshBasicMaterial,
   MeshStandardMaterial,
   MeshPhysicalMaterial,
+  RepeatWrapping: "repeat",
+  SRGBColorSpace: "srgb",
+  NoColorSpace: "linear",
+  LinearMipmapLinearFilter: "linear-mipmap-linear",
 };
 createContext(sandbox);
 runInContext(`${stripTypeScriptTypes(source, { mode: "transform" })}\nthis.production = {
-  BOARD_TOP_Y, GRID_LINE_Y, GRID_LINE_WIDTH, DISC_HALF_HEIGHT, DISC_REST_Y,
+  BOARD_TOP_Y, GRID_LINE_Y, GRID_LINE_WIDTH, DISC_HALF_HEIGHT, DISC_REST_Y, DISC_RADIUS, DISC_VARIANT_COUNT,
   BOARD_LOD_DISTANCES, DISC_LOD_DISTANCES, MARKER_LOD_DISTANCES, GRID_LINES,
-  createDiscGeometries, createMarkerGeometries, createLatheLod, updateDiscMaterials, createBoardLod,
+  createDiscProfile, createDiscGeometry, createDiscGeometryVariants, createDiscMaterials,
+  createMarkerGeometries, createLatheLod, updateDiscMaterials, discYaw, discVariant, createBoardLod,
 };`, sandbox);
 const {
   BOARD_TOP_Y,
+  GRID_LINE_WIDTH,
   DISC_HALF_HEIGHT,
   DISC_REST_Y,
+  DISC_RADIUS,
+  DISC_VARIANT_COUNT,
   BOARD_LOD_DISTANCES,
   DISC_LOD_DISTANCES,
   MARKER_LOD_DISTANCES,
   GRID_LINES,
-  createDiscGeometries,
+  createDiscProfile,
+  createDiscGeometry,
+  createDiscGeometryVariants,
+  createDiscMaterials,
   createMarkerGeometries,
   createLatheLod,
   updateDiscMaterials,
+  discYaw,
+  discVariant,
   createBoardLod,
 } = sandbox.production;
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
-const close = (actual, expected, message) => assert(Math.abs(actual - expected) < 1e-8, `${message}: ${actual} != ${expected}`);
+const close = (actual, expected, message, tolerance = 1e-8) => assert(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} != ${expected}`);
 
 assert(GRID_LINES.length === 18, "Actual grid has eighteen lines");
+close(GRID_LINE_WIDTH, 0.022, "Thin worn grid width");
 function verifyGridMesh(mesh) {
   assert(mesh.count === 18 && mesh.matrices.length === 18, "All grid instances written");
   assert(!mesh.castShadow && mesh.receiveShadow && mesh.renderOrder === 1, "Painted lines do not cast shadows");
@@ -174,38 +224,91 @@ function verifyGridMesh(mesh) {
     close(matrix.elements[10], 0, `Line normal z ${index}`);
   });
 }
-console.log(JSON.stringify({ test: "production grid instances", instances: GRID_LINES.length, status: "passed" }));
+console.log(JSON.stringify({ test: "production grid instances", instances: GRID_LINES.length, width: GRID_LINE_WIDTH, status: "passed" }));
 
-const discGeometries = createDiscGeometries();
-assert(discGeometries.high.segments === 96 && discGeometries.medium.segments === 48 && discGeometries.low.segments === 24, "Disc LOD segments");
-for (const geometry of Object.values(discGeometries)) {
-  const segments = geometry.segments;
-  const profile = geometry.profile;
-  assert(profile.length === 18, "Symmetric molded profile with seventeen segments");
-  assert(geometry.groups.length === 3, "Three disc material groups");
-  assert(geometry.groups.map((group) => group.count).join(",") === [segments * 36, segments * 30, segments * 36].join(","), "Disc group sizes follow the production profile");
-  assert(geometry.groups.map((group) => group.materialIndex).join(",") === "2,0,1", "Reversible disc material order");
-  assert(geometry.index.array.length === segments * 102, "Complete disc index");
-  close(Math.max(...profile.map((point) => point.x)), 0.38, "Disc radius");
-  close(Math.min(...profile.map((point) => point.y)), -DISC_HALF_HEIGHT, "Disc bottom");
-  close(Math.max(...profile.map((point) => point.y)), DISC_HALF_HEIGHT, "Disc top");
-  assert(profile[0].x === 0 && profile[profile.length - 1].x === 0, "Closed solid disc profile");
-  for (let index = 0; index < 9; index += 1) {
-    const opposite = profile.length - 1 - index;
-    close(profile[index].x, profile[opposite].x, `Profile radius symmetry ${index}`);
-    close(profile[index].y, -profile[opposite].y, `Profile height symmetry ${index}`);
-  }
-  assert(profile.some((point) => Math.abs(point.y) === 0.039) && profile.some((point) => Math.abs(point.y) === 0.046), "Deep molded groove and raised ring");
-  assert(profile.some((point) => Math.abs(point.y) === 0.04) && profile.some((point) => Math.abs(point.y) === 0.045), "Recessed center and outer molding ring");
+const profile = createDiscProfile();
+assert(profile.points.length === 31 && profile.materialIndices.length === 30, "Symmetric molded profile with thirty segments");
+assert(profile.points[0].x === 0 && profile.points[30].x === 0, "Closed solid disc profile");
+close(Math.max(...profile.points.map((point) => point.x)), DISC_RADIUS, "Disc radius and raised parting line");
+close(Math.min(...profile.points.map((point) => point.y)), -DISC_HALF_HEIGHT, "Disc bottom");
+close(Math.max(...profile.points.map((point) => point.y)), DISC_HALF_HEIGHT, "Disc top");
+for (let index = 0; index < 15; index += 1) {
+  const opposite = 30 - index;
+  close(profile.points[index].x, profile.points[opposite].x, `Profile radius symmetry ${index}`);
+  close(profile.points[index].y, -profile.points[opposite].y, `Profile height symmetry ${index}`);
 }
+close(profile.points[15].y, 0, "Equatorial mold parting line");
+assert(profile.points[15].x > profile.points[14].x && profile.points[15].x > profile.points[16].x, "Parting line is a microscopic raised equator");
+assert(profile.points.some((point) => Math.abs(point.y) === 0.0345) && profile.points.some((point) => Math.abs(point.y) === 0.046), "Recessed face groove and raised molding ring");
+assert(profile.points.some((point) => Math.abs(point.y) === 0.0385), "Recessed center face");
 close(DISC_REST_Y - DISC_HALF_HEIGHT - BOARD_TOP_Y, 0.006, "Disc rests just above the felt without floating");
-console.log(JSON.stringify({ test: "production molded lathe geometry", discSegments: [96, 48, 24], profilePoints: 18, materialGroups: [2, 0, 1], status: "passed" }));
+
+const variants = createDiscGeometryVariants();
+assert(variants.length === 4 && DISC_VARIANT_COUNT === 4, "Four shared micro-warped molds");
+for (const [variantIndex, variant] of variants.entries()) {
+  assert(variant.high.segments === 96 && variant.medium.segments === 48 && variant.low.segments === 24, "Disc LOD segments");
+  for (const geometry of Object.values(variant)) {
+    const segments = geometry.segments;
+    assert(geometry.userData.variant === variantIndex && geometry.userData.profilePoints === 31, "Shared variant metadata");
+    assert(geometry.groups.length === 3, "Three disc material groups");
+    assert(geometry.groups.map((group) => group.materialIndex).join(",") === "2,0,1", "Reversible disc material order");
+    assert(geometry.groups.every((group) => group.count > 0 && group.count % (segments * 6) === 0), "Complete radial material groups");
+    assert(geometry.groups.reduce((sum, group) => sum + group.count, 0) === segments * 180, "All thirty profile segments are indexed");
+    assert(geometry.index.array.length === segments * 180, "Complete disc index");
+    assert(geometry.getAttribute("position").count === (segments + 1) * 31, "Lathe position buffer");
+    assert(geometry.normalsComputed && geometry.boundingSphereComputed, "Normals and bounds recomputed after warping");
+    const positions = geometry.getAttribute("position");
+    for (let point = 0; point < 31; point += 1) {
+      const first = point;
+      const seam = segments * 31 + point;
+      close(positions.getX(first), positions.getX(seam), `UV seam x ${variantIndex}:${segments}:${point}`, 1e-7);
+      close(positions.getY(first), positions.getY(seam), `UV seam y ${variantIndex}:${segments}:${point}`, 1e-7);
+      close(positions.getZ(first), positions.getZ(seam), `UV seam z ${variantIndex}:${segments}:${point}`, 1e-7);
+    }
+  }
+}
+const highA = variants[0].high.getAttribute("position");
+const highB = variants[1].high.getAttribute("position");
+let variantDifference = 0;
+for (let index = 0; index < highA.count; index += 1) {
+  variantDifference = Math.max(variantDifference, Math.abs(highA.getX(index) - highB.getX(index)), Math.abs(highA.getY(index) - highB.getY(index)), Math.abs(highA.getZ(index) - highB.getZ(index)));
+}
+assert(variantDifference > 1e-5, "Different molds have organic asymmetry");
+const repeated = createDiscGeometry(24, 2);
+assert(Array.from(repeated.getAttribute("position").array).every((value, index) => value === variants[2].low.getAttribute("position").array[index]), "Mold warping is deterministic");
+const raw = new LatheGeometry(profile.points, 24);
+const warped = variants[0].low.getAttribute("position");
+const rawPositions = raw.getAttribute("position");
+let maxWarp = 0;
+for (let index = 0; index < warped.count; index += 1) {
+  maxWarp = Math.max(maxWarp, Math.hypot(warped.getX(index) - rawPositions.getX(index), warped.getY(index) - rawPositions.getY(index), warped.getZ(index) - rawPositions.getZ(index)));
+}
+assert(maxWarp > 0.00001 && maxWarp < 0.002, `Micro-warp remains sub-visible rather than deforming the disc: ${maxWarp}`);
+console.log(JSON.stringify({ test: "production molded lathe geometry", variants: variants.length, discSegments: [96, 48, 24], profilePoints: 31, profileSegments: 30, materialGroups: [2, 0, 1], maxWarp, uvSeamClosed: true, status: "passed" }));
+
+const texture = (name) => ({ name, userData: { bumpMap: { name: `${name}-height` }, roughnessMap: { name: `${name}-roughness` } } });
+const discTextures = { discLight: texture("ivory"), discDark: texture("black") };
+const discMaterials = createDiscMaterials(discTextures);
+assert(discMaterials.materials.length === 3 && discMaterials.darkMaterials.length === 3, "Light and dark edge material sets");
+assert(discMaterials.materials[1] === discMaterials.darkMaterials[1] && discMaterials.materials[2] === discMaterials.darkMaterials[2], "Reversible faces are shared between edge sets");
+assert(discMaterials.materials[0] !== discMaterials.darkMaterials[0], "Edge color switches with the visible face");
+close(discMaterials.materials[1].roughness, 0.34, "Satin face roughness");
+close(discMaterials.materials[0].roughness, 0.38, "Slightly rougher molded edge");
+close(discMaterials.materials[1].clearcoat, 0.35, "Dielectric clearcoat");
+close(discMaterials.materials[0].clearcoat, 0.28, "Restrained edge clearcoat");
+assert(discMaterials.materials.every((material) => material.clearcoatRoughness === 0.25 && material.metalness === 0 && material.ior === 1.46), "Physical dielectric plastic response");
+assert(discMaterials.materials[1].map === discTextures.discLight && discMaterials.materials[2].map === discTextures.discDark, "Warm ivory and black albedo maps");
+assert(discMaterials.materials[1].bumpMap === discTextures.discLight.userData.bumpMap && discMaterials.materials[1].roughnessMap === discTextures.discLight.userData.roughnessMap, "Independent micro-wear maps");
+const customMaterials = createDiscMaterials(discTextures, { roughness: 0.5, clearcoat: 0.6, envMapIntensity: 0.7 });
+close(customMaterials.materials[1].roughness, 0.5, "Debug roughness slider reaches production material");
+close(customMaterials.materials[1].clearcoat, 0.6, "Debug clearcoat slider reaches production material");
+close(customMaterials.materials[1].envMapIntensity, 0.56, "Debug environment response");
 
 const markerGeometries = createMarkerGeometries(0.072, 0.028);
 assert(markerGeometries.high.segments === 32 && markerGeometries.medium.segments === 16 && markerGeometries.low.segments === 8, "Marker LOD segments");
 const markerProfile = markerGeometries.high.profile;
 assert(markerProfile[0].x === 0 && markerProfile[markerProfile.length - 1].x === 0, "Closed solid marker profile");
-assert(Math.max(...markerProfile.map((point) => point.x)) === 0.072, "Marker radius");
+close(Math.max(...markerProfile.map((point) => point.x)), 0.072, "Marker radius");
 assert(Math.min(...markerProfile.map((point) => point.y)) === -0.014 && Math.max(...markerProfile.map((point) => point.y)) === 0.014, "Marker height");
 assert(markerProfile.some((point) => point.x === 0.072 * 0.92), "Rounded plastic bevel");
 
@@ -218,22 +321,22 @@ for (const [distance, expected] of [[5, 0], [23, 1], [41, 2]]) {
   assert(markerLod.active === expected, `Marker LOD at ${distance}`);
   assert(markerLod.levels.filter((level) => level.object.visible).length === 1, "Only one marker LOD level visible");
 }
-const discLod = createLatheLod(discGeometries, [new MeshPhysicalMaterial(), new MeshPhysicalMaterial(), new MeshPhysicalMaterial()], DISC_LOD_DISTANCES);
+const discLod = createLatheLod(variants[0], discMaterials.materials, DISC_LOD_DISTANCES);
 for (const [distance, expected] of [[25, 0], [27, 1], [47, 2]]) {
   discLod.update(new Vector3(distance, 0, 0));
   assert(discLod.active === expected, `Disc LOD at ${distance}`);
 }
-const lightMaterials = [{ name: "light-edge" }, { name: "light-face" }, { name: "dark-face" }];
-const darkMaterials = [{ name: "dark-edge" }, lightMaterials[1], lightMaterials[2]];
-const materialLod = { levels: [{ object: { material: lightMaterials } }] };
-const materialResources = { materials: lightMaterials, darkMaterials };
-updateDiscMaterials(materialLod, materialResources, 0);
-assert(materialLod.levels[0].object.material === lightMaterials, "Light face uses a light molded edge");
-updateDiscMaterials(materialLod, materialResources, Math.PI * 0.75);
-assert(materialLod.levels[0].object.material === darkMaterials, "Dark face uses a dark molded edge at the flip midpoint");
-updateDiscMaterials(materialLod, materialResources, Math.PI * 2);
-assert(materialLod.levels[0].object.material === lightMaterials, "The same LOD returns to the light edge after a flip");
-console.log(JSON.stringify({ test: "production marker and disc LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), matchingEdgeMaterials: true, status: "passed" }));
+const materialLod = { levels: [{ object: { material: discMaterials.materials } }] };
+updateDiscMaterials(materialLod, discMaterials, 0);
+assert(materialLod.levels[0].object.material === discMaterials.materials, "Light face uses a light molded edge");
+updateDiscMaterials(materialLod, discMaterials, Math.PI * 0.75);
+assert(materialLod.levels[0].object.material === discMaterials.darkMaterials, "Dark face uses a dark molded edge at the flip midpoint");
+updateDiscMaterials(materialLod, discMaterials, Math.PI * 2);
+assert(materialLod.levels[0].object.material === discMaterials.materials, "The same LOD returns to the light edge after a flip");
+assert(discYaw(20) === discYaw(20) && discYaw(20) >= 0 && discYaw(20) < Math.PI * 2, "Stable per-cell yaw");
+assert(new Set(Array.from({ length: 16 }, (_, index) => discYaw(index))).size > 12, "Wear does not align artificially");
+assert(Array.from({ length: 8 }, (_, index) => discVariant(index)).join(",") === "0,1,2,3,0,1,2,3", "Cells share four mold variants");
+console.log(JSON.stringify({ test: "production plastic materials and LOD switching", markerDistances: Array.from(MARKER_LOD_DISTANCES), discDistances: Array.from(DISC_LOD_DISTANCES), matchingEdgeMaterials: true, stableYaw: true, status: "passed" }));
 
 const albedoMap = { name: "felt-albedo" };
 const detailMap = { name: "felt-roughness" };
@@ -242,16 +345,20 @@ const felt = { albedo: albedoMap, roughness: detailMap, normal: normalMap };
 const board = createBoardLod(felt);
 assert(board.lod.levels.length === 3 && board.lod.autoUpdate, "Board engine LOD");
 assert(board.geometry.parameters.width === 8 && board.geometry.parameters.height === 0.12 && board.geometry.parameters.depth === 8, "One continuous board mesh");
-for (const [index, normalScale] of [[0, 1.8], [1, 1.4]]) {
+assert(board.materials[0] instanceof MeshPhysicalMaterial && board.materials[1] instanceof MeshPhysicalMaterial && board.materials[2] instanceof MeshStandardMaterial && !(board.materials[2] instanceof MeshPhysicalMaterial), "Physical sheen only where it is visible");
+for (const [index, normalScale] of [[0, 1.8], [1, 1.4], [2, 0.85]]) {
   const material = board.materials[index];
   assert(material.map === albedoMap, `Felt color map at LOD ${index}`);
   assert(material.normalMap === normalMap && material.roughnessMap === detailMap, `Felt retains normal and roughness at LOD ${index}`);
-  assert(material.normalScale.x === normalScale && material.normalScale.y === normalScale && material.roughness === 1, `Felt detail strength at LOD ${index}`);
-  assert(material.metalness === 0 && material.clearcoat === 0, `Non-metallic cloth at LOD ${index}`);
-  assert(material.sheen > 0 && material.sheenRoughness === 0.9, `Soft fiber sheen at LOD ${index}`);
+  close(material.normalScale.x, normalScale, `Felt normal strength at LOD ${index}`);
+  close(material.normalScale.y, normalScale, `Felt normal Y at LOD ${index}`);
+  assert(material.roughness === 1 && material.metalness === 0, `Non-metallic rough cloth at LOD ${index}`);
 }
-assert(board.materials[2].map === albedoMap && board.materials[2].normalMap === normalMap && board.materials[2].roughness === 1, "Even the distant low LOD retains felt texture");
-assert(board.materials[2].normalScale.x === 0.85, "Distant felt keeps a restrained normal strength");
+for (const [index, sheen] of [[0, 0.9], [1, 0.7]]) {
+  const material = board.materials[index];
+  close(material.sheen, sheen, `Soft fiber sheen at LOD ${index}`);
+  assert(material.sheenColor === "#3b8c5a" && material.sheenRoughness === 0.85 && material.clearcoat === 0, "Wool sheen rather than plastic gloss");
+}
 board.lod.levels.forEach((level, index) => {
   assert(level.distance === BOARD_LOD_DISTANCES[index], "Board LOD distance");
   assert(level.object.children.length === 2, "Felt first and painted grid second");
@@ -259,7 +366,7 @@ board.lod.levels.forEach((level, index) => {
   assert(level.object.children[1].count === 18, "Grid present at every LOD level");
   verifyGridMesh(level.object.children[1]);
   assert(board.lineMaterials[index].polygonOffset && board.lineMaterials[index].polygonOffsetFactor === -2, "Grid anti-z-fighting");
-  assert(board.lineMaterials[index].color === "#030605" && board.lineMaterials[index].depthWrite === false, "Black painted line material");
+  assert(board.lineMaterials[index].color === "#082519" && board.lineMaterials[index].depthWrite === false, "Thin dark green worn grid material");
 });
 for (const [distance, expected] of [[5, 0], [35, 1], [59, 2]]) {
   board.lod.update(new Vector3(distance, 0, 0));
@@ -272,4 +379,8 @@ board.lod.update(portraitCamera);
 assert(portraitDistance < BOARD_LOD_DISTANCES[1] && board.lod.active === 0, "Default portrait camera keeps the high-detail felt");
 board.lod.update(new Vector3(0, 31, 20));
 assert(board.lod.active === 1 && board.materials[1].normalMap === normalMap, "Even medium distance keeps felt normal and roughness");
-console.log(JSON.stringify({ test: "production board LOD and mobile felt detail", distances: Array.from(BOARD_LOD_DISTANCES), portraitDistance, portraitActive: 0, mediumNormalScale: board.materials[1].normalScale.x, status: "passed" }));
+const adjusted = createBoardLod(felt, { normal: 2, sheen: 0.5 });
+close(adjusted.materials[0].normalScale.x, 3.6, "Debug normal multiplier reaches high LOD");
+close(adjusted.materials[0].sheen, 0.45, "Debug sheen multiplier reaches high LOD");
+close(adjusted.materials[2].normalScale.x, 1.7, "Debug normal multiplier reaches low LOD");
+console.log(JSON.stringify({ test: "production board LOD and mobile felt detail", distances: Array.from(BOARD_LOD_DISTANCES), portraitDistance, portraitActive: 0, mediumNormalScale: board.materials[1].normalScale.x, debugMultipliers: true, status: "passed" }));

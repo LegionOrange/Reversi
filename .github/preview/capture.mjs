@@ -143,6 +143,25 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       await page.waitForTimeout(2000);
       result.closeUpScreenshot = `preview-${target.key}-close.jpg`;
       await page.screenshot({ path: result.closeUpScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
+
+      mark(result, 'capturing-macro');
+      for (let index = 0; index < 8; index += 1) {
+        await page.evaluate(({ x, y }) => {
+          const canvas = document.querySelector('canvas');
+          if (!canvas) throw new Error('Canvas disappeared before macro capture');
+          canvas.dispatchEvent(new WheelEvent('wheel', {
+            deltaY: -500,
+            clientX: x,
+            clientY: y,
+            bubbles: true,
+            cancelable: true,
+          }));
+        }, point);
+        await page.waitForTimeout(300);
+      }
+      await page.waitForTimeout(1800);
+      result.macroScreenshot = `preview-${target.key}-macro.jpg`;
+      await page.screenshot({ path: result.macroScreenshot, type: 'jpeg', quality: 92, fullPage: false, timeout: 30000, scale: 'css' });
     }
 
     result.failed = Boolean(
