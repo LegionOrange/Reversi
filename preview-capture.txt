@@ -6,6 +6,7 @@
 [chromium-desktop] reading-dom
 [chromium-desktop] capturing-close-up
 [chromium-desktop] capturing-macro
+[chromium-desktop] capturing-disc-macro
 [chromium-desktop] closing
 [chromium-desktop] complete
 [webkit-portrait] launching
@@ -16,6 +17,7 @@
 [webkit-portrait] reading-dom
 [webkit-portrait] capturing-close-up
 [webkit-portrait] capturing-macro
+[webkit-portrait] capturing-disc-macro
 [webkit-portrait] closing
 [webkit-portrait] complete
 {
@@ -23,84 +25,93 @@
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-20T10:32:37.903Z",
+      "startedAt": "2026-12-20T10:39:43.139Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 341
+          "elapsedMs": 262
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xf8c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 426
+          "text": "[.WebGL-0x3a5c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 318
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xf8c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 437
+          "text": "[.WebGL-0x3a5c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 322
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xf8c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 711
+          "text": "[.WebGL-0x3a5c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 494
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0xf8c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 717
+          "text": "[.WebGL-0x3a5c0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 510
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 71989
+          "elapsedMs": 48267
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 69800
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-20T10:34:19.932Z",
+      "updatedAt": "2026-12-20T10:41:17.340Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-20T10:32:37.903Z"
+          "at": "2026-12-20T10:39:43.139Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-20T10:32:37.975Z"
+          "at": "2026-12-20T10:39:43.187Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-20T10:32:38.043Z"
+          "at": "2026-12-20T10:39:43.237Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-20T10:32:38.201Z"
+          "at": "2026-12-20T10:39:43.360Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-20T10:32:58.211Z"
+          "at": "2026-12-20T10:40:03.366Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-20T10:33:05.819Z"
+          "at": "2026-12-20T10:40:06.996Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-20T10:33:07.085Z"
+          "at": "2026-12-20T10:40:07.539Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-20T10:33:47.816Z"
+          "at": "2026-12-20T10:40:30.252Z"
+        },
+        {
+          "stage": "capturing-disc-macro",
+          "at": "2026-12-20T10:40:51.811Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-20T10:34:19.869Z"
+          "at": "2026-12-20T10:41:17.250Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-20T10:34:19.932Z"
+          "at": "2026-12-20T10:41:17.340Z"
         }
       ],
       "navigationStatus": 200,
@@ -128,68 +139,80 @@
       "macroNavigationStatus": 200,
       "macroFinalUrl": "http://127.0.0.1:4173/Reversi/?capture=macro",
       "macroScreenshot": "preview-chromium-desktop-macro.jpg",
+      "discNavigationStatus": 200,
+      "discFinalUrl": "http://127.0.0.1:4173/Reversi/?capture=disc",
+      "discScreenshot": "preview-chromium-desktop-disc.jpg",
       "failed": false
     },
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-20T10:34:19.932Z",
+      "startedAt": "2026-12-20T10:41:17.341Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 4496
+          "elapsedMs": 2177
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 36597
+          "elapsedMs": 31765
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 47148
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-20T10:35:12.865Z",
+      "updatedAt": "2026-12-20T10:42:20.295Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-20T10:34:19.932Z"
+          "at": "2026-12-20T10:41:17.341Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-20T10:34:20.363Z"
+          "at": "2026-12-20T10:41:17.779Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-20T10:34:24.189Z"
+          "at": "2026-12-20T10:41:19.220Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-20T10:34:24.358Z"
+          "at": "2026-12-20T10:41:19.341Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-20T10:34:44.379Z"
+          "at": "2026-12-20T10:41:39.362Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-20T10:34:45.255Z"
+          "at": "2026-12-20T10:41:40.010Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-20T10:34:45.258Z"
+          "at": "2026-12-20T10:41:40.013Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-20T10:34:56.340Z"
+          "at": "2026-12-20T10:41:48.980Z"
+        },
+        {
+          "stage": "capturing-disc-macro",
+          "at": "2026-12-20T10:42:04.375Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-20T10:35:12.322Z"
+          "at": "2026-12-20T10:42:19.884Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-20T10:35:12.865Z"
+          "at": "2026-12-20T10:42:20.295Z"
         }
       ],
       "navigationStatus": 200,
@@ -217,6 +240,9 @@
       "macroNavigationStatus": 200,
       "macroFinalUrl": "http://127.0.0.1:4173/Reversi/?capture=macro",
       "macroScreenshot": "preview-webkit-portrait-macro.jpg",
+      "discNavigationStatus": 200,
+      "discFinalUrl": "http://127.0.0.1:4173/Reversi/?capture=disc",
+      "discScreenshot": "preview-webkit-portrait-disc.jpg",
       "failed": false
     }
   ]
