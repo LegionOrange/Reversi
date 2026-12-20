@@ -104,6 +104,20 @@ test("production felt assets are complete, deterministic and seamless", () => {
   assert(manifest.normalBlueMean > 225 && manifest.normalBlueMean < 245, "Fiber relief remains strong but predominantly upward facing");
   assert(manifest.albedoSeamRatio > 0.75 && manifest.albedoSeamRatio < 1.25, "Albedo wraps without a seam");
   assert(manifest.heightSeamRatio > 0.75 && manifest.heightSeamRatio < 1.25, "Height wraps without a seam");
+  console.log(JSON.stringify({
+    test: "static seamless PBR felt",
+    size: manifest.size,
+    repeat: manifest.repeat,
+    shortFibers: manifest.shortFibers,
+    longFibers: manifest.longFibers,
+    albedoGreenStd: manifest.albedoGreen.std,
+    heightStd: manifest.height.std,
+    normalBlueMean: manifest.normalBlueMean,
+    normalPartCount,
+    albedoSeamRatio: manifest.albedoSeamRatio,
+    heightSeamRatio: manifest.heightSeamRatio,
+    status: "passed",
+  }));
 });
 
 test("production felt configuration shares one repeat and separates color from data maps", () => {
@@ -148,18 +162,3 @@ test("production felt configuration shares one repeat and separates color from d
   assert.equal(maps.normal.colorSpace, "linear");
   assert.equal(maps.roughness.colorSpace, "linear");
 });
-
-console.log(JSON.stringify({
-  test: "static seamless PBR felt",
-  size: manifest.size,
-  repeat: manifest.repeat,
-  shortFibers: manifest.shortFibers,
-  longFibers: manifest.longFibers,
-  albedoGreenStd: manifest.albedoGreen.std,
-  heightStd: manifest.height.std,
-  normalBlueMean: manifest.normalBlueMean,
-  normalPartCount,
-  albedoSeamRatio: manifest.albedoSeamRatio,
-  heightSeamRatio: manifest.heightSeamRatio,
-  status: "passed",
-}));

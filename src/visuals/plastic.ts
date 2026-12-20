@@ -162,7 +162,7 @@ export function createPlasticTexture(
     heightTarget.context.fillRect(x, y, 0.7, height);
   }
 
-  const albedo = new CanvasTexture(colorTarget.canvas) as PlasticTexture;
+  const albedo = new CanvasTexture(colorTarget.canvas);
   const bumpMap = new CanvasTexture(heightTarget.canvas);
   const roughnessMap = new CanvasTexture(roughnessTarget.canvas);
   for (const texture of [albedo, bumpMap, roughnessMap]) {
@@ -174,9 +174,7 @@ export function createPlasticTexture(
   albedo.colorSpace = SRGBColorSpace;
   bumpMap.colorSpace = NoColorSpace;
   roughnessMap.colorSpace = NoColorSpace;
-  albedo.userData.bumpMap = bumpMap;
-  albedo.userData.roughnessMap = roughnessMap;
-  return albedo;
+  return Object.assign(albedo, { userData: { bumpMap, roughnessMap } });
 }
 
 export function disposePlasticTexture(texture: PlasticTexture) {
