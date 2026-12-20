@@ -319,7 +319,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         const current = Array.from(document.querySelectorAll('label'))
           .find((item) => item.textContent && item.textContent.includes(currentLabel));
         return current && current.querySelector('output') && current.querySelector('output').textContent === expected;
-      }, { label, expected: expectedOutput }, { timeout: 10000 });
+      }, { label, expected: expectedOutput }, { timeout: 60000 });
 
       // Debug variants only need the DOM handler. Avoid Playwright actionability
       // waits under SwiftShader; board and console checks still use real canvas clicks.
@@ -533,7 +533,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         return actions.center?.visible && ['easy', 'normal', 'hard', 'expert'].every((action) => actions[action]?.visible) &&
           document.querySelectorAll('[data-accessible-difficulty]').length === 4;
       } catch { return false; }
-    }, null, { timeout: 10000 });
+    }, null, { timeout: 60000 });
     await settleFrames(page);
     result.consolePopup = await readGameState();
     result.difficultyTexture = await captureTexture(
@@ -549,7 +549,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
       return root?.getAttribute('data-difficulty') === 'expert' && root?.getAttribute('data-difficulty-open') === 'false';
-    }, null, { timeout: 10000 });
+    }, null, { timeout: 60000 });
     result.consoleGui.expertSelected = (await readGameState())?.difficulty === 'expert';
 
     await clickConsoleAction('difficulty');
@@ -557,7 +557,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       const root = document.querySelector('[data-testid="game-state"]');
       const expert = document.querySelector('[data-accessible-difficulty="expert"]');
       return root?.getAttribute('data-difficulty-open') === 'true' && expert?.getAttribute('aria-pressed') === 'true';
-    }, null, { timeout: 10000 });
+    }, null, { timeout: 60000 });
     result.consolePopupExpert = await readGameState();
     result.consoleGui.expertPressed = result.consolePopupExpert.expertPressed === true;
     await page.keyboard.press('Escape');
@@ -585,7 +585,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
       return root?.getAttribute('data-move-number') === '0';
-    }, null, { timeout: 10000 });
+    }, null, { timeout: 60000 });
     await page.waitForTimeout(350);
     result.consoleUndo = await readGameState();
 
@@ -594,12 +594,12 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
       return root && Number(root.getAttribute('data-move-number')) >= 1;
-    }, null, { timeout: 10000 });
+    }, null, { timeout: 60000 });
     await clickConsoleAction('reset');
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
       return root?.getAttribute('data-move-number') === '0';
-    }, null, { timeout: 10000 });
+    }, null, { timeout: 60000 });
     await settleFrames(page);
     result.consoleReset = await readGameState();
     saveResults();

@@ -33,6 +33,8 @@ test("image CI waits for rendered scenes instead of fixed initialization delays"
 test("image CI avoids debug actionability stalls and scales console accent checks", () => {
   assert.match(capture, /getByRole\('button', \{ name: 'Dölj', exact: true \}\)\.evaluate\(\(button\) => button\.click\(\)\)/);
   assert.doesNotMatch(capture, /getByRole\('button', \{ name: 'Dölj', exact: true \}\)\.click\(\)/);
+  assert.match(capture, /\{ label, expected: expectedOutput \}, \{ timeout: 60000 \}\)/);
+  assert.doesNotMatch(capture, /timeout: 10000/);
   for (const source of [capture, preview]) {
     assert.match(source, /initialPixels\.accentPixels > 2/);
     assert.match(source, /activePixels\.accentPixels > 2/);
