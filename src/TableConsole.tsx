@@ -6,6 +6,7 @@ import type { Mesh } from "three";
 import {
   CONSOLE_ACTIONS,
   CONSOLE_BEZEL_HEIGHT,
+  CONSOLE_BEZEL_RADIUS,
   CONSOLE_BEZEL_Y,
   CONSOLE_BODY_HEIGHT,
   CONSOLE_BODY_Y,
@@ -257,7 +258,7 @@ export function TableConsole({
       </RoundedBox>
       <RoundedBox
         args={[layout.width - 0.12, CONSOLE_BEZEL_HEIGHT, layout.depth - 0.12]}
-        radius={0.055}
+        radius={CONSOLE_BEZEL_RADIUS}
         smoothness={4}
         position={[0, CONSOLE_BEZEL_Y, 0]}
         raycast={() => null}

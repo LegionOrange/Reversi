@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   CONSOLE_ACTIONS,
   CONSOLE_BEZEL_HEIGHT,
+  CONSOLE_BEZEL_RADIUS,
   CONSOLE_BEZEL_Y,
   CONSOLE_BODY_HEIGHT,
   CONSOLE_BODY_Y,
@@ -58,6 +59,8 @@ test("the console is a physical mesh on the table and the camera frames it", () 
   assert.ok(Math.abs((CONSOLE_BODY_Y - CONSOLE_BODY_HEIGHT / 2) - (-0.41)) < 1e-9);
   assert.ok(CONSOLE_SCREEN_Y > CONSOLE_BODY_Y + CONSOLE_BODY_HEIGHT / 2);
   assert.ok(CONSOLE_SCREEN_Y >= CONSOLE_BEZEL_Y + CONSOLE_BEZEL_HEIGHT / 2 + 0.019);
+  assert.ok(CONSOLE_BEZEL_RADIUS <= CONSOLE_BEZEL_HEIGHT / 2);
+  assert.match(consoleSource, /radius=\{CONSOLE_BEZEL_RADIUS\}/);
   assert.equal(getTableConsoleLayout(Number.NaN).z, wide.z);
   assert.match(app, /new Vector3\(0, -0\.1, 2\.55\)/);
   assert.match(app, /<TableConsole state=\{consoleState\} pickPlaneRef=\{consolePickPlane\}/);
