@@ -7,47 +7,47 @@
   "longFibers": 1500,
   "neps": 700,
   "baseColorSrgb": [
-    13,
-    82,
-    52
+    17,
+    75,
+    43
   ],
   "albedoGreen": {
-    "min": 77.0,
-    "max": 90.0,
-    "mean": 81.5022964477539,
-    "std": 1.0417312383651733
+    "min": 68.0,
+    "max": 89.0,
+    "mean": 74.50567626953125,
+    "std": 1.7467865943908691
   },
   "height": {
-    "min": 112.0,
-    "max": 149.0,
-    "mean": 129.32843017578125,
-    "std": 4.1504435539245605
+    "min": 94.0,
+    "max": 172.0,
+    "mean": 132.3787078857422,
+    "std": 8.930923461914062
   },
   "roughness": {
-    "min": 217.0,
-    "max": 235.0,
-    "mean": 225.57342529296875,
-    "std": 1.8376002311706543
+    "min": 219.0,
+    "max": 241.0,
+    "mean": 229.69691467285156,
+    "std": 2.2554752826690674
   },
-  "normalBlueMean": 253.7594871520996,
-  "albedoSeamRatio": 1.031585454940796,
-  "heightSeamRatio": 1.0402213335037231,
+  "normalBlueMean": 233.16222381591797,
+  "albedoSeamRatio": 1.0197908878326416,
+  "heightSeamRatio": 0.959458589553833,
   "files": {
     "felt-albedo.jpg": {
-      "bytes": 75968,
-      "sha256": "bddd6a8c818de2b0b59ef9f6da38ffe06ab4508f0ab9c899668055067af58eb3"
+      "bytes": 122328,
+      "sha256": "a931a87c6dafbd78c07c7d28806d95b3c8040a4c7f4b0d859c7bd130d50d4c94"
     },
     "felt-normal.webp": {
-      "bytes": 1258214,
-      "sha256": "8ae5dd6bb373e14f1f3854f99b908f3db98e0bdda2f7b84296c580f85341ce06"
+      "bytes": 2201678,
+      "sha256": "2a194a56540cf08922863c4d708f8889eb038e7a3c6872aed3bccc3b87caa5b1"
     },
     "felt-roughness.jpg": {
-      "bytes": 121865,
-      "sha256": "7624356325e20af5289423d322bce97ca3a136044dc592b2270277ec79de74db"
+      "bytes": 141811,
+      "sha256": "1e106cd17543e09a9c46a67e863aee2719fed6868cda02eef904b11b9bea3b02"
     },
     "felt-height.png": {
-      "bytes": 493620,
-      "sha256": "9e4a2825b2418fea3f8e8d2d8628fd391c2ec382e814a2015d0e56e1506618aa"
+      "bytes": 653622,
+      "sha256": "37c8a6c067f1547b59fdce5b052b48054cbe2042b03cd1e78102361d9dc8df97"
     }
   }
 }

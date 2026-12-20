@@ -24,7 +24,7 @@ SEED = 20261220
 SHORT_FIBERS = 120000
 LONG_FIBERS = 1500
 NEPS = 700
-BASE_RGB = np.array([13.0, 82.0, 52.0], dtype=np.float32)
+BASE_RGB = np.array([17.0, 75.0, 43.0], dtype=np.float32)  # #114b2b
 REPEAT = 3
 
 rng = np.random.default_rng(SEED)
@@ -78,14 +78,14 @@ def make_base() -> tuple[Image.Image, Image.Image, np.ndarray, np.ndarray]:
     middle = normalized_noise(WORK_SIZE, 5.0)
     broad = normalized_noise(WORK_SIZE, 42.0)
 
-    # Albedo variation is deliberately tiny. Large visible color clouds are not felt.
+    # Keep macro color quiet, but retain enough fine variation to read as wool.
     color = np.empty((WORK_SIZE, WORK_SIZE, 3), dtype=np.float32)
-    luminance = fine * 0.55 + middle * 0.65 + broad * 0.45
+    luminance = fine * 0.9 + middle * 0.85 + broad * 0.22
     color[:] = BASE_RGB
-    color += luminance[..., None] * np.array([0.55, 0.9, 0.72], dtype=np.float32)
+    color += luminance[..., None] * np.array([0.8, 1.25, 0.95], dtype=np.float32)
     color_image = Image.fromarray(np.uint8(np.clip(color, 0, 255)), "RGB").convert("RGBA")
 
-    height = 128.0 + fine * 2.8 + middle * 2.0 + broad * 1.2
+    height = 128.0 + fine * 4.2 + middle * 2.8 + broad * 0.9
     height_image = Image.fromarray(np.uint8(np.clip(height, 0, 255)), "L").convert("RGBA")
     return color_image, height_image, fine, broad
 
@@ -105,21 +105,21 @@ def add_fibers(color_image: Image.Image, height_image: Image.Image) -> tuple[Ima
         # Most fibers are close to the base color; a small minority catch the light.
         selector = float(rng.random())
         if selector < 0.56:
-            delta = np.array([-3.0, -5.0, -4.0])
+            delta = np.array([-4.0, -7.0, -5.0])
         elif selector < 0.91:
-            delta = np.array([3.0, 5.0, 4.0])
+            delta = np.array([4.0, 7.0, 5.0])
         elif selector < 0.985:
-            delta = np.array([7.0, 11.0, 8.0])
+            delta = np.array([9.0, 15.0, 11.0])
         else:
-            delta = np.array([13.0, 19.0, 14.0])
+            delta = np.array([16.0, 25.0, 18.0])
         delta *= float(rng.uniform(0.65, 1.25))
         rgb = np.clip(BASE_RGB + delta, 0, 255).astype(int)
-        alpha = int(rng.uniform(8, 22) if long_fiber else rng.uniform(28, 78))
+        alpha = int(rng.uniform(12, 30) if long_fiber else rng.uniform(42, 104))
         periodic_line(color_draw, points, (int(rgb[0]), int(rgb[1]), int(rgb[2]), alpha), width)
 
         raised = float(rng.random()) < 0.82
-        height_value = int(rng.uniform(142, 194) if raised else rng.uniform(88, 119))
-        height_alpha = int(rng.uniform(10, 28) if long_fiber else rng.uniform(24, 64))
+        height_value = int(rng.uniform(154, 218) if raised else rng.uniform(62, 108))
+        height_alpha = int(rng.uniform(18, 42) if long_fiber else rng.uniform(48, 118))
         periodic_line(height_draw, points, (height_value, height_value, height_value, height_alpha), width)
 
     # Rare tiny neps add irregularity without becoming dark knots or marble spots.
@@ -170,7 +170,7 @@ def main() -> None:
 
     color_image = color_image.convert("RGB").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
     height_image = height_image.convert("L").resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-    height_image = height_image.filter(ImageFilter.GaussianBlur(0.48))
+    height_image = height_image.filter(ImageFilter.GaussianBlur(0.28))
 
     color = np.asarray(color_image).astype(np.float32)
     height_u8 = np.asarray(height_image).astype(np.float32)
@@ -179,7 +179,7 @@ def main() -> None:
     # Wrap-aware derivatives produce a tangent-space normal map with no seam.
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5
-    strength = 10.5
+    strength = 24.0
     nx = -dx * strength
     ny = dy * strength
     nz = np.ones_like(height)
@@ -188,8 +188,8 @@ def main() -> None:
     normal_u8 = np.uint8(np.clip((normal * 0.5 + 0.5) * 255.0 + 0.5, 0, 255))
 
     fine_roughness = normalized_noise(SIZE, 0.65)
-    roughness = 226.0 + (height_u8 - 128.0) * 0.055 + fine_roughness * 1.8
-    roughness_u8 = np.uint8(np.clip(roughness, 208, 242))
+    roughness = 230.0 + (height_u8 - 128.0) * 0.045 + fine_roughness * 2.2
+    roughness_u8 = np.uint8(np.clip(roughness, 210, 246))
 
     albedo_path = OUTPUT / "felt-albedo.jpg"
     normal_path = OUTPUT / "felt-normal.webp"
