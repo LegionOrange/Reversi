@@ -11,19 +11,33 @@ export function PerformanceRecorder({ target }: { target: PerformanceSampleTarge
   const sampler = useMemo(() => new FrameTimeSampler(), []);
   const lastPublishedAt = useRef(0);
 
+  useEffect(() => {
+    const previousAutoReset = gl.info.autoReset;
+    // Accumulate every render pass instead of reporting only the last pass.
+    gl.info.autoReset = false;
+    return () => { gl.info.autoReset = previousAutoReset; };
+  }, [gl]);
+
   useFrame((state, delta) => {
     sampler.add(delta * 1000);
+    const info = gl.info;
+    const calls = info.render.calls;
+    const triangles = info.render.triangles;
+    const geometries = info.memory.geometries;
+    const textures = info.memory.textures;
+    // Read the completed interval, then start a clean interval for the next frame.
+    info.reset();
+
     const now = state.clock.elapsedTime * 1000;
     if (now - lastPublishedAt.current < 500) return;
     lastPublishedAt.current = now;
 
-    const info = gl.info;
     target.current = {
       ...sampler.snapshot(),
-      calls: info.render.calls,
-      triangles: info.render.triangles,
-      geometries: info.memory.geometries,
-      textures: info.memory.textures,
+      calls,
+      triangles,
+      geometries,
+      textures,
       pixelRatio: gl.getPixelRatio(),
       bufferWidth: gl.domElement.width,
       bufferHeight: gl.domElement.height,

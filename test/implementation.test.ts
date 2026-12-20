@@ -31,6 +31,8 @@ test("performance diagnostics are opt-in and read renderer information without q
   assert.match(diagnostics, /sampler\.add\(delta \* 1000\)/);
   assert.match(diagnostics, /info\.render\.calls/);
   assert.match(diagnostics, /info\.render\.triangles/);
+  assert.match(diagnostics, /gl\.info\.autoReset = false/);
+  assert.match(diagnostics, /info\.reset\(\)/);
   assert.match(diagnostics, /info\.memory\.geometries/);
   assert.match(diagnostics, /info\.memory\.textures/);
   assert.match(diagnostics, /gl\.getPixelRatio\(\)/);
@@ -49,6 +51,7 @@ test("loopback CI records reduced motion and performance without deploying", () 
   assert.match(workflow, /Missing performance samples/);
   assert.match(workflow, /Reduced motion was not active/);
   assert.match(workflow, /Expected five single-variable captures/);
+  assert.match(workflow, /timeout --kill-after=15s 900s node \.github\/preview\/capture\.mjs/);
   assert.match(workflow, /Deliberately no GitHub Pages or other deployment step/);
   for (const name of ["felt-normal", "disc-roughness", "disc-wear", "light-fill", "camera-distance"]) {
     assert.ok(capture.includes(`captureVariant('${name}'`), `Missing CI variant ${name}`);

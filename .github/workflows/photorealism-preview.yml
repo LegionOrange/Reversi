@@ -125,7 +125,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          timeout 300s node .github/preview/capture.mjs > preview-capture.txt 2>&1
+          timeout --kill-after=15s 900s node .github/preview/capture.mjs > preview-capture.txt 2>&1
           status=$?
           tail -n 160 preview-capture.txt
           exit "$status"
