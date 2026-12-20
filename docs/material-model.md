@@ -54,6 +54,8 @@ Brädet är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå, inte separata
 
 Fyra delade geometrivarianter har deterministisk mikroformning. Den uppmätta maximala förskjutningen i testet är cirka 0,00075 världsenheter, ungefär 0,023 mm om en ruta är 30 mm. Formningen är periodisk runt omkretsen så att UV-sömmen förblir stängd. Varje cell får variant via `index % 4` och en stabil hash-baserad Y-rotation. Inga geometrier skapas om vid varje flip.
 
+Lathe-geometrins V-koordinat räknas om från profilens verkliga båglängd i stället för punktindex. Den stora centerytan får därmed tillräckligt med texlar för plastens mikro-slitage. Efter mikroformningen medelvärdesbildas de duplicerade söm- och axelnormalerna, så att en synlig vertikal söm eller skuggartefakt inte uppstår vid macro-avstånd.
+
 Materialgrupperna är ordnade för mörk sida, kant och ljus sida. Kanten byter material vid flippens mittpunkt medan de två ansiktena behåller sina material. Samma LOD-objekt återanvänds under hela animationen.
 
 ## Pjäser: plast och mikro-slitage

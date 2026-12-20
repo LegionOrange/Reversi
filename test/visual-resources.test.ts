@@ -79,6 +79,11 @@ class BufferAttribute {
     this.array[offset + 1] = y;
     this.array[offset + 2] = z;
   }
+  setXY(index, x, y) {
+    const offset = index * this.itemSize;
+    this.array[offset] = x;
+    this.array[offset + 1] = y;
+  }
 }
 class LatheGeometry {
   constructor(profile, segments) {
@@ -87,13 +92,15 @@ class LatheGeometry {
     this.groups = [];
     this.userData = {};
     const positions = [];
+    const uvs = [];
     for (let radial = 0; radial <= segments; radial += 1) {
       const phi = radial / segments * Math.PI * 2;
-      for (const point of profile) {
-        positions.push(point.x * Math.sin(phi), point.y, point.x * Math.cos(phi));
+      for (let point = 0; point < profile.length; point += 1) {
+        positions.push(profile[point].x * Math.sin(phi), profile[point].y, profile[point].x * Math.cos(phi));
+        uvs.push(radial / segments, point / (profile.length - 1));
       }
     }
-    this.attributes = { position: new BufferAttribute(positions, 3) };
+    this.attributes = { position: new BufferAttribute(positions, 3), uv: new BufferAttribute(uvs, 2) };
     const indices = [];
     for (let radial = 0; radial < segments; radial += 1) {
       for (let segment = 0; segment < profile.length - 1; segment += 1) {
@@ -256,6 +263,11 @@ for (const [variantIndex, variant] of variants.entries()) {
     assert(geometry.groups.reduce((sum, group) => sum + group.count, 0) === segments * 180, "All thirty profile segments are indexed");
     assert(geometry.index.array.length === segments * 180, "Complete disc index");
     assert(geometry.getAttribute("position").count === (segments + 1) * 31, "Lathe position buffer");
+    const uv = geometry.getAttribute("uv");
+    close(uv.getX(0), 0, "Lathe UV seam start");
+    close(uv.getX(segments * 31), 1, "Lathe UV seam end");
+    close(uv.getY(0), uv.getY(segments * 31), "Lathe UV seam V");
+    assert(uv.getY(30) - uv.getY(29) > 1.5 / 30, "Broad center face receives arc-length UV space");
     assert(geometry.normalsComputed && geometry.boundingSphereComputed, "Normals and bounds recomputed after warping");
     const positions = geometry.getAttribute("position");
     for (let point = 0; point < 31; point += 1) {

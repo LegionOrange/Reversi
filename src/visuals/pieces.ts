@@ -109,9 +109,67 @@ export function createDiscProfile() {
   return { points, materialIndices };
 }
 
+function applyArcLengthUVs(geometry: LatheGeometry, points: Vector2[], segments: number) {
+  const uv = geometry.getAttribute("uv") as BufferAttribute | undefined;
+  if (!uv) return;
+  const distances = [0];
+  for (let index = 1; index < points.length; index += 1) {
+    distances.push(distances[index - 1] + Math.hypot(
+      points[index].x - points[index - 1].x,
+      points[index].y - points[index - 1].y,
+    ));
+  }
+  const total = distances[distances.length - 1];
+  if (total <= 0) return;
+  for (let radial = 0; radial <= segments; radial += 1) {
+    for (let point = 0; point < points.length; point += 1) {
+      uv.setXY(radial * points.length + point, radial / segments, distances[point] / total);
+    }
+  }
+  uv.needsUpdate = true;
+}
+
+/** Average the duplicated lathe seam and center normals after micro-warping. */
+function smoothLatheNormals(geometry: LatheGeometry, points: Vector2[], segments: number) {
+  const normals = geometry.getAttribute("normal") as BufferAttribute | undefined;
+  if (!normals) return;
+  const averagePair = (first: number, second: number) => {
+    const x = normals.getX(first) + normals.getX(second);
+    const y = normals.getY(first) + normals.getY(second);
+    const z = normals.getZ(first) + normals.getZ(second);
+    const length = Math.hypot(x, y, z) || 1;
+    normals.setXYZ(first, x / length, y / length, z / length);
+    normals.setXYZ(second, x / length, y / length, z / length);
+  };
+  for (let point = 0; point < points.length; point += 1) {
+    if (points[point].x > 1e-7) {
+      averagePair(point, segments * points.length + point);
+      continue;
+    }
+    // All radial vertices at the axis represent the same molded point.
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    for (let radial = 0; radial <= segments; radial += 1) {
+      const index = radial * points.length + point;
+      x += normals.getX(index);
+      y += normals.getY(index);
+      z += normals.getZ(index);
+    }
+    const length = Math.hypot(x, y, z) || 1;
+    for (let radial = 0; radial <= segments; radial += 1) {
+      normals.setXYZ(radial * points.length + point, x / length, y / length, z / length);
+    }
+  }
+  normals.needsUpdate = true;
+}
+
 export function createDiscGeometry(segments: number, variant = 0) {
   const { points, materialIndices } = createDiscProfile();
   const geometry = new LatheGeometry(points, segments);
+  // Lathe's default V is point-index based. Arc length gives the broad face
+  // enough texels for orange peel, handling marks and circular hairlines.
+  applyArcLengthUVs(geometry, points, segments);
   const source = geometry.getIndex();
   if (!source) throw new Error("Lathe-geometrin saknar index.");
   const reordered: number[] = [];
@@ -158,6 +216,7 @@ export function createDiscGeometry(segments: number, variant = 0) {
   }
   positions.needsUpdate = true;
   geometry.computeVertexNormals();
+  smoothLatheNormals(geometry, points, segments);
   geometry.computeBoundingSphere();
   geometry.userData.variant = variant;
   geometry.userData.profilePoints = points.length;

@@ -69,6 +69,8 @@ test("plastic pieces use molded geometry, circular micro-wear and dielectric sat
   assert.match(plastic, /bumpMap\.colorSpace = NoColorSpace/);
   assert.match(pieces, /export function createDiscProfile/);
   assert.match(pieces, /new LatheGeometry\(points, segments\)/);
+  assert.match(pieces, /applyArcLengthUVs\(geometry, points, segments\)/);
+  assert.match(pieces, /smoothLatheNormals\(geometry, points, segments\)/);
   assert.match(pieces, /DISC_VARIANT_COUNT = 4/);
   assert.match(pieces, /roughness = settings\.roughness \?\? 0\.34/);
   assert.match(pieces, /clearcoat = settings\.clearcoat \?\? 0\.42/);
