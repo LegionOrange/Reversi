@@ -153,6 +153,7 @@ jobs:
           SERVER_OUTCOME: ${{ steps.server.outcome }}
           CAPTURE_OUTCOME: ${{ steps.capture.outcome }}
         run: |
+          set -o pipefail
           node --input-type=module -e '
             import { existsSync, readFileSync } from "node:fs";
             let failed = false;
@@ -193,7 +194,7 @@ jobs:
                   console.error(`Missing performance samples for ${result.target}`);
                   failed = true;
                 }
-                if (result.reducedMotion !== true || result.reducedMotionDom !== 'true') {
+                if (result.reducedMotion !== true || result.reducedMotionDom !== "true") {
                   console.error(`Reduced motion was not active for ${result.target}`);
                   failed = true;
                 }
@@ -214,4 +215,8 @@ jobs:
               }
             }
             if (failed) process.exit(1);
-          '
+          ' 2>&1 | tee preview-verification.txt
+
+      - name: Publish verification diagnostics
+        if: always()
+        run: /tmp/reversi-publish-preview.sh "Verification stage ended"
