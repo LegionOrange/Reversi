@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  CAMERA_DAMPING_FACTOR,
+  DISC_FLIP_LAMBDA,
+  GHOST_BOB_FREQUENCY,
+  GHOST_YAW_SPEED,
+  INTRODUCTION_DURATION_SECONDS,
+  MARKER_MOTION_LAMBDA,
+  TURN_TOKEN_FLIP_LAMBDA,
   dampMotion,
   flipLift,
   ghostHeight,
@@ -19,7 +26,7 @@ const originalLift = (rotation: number, target: number, height: number) => {
   return Math.sin(progress * Math.PI) * height;
 };
 
-test("full-motion damping and flip lift match the original frame sequence", () => {
+test("full-motion damping and flip lift preserve the mathematical frame sequence", () => {
   let originalRotation = 0;
   let originalTarget = 0;
   let rotation = 0;
@@ -31,8 +38,8 @@ test("full-motion damping and flip lift match the original frame sequence", () =
       target += Math.PI;
     }
     const delta = 1 / 60;
-    originalRotation = originalDamp(originalRotation, originalTarget, 9, delta);
-    rotation = dampMotion(rotation, target, 9, delta, false);
+    originalRotation = originalDamp(originalRotation, originalTarget, DISC_FLIP_LAMBDA, delta);
+    rotation = dampMotion(rotation, target, DISC_FLIP_LAMBDA, delta, false);
     assert.ok(Math.abs(rotation - originalRotation) < 1e-12, `Rotation matches at frame ${frame}`);
     assert.ok(
       Math.abs(flipLift(rotation, target, false, 0.38) - originalLift(originalRotation, originalTarget, 0.38)) < 1e-12,
@@ -51,10 +58,26 @@ test("reduced motion reaches functional end states without introductory or conti
   assert.equal(ghostYaw(1, true), 0);
 });
 
-test("full-motion introduction and ghost retain their original timing", () => {
+test("full-motion introduction and ghost use the slower timing", () => {
+  assert.equal(INTRODUCTION_DURATION_SECONDS, 0.56);
   assert.equal(introductionEase(0, false), 0);
-  assert.equal(introductionEase(0.42, false), 1);
+  assert.equal(introductionEase(INTRODUCTION_DURATION_SECONDS, false), 1);
   assert.equal(introductionEase(2, false), 1);
   assert.notEqual(ghostHeight(0, false), ghostHeight(0.5, false));
   assert.notEqual(ghostYaw(0, false), ghostYaw(0.5, false));
+});
+
+test("gameplay animation defaults are modestly slower than the previous version", () => {
+  assert.ok(DISC_FLIP_LAMBDA < 9);
+  assert.ok(TURN_TOKEN_FLIP_LAMBDA < 8);
+  assert.ok(MARKER_MOTION_LAMBDA < 12);
+  assert.ok(CAMERA_DAMPING_FACTOR < 0.08);
+  assert.ok(GHOST_BOB_FREQUENCY < 3);
+  assert.ok(GHOST_YAW_SPEED < 0.35);
+  assert.ok(INTRODUCTION_DURATION_SECONDS > 0.42);
+
+  const delta = 1 / 60;
+  const previous = dampMotion(0, Math.PI, 9, delta, false);
+  const current = dampMotion(0, Math.PI, DISC_FLIP_LAMBDA, delta, false);
+  assert.ok(current < previous, "A flip covers less angular distance in the first frame");
 });

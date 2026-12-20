@@ -5,6 +5,7 @@ import {
   ACESFilmicToneMapping,
   BoxGeometry,
   CanvasTexture,
+  CircleGeometry,
   DoubleSide,
   Group,
   InstancedMesh,
@@ -38,14 +39,23 @@ import {
   createMarkerGeometries,
   discVariant,
   discYaw,
-  updateDiscMaterials,
 } from "./visuals/pieces";
 import type { DiscResources, MarkerResources } from "./visuals/pieces";
 import { DiscContactShadows, FeltEdgeOcclusion, StudioLighting } from "./visuals/SceneSetup";
 import { DEFAULT_VISUAL_SETTINGS, MaterialDebugPanel } from "./visuals/MaterialDebugPanel";
 import type { VisualSettings } from "./visuals/MaterialDebugPanel";
 import { MotionPreferenceContext, usePrefersReducedMotion } from "./visuals/MotionPreference";
-import { dampMotion, flipLift, ghostHeight, ghostYaw, introductionEase } from "./visuals/motion";
+import {
+  CAMERA_DAMPING_FACTOR,
+  DISC_FLIP_LAMBDA,
+  MARKER_MOTION_LAMBDA,
+  TURN_TOKEN_FLIP_LAMBDA,
+  dampMotion,
+  flipLift,
+  ghostHeight,
+  ghostYaw,
+  introductionEase,
+} from "./visuals/motion";
 import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiagnostics";
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
@@ -83,6 +93,7 @@ type BoardLodResources = {
   lod: LOD;
   geometry: BoxGeometry;
   lineGeometry: PlaneGeometry;
+  intersectionGeometry: CircleGeometry;
   materials: (MeshPhysicalMaterial | MeshStandardMaterial)[];
   lineMaterials: (MeshStandardMaterial | MeshBasicMaterial)[];
 };
@@ -151,6 +162,7 @@ const INTERSECTION_MARKERS = [
   [-2, 2],
   [2, 2],
 ] as const;
+const INTERSECTION_MARKER_RADIUS = 0.058;
 
 function createInitialBoard(): Board {
   const board = Array<Cell>(64).fill(null);
@@ -431,8 +443,12 @@ function getCameraPose(aspect: number, distanceScale = 1) {
     ? new Vector3(0, 15.5 * factor, 9.5 * factor)
     : new Vector3(0, 11.5 * factor, 10.5 * factor);
 
-  if (distanceScale !== 1) {
-    position.sub(target).multiplyScalar(distanceScale).add(target);
+  // Phone-sized portrait screens get a modestly closer default framing.
+  // The debug multiplier remains relative to this new standard pose.
+  const responsiveScale = aspect < 0.85 ? 0.92 : 1;
+  const combinedScale = distanceScale * responsiveScale;
+  if (combinedScale !== 1) {
+    position.sub(target).multiplyScalar(combinedScale).add(target);
   }
   return { position, target, fov: portrait ? 38 : 40 };
 }
@@ -441,8 +457,8 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
   const reducedMotion = React.useContext(MotionPreferenceContext);
   const { camera, size } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls> | null>(null);
-  // Endast CI:s uttryckliga macro-URL:er får närgångna poser. Den vanliga
-  // kameran och dess zoomgränser är oförändrade för spelaren.
+  // Endast CI:s uttryckliga macro-URL:er får närgångna poser. Spelaren behåller
+  // samma zoomgränser; små porträttskärmar har en något närmare standardpose.
   const captureMacro = useMemo(
     () => new URLSearchParams(window.location.search).get("capture") === "macro",
     [],
@@ -495,7 +511,7 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
       makeDefault
       enablePan
       enableDamping={!reducedMotion}
-      dampingFactor={0.08}
+      dampingFactor={CAMERA_DAMPING_FACTOR}
       rotateSpeed={0.65}
       panSpeed={0.75}
       zoomSpeed={0.85}
@@ -516,10 +532,10 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
   const previousColor = useRef(color);
   const born = useRef<number | null>(null);
   const geometries = resources.geometries[discVariant(index)];
-  // Materialet för starten väljs här; senare byten sker i useFrame utan ny LOD.
+  // Samma fasta tvåsidiga material används före, under och efter vändningen.
   const lod = useMemo(() => createLatheLod(
     geometries,
-    color === "dark" ? resources.darkMaterials : resources.materials,
+    resources.materials,
     DISC_LOD_DISTANCES,
   ), [geometries, resources]);
 
@@ -533,9 +549,8 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
       previousColor.current = color;
     }
 
-    rotation.current = dampMotion(rotation.current, target.current, 9, delta, reducedMotion);
+    rotation.current = dampMotion(rotation.current, target.current, DISC_FLIP_LAMBDA, delta, reducedMotion);
     object.rotation.x = rotation.current;
-    updateDiscMaterials(lod, resources, rotation.current);
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
     const ease = introductionEase(age, reducedMotion);
@@ -561,7 +576,7 @@ function TurnToken({ current, resources, position }: { current: Player; resource
   const scale = 0.42;
   const lod = useMemo(() => createLatheLod(
     resources.geometries[0],
-    current === "dark" ? resources.darkMaterials : resources.materials,
+    resources.materials,
     DISC_LOD_DISTANCES,
   ), [resources]);
 
@@ -574,9 +589,8 @@ function TurnToken({ current, resources, position }: { current: Player; resource
       previousColor.current = current;
     }
 
-    rotation.current = dampMotion(rotation.current, target.current, 8, delta, reducedMotion);
+    rotation.current = dampMotion(rotation.current, target.current, TURN_TOKEN_FLIP_LAMBDA, delta, reducedMotion);
     object.rotation.x = rotation.current;
-    updateDiscMaterials(lod, resources, rotation.current);
     object.position.y = position[1] + flipLift(rotation.current, target.current, reducedMotion, 0.12);
   });
 
@@ -602,9 +616,9 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
   useFrame((_, delta) => {
     const object = group.current;
     if (!object) return;
-    const scale = dampMotion(object.scale.x, active ? 1.16 : 1, 12, delta, reducedMotion);
+    const scale = dampMotion(object.scale.x, active ? 1.16 : 1, MARKER_MOTION_LAMBDA, delta, reducedMotion);
     object.scale.setScalar(scale);
-    object.position.y = dampMotion(object.position.y, active ? 0.088 : 0.074, 12, delta, reducedMotion);
+    object.position.y = dampMotion(object.position.y, active ? 0.088 : 0.074, MARKER_MOTION_LAMBDA, delta, reducedMotion);
   });
 
   return (
@@ -882,9 +896,27 @@ function createGridLineMesh(geometry: PlaneGeometry, material: MeshStandardMater
   return mesh;
 }
 
+function createIntersectionMarkerMesh(geometry: CircleGeometry, material: MeshStandardMaterial | MeshBasicMaterial) {
+  const mesh = new InstancedMesh(geometry, material, INTERSECTION_MARKERS.length);
+  mesh.name = "painted-intersection-markers";
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  mesh.renderOrder = 1;
+  const matrix = new Matrix4();
+  INTERSECTION_MARKERS.forEach(([x, z], index) => {
+    matrix.makeRotationX(-Math.PI / 2);
+    matrix.setPosition(x, GRID_LINE_Y, z);
+    mesh.setMatrixAt(index, matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  return mesh;
+}
+
 function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {}): BoardLodResources {
   const geometry = new BoxGeometry(8, 0.12, 8);
   const lineGeometry = new PlaneGeometry(1, 1);
+  const intersectionGeometry = new CircleGeometry(INTERSECTION_MARKER_RADIUS, 32);
   const materials: BoardLodResources["materials"] = [
     createFeltMaterial(felt, "high", settings),
     createFeltMaterial(felt, "medium", settings),
@@ -918,11 +950,14 @@ function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {
     board.castShadow = true;
     board.receiveShadow = true;
     const lines = createGridLineMesh(lineGeometry, lineMaterials[index]);
-    group.add(board, lines);
+    // The four dots are flat ink, not raised plastic. Sharing the exact line
+    // material and Y coordinate keeps them flush with the printed grid.
+    const intersections = createIntersectionMarkerMesh(intersectionGeometry, lineMaterials[index]);
+    group.add(board, lines, intersections);
     lod.addLevel(group, BOARD_LOD_DISTANCES[index]);
   });
 
-  return { lod, geometry, lineGeometry, materials, lineMaterials };
+  return { lod, geometry, lineGeometry, intersectionGeometry, materials, lineMaterials };
 }
 
 const FeltBoard = memo(function FeltBoard({ felt, settings }: { felt: FeltTextureSet; settings: FeltMaterialSettings }) {
@@ -931,26 +966,12 @@ const FeltBoard = memo(function FeltBoard({ felt, settings }: { felt: FeltTextur
   useEffect(() => () => {
     resources.geometry.dispose();
     resources.lineGeometry.dispose();
+    resources.intersectionGeometry.dispose();
     resources.materials.forEach((material) => material.dispose());
     resources.lineMaterials.forEach((material) => material.dispose());
   }, [resources]);
 
   return <primitive object={resources.lod} />;
-});
-
-const IntersectionMarkers = memo(function IntersectionMarkers({ resources }: { resources: MarkerResources }) {
-  const markers = useMemo(() => INTERSECTION_MARKERS.map(([x, z]) => {
-    const lod = createLatheLod(resources.geometries, resources.material, MARKER_LOD_DISTANCES);
-    lod.name = "intersection-plastic-marker";
-    lod.position.set(x, 0.072, z);
-    return lod;
-  }), [resources]);
-
-  return (
-    <>
-      {markers.map((marker, index) => <primitive key={index} object={marker} />)}
-    </>
-  );
 });
 
 function GameScene({ 
@@ -1029,7 +1050,7 @@ function GameScene({
     ...discMaterials,
   }), [discGeometries, discMaterials]);
 
-  const markerResources = useMemo<{ move: MarkerResources; intersection: MarkerResources }>(() => {
+  const markerResources = useMemo<{ move: MarkerResources }>(() => {
     const moveMaterial = new MeshPhysicalMaterial({
       color: "#c7d8cc",
       roughness: 0.36,
@@ -1050,25 +1071,11 @@ function GameScene({
       ior: 1.46,
       transparent: false,
     });
-    const intersectionMaterial = new MeshPhysicalMaterial({
-      color: "#101a15",
-      roughness: 0.34,
-      metalness: 0,
-      clearcoat: 0.3,
-      clearcoatRoughness: 0.4,
-      envMapIntensity: 0.65,
-      ior: 1.46,
-      transparent: false,
-    });
     return {
       move: {
         geometries: createMarkerGeometries(0.072, 0.028),
         material: moveMaterial,
         activeMaterial: moveActiveMaterial,
-      },
-      intersection: {
-        geometries: createMarkerGeometries(0.058, 0.024),
-        material: intersectionMaterial,
       },
     };
   }, []);
@@ -1110,7 +1117,7 @@ function GameScene({
   }, [discGeometries]);
 
   useEffect(() => () => {
-    new Set([...discMaterials.materials, ...discMaterials.darkMaterials]).forEach((material) => material.dispose());
+    discMaterials.materials.forEach((material) => material.dispose());
   }, [discMaterials]);
 
   useEffect(() => () => {
@@ -1194,7 +1201,6 @@ function GameScene({
       />
       <FeltEdgeOcclusion boardTopY={BOARD_TOP_Y} />
       <DiscContactShadows board={board} boardTopY={BOARD_TOP_Y} squareX={squareX} squareZ={squareZ} />
-      <IntersectionMarkers resources={markerResources.intersection} />
 
       {board.map((cell, index) => cell ? (
         <Disc key={index} index={index} color={cell} resources={resources} />
@@ -2203,7 +2209,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative min-h-0 flex-1">
+      <main className="game-surface relative min-h-0 flex-1">
         <Canvas
           className="absolute inset-0"
           shadows
@@ -2362,7 +2368,8 @@ export default function App() {
             <ul className="mt-3 list-disc space-y-2 pl-4">
               <li>Ljusa börjar. Små solida plastmarkörer visar giltiga drag.</li>
               <li>Stäng in motståndarens brickor för att vända dem. Har du inget drag står du över.</li>
-              <li>De fyra markerade gridkorsen har små mörka plastmarkörer utan ringar.</li>
+              <li>De fyra gridkorsen har platta prickar i samma mörka material som rutnätet.</li>
+              <li>Varje spelmark har en ljus och en mörk sida som vänds fysiskt.</li>
               {mode === "p2p" && <li>Ångra är avstängt i P2P. Nytt spel synkas mellan båda spelarna.</li>}
             </ul>
             <p className="mt-3 text-[#a7b8ae]">Dra för att rotera, scrolla eller nyp för zoom och använd högerdrag eller två fingrar för panorama. Kameraknappen återställer vyn.</p>

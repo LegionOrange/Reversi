@@ -411,5 +411,5 @@ for (let index = 0; index <= 8; index += 1) {
   assert(GRID_LINES.some((line) => line.position[0] === 0 && line.position[2] === offset && line.scale[0] === 8), `Horizontal line ${offset}`);
   assert(GRID_LINES.some((line) => line.position[2] === 0 && line.position[0] === offset && line.scale[1] === 8), `Vertical line ${offset}`);
 }
-assert(INTERSECTION_MARKERS.length === 4, "Four plastic intersection markers");
+assert(INTERSECTION_MARKERS.length === 4, "Four flat intersection markers");
 console.log(JSON.stringify({ paintedGridLines: GRID_LINES.length, gridWidth: GRID_LINE_WIDTH, intersectionMarkers: INTERSECTION_MARKERS.length, status: "current grid and logic checks passed" }));

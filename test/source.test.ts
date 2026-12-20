@@ -26,7 +26,7 @@ test("first-move lifecycle cannot call LOD dispose and shared resources have dis
   assert.doesNotMatch(app, /\blod\.dispose\s*\(/);
   assert.doesNotMatch(app, /\bmarker\.dispose\s*\(/);
   assert.match(app, /discGeometries\.forEach\(\(variant\)[\s\S]*?Object\.values\(variant\)\.forEach\(\(geometry\) => geometry\.dispose\(\)\)/);
-  assert.match(app, /new Set\(\[\.\.\.discMaterials\.materials, \.\.\.discMaterials\.darkMaterials\]\)\.forEach/);
+  assert.match(app, /discMaterials\.materials\.forEach\(\(material\) => material\.dispose\(\)\)/);
   assert.match(app, /disposePlasticTexture\(discTextures\.discLight\)/);
   assert.match(app, /disposePlasticTexture\(discTextures\.discDark\)/);
   assert.match(app, /Object\.values\(felt\)\.forEach\(\(texture\) => texture\.dispose\(\)\)/);
@@ -54,7 +54,10 @@ test("felt is one continuous surface with static seamless PBR maps at every LOD"
   assert.match(app, /materials\/felt\/felt-normal\.webp/);
   assert.match(app, /<Suspense fallback=\{null\}>/);
   assert.match(app, /new BoxGeometry\(8, 0\.12, 8\)/);
-  assert.doesNotMatch(app, /ringGeometry|circleGeometry|RingGeometry|CircleGeometry/);
+  assert.match(app, /new CircleGeometry\(INTERSECTION_MARKER_RADIUS, 32\)/);
+  assert.match(app, /createIntersectionMarkerMesh\(intersectionGeometry, lineMaterials\[index\]\)/);
+  assert.match(app, /matrix\.setPosition\(x, GRID_LINE_Y, z\)/);
+  assert.doesNotMatch(app, /IntersectionMarkers|intersection-plastic-marker/);
   assert.match(app, /createFeltMaterial\(felt, "high", settings\)/);
   assert.match(app, /createFeltMaterial\(felt, "medium", settings\)/);
   assert.match(app, /createFeltMaterial\(felt, "low", settings\)/);
@@ -77,6 +80,10 @@ test("plastic pieces use molded geometry, circular micro-wear and dielectric sat
   assert.match(plastic, /albedo\.colorSpace = SRGBColorSpace/);
   assert.match(plastic, /bumpMap\.colorSpace = NoColorSpace/);
   assert.match(pieces, /export function createDiscProfile/);
+  assert.match(pieces, /materials: \[edgeLight, light, dark, edgeDark\]/);
+  assert.match(pieces, /for \(const materialIndex of \[2, 3, 0, 1\]\)/);
+  assert.doesNotMatch(pieces, /darkMaterials|updateDiscMaterials/);
+  assert.doesNotMatch(app, /darkMaterials|updateDiscMaterials/);
   assert.match(pieces, /new LatheGeometry\(points, segments\)/);
   assert.match(pieces, /applyArcLengthUVs\(geometry, points, segments\)/);
   assert.match(pieces, /smoothLatheNormals\(geometry, points, segments\)/);

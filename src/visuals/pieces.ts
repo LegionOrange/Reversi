@@ -24,10 +24,8 @@ export type LodGeometries = {
 export type DiscResources = {
   /** Four shared micro-warped molds; individual discs never recreate geometry. */
   geometries: LodGeometries[];
-  /** Light edge plus the two reversible faces. */
+  /** Fixed light rim, light face, dark face and dark rim: one physical two-sided piece. */
   materials: MeshPhysicalMaterial[];
-  /** The same faces with a dark edge, switched at the flip midpoint. */
-  darkMaterials: MeshPhysicalMaterial[];
 };
 
 export type MarkerResources = {
@@ -45,7 +43,7 @@ export type DiscMaterialSettings = {
 export function createDiscMaterials(
   textures: { discLight: PlasticTexture; discDark: PlasticTexture },
   settings: DiscMaterialSettings = {},
-): Pick<DiscResources, "materials" | "darkMaterials"> {
+): Pick<DiscResources, "materials"> {
   const roughness = settings.roughness ?? 0.3;
   const clearcoat = settings.clearcoat ?? 0.5;
   const environment = settings.envMapIntensity ?? 1;
@@ -71,8 +69,9 @@ export function createDiscMaterials(
   const light = material(textures.discLight, false, false);
   const dark = material(textures.discDark, false, true);
   return {
-    materials: [edgeLight, light, dark],
-    darkMaterials: [edgeDark, light, dark],
+    // Material indices are fixed to the molded geometry. A flip reveals the
+    // opposite face; it never recolors the piece halfway through rotation.
+    materials: [edgeLight, light, dark, edgeDark],
   };
 }
 
@@ -103,7 +102,7 @@ export function createDiscProfile() {
     const next = points[index + 1];
     const radius = (point.x + next.x) * 0.5;
     const y = (point.y + next.y) * 0.5;
-    if (radius > 0.358 || Math.abs(y) < 0.004) return 0;
+    if (radius > 0.358 || Math.abs(y) < 0.004) return y < 0 ? 3 : 0;
     return y < 0 ? 2 : 1;
   });
   return { points, materialIndices };
@@ -175,7 +174,7 @@ export function createDiscGeometry(segments: number, variant = 0) {
   const reordered: number[] = [];
   const groups: { start: number; count: number; materialIndex: number }[] = [];
 
-  for (const materialIndex of [2, 0, 1]) {
+  for (const materialIndex of [2, 3, 0, 1]) {
     const start = reordered.length;
     for (let segment = 0; segment < materialIndices.length; segment += 1) {
       if (materialIndices[segment] !== materialIndex) continue;
@@ -271,14 +270,6 @@ export function createLatheLod(
   });
   // Shared geometries and materials are disposed by GameScene, not by LOD.
   return lod;
-}
-
-export function updateDiscMaterials(lod: LOD, resources: DiscResources, rotation: number) {
-  const materials = Math.cos(rotation) >= 0 ? resources.materials : resources.darkMaterials;
-  lod.levels.forEach((level) => {
-    const mesh = level.object as Mesh;
-    if (mesh.material !== materials) mesh.material = materials;
-  });
 }
 
 /** Stable per-cell yaw keeps wear from aligning without random remount pops. */

@@ -332,6 +332,9 @@ class LOD {
   addLevel(object, distance) { this.levels.push({ object, distance }); this.children.push(object); }
 }
 const MathUtils = { damp: (current, target) => target };
+const DISC_FLIP_LAMBDA = 6;
+const MARKER_MOTION_LAMBDA = 8;
+const INTRODUCTION_DURATION_SECONDS = 0.56;
 let activeEffects = null;
 const useRef = (current) => ({ current });
 const useMemo = (factory) => factory();
@@ -387,11 +390,11 @@ const Disc = memo(function Disc({ index, color, resources }: { index: number; co
       previousColor.current = color;
     }
 
-    rotation.current = MathUtils.damp(rotation.current, target.current, 9, delta);
+    rotation.current = MathUtils.damp(rotation.current, target.current, DISC_FLIP_LAMBDA, delta);
     object.rotation.x = rotation.current;
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
-    const t = Math.min(1, age / 0.42);
+    const t = Math.min(1, age / INTRODUCTION_DURATION_SECONDS);
     const ease = 1 - Math.pow(1 - t, 3);
     const remaining = Math.abs(target.current - rotation.current);
     const flipProgress = Math.min(1, Math.max(0, 1 - remaining / Math.PI));
@@ -419,9 +422,9 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
   useFrame((_, delta) => {
     const object = group.current;
     if (!object) return;
-    const scale = MathUtils.damp(object.scale.x, active ? 1.16 : 1, 12, delta);
+    const scale = MathUtils.damp(object.scale.x, active ? 1.16 : 1, MARKER_MOTION_LAMBDA, delta);
     object.scale.setScalar(scale);
-    object.position.y = MathUtils.damp(object.position.y, active ? 0.088 : 0.074, 12, delta);
+    object.position.y = MathUtils.damp(object.position.y, active ? 0.088 : 0.074, MARKER_MOTION_LAMBDA, delta);
   });
 
   return { group, lod };

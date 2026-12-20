@@ -30,13 +30,17 @@ const distance = (pose: any) => Math.hypot(
   pose.position.z - pose.target.z,
 );
 
-test("default camera poses retain their original values", () => {
+test("small portrait cameras are eight percent closer and wide poses are unchanged", () => {
   const portrait = getCameraPose(0.5);
-  close(portrait.position.y, 27.28);
-  close(portrait.position.z, 16.72);
+  close(portrait.position.y, 25.0896);
+  close(portrait.position.z, 15.4504);
   close(portrait.target.y, -0.1);
   close(portrait.target.z, 0.85);
   close(portrait.fov, 38);
+
+  const square = getCameraPose(1);
+  close(square.position.y, 15.5);
+  close(square.position.z, 9.5);
 
   const wide = getCameraPose(1.6);
   close(wide.position.y, 11.5);
@@ -46,7 +50,7 @@ test("default camera poses retain their original values", () => {
 });
 
 test("camera distance experiment scales around the target without changing FOV", () => {
-  for (const aspect of [0.5, 1.6]) {
+  for (const aspect of [0.5, 0.75, 1, 1.6]) {
     const original = getCameraPose(aspect);
     const scaled = getCameraPose(aspect, 0.9);
     close(scaled.target.x, original.target.x);

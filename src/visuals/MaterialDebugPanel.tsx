@@ -21,7 +21,7 @@ export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
   plasticRoughness: 0.3,
   plasticClearcoat: 0.5,
   plasticWear: 1,
-  exposure: 1.05,
+  exposure: 1.20,
   lightFill: 1,
   cameraDistance: 1,
 };
