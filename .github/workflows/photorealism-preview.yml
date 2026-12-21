@@ -145,14 +145,11 @@ jobs:
           : > preview-capture.txt
           for spec in \
             'minimal|?felt-probe=minimal' \
+            'solid|?felt-probe=solid' \
+            'solid-large|?felt-probe=solid-large' \
+            'copy|?felt-probe=copy' \
+            'data|?felt-probe=data' \
             'tiny|?felt-probe=tiny' \
-            'canvas-default|?felt-probe=canvas-default' \
-            'canvas-srgb|?felt-probe=canvas-srgb' \
-            'canvas-repeat|?felt-probe=canvas-repeat' \
-            'canvas-aniso|?felt-probe=canvas-aniso' \
-            'no-aniso|?felt-probe=no-aniso' \
-            'no-mipmap|?felt-probe=no-mipmap' \
-            'image|?felt-probe=image' \
             'basic|?felt-probe=basic'
           do
             name="${spec%%|*}"

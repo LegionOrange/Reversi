@@ -4,14 +4,17 @@ import { useTexture } from "@react-three/drei";
 import {
   ACESFilmicToneMapping,
   CanvasTexture,
+  DataTexture,
   LinearFilter,
   LinearMipmapLinearFilter,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   PCFShadowMap,
+  RGBAFormat,
   RepeatWrapping,
   SRGBColorSpace,
+  UnsignedByteType,
 } from "three";
 import type { Texture } from "three";
 import { createFeltMaterial, createFeltTextures } from "./visuals/felt";
@@ -22,6 +25,10 @@ export type ProbeKind =
   | "basic"
   | "minimal"
   | "tiny"
+  | "solid"
+  | "solid-large"
+  | "copy"
+  | "data"
   | "canvas-default"
   | "canvas-srgb"
   | "canvas-repeat"
@@ -64,10 +71,22 @@ function DirectLights() {
   );
 }
 
+function configureProbeMap(map: Texture, anisotropy: number) {
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.repeat.set(8, 8);
+  map.anisotropy = anisotropy;
+  map.colorSpace = SRGBColorSpace;
+  map.magFilter = LinearFilter;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  return map;
+}
+
 function ProbeScene({ kind }: { kind: SceneKind }) {
   const { gl } = useThree();
   const textures = useMemo<FeltTextureSet | null>(() => {
-    if (kind === "minimal" || kind === "tiny") return null;
+    if (kind === "minimal" || kind === "tiny" || kind === "solid" || kind === "solid-large") return null;
     const startedAt = performance.now();
     const result = createFeltTextures(512, Math.min(8, gl.capabilities.getMaxAnisotropy()));
     console.warn(`[felt-probe] ${kind} textures ${(performance.now() - startedAt).toFixed(1)} ms`);
@@ -79,6 +98,31 @@ function ProbeScene({ kind }: { kind: SceneKind }) {
     let result: ProbeMaterial;
     if (kind === "minimal") {
       result = new MeshPhysicalMaterial({ color: "#1c5c38", roughness: 1, metalness: 0 });
+    } else if (kind === "solid" || kind === "solid-large") {
+      const size = kind === "solid-large" ? 1024 : 512;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "#1c5c38";
+      context.fillRect(0, 0, size, size);
+      const map = configureProbeMap(new CanvasTexture(canvas), Math.min(8, gl.capabilities.getMaxAnisotropy()));
+      result = new MeshBasicMaterial({ map });
+    } else if (kind === "copy") {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 512;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(textures!.albedo.image, 0, 0);
+      const map = configureProbeMap(new CanvasTexture(canvas), Math.min(8, gl.capabilities.getMaxAnisotropy()));
+      result = new MeshBasicMaterial({ map });
+    } else if (kind === "data") {
+      console.warn("[felt-probe] data read start");
+      const image = textures!.albedo.image as HTMLCanvasElement;
+      const pixels = image.getContext("2d")!.getImageData(0, 0, 512, 512);
+      console.warn("[felt-probe] data read ready");
+      const map = new DataTexture(pixels.data, 512, 512, RGBAFormat, UnsignedByteType);
+      map.flipY = true;
+      configureProbeMap(map, Math.min(8, gl.capabilities.getMaxAnisotropy()));
+      result = new MeshBasicMaterial({ map });
     } else if (kind === "standard") {
       result = new MeshStandardMaterial({
         map: textures!.albedo,
