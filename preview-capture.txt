@@ -1,80 +1,131 @@
 
-=== basic ===
-{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=basic"}
-{"stage":"navigated","elapsedMs":4509,"status":200}
-{"stage":"waiting-for-scene","elapsedMs":4545}
-{"stage":"console","elapsedMs":4732,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
-{"stage":"console","elapsedMs":4905,"type":"warning","text":"[felt-probe] basic textures 144.0 ms"}
-{"stage":"console","elapsedMs":4905,"type":"warning","text":"[felt-probe] basic material 0.0 ms"}
-{"stage":"console","elapsedMs":4910,"type":"warning","text":"[felt-probe] basic frame 1"}
-{"stage":"error","elapsedMs":34767,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
-{"stage":"closed","elapsedMs":34804}
-{"stage":"result","elapsedMs":34805,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":4732},{"type":"warning","text":"[felt-probe] basic textures 144.0 ms","elapsedMs":4905},{"type":"warning","text":"[felt-probe] basic material 0.0 ms","elapsedMs":4905},{"type":"warning","text":"[felt-probe] basic frame 1","elapsedMs":4910}],"pageErrors":[]}
-PROBE_STATUS basic 124
-
 === minimal ===
 {"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=minimal"}
-{"stage":"navigated","elapsedMs":308,"status":200}
-{"stage":"waiting-for-scene","elapsedMs":386}
-{"stage":"console","elapsedMs":416,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
-{"stage":"console","elapsedMs":449,"type":"warning","text":"[felt-probe] minimal material 0.0 ms"}
-{"stage":"console","elapsedMs":449,"type":"warning","text":"[felt-probe] minimal frame 1"}
-{"stage":"console","elapsedMs":645,"type":"warning","text":"[felt-probe] minimal frame 2"}
-{"stage":"console","elapsedMs":672,"type":"warning","text":"[felt-probe] minimal frame 3"}
-{"stage":"scene-ready","elapsedMs":719}
-{"stage":"screenshot","elapsedMs":843,"path":"preview-probe-minimal.png"}
-{"stage":"closed","elapsedMs":949}
-{"stage":"result","elapsedMs":949,"failed":false,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":416},{"type":"warning","text":"[felt-probe] minimal material 0.0 ms","elapsedMs":449},{"type":"warning","text":"[felt-probe] minimal frame 1","elapsedMs":449},{"type":"warning","text":"[felt-probe] minimal frame 2","elapsedMs":645},{"type":"warning","text":"[felt-probe] minimal frame 3","elapsedMs":672}],"pageErrors":[]}
+{"stage":"navigated","elapsedMs":2828,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":2887}
+{"stage":"console","elapsedMs":3016,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":3064,"type":"warning","text":"[felt-probe] minimal material 0.0 ms"}
+{"stage":"console","elapsedMs":3075,"type":"warning","text":"[felt-probe] minimal frame 1"}
+{"stage":"console","elapsedMs":3411,"type":"warning","text":"[felt-probe] minimal frame 2"}
+{"stage":"console","elapsedMs":3451,"type":"warning","text":"[felt-probe] minimal frame 3"}
+{"stage":"scene-ready","elapsedMs":3483}
+{"stage":"screenshot","elapsedMs":3660,"path":"preview-probe-minimal.png"}
+{"stage":"closed","elapsedMs":3766}
+{"stage":"result","elapsedMs":3766,"failed":false,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":3016},{"type":"warning","text":"[felt-probe] minimal material 0.0 ms","elapsedMs":3064},{"type":"warning","text":"[felt-probe] minimal frame 1","elapsedMs":3075},{"type":"warning","text":"[felt-probe] minimal frame 2","elapsedMs":3411},{"type":"warning","text":"[felt-probe] minimal frame 3","elapsedMs":3451}],"pageErrors":[]}
 PROBE_STATUS minimal 0
 
-=== standard ===
-{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=standard"}
-{"stage":"navigated","elapsedMs":318,"status":200}
-{"stage":"waiting-for-scene","elapsedMs":358}
-{"stage":"console","elapsedMs":401,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
-{"stage":"console","elapsedMs":515,"type":"warning","text":"[felt-probe] standard textures 82.0 ms"}
-{"stage":"console","elapsedMs":515,"type":"warning","text":"[felt-probe] standard material 0.0 ms"}
-{"stage":"console","elapsedMs":520,"type":"warning","text":"[felt-probe] standard frame 1"}
-{"stage":"error","elapsedMs":34752,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
-{"stage":"closed","elapsedMs":34789}
-{"stage":"result","elapsedMs":34789,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":401},{"type":"warning","text":"[felt-probe] standard textures 82.0 ms","elapsedMs":515},{"type":"warning","text":"[felt-probe] standard material 0.0 ms","elapsedMs":515},{"type":"warning","text":"[felt-probe] standard frame 1","elapsedMs":520}],"pageErrors":[]}
-PROBE_STATUS standard 124
+=== tiny ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=tiny"}
+{"stage":"navigated","elapsedMs":432,"status":200}
+{"stage":"console","elapsedMs":526,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":558,"type":"warning","text":"[felt-probe] tiny material 0.0 ms"}
+{"stage":"console","elapsedMs":562,"type":"warning","text":"[felt-probe] tiny frame 1"}
+{"stage":"waiting-for-scene","elapsedMs":840}
+{"stage":"console","elapsedMs":843,"type":"warning","text":"[felt-probe] tiny frame 2"}
+{"stage":"console","elapsedMs":889,"type":"warning","text":"[felt-probe] tiny frame 3"}
+{"stage":"scene-ready","elapsedMs":920}
+{"stage":"screenshot","elapsedMs":1056,"path":"preview-probe-tiny.png"}
+{"stage":"closed","elapsedMs":1118}
+{"stage":"result","elapsedMs":1119,"failed":false,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":526},{"type":"warning","text":"[felt-probe] tiny material 0.0 ms","elapsedMs":558},{"type":"warning","text":"[felt-probe] tiny frame 1","elapsedMs":562},{"type":"warning","text":"[felt-probe] tiny frame 2","elapsedMs":843},{"type":"warning","text":"[felt-probe] tiny frame 3","elapsedMs":889}],"pageErrors":[]}
+PROBE_STATUS tiny 0
 
-=== physical ===
-{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=physical"}
-{"stage":"navigated","elapsedMs":296,"status":200}
-{"stage":"waiting-for-scene","elapsedMs":334}
-{"stage":"console","elapsedMs":386,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
-{"stage":"console","elapsedMs":492,"type":"warning","text":"[felt-probe] physical textures 78.0 ms"}
-{"stage":"console","elapsedMs":493,"type":"warning","text":"[felt-probe] physical material 0.0 ms"}
-{"stage":"console","elapsedMs":498,"type":"warning","text":"[felt-probe] physical frame 1"}
-{"stage":"error","elapsedMs":34767,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
-{"stage":"closed","elapsedMs":34806}
-{"stage":"result","elapsedMs":34806,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":386},{"type":"warning","text":"[felt-probe] physical textures 78.0 ms","elapsedMs":492},{"type":"warning","text":"[felt-probe] physical material 0.0 ms","elapsedMs":493},{"type":"warning","text":"[felt-probe] physical frame 1","elapsedMs":498}],"pageErrors":[]}
-PROBE_STATUS physical 124
+=== canvas-default ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=canvas-default"}
+{"stage":"navigated","elapsedMs":472,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":524}
+{"stage":"console","elapsedMs":559,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":839,"type":"warning","text":"[felt-probe] canvas-default textures 224.0 ms"}
+{"stage":"console","elapsedMs":840,"type":"warning","text":"[felt-probe] canvas-default material 0.0 ms"}
+{"stage":"console","elapsedMs":847,"type":"warning","text":"[felt-probe] canvas-default frame 1"}
+{"stage":"error","elapsedMs":15529,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24650}
+{"stage":"result","elapsedMs":24650,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":559},{"type":"warning","text":"[felt-probe] canvas-default textures 224.0 ms","elapsedMs":839},{"type":"warning","text":"[felt-probe] canvas-default material 0.0 ms","elapsedMs":840},{"type":"warning","text":"[felt-probe] canvas-default frame 1","elapsedMs":847}],"pageErrors":[]}
+PROBE_STATUS canvas-default 124
 
-=== studio-noshadow ===
-{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=studio-noshadow&no-shadow=1"}
-{"stage":"navigated","elapsedMs":320,"status":200}
-{"stage":"waiting-for-scene","elapsedMs":375}
-{"stage":"console","elapsedMs":391,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
-{"stage":"console","elapsedMs":507,"type":"warning","text":"[felt-probe] studio-noshadow textures 85.0 ms"}
-{"stage":"console","elapsedMs":507,"type":"warning","text":"[felt-probe] studio-noshadow material 1.0 ms"}
-{"stage":"console","elapsedMs":576,"type":"warning","text":"[felt-probe] studio-noshadow frame 1"}
-{"stage":"error","elapsedMs":34742,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
-{"stage":"closed","elapsedMs":34784}
-{"stage":"result","elapsedMs":34784,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":391},{"type":"warning","text":"[felt-probe] studio-noshadow textures 85.0 ms","elapsedMs":507},{"type":"warning","text":"[felt-probe] studio-noshadow material 1.0 ms","elapsedMs":507},{"type":"warning","text":"[felt-probe] studio-noshadow frame 1","elapsedMs":576}],"pageErrors":[]}
-PROBE_STATUS studio-noshadow 124
+=== canvas-srgb ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=canvas-srgb"}
+{"stage":"navigated","elapsedMs":453,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":507}
+{"stage":"console","elapsedMs":553,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":737,"type":"warning","text":"[felt-probe] canvas-srgb textures 129.0 ms"}
+{"stage":"console","elapsedMs":738,"type":"warning","text":"[felt-probe] canvas-srgb material 0.0 ms"}
+{"stage":"console","elapsedMs":745,"type":"warning","text":"[felt-probe] canvas-srgb frame 1"}
+{"stage":"error","elapsedMs":15512,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24652}
+{"stage":"result","elapsedMs":24652,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":553},{"type":"warning","text":"[felt-probe] canvas-srgb textures 129.0 ms","elapsedMs":737},{"type":"warning","text":"[felt-probe] canvas-srgb material 0.0 ms","elapsedMs":738},{"type":"warning","text":"[felt-probe] canvas-srgb frame 1","elapsedMs":745}],"pageErrors":[]}
+PROBE_STATUS canvas-srgb 124
 
-=== studio ===
-{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=studio"}
-{"stage":"navigated","elapsedMs":343,"status":200}
-{"stage":"waiting-for-scene","elapsedMs":391}
-{"stage":"console","elapsedMs":409,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
-{"stage":"console","elapsedMs":531,"type":"warning","text":"[felt-probe] studio textures 82.0 ms"}
-{"stage":"console","elapsedMs":531,"type":"warning","text":"[felt-probe] studio material 1.0 ms"}
-{"stage":"console","elapsedMs":560,"type":"warning","text":"[felt-probe] studio frame 1"}
-{"stage":"error","elapsedMs":15400,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
-{"stage":"closed","elapsedMs":34753}
-{"stage":"result","elapsedMs":34753,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":409},{"type":"warning","text":"[felt-probe] studio textures 82.0 ms","elapsedMs":531},{"type":"warning","text":"[felt-probe] studio material 1.0 ms","elapsedMs":531},{"type":"warning","text":"[felt-probe] studio frame 1","elapsedMs":560}],"pageErrors":[]}
-PROBE_STATUS studio 124
+=== canvas-repeat ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=canvas-repeat"}
+{"stage":"navigated","elapsedMs":451,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":504}
+{"stage":"console","elapsedMs":552,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":733,"type":"warning","text":"[felt-probe] canvas-repeat textures 128.0 ms"}
+{"stage":"console","elapsedMs":733,"type":"warning","text":"[felt-probe] canvas-repeat material 0.0 ms"}
+{"stage":"console","elapsedMs":740,"type":"warning","text":"[felt-probe] canvas-repeat frame 1"}
+{"stage":"error","elapsedMs":24607,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24652}
+{"stage":"result","elapsedMs":24652,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":552},{"type":"warning","text":"[felt-probe] canvas-repeat textures 128.0 ms","elapsedMs":733},{"type":"warning","text":"[felt-probe] canvas-repeat material 0.0 ms","elapsedMs":733},{"type":"warning","text":"[felt-probe] canvas-repeat frame 1","elapsedMs":740}],"pageErrors":[]}
+PROBE_STATUS canvas-repeat 124
+
+=== canvas-aniso ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=canvas-aniso"}
+{"stage":"navigated","elapsedMs":443,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":525}
+{"stage":"console","elapsedMs":556,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":726,"type":"warning","text":"[felt-probe] canvas-aniso textures 120.0 ms"}
+{"stage":"console","elapsedMs":726,"type":"warning","text":"[felt-probe] canvas-aniso material 1.0 ms"}
+{"stage":"console","elapsedMs":734,"type":"warning","text":"[felt-probe] canvas-aniso frame 1"}
+{"stage":"error","elapsedMs":15534,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24647}
+{"stage":"result","elapsedMs":24647,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":556},{"type":"warning","text":"[felt-probe] canvas-aniso textures 120.0 ms","elapsedMs":726},{"type":"warning","text":"[felt-probe] canvas-aniso material 1.0 ms","elapsedMs":726},{"type":"warning","text":"[felt-probe] canvas-aniso frame 1","elapsedMs":734}],"pageErrors":[]}
+PROBE_STATUS canvas-aniso 124
+
+=== no-aniso ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=no-aniso"}
+{"stage":"navigated","elapsedMs":465,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":526}
+{"stage":"console","elapsedMs":559,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":743,"type":"warning","text":"[felt-probe] no-aniso textures 126.0 ms"}
+{"stage":"console","elapsedMs":743,"type":"warning","text":"[felt-probe] no-aniso material 0.0 ms"}
+{"stage":"console","elapsedMs":751,"type":"warning","text":"[felt-probe] no-aniso frame 1"}
+{"stage":"error","elapsedMs":24606,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24650}
+{"stage":"result","elapsedMs":24651,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":559},{"type":"warning","text":"[felt-probe] no-aniso textures 126.0 ms","elapsedMs":743},{"type":"warning","text":"[felt-probe] no-aniso material 0.0 ms","elapsedMs":743},{"type":"warning","text":"[felt-probe] no-aniso frame 1","elapsedMs":751}],"pageErrors":[]}
+PROBE_STATUS no-aniso 124
+
+=== no-mipmap ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=no-mipmap"}
+{"stage":"navigated","elapsedMs":447,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":511}
+{"stage":"console","elapsedMs":522,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":716,"type":"warning","text":"[felt-probe] no-mipmap textures 124.0 ms"}
+{"stage":"console","elapsedMs":716,"type":"warning","text":"[felt-probe] no-mipmap material 0.0 ms"}
+{"stage":"console","elapsedMs":731,"type":"warning","text":"[felt-probe] no-mipmap frame 1"}
+{"stage":"error","elapsedMs":15521,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24634}
+{"stage":"result","elapsedMs":24634,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":522},{"type":"warning","text":"[felt-probe] no-mipmap textures 124.0 ms","elapsedMs":716},{"type":"warning","text":"[felt-probe] no-mipmap material 0.0 ms","elapsedMs":716},{"type":"warning","text":"[felt-probe] no-mipmap frame 1","elapsedMs":731}],"pageErrors":[]}
+PROBE_STATUS no-mipmap 124
+
+=== image ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=image"}
+{"stage":"navigated","elapsedMs":449,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":539}
+{"stage":"console","elapsedMs":543,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"error","elapsedMs":15550,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24638}
+{"stage":"result","elapsedMs":24638,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":543}],"pageErrors":[]}
+PROBE_STATUS image 124
+
+=== basic ===
+{"stage":"launching","elapsedMs":0,"url":"http://127.0.0.1:4173/Reversi/?felt-probe=basic"}
+{"stage":"navigated","elapsedMs":461,"status":200}
+{"stage":"waiting-for-scene","elapsedMs":522}
+{"stage":"console","elapsedMs":559,"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."}
+{"stage":"console","elapsedMs":747,"type":"warning","text":"[felt-probe] basic textures 127.0 ms"}
+{"stage":"console","elapsedMs":748,"type":"warning","text":"[felt-probe] basic material 0.0 ms"}
+{"stage":"console","elapsedMs":756,"type":"warning","text":"[felt-probe] basic frame 1"}
+{"stage":"error","elapsedMs":15531,"message":"page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Reversi/Reversi/.github/preview/felt-probe.mjs:42:14"}
+{"stage":"closed","elapsedMs":24647}
+{"stage":"result","elapsedMs":24647,"failed":true,"consoleMessages":[{"type":"warning","text":"THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.","elapsedMs":559},{"type":"warning","text":"[felt-probe] basic textures 127.0 ms","elapsedMs":747},{"type":"warning","text":"[felt-probe] basic material 0.0 ms","elapsedMs":748},{"type":"warning","text":"[felt-probe] basic frame 1","elapsedMs":756}],"pageErrors":[]}
+PROBE_STATUS basic 124
