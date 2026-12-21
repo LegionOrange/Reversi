@@ -36,22 +36,40 @@ const readPerfFrames = async (page) => {
 
 const measurePerfIdle = async (page, observationMs = 800, timeoutMs = 20000) => {
   const startedAt = Date.now();
-  let start = await readPerfFrames(page);
-  let end = start;
+  let previous = await readPerfFrames(page);
   let lastChangeAt = startedAt;
+  let settled = false;
+
+  // Wait for active introduction/camera motion to finish first. The actual
+  // measurement is a fixed window, so intermittent frames cannot be hidden by
+  // repeatedly moving the start of the observation window.
   while (Date.now() - startedAt <= timeoutMs) {
-    await page.waitForTimeout(200);
-    end = await readPerfFrames(page);
+    await page.waitForTimeout(100);
+    const current = await readPerfFrames(page);
     const now = Date.now();
-    if (end !== start) {
-      start = end;
+    if (current !== previous) {
+      previous = current;
       lastChangeAt = now;
     }
-    if (now - lastChangeAt >= observationMs) {
-      return { start, end, renderedFrames: end - start, observationMs: now - lastChangeAt };
+    if (now - lastChangeAt >= 300) {
+      settled = true;
+      break;
     }
   }
-  throw new Error(`WebGL rendering did not stop within ${timeoutMs} ms`);
+  if (!settled) {
+    throw new Error(`WebGL rendering did not settle within ${timeoutMs} ms`);
+  }
+
+  const start = await readPerfFrames(page);
+  const measurementStartedAt = Date.now();
+  await page.waitForTimeout(observationMs);
+  const end = await readPerfFrames(page);
+  return {
+    start,
+    end,
+    renderedFrames: end - start,
+    observationMs: Date.now() - measurementStartedAt,
+  };
 };
 
 const waitForSceneReady = async (page) => {
@@ -277,6 +295,17 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         viewport: { width: window.innerWidth, height: window.innerHeight },
       };
     });
+
+    const waitForHeaderOpacity = async (dimmed) => {
+      await page.waitForFunction((expectedDimmed) => {
+        const header = document.querySelector('header');
+        if (!header) return false;
+        const opacity = Number(getComputedStyle(header).opacity);
+        const actualDimmed = header.classList.contains('game-header-dimmed');
+        return actualDimmed === expectedDimmed &&
+          (expectedDimmed ? Math.abs(opacity - 0.42) <= 0.02 : opacity >= 0.99);
+      }, dimmed, { timeout: 20000 });
+    };
 
     const clickNormalizedPoint = async (point, label) => {
       if (!point || !point.visible) throw new Error(`${label} is not visible in the 3D viewport`);
@@ -543,6 +572,24 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     result.cameraWake = { start: cameraStart, end: cameraEnd, renderedFrames: cameraEnd - cameraStart };
     result.postCameraIdle = await measurePerfIdle(page);
 
+    // Reduced motion is useful for deterministic captures, but it must not be
+    // the only idle proof. Reload with normal motion, keep the pointer outside
+    // the canvas, and wait for the introduction and camera damping to settle.
+    mark(result, 'capturing-performance-normal-motion');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.mouse.move(0, 0);
+    const normalMotionResponse = await page.goto(performanceUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
+    result.normalMotionNavigationStatus = normalMotionResponse ? normalMotionResponse.status() : null;
+    await waitForSceneReady(page);
+    await page.waitForSelector('[data-testid="performance-panel"]', { timeout: 60000 });
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('[data-testid="performance-panel"]');
+      return Number(panel ? panel.getAttribute('data-sample-count') : 0) >= 2;
+    }, null, { timeout: 30000 });
+    result.normalMotionReducedMotion = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    await page.mouse.move(0, 0);
+    result.fullMotionIdle = await measurePerfIdle(page, 800, 30000);
+
     mark(result, 'testing-console-gui');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript(() => {
@@ -662,7 +709,10 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       const root = document.querySelector('[data-testid="game-state"]');
       return root?.getAttribute('data-move-number') === '0';
     }, null, { timeout: 60000 });
-    await page.waitForTimeout(350);
+    // The state can update before the CSS opacity transition has finished,
+    // especially on a loaded software-WebKit runner. Wait for the actual
+    // computed style instead of weakening the opacity assertion.
+    await waitForHeaderOpacity(false);
     result.consoleUndo = await readGameState();
 
     mark(result, 'resetting-through-console');
@@ -676,6 +726,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       const root = document.querySelector('[data-testid="game-state"]');
       return root?.getAttribute('data-move-number') === '0';
     }, null, { timeout: 60000 });
+    await waitForHeaderOpacity(false);
     await settleFrames(page);
     result.consoleReset = await readGameState();
     saveResults();
@@ -740,6 +791,9 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||
       !result.performance || result.performance.sampleCount < 2 ||
+      !result.normalMotionNavigationStatus || result.normalMotionNavigationStatus >= 400 ||
+      result.normalMotionReducedMotion !== false ||
+      !result.fullMotionIdle || result.fullMotionIdle.renderedFrames !== 0 ||
       !result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
       !result.cameraWake || result.cameraWake.renderedFrames < 1 ||
       !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0 ||

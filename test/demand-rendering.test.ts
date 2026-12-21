@@ -39,7 +39,13 @@ test("browser CI proves zero idle frames and a camera-driven wake", () => {
   assert.match(capture, /result\.idlePerformance = await measurePerfIdle\(page\)/);
   assert.match(capture, /result\.cameraWake = \{/);
   assert.match(capture, /result\.postCameraIdle = await measurePerfIdle\(page\)/);
+  assert.match(capture, /result\.fullMotionIdle = await measurePerfIdle\(page, 800, 30000\)/);
+  assert.match(capture, /const measurementStartedAt = Date\.now\(\)/);
+  assert.match(capture, /await page\.waitForTimeout\(observationMs\)/);
+  assert.match(capture, /await waitForHeaderOpacity\(false\);[\s\S]*result\.consoleUndo/);
   assert.match(capture, /result\.idlePerformance\.renderedFrames !== 0/);
+  assert.match(capture, /result\.fullMotionIdle\.renderedFrames !== 0/);
+  assert.match(capture, /result\.normalMotionReducedMotion !== false/);
   assert.match(capture, /result\.cameraWake\.renderedFrames < 1/);
   assert.match(capture, /result\.postCameraIdle\.renderedFrames !== 0/);
   assert.match(workflow, /Idle WebGL rendering did not stop/);

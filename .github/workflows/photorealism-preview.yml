@@ -211,6 +211,7 @@ jobs:
                   failed = true;
                 }
                 if (!result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
+                    !result.fullMotionIdle || result.fullMotionIdle.renderedFrames !== 0 ||
                     !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0) {
                   console.error(`Idle WebGL rendering did not stop for ${result.target}`);
                   failed = true;
@@ -221,6 +222,10 @@ jobs:
                 }
                 if (result.reducedMotion !== true || result.reducedMotionDom !== "true") {
                   console.error(`Reduced motion was not active for ${result.target}`);
+                  failed = true;
+                }
+                if (result.normalMotionReducedMotion !== false) {
+                  console.error(`Normal motion was not active for ${result.target}`);
                   failed = true;
                 }
                 if (!result.performanceScreenshot || !existsSync(result.performanceScreenshot)) {

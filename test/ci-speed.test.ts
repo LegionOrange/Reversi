@@ -31,6 +31,8 @@ test("image CI waits for rendered scenes instead of fixed initialization delays"
   assert.match(capture, /idlePerformance/);
   assert.match(capture, /cameraWake/);
   assert.match(capture, /postCameraIdle/);
+  assert.match(capture, /fullMotionIdle/);
+  assert.match(capture, /waitForHeaderOpacity/);
 });
 
 test("image CI avoids debug actionability stalls and scales console accent checks", () => {
