@@ -3,16 +3,23 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   CONSOLE_ACTIONS,
-  CONSOLE_BEZEL_HEIGHT,
   CONSOLE_BEZEL_RADIUS,
-  CONSOLE_BEZEL_Y,
+  CONSOLE_BEZEL_HEIGHT,
   CONSOLE_BODY_HEIGHT,
-  CONSOLE_BODY_Y,
+  CONSOLE_SCALE,
   CONSOLE_SCREEN_Y,
+  CONSOLE_SUPPORT_HEIGHT,
+  CONSOLE_TILT_DEGREES,
+  CONSOLE_TILT_RADIANS,
+  DIFFICULTY_ACTIONS,
   DIFFICULTY_OPTIONS,
   consoleActionFromUv,
+  difficultyActionFromUv,
   getConsoleActionCenter,
   getConsoleActionWorldPoint,
+  getConsoleCenterWorldPoint,
+  getDifficultyActionCenter,
+  getDifficultyActionWorldPoint,
   getTableConsoleLayout,
   isConsoleActionEnabled,
 } from "../src/visuals/tableConsole.ts";
@@ -25,6 +32,7 @@ const styles = read("src/styles.css");
 const types = read("src/gameTypes.ts");
 const capture = read(".github/preview/capture.mjs");
 const workflow = read(".github/workflows/photorealism-preview.yml");
+const close = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 
 const initialState: TableConsoleState = {
   lightScore: 2,
@@ -36,7 +44,9 @@ const initialState: TableConsoleState = {
   moveNumber: 0,
   mode: "cpu",
   difficulty: "normal",
+  difficultyOpen: false,
   canUndo: false,
+  canReset: true,
   isGameOver: false,
 };
 
@@ -48,95 +58,138 @@ test("four shared CPU levels include a deeper expert minimax search", () => {
   assert.match(app, /if \(difficulty === "easy"\) return moves\[Math\.floor\(Math\.random\(\) \* moves\.length\)\]/);
   assert.match(app, /const score = difficulty === "normal"[\s\S]*?evaluateBoard\(next, player\) \+ Math\.random\(\) \* 6/);
   assert.match(app, /difficulty === "expert" \? 4 : 3/);
+  assert.deepEqual(DIFFICULTY_OPTIONS.map((option) => option.detail), [
+    "Slump",
+    "Evaluering + slump",
+    "Minimax · djup 3",
+    "Minimax · djup 4",
+  ]);
 });
 
-test("the console is a physical mesh on the table and the camera frames it", () => {
+test("the compact physical console is 40 percent as large and tilts its back edge upward", () => {
   const wide = getTableConsoleLayout(1.6);
   const portrait = getTableConsoleLayout(0.5);
-  assert.ok(wide.z - wide.depth / 2 > 4.5);
-  assert.ok(portrait.z - portrait.depth / 2 > 4.5);
+  close(CONSOLE_SCALE, 0.4);
+  close(wide.width, 5.4 * 0.4);
+  close(wide.depth, 2.7 * 0.4);
+  close(portrait.width, 8.2 * 0.4);
+  close(portrait.depth, 3.9 * 0.4);
+  assert.equal(CONSOLE_TILT_DEGREES, 12);
+  close(CONSOLE_TILT_RADIANS, 12 * Math.PI / 180);
+  assert.ok(wide.z - wide.depth / 2 * Math.cos(CONSOLE_TILT_RADIANS) > 4.5);
+  assert.ok(portrait.z - portrait.depth / 2 * Math.cos(CONSOLE_TILT_RADIANS) > 4.5);
   assert.ok(wide.width < portrait.width);
-  assert.ok(Math.abs((CONSOLE_BODY_Y - CONSOLE_BODY_HEIGHT / 2) - (-0.41)) < 1e-9);
-  assert.ok(CONSOLE_SCREEN_Y > CONSOLE_BODY_Y + CONSOLE_BODY_HEIGHT / 2);
-  assert.ok(CONSOLE_SCREEN_Y >= CONSOLE_BEZEL_Y + CONSOLE_BEZEL_HEIGHT / 2 + 0.019);
+  close(getConsoleCenterWorldPoint(wide)[1], CONSOLE_SCREEN_Y);
+  assert.ok(CONSOLE_SCREEN_Y > 0.06, "The screen center stays above the board surface");
+  assert.ok(CONSOLE_SUPPORT_HEIGHT > 0);
+  assert.ok(
+    getConsoleActionWorldPoint("difficulty", wide)[1] > getConsoleActionWorldPoint("reset", wide)[1],
+    "The back edge toward the board is lifted",
+  );
   assert.ok(CONSOLE_BEZEL_RADIUS <= CONSOLE_BEZEL_HEIGHT / 2);
-  assert.match(consoleSource, /radius=\{CONSOLE_BEZEL_RADIUS\}/);
+  assert.ok(CONSOLE_BODY_HEIGHT < 0.18);
   assert.equal(getTableConsoleLayout(Number.NaN).z, wide.z);
   assert.match(app, /new Vector3\(0, -0\.1, 2\.55\)/);
-  assert.match(app, /<TableConsole state=\{consoleState\} pickPlaneRef=\{consolePickPlane\}/);
+  assert.match(app, /<TableConsole\n\s*state=\{consoleState\}\n\s*pickPlaneRef=\{consolePickPlane\}\n\s*popupPickPlaneRef=\{consolePopupPickPlane\}/);
   assert.doesNotMatch(app, /setViewOffset|oled-overlay|ScorePlaque|<Html/);
 });
 
-test("UV hit regions match every drawn button and respect game mode", () => {
+test("main and popup UV regions match their drawn controls and game mode", () => {
   const layout = getTableConsoleLayout(1.6);
   for (const action of CONSOLE_ACTIONS) {
     const center = getConsoleActionCenter(action);
     assert.equal(consoleActionFromUv({ x: center.u, y: center.v }), action);
     const point = getConsoleActionWorldPoint(action, layout);
     assert.ok(point.every(Number.isFinite));
-    assert.ok(Math.abs(point[1] - CONSOLE_SCREEN_Y) < 1e-9);
-    assert.ok(Math.abs(point[2] - layout.z) <= layout.screenDepth / 2);
+  }
+  for (const action of DIFFICULTY_ACTIONS) {
+    const center = getDifficultyActionCenter(action);
+    assert.equal(difficultyActionFromUv({ x: center.u, y: center.v }), action);
+    const point = getDifficultyActionWorldPoint(action, layout);
+    assert.ok(point.every(Number.isFinite));
   }
   assert.equal(consoleActionFromUv({ x: 0.5, y: 0.5 }), null);
   assert.equal(consoleActionFromUv(null), null);
+  assert.equal(difficultyActionFromUv({ x: 0.5, y: 0.5 }), null);
   assert.equal(isConsoleActionEnabled("undo", initialState), false);
-  assert.equal(isConsoleActionEnabled("expert", initialState), true);
+  assert.equal(isConsoleActionEnabled("reset", initialState), true);
+  assert.equal(isConsoleActionEnabled("difficulty", initialState), true);
+  assert.equal(isConsoleActionEnabled("expert", initialState), false);
+  assert.equal(isConsoleActionEnabled("expert", { ...initialState, difficultyOpen: true }), true);
   assert.equal(isConsoleActionEnabled("undo", { ...initialState, canUndo: true }), true);
   assert.equal(isConsoleActionEnabled("undo", { ...initialState, mode: "p2p", canUndo: true }), false);
-  assert.equal(isConsoleActionEnabled("expert", { ...initialState, mode: "local" }), false);
+  assert.equal(isConsoleActionEnabled("reset", { ...initialState, mode: "p2p", canReset: false }), false);
+  assert.equal(isConsoleActionEnabled("difficulty", { ...initialState, mode: "local" }), false);
 });
 
-test("the clean canvas texture and projected controls are wired to real state", () => {
+test("the clean canvas textures, transparent popup and projected controls use real state", () => {
   assert.match(consoleSource, /new CanvasTexture\(canvas\)/);
   assert.match(consoleSource, /<RoundedBox/);
   assert.match(consoleSource, /name="table-console"/);
   assert.match(consoleSource, /<meshBasicMaterial map=\{texture\} toneMapped=\{false\} side=\{DoubleSide\}/);
   assert.match(consoleSource, /ref=\{pickPlaneRef\}[\s\S]*?name="table-console-screen"/);
-  assert.doesNotMatch(consoleSource, /colorWrite=\{false\}/);
-  assert.match(consoleSource, /dataset\.consoleActions/);
+  assert.match(consoleSource, /name="table-console-difficulty"/);
+  assert.match(consoleSource, /transparent\n\s*opacity=\{0\.96\}\n\s*depthWrite=\{false\}/);
+  assert.match(consoleSource, /dataset\.consolePopupActions/);
+  assert.match(consoleSource, /dataset\.reversiTexture = kind/);
   assert.match(consoleSource, /drawTableConsole\(context, state\)/);
+  assert.match(consoleSource, /drawDifficultyPopup\(context, state\)/);
+  assert.match(consoleSource, /rotation=\{\[CONSOLE_TILT_RADIANS, 0, 0\]\}/);
   assert.match(consoleSource, /#72c495/);
   assert.match(consoleSource, /#151d19/);
   assert.match(consoleSource, /#0d1210/);
-  assert.doesNotMatch(consoleSource, /OLED|oled|scanlines|glare|STANDBY/);
+  assert.doesNotMatch(consoleSource, /OLED|oled|scanlines|glare|STANDBY|CameraIcon/);
   assert.match(app, /data-console-kind="3d"/);
   assert.match(app, /data-console-mounted=\{diagnosticCapture \? "false" : "true"\}/);
+  assert.match(app, /data-difficulty-open=\{difficultyOpen \? "true" : "false"\}/);
   assert.match(app, /consoleState=\{diagnosticCapture \? null : consoleState\}/);
   assert.match(app, /onConsoleAction=\{selectConsoleAction\}/);
+  assert.match(app, /difficultyActionFromUv\(hit\.uv\)/);
 });
 
-test("keyboard alternatives remain available and the active-game header dims", () => {
+test("keyboard alternatives remain available and camera and menu stay outside", () => {
   const header = app.split("<header")[1].split("</header>")[0];
-  assert.doesNotMatch(header, /onClick=\{undo\}|UndoIcon|difficulty/);
+  assert.doesNotMatch(header, /onClick=\{undo\}|onClick=\{reset\}|UndoIcon|difficulty/);
   assert.match(header, /aria-live="polite"/);
   assert.match(header, /gameInProgress \? " game-header-dimmed" : ""/);
   assert.match(app, /const gameInProgress = state\.moveNumber > 0 && !isGameOver && !menuOpen/);
   assert.match(app, /data-testid="console-accessible"/);
+  assert.match(app, /data-testid="console-reset-accessible"/);
+  assert.match(app, /data-testid="console-difficulty-accessible"/);
+  assert.match(app, /aria-expanded=\{difficultyOpen\}/);
+  assert.match(app, /difficultyOpen && DIFFICULTY_OPTIONS\.map/);
   assert.match(app, /data-accessible-difficulty=\{option\.value\}/);
+  assert.match(app, /<IconButton label="Återställ kamera"/);
   assert.doesNotMatch(app, /id="difficulty"|<select/);
   assert.match(styles, /\.game-header-dimmed \{[\s\S]*?opacity: 0\.42/);
   assert.match(styles, /\.console-a11y-controls:focus-within/);
   assert.doesNotMatch(styles, /oled-|scanlines|glare/);
 });
 
-test("browser CI clicks projected 3D controls and a real board move", () => {
+test("browser CI clicks projected main and popup controls plus real board moves", () => {
   assert.match(capture, /testing-console-gui/);
   assert.match(capture, /dataset\.consoleActions/);
+  assert.match(capture, /dataset\.consolePopupActions/);
   assert.match(capture, /dataset\.validMoves/);
-  assert.match(capture, /clickConsoleAction\('expert'\)/);
+  assert.match(capture, /clickConsoleAction\('difficulty'\)/);
+  assert.match(capture, /clickDifficultyAction\('expert'\)/);
   assert.match(capture, /clickConsoleAction\('undo'\)/);
+  assert.match(capture, /clickConsoleAction\('reset'\)/);
   assert.match(capture, /result\.consoleActiveScreenshot/);
   assert.match(capture, /result\.consoleImagePixels/);
   assert.match(capture, /result\.consoleActiveImagePixels/);
   assert.match(capture, /console-texture\.png/);
+  assert.match(capture, /difficulty-texture\.png/);
   assert.match(capture, /textureFailed \|\| imageFailed/);
   assert.match(capture, /undoing-through-console/);
+  assert.match(capture, /resetting-through-console/);
   assert.match(capture, /active\.headerDimmed !== true/);
   assert.match(capture, /undone\.headerDimmed !== false/);
   assert.match(capture, /result\.macroConsoleMounted !== 'false' \|\| result\.discConsoleMounted !== 'false'/);
   assert.match(workflow, /3D console GUI interaction failed/);
   assert.match(workflow, /Active-game console or header dimming failed/);
   assert.match(workflow, /Console undo failed/);
+  assert.match(workflow, /Console reset failed/);
   assert.match(workflow, /Blank or unreadable 3D console texture/);
   assert.match(workflow, /Console GUI is not visibly rendered and updated/);
 });

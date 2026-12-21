@@ -5,16 +5,17 @@
   "type": "module",
   "description": "Fotorealistisk 3D Reversi med React, Three.js, CPU, lokal multiplayer och WebRTC P2P",
   "scripts": {
-    "predev": "node scripts/materials/decode-textures.mjs",
+    "predev": "node scripts/materials/decode-textures.mjs && node scripts/generate-pwa-icons.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/materials/decode-textures.mjs",
+    "prebuild": "node scripts/materials/decode-textures.mjs && node scripts/generate-pwa-icons.mjs",
     "build": "tsc --noEmit && vite build",
-    "prepreview": "node scripts/materials/decode-textures.mjs",
+    "prepreview": "node scripts/materials/decode-textures.mjs && node scripts/generate-pwa-icons.mjs",
     "preview": "vite preview",
-    "pretest": "node scripts/materials/decode-textures.mjs",
+    "pretest": "node scripts/materials/decode-textures.mjs && node scripts/generate-pwa-icons.mjs",
     "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
     "materials:encode": "node scripts/materials/encode-textures.mjs",
-    "materials:decode": "node scripts/materials/decode-textures.mjs"
+    "materials:decode": "node scripts/materials/decode-textures.mjs",
+    "pwa:icons": "node scripts/generate-pwa-icons.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.0",

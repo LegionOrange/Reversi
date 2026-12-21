@@ -2,13 +2,16 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa]
     paths:
       - src/**
       - public/**
       - scripts/**
       - test/**
       - package.json
+      - index.html
+      - vite.config.ts
+      - tsconfig.json
       - .github/workflows/photorealism-preview.yml
       - .github/preview/**
       - README.md
@@ -34,6 +37,8 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
 
       - name: Prepare diagnostics publisher
         run: |
@@ -57,28 +62,37 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
           EOF
           chmod +x /tmp/reversi-publish-preview.sh
-          /tmp/reversi-publish-preview.sh "Checkout complete"
 
       - name: Install application dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund --prefer-offline
+
+      - name: Prepare generated assets
+        run: node scripts/materials/decode-textures.mjs && node scripts/generate-pwa-icons.mjs
 
       - name: Run tests and production build
         id: build
         continue-on-error: true
         run: |
           set +e
-          { node --version && npm test && npm run build; } > preview-build.txt 2>&1
+          { node --version && npm test --ignore-scripts && npm run build --ignore-scripts; } > preview-build.txt 2>&1
           status=$?
           cat preview-build.txt
           exit "$status"
 
       - name: Publish build diagnostics
-        if: always()
+        if: always() && steps.build.outcome == 'failure'
         run: /tmp/reversi-publish-preview.sh "Build stage ended"
 
       - name: Stop when build fails
         if: steps.build.outcome == 'failure'
         run: exit 1
+
+      - name: Cache Playwright browsers
+        if: steps.build.outcome == 'success'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('.github/preview/package.json') }}
 
       - name: Install Playwright and browsers
         if: steps.build.outcome == 'success'
@@ -86,13 +100,13 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          { npm install --prefix .github/preview && .github/preview/node_modules/.bin/playwright install --with-deps chromium webkit; } > preview-playwright.txt 2>&1
+          { npm install --prefix .github/preview --no-audit --no-fund --prefer-offline && .github/preview/node_modules/.bin/playwright install --with-deps chromium webkit; } > preview-playwright.txt 2>&1
           status=$?
           tail -n 120 preview-playwright.txt
           exit "$status"
 
       - name: Publish browser installer diagnostics
-        if: always() && steps.browsers.outcome != 'skipped'
+        if: always() && steps.browsers.outcome == 'failure'
         run: /tmp/reversi-publish-preview.sh "Browser installer stage ended"
 
       - name: Stop when browser installation fails
@@ -105,7 +119,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > preview-server.txt 2>&1 &
+          npm run preview --ignore-scripts -- --host 127.0.0.1 --port 4173 --strictPort > preview-server.txt 2>&1 &
           server_pid=$!
           printf '%s\n' "$server_pid" > /tmp/reversi-preview.pid
           ready=0
@@ -143,7 +157,7 @@ jobs:
           fi
 
       - name: Publish capture diagnostics
-        if: always()
+        if: always() && steps.capture.outcome == 'failure'
         run: /tmp/reversi-publish-preview.sh "Capture stage ended"
 
       # Deliberately no GitHub Pages or other deployment step in this workflow.
@@ -204,6 +218,14 @@ jobs:
                   console.error(`Missing performance screenshot for ${result.target}`);
                   failed = true;
                 }
+                const pwa = result.pwa;
+                if (!pwa || pwa.manifest !== "/Reversi/manifest.webmanifest" || pwa.manifestStatus !== 200 ||
+                    pwa.display !== "standalone" || pwa.serviceWorker !== true || pwa.workerStatus !== 200 ||
+                    !pwa.workerVersion || pwa.skipWaiting !== true || !pwa.iconStatuses || pwa.iconStatuses.length < 3 ||
+                    pwa.iconStatuses.some((icon) => icon.status !== 200)) {
+                  console.error(`PWA manifest or service worker failed for ${result.target}`);
+                  failed = true;
+                }
                 if (!result.consoleScreenshot || !existsSync(result.consoleScreenshot)) {
                   console.error(`Missing 3D console screenshot for ${result.target}`);
                   failed = true;
@@ -212,34 +234,51 @@ jobs:
                   console.error(`Missing active-game 3D console screenshot for ${result.target}`);
                   failed = true;
                 }
+                if (!result.consolePopupScreenshot || !existsSync(result.consolePopupScreenshot)) {
+                  console.error(`Missing transparent difficulty popup screenshot for ${result.target}`);
+                  failed = true;
+                }
                 if (result.consoleTexture?.found !== true || result.consoleTexture?.context !== true ||
-                    !(result.consoleTexture?.brightPixels > 500) || !(result.consoleTexture?.opaquePixels > 100000)) {
+                    !(result.consoleTexture?.brightPixels > 500) || !(result.consoleTexture?.opaquePixels > 100000) ||
+                    result.difficultyTexture?.found !== true || result.difficultyTexture?.context !== true ||
+                    !(result.difficultyTexture?.brightPixels > 500) || !(result.difficultyTexture?.semiTransparentPixels > 100000)) {
                   console.error(`Blank or unreadable 3D console texture for ${result.target}`);
                   failed = true;
                 }
                 const initialPixels = result.consoleImagePixels;
                 const activePixels = result.consoleActiveImagePixels;
-                if (!initialPixels || !activePixels || !(initialPixels.brightPixels > 100) ||
-                    !(initialPixels.accentPixels > 40) || !(activePixels.brightPixels > 100) ||
-                    !(activePixels.accentPixels > 40) || initialPixels.hash === activePixels.hash) {
+                const popupPixels = result.consolePopupImagePixels;
+                if (!initialPixels || !activePixels || !popupPixels || !(initialPixels.brightPixels > 50) ||
+                    !(initialPixels.accentPixels > 2) || !(activePixels.brightPixels > 50) ||
+                    !(activePixels.accentPixels > 2) || !(popupPixels.brightPixels > 50) ||
+                    !(popupPixels.accentPixels > 15) || initialPixels.hash === activePixels.hash) {
                   console.error(`Console GUI is not visibly rendered and updated for ${result.target}`);
                   failed = true;
                 }
                 const initial = result.consoleGui;
+                const popup = result.consolePopup;
+                const popupExpert = result.consolePopupExpert;
                 const projectedActions = initial?.actions || {};
+                const projectedPopupActions = popup?.popupActions || {};
                 if (!initial || initial.lightScore !== "2" || initial.darkScore !== "2" ||
-                    initial.difficultyButtons !== 4 || initial.undoDisabled !== true ||
+                    initial.difficulty !== "normal" || initial.difficultyOpen !== false || initial.difficultyButtons !== 0 ||
+                    initial.undoDisabled !== true || initial.resetDisabled !== false ||
                     initial.expertSelected !== true || initial.expertPressed !== true ||
-                    initial.consoleMounted !== true || initial.consoleKind !== "3d" || initial.console3d !== true ||
+                    initial.consoleMounted !== true || initial.consoleKind !== "3d" || initial.console3d !== true || initial.sceneReady !== true ||
                     !initial.center?.visible || Math.abs(initial.center.x - 0.5) > 0.02 || initial.center.y < 0.5 ||
-                    ["undo", "easy", "normal", "hard", "expert"].some((action) => !projectedActions[action]?.visible)) {
+                    ["undo", "reset", "difficulty"].some((action) => !projectedActions[action]?.visible) ||
+                    !popup || popup.difficultyOpen !== true || popup.difficulty !== "normal" || popup.difficultyButtons !== 4 ||
+                    !popup.popupCenter?.visible ||
+                    ["easy", "normal", "hard", "expert"].some((action) => !projectedPopupActions[action]?.visible) ||
+                    !popupExpert || popupExpert.difficultyOpen !== true || popupExpert.difficulty !== "expert" || popupExpert.expertPressed !== true) {
                   console.error(`3D console GUI interaction failed for ${result.target}`);
                   failed = true;
                 }
                 const active = result.consoleActive;
                 const undone = result.consoleUndo;
+                const reset = result.consoleReset;
                 if (!active || active.moveNumber < 2 || active.current !== "light" ||
-                    active.difficulty !== "expert" || active.lightScore !== "3" || active.darkScore !== "3" ||
+                    active.difficulty !== "expert" || active.difficultyOpen !== false || active.lightScore !== "3" || active.darkScore !== "3" ||
                     active.undoDisabled !== false || active.headerDimmed !== true ||
                     Math.abs(active.headerOpacity - 0.42) > 0.02 || active.consoleMounted !== true) {
                   console.error(`Active-game console or header dimming failed for ${result.target}`);
@@ -249,6 +288,12 @@ jobs:
                     undone.undoDisabled !== true || undone.headerDimmed !== false || undone.headerOpacity < 0.99 ||
                     undone.consoleMounted !== true) {
                   console.error(`Console undo failed for ${result.target}`);
+                  failed = true;
+                }
+                if (!reset || reset.moveNumber !== 0 || reset.current !== "light" || reset.difficulty !== "expert" ||
+                    reset.lightScore !== "2" || reset.darkScore !== "2" || reset.resetDisabled !== false ||
+                    reset.headerDimmed !== false || reset.headerOpacity < 0.99 || reset.consoleMounted !== true) {
+                  console.error(`Console reset failed for ${result.target}`);
                   failed = true;
                 }
                 if (result.macroConsoleMounted !== "false" || result.discConsoleMounted !== "false") {

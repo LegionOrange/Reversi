@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "playwright": "latest"
+    "playwright": "1.66.1"
   }
 }

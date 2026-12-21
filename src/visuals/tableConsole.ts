@@ -1,6 +1,7 @@
 import type { Difficulty, GameMode, Player } from "../gameTypes";
 
-export type ConsoleAction = "undo" | Difficulty;
+export type MainConsoleAction = "undo" | "reset" | "difficulty";
+export type ConsoleAction = MainConsoleAction | Difficulty | "closeDifficulty";
 
 export type TableConsoleState = {
   lightScore: number;
@@ -12,7 +13,9 @@ export type TableConsoleState = {
   moveNumber: number;
   mode: GameMode;
   difficulty: Difficulty;
+  difficultyOpen: boolean;
   canUndo: boolean;
+  canReset: boolean;
   isGameOver: boolean;
 };
 
@@ -22,78 +25,103 @@ export type TableConsoleLayout = {
   z: number;
   screenWidth: number;
   screenDepth: number;
+  popupWidth: number;
+  popupDepth: number;
 };
 
 export const CONSOLE_TEXTURE_WIDTH = 1024;
 export const CONSOLE_TEXTURE_HEIGHT = 512;
-export const CONSOLE_BODY_Y = -0.32;
-export const CONSOLE_BODY_HEIGHT = 0.18;
-export const CONSOLE_BODY_TOP = CONSOLE_BODY_Y + CONSOLE_BODY_HEIGHT / 2;
-export const CONSOLE_BEZEL_HEIGHT = 0.035;
-export const CONSOLE_BEZEL_RADIUS = 0.016;
-export const CONSOLE_BEZEL_Y = CONSOLE_BODY_TOP + 0.012;
-export const CONSOLE_SCREEN_Y = CONSOLE_BEZEL_Y + CONSOLE_BEZEL_HEIGHT / 2 + 0.02;
-export const CONSOLE_FRAME_INSET = 0.18;
+export const CONSOLE_SCALE = 0.4;
+export const CONSOLE_TILT_DEGREES = 12;
+export const CONSOLE_TILT_RADIANS = CONSOLE_TILT_DEGREES * Math.PI / 180;
+export const CONSOLE_BODY_HEIGHT = 0.18 * CONSOLE_SCALE;
+export const CONSOLE_BEZEL_HEIGHT = 0.035 * CONSOLE_SCALE;
+export const CONSOLE_BEZEL_RADIUS = 0.016 * CONSOLE_SCALE;
+export const CONSOLE_FRAME_INSET = 0.18 * CONSOLE_SCALE;
+export const CONSOLE_BEZEL_LOCAL_Y = CONSOLE_BODY_HEIGHT / 2 + 0.004 + CONSOLE_BEZEL_HEIGHT / 2;
+export const CONSOLE_SCREEN_LOCAL_Y = CONSOLE_BEZEL_LOCAL_Y + CONSOLE_BEZEL_HEIGHT / 2 + 0.004;
+export const CONSOLE_SCREEN_Y = 0.26;
+export const CONSOLE_CENTER_Y = CONSOLE_SCREEN_Y - CONSOLE_SCREEN_LOCAL_Y * Math.cos(CONSOLE_TILT_RADIANS);
+export const CONSOLE_POPUP_LOCAL_Y = CONSOLE_SCREEN_LOCAL_Y + 0.18;
+export const CONSOLE_POPUP_LOCAL_Z = -0.06;
+export const TABLE_SURFACE_Y = -0.43;
+export const CONSOLE_SUPPORT_HEIGHT = CONSOLE_CENTER_Y
+  - CONSOLE_BODY_HEIGHT / 2 * Math.cos(CONSOLE_TILT_RADIANS)
+  - TABLE_SURFACE_Y;
 
 export const DIFFICULTY_OPTIONS: ReadonlyArray<{
   value: Difficulty;
   label: string;
   shortLabel: string;
+  detail: string;
 }> = [
-  { value: "easy", label: "Lätt", shortLabel: "LÄTT" },
-  { value: "normal", label: "Normal", shortLabel: "NORMAL" },
-  { value: "hard", label: "Svår", shortLabel: "SVÅR" },
-  { value: "expert", label: "Expert", shortLabel: "EXPERT" },
+  { value: "easy", label: "Lätt", shortLabel: "LÄTT", detail: "Slump" },
+  { value: "normal", label: "Normal", shortLabel: "NORMAL", detail: "Evaluering + slump" },
+  { value: "hard", label: "Svår", shortLabel: "SVÅR", detail: "Minimax · djup 3" },
+  { value: "expert", label: "Expert", shortLabel: "EXPERT", detail: "Minimax · djup 4" },
 ];
 
 export type ConsoleButtonRect = { x: number; y: number; width: number; height: number };
 
-const difficultyX = 278;
-const difficultyWidth = 694;
-const difficultyGap = 12;
-const difficultyButtonWidth = (difficultyWidth - difficultyGap * 3) / 4;
-
-export const CONSOLE_BUTTON_RECTS: Readonly<Record<ConsoleAction, ConsoleButtonRect>> = {
-  undo: { x: 52, y: 364, width: 190, height: 92 },
-  easy: { x: difficultyX, y: 364, width: difficultyButtonWidth, height: 92 },
-  normal: { x: difficultyX + (difficultyButtonWidth + difficultyGap), y: 364, width: difficultyButtonWidth, height: 92 },
-  hard: { x: difficultyX + (difficultyButtonWidth + difficultyGap) * 2, y: 364, width: difficultyButtonWidth, height: 92 },
-  expert: { x: difficultyX + (difficultyButtonWidth + difficultyGap) * 3, y: 364, width: difficultyButtonWidth, height: 92 },
+export const CONSOLE_BUTTON_RECTS: Readonly<Record<MainConsoleAction, ConsoleButtonRect>> = {
+  difficulty: { x: 452, y: 22, width: 120, height: 104 },
+  undo: { x: 54, y: 366, width: 132, height: 112 },
+  reset: { x: 838, y: 366, width: 132, height: 112 },
 };
 
-export const CONSOLE_ACTIONS: ReadonlyArray<ConsoleAction> = [
-  "undo",
-  ...DIFFICULTY_OPTIONS.map((option) => option.value),
-];
+export const DIFFICULTY_BUTTON_RECTS: Readonly<Record<Difficulty, ConsoleButtonRect>> = {
+  easy: { x: 42, y: 96, width: 452, height: 174 },
+  normal: { x: 530, y: 96, width: 452, height: 174 },
+  hard: { x: 42, y: 292, width: 452, height: 174 },
+  expert: { x: 530, y: 292, width: 452, height: 174 },
+};
+
+export const CONSOLE_ACTIONS: ReadonlyArray<MainConsoleAction> = ["undo", "reset", "difficulty"];
+export const DIFFICULTY_ACTIONS: ReadonlyArray<Difficulty> = DIFFICULTY_OPTIONS.map((option) => option.value);
 
 export function getTableConsoleLayout(aspect: number): TableConsoleLayout {
   const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6;
   const portrait = safeAspect < 1.15;
-  const width = portrait ? 8.2 : 5.4;
-  const depth = portrait ? 3.9 : 2.7;
+  const width = (portrait ? 8.2 : 5.4) * CONSOLE_SCALE;
+  const depth = (portrait ? 3.9 : 2.7) * CONSOLE_SCALE;
+  const screenWidth = width - CONSOLE_FRAME_INSET * 2;
+  const screenDepth = depth - CONSOLE_FRAME_INSET * 2;
   return {
     width,
     depth,
-    z: portrait ? 6.85 : 5.9,
-    screenWidth: width - CONSOLE_FRAME_INSET * 2,
-    screenDepth: depth - CONSOLE_FRAME_INSET * 2,
+    z: portrait ? 5.55 : 5.2,
+    screenWidth,
+    screenDepth,
+    popupWidth: screenWidth,
+    popupDepth: screenDepth,
   };
 }
 
-export function getConsoleActionCenter(action: ConsoleAction) {
-  const rect = CONSOLE_BUTTON_RECTS[action];
+function getRectCenter(rect: ConsoleButtonRect) {
   return {
     u: (rect.x + rect.width / 2) / CONSOLE_TEXTURE_WIDTH,
     v: 1 - (rect.y + rect.height / 2) / CONSOLE_TEXTURE_HEIGHT,
   };
 }
 
-export function consoleActionFromUv(uv: { x: number; y: number } | null | undefined): ConsoleAction | null {
+export function getConsoleActionCenter(action: MainConsoleAction) {
+  return getRectCenter(CONSOLE_BUTTON_RECTS[action]);
+}
+
+export function getDifficultyActionCenter(action: Difficulty) {
+  return getRectCenter(DIFFICULTY_BUTTON_RECTS[action]);
+}
+
+function actionFromUv<T extends string>(
+  uv: { x: number; y: number } | null | undefined,
+  actions: ReadonlyArray<T>,
+  rects: Readonly<Record<T, ConsoleButtonRect>>,
+): T | null {
   if (!uv || !Number.isFinite(uv.x) || !Number.isFinite(uv.y)) return null;
   const x = uv.x * CONSOLE_TEXTURE_WIDTH;
   const y = (1 - uv.y) * CONSOLE_TEXTURE_HEIGHT;
-  for (const action of CONSOLE_ACTIONS) {
-    const rect = CONSOLE_BUTTON_RECTS[action];
+  for (const action of actions) {
+    const rect = rects[action];
     if (x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height) {
       return action;
     }
@@ -101,19 +129,67 @@ export function consoleActionFromUv(uv: { x: number; y: number } | null | undefi
   return null;
 }
 
+export function consoleActionFromUv(uv: { x: number; y: number } | null | undefined): MainConsoleAction | null {
+  return actionFromUv(uv, CONSOLE_ACTIONS, CONSOLE_BUTTON_RECTS);
+}
+
+export function difficultyActionFromUv(uv: { x: number; y: number } | null | undefined): Difficulty | null {
+  return actionFromUv(uv, DIFFICULTY_ACTIONS, DIFFICULTY_BUTTON_RECTS);
+}
+
 export function isConsoleActionEnabled(action: ConsoleAction, state: TableConsoleState) {
+  if (action === "closeDifficulty") return state.difficultyOpen;
+  if (action === "difficulty") return state.mode === "cpu";
+  if (action === "reset") return state.canReset;
   if (action === "undo") return state.mode !== "p2p" && state.canUndo;
-  return state.mode === "cpu";
+  return state.mode === "cpu" && state.difficultyOpen;
+}
+
+function localPointToWorld(
+  layout: TableConsoleLayout,
+  x: number,
+  y: number,
+  z: number,
+): [number, number, number] {
+  const cosine = Math.cos(CONSOLE_TILT_RADIANS);
+  const sine = Math.sin(CONSOLE_TILT_RADIANS);
+  return [
+    x,
+    CONSOLE_CENTER_Y + y * cosine - z * sine,
+    layout.z + y * sine + z * cosine,
+  ];
+}
+
+export function getConsoleCenterWorldPoint(layout: TableConsoleLayout): [number, number, number] {
+  return localPointToWorld(layout, 0, CONSOLE_SCREEN_LOCAL_Y, 0);
 }
 
 export function getConsoleActionWorldPoint(
-  action: ConsoleAction,
+  action: MainConsoleAction,
   layout: TableConsoleLayout,
 ): [number, number, number] {
   const { u, v } = getConsoleActionCenter(action);
-  return [
+  return localPointToWorld(
+    layout,
     (u - 0.5) * layout.screenWidth,
-    CONSOLE_SCREEN_Y,
-    layout.z + (0.5 - v) * layout.screenDepth,
-  ];
+    CONSOLE_SCREEN_LOCAL_Y,
+    (0.5 - v) * layout.screenDepth,
+  );
+}
+
+export function getDifficultyActionWorldPoint(
+  action: Difficulty,
+  layout: TableConsoleLayout,
+): [number, number, number] {
+  const { u, v } = getDifficultyActionCenter(action);
+  return localPointToWorld(
+    layout,
+    (u - 0.5) * layout.popupWidth,
+    CONSOLE_POPUP_LOCAL_Y,
+    CONSOLE_POPUP_LOCAL_Z + (0.5 - v) * layout.popupDepth,
+  );
+}
+
+export function getDifficultyPopupCenterWorldPoint(layout: TableConsoleLayout): [number, number, number] {
+  return localPointToWorld(layout, 0, CONSOLE_POPUP_LOCAL_Y, CONSOLE_POPUP_LOCAL_Z);
 }
