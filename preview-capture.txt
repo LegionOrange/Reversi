@@ -17,9 +17,11 @@
 [chromium-desktop] capturing-performance-normal-motion
 [chromium-desktop] testing-console-gui
 [chromium-desktop] opening-difficulty-popup
+[chromium-desktop] testing-room-brightness
 [chromium-desktop] playing-real-move
 [chromium-desktop] undoing-through-console
 [chromium-desktop] resetting-through-console
+[chromium-desktop] testing-brightness-popup-idle
 [chromium-desktop] closing
 [chromium-desktop] complete
 [webkit-portrait] launching
@@ -41,9 +43,11 @@
 [webkit-portrait] capturing-performance-normal-motion
 [webkit-portrait] testing-console-gui
 [webkit-portrait] opening-difficulty-popup
+[webkit-portrait] testing-room-brightness
 [webkit-portrait] playing-real-move
 [webkit-portrait] undoing-through-console
 [webkit-portrait] resetting-through-console
+[webkit-portrait] testing-brightness-popup-idle
 [webkit-portrait] closing
 [webkit-portrait] complete
 {
@@ -51,185 +55,198 @@
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-21T09:45:35.810Z",
+      "startedAt": "2026-12-21T11:46:51.549Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 299
+          "elapsedMs": 382
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 374
+          "text": "[.WebGL-0x2aac0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 469
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 5248
+          "text": "[.WebGL-0x2aac0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 6964
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 8944
+          "text": "[.WebGL-0x2aac0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 13270
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 10365
-        },
-        {
-          "type": "warning",
-          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 29829
+          "text": "[.WebGL-0x2aac0031f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 15356
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 38751
+          "elapsedMs": 38836
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 49966
+          "elapsedMs": 55037
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 63329
+          "elapsedMs": 75424
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 80027
+          "elapsedMs": 97403
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 96896
+          "elapsedMs": 124733
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 107659
+          "elapsedMs": 152471
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 118642
+          "elapsedMs": 166366
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 133041
+          "elapsedMs": 185150
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 152024
+          "elapsedMs": 208119
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 236545
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 337229
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-21T09:49:00.406Z",
+      "updatedAt": "2026-12-21T11:52:48.620Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-21T09:45:35.810Z"
+          "at": "2026-12-21T11:46:51.549Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-21T09:45:35.865Z"
+          "at": "2026-12-21T11:46:51.629Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-21T09:45:35.912Z"
+          "at": "2026-12-21T11:46:51.690Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-21T09:45:36.080Z"
+          "at": "2026-12-21T11:46:51.906Z"
         },
         {
           "stage": "checking-pwa",
-          "at": "2026-12-21T09:45:47.472Z"
+          "at": "2026-12-21T11:47:08.669Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-21T09:45:47.491Z"
+          "at": "2026-12-21T11:47:08.689Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-21T09:45:47.754Z"
+          "at": "2026-12-21T11:47:08.945Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-21T09:45:47.756Z"
+          "at": "2026-12-21T11:47:08.947Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-21T09:46:05.487Z"
+          "at": "2026-12-21T11:47:30.211Z"
         },
         {
           "stage": "capturing-disc-macro",
-          "at": "2026-12-21T09:46:14.410Z"
+          "at": "2026-12-21T11:47:46.410Z"
         },
         {
           "stage": "capturing-variant-felt-normal",
-          "at": "2026-12-21T09:46:25.657Z"
+          "at": "2026-12-21T11:48:06.825Z"
         },
         {
           "stage": "capturing-variant-disc-roughness",
-          "at": "2026-12-21T09:46:39.026Z"
+          "at": "2026-12-21T11:48:28.809Z"
         },
         {
           "stage": "capturing-variant-disc-wear",
-          "at": "2026-12-21T09:46:55.708Z"
+          "at": "2026-12-21T11:48:56.139Z"
         },
         {
           "stage": "capturing-variant-light-fill",
-          "at": "2026-12-21T09:47:12.573Z"
+          "at": "2026-12-21T11:49:23.873Z"
         },
         {
           "stage": "capturing-variant-camera-distance",
-          "at": "2026-12-21T09:47:23.340Z"
+          "at": "2026-12-21T11:49:37.771Z"
         },
         {
           "stage": "capturing-performance-reduced-motion",
-          "at": "2026-12-21T09:47:34.322Z"
+          "at": "2026-12-21T11:49:56.556Z"
         },
         {
           "stage": "capturing-performance-normal-motion",
-          "at": "2026-12-21T09:47:44.924Z"
+          "at": "2026-12-21T11:50:14.599Z"
         },
         {
           "stage": "testing-console-gui",
-          "at": "2026-12-21T09:48:02.915Z"
+          "at": "2026-12-21T11:50:41.759Z"
         },
         {
           "stage": "opening-difficulty-popup",
-          "at": "2026-12-21T09:48:14.836Z"
+          "at": "2026-12-21T11:51:01.847Z"
+        },
+        {
+          "stage": "testing-room-brightness",
+          "at": "2026-12-21T11:51:31.558Z"
         },
         {
           "stage": "playing-real-move",
-          "at": "2026-12-21T09:48:37.062Z"
+          "at": "2026-12-21T11:51:52.679Z"
         },
         {
           "stage": "undoing-through-console",
-          "at": "2026-12-21T09:48:46.889Z"
+          "at": "2026-12-21T11:52:05.615Z"
         },
         {
           "stage": "resetting-through-console",
-          "at": "2026-12-21T09:48:50.717Z"
+          "at": "2026-12-21T11:52:10.842Z"
+        },
+        {
+          "stage": "testing-brightness-popup-idle",
+          "at": "2026-12-21T11:52:28.624Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-21T09:49:00.349Z"
+          "at": "2026-12-21T11:52:48.554Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-21T09:49:00.406Z"
+          "at": "2026-12-21T11:52:48.620Z"
         }
       ],
       "navigationStatus": 200,
@@ -256,15 +273,15 @@
         "serviceWorker": true,
         "controller": false,
         "workerStatus": 200,
-        "workerVersion": "5e8bfabb7856fb72",
+        "workerVersion": "d1b621b87a6482c5",
         "skipWaiting": true
       },
       "defaultScreenshot": "preview-chromium-desktop-default.png",
       "dom": {
         "title": "Reversi",
-        "bodyText": "REVERSI\n\nDin tur · 4 möjliga drag\n\nÅngra senaste dragetNytt spelSvårighetsgrad\nFRI KAMERA",
+        "bodyText": "REVERSI\n\nDin tur · 4 möjliga drag\n\nÅngra senaste dragetNytt spelSvårighetsgradRummets ljusstyrka\nFRI KAMERA",
         "rootChildElementCount": 1,
-        "rootText": "REVERSIDin tur · 4 möjliga dragÅngra senaste dragetNytt spelSvårighetsgradFri kamera",
+        "rootText": "REVERSIDin tur · 4 möjliga dragÅngra senaste dragetNytt spelSvårighetsgradRummets ljusstyrkaFri kamera",
         "canvasCount": 1,
         "canvasBounds": {
           "width": 1280,
@@ -283,6 +300,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -294,38 +313,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.92163,
+          "y": 0.93061,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.92163,
+            "y": 0.93061,
             "visible": true
           },
           "undo": {
-            "x": 0.39469,
-            "y": 0.98895,
+            "x": 0.39654,
+            "y": 0.99691,
             "visible": true
           },
           "reset": {
-            "x": 0.60531,
-            "y": 0.98895,
+            "x": 0.60346,
+            "y": 0.99691,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.85049,
+            "x": 0.48575,
+            "y": 0.86052,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51425,
+            "y": 0.86052,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -423,10 +450,10 @@
       "reducedMotion": true,
       "reducedMotionDom": "true",
       "performance": {
-        "medianMs": 673.1999740600586,
-        "p95Ms": 4358.89990234375,
-        "sampleCount": 4,
-        "totalFrames": 4,
+        "medianMs": 1514.199951171875,
+        "p95Ms": 5602.7998046875,
+        "sampleCount": 5,
+        "totalFrames": 5,
         "calls": 78,
         "triangles": 83210,
         "geometries": 28,
@@ -437,39 +464,39 @@
       },
       "performanceScreenshot": "preview-chromium-desktop-performance.jpg",
       "idlePerformance": {
-        "start": 4,
-        "end": 4,
+        "start": 5,
+        "end": 5,
         "renderedFrames": 0,
-        "observationMs": 802
+        "observationMs": 804
       },
       "cameraWake": {
-        "start": 4,
-        "end": 5,
+        "start": 5,
+        "end": 6,
         "renderedFrames": 1
       },
       "postCameraIdle": {
+        "start": 6,
+        "end": 6,
+        "renderedFrames": 0,
+        "observationMs": 804
+      },
+      "normalMotionNavigationStatus": 200,
+      "normalMotionReducedMotion": false,
+      "fullMotionIdle": {
         "start": 5,
         "end": 5,
         "renderedFrames": 0,
         "observationMs": 803
       },
-      "normalMotionNavigationStatus": 200,
-      "normalMotionReducedMotion": false,
-      "fullMotionIdle": {
-        "start": 4,
-        "end": 4,
-        "renderedFrames": 0,
-        "observationMs": 803
-      },
       "hoverWake": {
         "index": 20,
-        "start": 4,
+        "start": 5,
         "end": 6,
-        "renderedFrames": 2
+        "renderedFrames": 1
       },
       "hoverIdle": {
-        "start": 6,
-        "end": 6,
+        "start": 7,
+        "end": 7,
         "renderedFrames": 0,
         "observationMs": 803
       },
@@ -479,7 +506,7 @@
         "context": true,
         "width": 1024,
         "height": 512,
-        "brightPixels": 16533,
+        "brightPixels": 18035,
         "opaquePixels": 524288,
         "semiTransparentPixels": 0,
         "transparentPixels": 0
@@ -488,6 +515,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -499,38 +528,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": true,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -573,6 +610,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": true,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -584,73 +623,81 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 4,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.71378,
+          "y": 0.73179,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.71378,
+            "y": 0.73179,
             "visible": true
           },
           "easy": {
-            "x": 0.46535,
-            "y": 0.699,
+            "x": 0.46607,
+            "y": 0.71725,
             "visible": true
           },
           "normal": {
-            "x": 0.53465,
-            "y": 0.699,
+            "x": 0.53393,
+            "y": 0.71725,
             "visible": true
           },
           "hard": {
-            "x": 0.46496,
-            "y": 0.73897,
+            "x": 0.46569,
+            "y": 0.75658,
             "visible": true
           },
           "expert": {
-            "x": 0.53504,
-            "y": 0.73897,
+            "x": 0.53431,
+            "y": 0.75658,
             "visible": true
           },
           "closeDifficulty": {
-            "x": 0.55341,
-            "y": 0.67218,
+            "x": 0.55231,
+            "y": 0.69085,
             "visible": true
           }
         },
+        "popupKind": "difficulty",
         "validMoves": [
           {
             "index": 20,
@@ -693,18 +740,18 @@
         "context": true,
         "width": 1024,
         "height": 512,
-        "brightPixels": 12220,
-        "opaquePixels": 521220,
-        "semiTransparentPixels": 493316,
-        "transparentPixels": 3068
+        "brightPixels": 12232,
+        "opaquePixels": 524288,
+        "semiTransparentPixels": 0,
+        "transparentPixels": 0
       },
       "consolePopupScreenshot": "preview-chromium-desktop-console-difficulty.jpg",
       "consolePopupImagePixels": {
-        "brightPixels": 251,
-        "accentPixels": 243,
-        "hash": "227557f0",
-        "width": 178,
-        "height": 89
+        "brightPixels": 306,
+        "accentPixels": 331,
+        "hash": "3c532908",
+        "width": 175,
+        "height": 87
       },
       "consolePopupOutsideMove": {
         "index": 20,
@@ -717,6 +764,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": true,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -728,73 +777,81 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 4,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.71378,
+          "y": 0.73179,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.71378,
+            "y": 0.73179,
             "visible": true
           },
           "easy": {
-            "x": 0.46535,
-            "y": 0.699,
+            "x": 0.46607,
+            "y": 0.71725,
             "visible": true
           },
           "normal": {
-            "x": 0.53465,
-            "y": 0.699,
+            "x": 0.53393,
+            "y": 0.71725,
             "visible": true
           },
           "hard": {
-            "x": 0.46496,
-            "y": 0.73897,
+            "x": 0.46569,
+            "y": 0.75658,
             "visible": true
           },
           "expert": {
-            "x": 0.53504,
-            "y": 0.73897,
+            "x": 0.53431,
+            "y": 0.75658,
             "visible": true
           },
           "closeDifficulty": {
-            "x": 0.55341,
-            "y": 0.67218,
+            "x": 0.55231,
+            "y": 0.69085,
             "visible": true
           }
         },
+        "popupKind": "difficulty",
         "validMoves": [
           {
             "index": 20,
@@ -836,6 +893,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -847,73 +906,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
-        "popupCenter": {
-          "x": 0.5,
-          "y": 0.71378,
-          "visible": true
-        },
-        "popupActions": {
-          "center": {
-            "x": 0.5,
-            "y": 0.71378,
-            "visible": true
-          },
-          "easy": {
-            "x": 0.46535,
-            "y": 0.699,
-            "visible": true
-          },
-          "normal": {
-            "x": 0.53465,
-            "y": 0.699,
-            "visible": true
-          },
-          "hard": {
-            "x": 0.46496,
-            "y": 0.73897,
-            "visible": true
-          },
-          "expert": {
-            "x": 0.53504,
-            "y": 0.73897,
-            "visible": true
-          },
-          "closeDifficulty": {
-            "x": 0.55341,
-            "y": 0.67218,
-            "visible": true
-          }
-        },
+        "popupCenter": null,
+        "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -955,6 +987,8 @@
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": true,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -966,73 +1000,81 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 4,
+        "brightnessButtons": 0,
         "expertPressed": true,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.71378,
+          "y": 0.73179,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.71378,
+            "y": 0.73179,
             "visible": true
           },
           "easy": {
-            "x": 0.46535,
-            "y": 0.699,
+            "x": 0.46607,
+            "y": 0.71725,
             "visible": true
           },
           "normal": {
-            "x": 0.53465,
-            "y": 0.699,
+            "x": 0.53393,
+            "y": 0.71725,
             "visible": true
           },
           "hard": {
-            "x": 0.46496,
-            "y": 0.73897,
+            "x": 0.46569,
+            "y": 0.75658,
             "visible": true
           },
           "expert": {
-            "x": 0.53504,
-            "y": 0.73897,
+            "x": 0.53431,
+            "y": 0.75658,
             "visible": true
           },
           "closeDifficulty": {
-            "x": 0.55341,
-            "y": 0.67218,
+            "x": 0.55231,
+            "y": 0.69085,
             "visible": true
           }
         },
+        "popupKind": "difficulty",
         "validMoves": [
           {
             "index": 20,
@@ -1070,12 +1112,368 @@
           "height": 900
         }
       },
+      "brightnessNormalScreenshot": "preview-chromium-desktop-brightness-normal.png",
+      "brightnessNormalPixels": {
+        "meanLuma": 49.47604594495482,
+        "hash": "ba18b874",
+        "width": 1280,
+        "height": 900
+      },
+      "consoleBrightnessPopup": {
+        "mode": "cpu",
+        "difficulty": "expert",
+        "difficultyOpen": false,
+        "brightnessOpen": true,
+        "roomBrightness": 1,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "brightnessButtons": 4,
+        "expertPressed": false,
+        "brightnessNormalPressed": true,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.73182,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.73182,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.44475,
+            "y": 0.76535,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.55525,
+            "y": 0.76535,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
+            "visible": true
+          }
+        },
+        "popupCenter": {
+          "x": 0.5,
+          "y": 0.73179,
+          "visible": true
+        },
+        "popupActions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.73179,
+            "visible": true
+          },
+          "brightnessDim": {
+            "x": 0.46607,
+            "y": 0.71725,
+            "visible": true
+          },
+          "brightnessNormal": {
+            "x": 0.53393,
+            "y": 0.71725,
+            "visible": true
+          },
+          "brightnessBright": {
+            "x": 0.46569,
+            "y": 0.75658,
+            "visible": true
+          },
+          "brightnessMax": {
+            "x": 0.53431,
+            "y": 0.75658,
+            "visible": true
+          },
+          "closeBrightness": {
+            "x": 0.55231,
+            "y": 0.69085,
+            "visible": true
+          }
+        },
+        "popupKind": "brightness",
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.52715,
+            "y": 0.20853,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.58438,
+            "y": 0.27043,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.41245,
+            "y": 0.33698,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.46968,
+            "y": 0.40871,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 80,
+          "width": 1280,
+          "height": 820
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "brightnessTexture": {
+        "found": true,
+        "context": true,
+        "width": 1024,
+        "height": 512,
+        "brightPixels": 12176,
+        "opaquePixels": 524288,
+        "semiTransparentPixels": 0,
+        "transparentPixels": 0
+      },
+      "consoleBrightnessScreenshot": "preview-chromium-desktop-console-brightness.jpg",
+      "consoleBrightnessImagePixels": {
+        "brightPixels": 342,
+        "accentPixels": 258,
+        "hash": "f29af1b7",
+        "width": 175,
+        "height": 87
+      },
+      "consoleBrightnessBright": {
+        "mode": "cpu",
+        "difficulty": "expert",
+        "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1.4,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "brightnessButtons": 0,
+        "expertPressed": false,
+        "brightnessNormalPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.73182,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.73182,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.44475,
+            "y": 0.76535,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.55525,
+            "y": 0.76535,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
+            "visible": true
+          }
+        },
+        "popupCenter": null,
+        "popupActions": {},
+        "popupKind": null,
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.52715,
+            "y": 0.20853,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.58438,
+            "y": 0.27043,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.41245,
+            "y": 0.33698,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.46968,
+            "y": 0.40871,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 80,
+          "width": 1280,
+          "height": 820
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "brightnessBrightScreenshot": "preview-chromium-desktop-brightness-bright.png",
+      "brightnessBrightPixels": {
+        "meanLuma": 71.96568024587161,
+        "hash": "90f1f162",
+        "width": 1280,
+        "height": 900
+      },
+      "consoleBrightnessReset": {
+        "mode": "cpu",
+        "difficulty": "expert",
+        "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "brightnessButtons": 0,
+        "expertPressed": false,
+        "brightnessNormalPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.73182,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.73182,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.44475,
+            "y": 0.76535,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.55525,
+            "y": 0.76535,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
+            "visible": true
+          }
+        },
+        "popupCenter": null,
+        "popupActions": {},
+        "popupKind": null,
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.52715,
+            "y": 0.20853,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.58438,
+            "y": 0.27043,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.41245,
+            "y": 0.33698,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.46968,
+            "y": 0.40871,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 80,
+          "width": 1280,
+          "height": 820
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "brightnessResetScreenshot": "preview-chromium-desktop-brightness-reset.png",
+      "brightnessResetPixels": {
+        "meanLuma": 49.47604594495482,
+        "hash": "ba18b874",
+        "width": 1280,
+        "height": 900
+      },
       "consoleScreenshot": "preview-chromium-desktop-console.jpg",
       "consoleImagePixels": {
-        "brightPixels": 363,
-        "accentPixels": 47,
-        "hash": "46504921",
-        "width": 234,
+        "brightPixels": 394,
+        "accentPixels": 49,
+        "hash": "d54bade5",
+        "width": 232,
         "height": 99
       },
       "playedMove": {
@@ -1089,6 +1487,8 @@
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 2,
         "lightScore": "3",
@@ -1100,38 +1500,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": true,
         "headerOpacity": 0.42,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 22,
@@ -1171,16 +1579,18 @@
       },
       "consoleActiveScreenshot": "preview-chromium-desktop-console-active.jpg",
       "consoleActiveImagePixels": {
-        "brightPixels": 397,
-        "accentPixels": 50,
-        "hash": "408aecb4",
-        "width": 234,
+        "brightPixels": 420,
+        "accentPixels": 49,
+        "hash": "d10e4a86",
+        "width": 232,
         "height": 99
       },
       "consoleUndo": {
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -1192,38 +1602,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
-        "headerOpacity": 0.990403,
+        "headerOpacity": 0.990384,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -1272,6 +1690,8 @@
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -1283,38 +1703,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
-        "headerOpacity": 1,
+        "headerOpacity": 0.999929,
         "center": {
           "x": 0.5,
-          "y": 0.72515,
+          "y": 0.73182,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72515,
+            "y": 0.73182,
             "visible": true
           },
           "undo": {
-            "x": 0.44423,
-            "y": 0.75894,
+            "x": 0.44475,
+            "y": 0.76535,
             "visible": true
           },
           "reset": {
-            "x": 0.55577,
-            "y": 0.75894,
+            "x": 0.55525,
+            "y": 0.76535,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68884,
+            "x": 0.49226,
+            "y": 0.69577,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.50774,
+            "y": 0.69577,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -1352,169 +1780,189 @@
           "height": 900
         }
       },
+      "brightnessPerformanceNavigationStatus": 200,
+      "brightnessPopupIdle": {
+        "start": 6,
+        "end": 6,
+        "renderedFrames": 0,
+        "observationMs": 804
+      },
       "failed": false
     },
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-21T09:49:00.407Z",
+      "startedAt": "2026-12-21T11:52:48.620Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 1191
+          "elapsedMs": 2637
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 15679
+          "elapsedMs": 21927
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 19771
+          "elapsedMs": 26911
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 23548
+          "elapsedMs": 32128
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 28266
+          "elapsedMs": 38859
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 33084
+          "elapsedMs": 45487
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 38059
+          "elapsedMs": 52447
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 42627
+          "elapsedMs": 58668
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 47291
+          "elapsedMs": 65007
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 54643
+          "elapsedMs": 74239
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 59201
+          "elapsedMs": 80427
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 110237
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-21T09:50:18.259Z",
+      "updatedAt": "2026-12-21T11:54:46.130Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-21T09:49:00.407Z"
+          "at": "2026-12-21T11:52:48.620Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-21T09:49:00.750Z"
+          "at": "2026-12-21T11:52:49.284Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-21T09:49:01.407Z"
+          "at": "2026-12-21T11:52:50.974Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-21T09:49:01.556Z"
+          "at": "2026-12-21T11:52:51.175Z"
         },
         {
           "stage": "checking-pwa",
-          "at": "2026-12-21T09:49:08.316Z"
+          "at": "2026-12-21T11:53:00.506Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-21T09:49:08.329Z"
+          "at": "2026-12-21T11:53:00.523Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-21T09:49:08.490Z"
+          "at": "2026-12-21T11:53:00.724Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-21T09:49:08.493Z"
+          "at": "2026-12-21T11:53:00.727Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-21T09:49:15.951Z"
+          "at": "2026-12-21T11:53:10.384Z"
         },
         {
           "stage": "capturing-disc-macro",
-          "at": "2026-12-21T09:49:20.051Z"
+          "at": "2026-12-21T11:53:15.358Z"
         },
         {
           "stage": "capturing-variant-felt-normal",
-          "at": "2026-12-21T09:49:23.832Z"
+          "at": "2026-12-21T11:53:20.569Z"
         },
         {
           "stage": "capturing-variant-disc-roughness",
-          "at": "2026-12-21T09:49:28.547Z"
+          "at": "2026-12-21T11:53:27.332Z"
         },
         {
           "stage": "capturing-variant-disc-wear",
-          "at": "2026-12-21T09:49:33.358Z"
+          "at": "2026-12-21T11:53:33.894Z"
         },
         {
           "stage": "capturing-variant-light-fill",
-          "at": "2026-12-21T09:49:38.285Z"
+          "at": "2026-12-21T11:53:40.928Z"
         },
         {
           "stage": "capturing-variant-camera-distance",
-          "at": "2026-12-21T09:49:42.913Z"
+          "at": "2026-12-21T11:53:47.122Z"
         },
         {
           "stage": "capturing-performance-reduced-motion",
-          "at": "2026-12-21T09:49:47.510Z"
+          "at": "2026-12-21T11:53:53.460Z"
         },
         {
           "stage": "capturing-performance-normal-motion",
-          "at": "2026-12-21T09:49:53.922Z"
+          "at": "2026-12-21T11:54:01.277Z"
         },
         {
           "stage": "testing-console-gui",
-          "at": "2026-12-21T09:49:59.484Z"
+          "at": "2026-12-21T11:54:08.853Z"
         },
         {
           "stage": "opening-difficulty-popup",
-          "at": "2026-12-21T09:50:02.949Z"
+          "at": "2026-12-21T11:54:13.626Z"
+        },
+        {
+          "stage": "testing-room-brightness",
+          "at": "2026-12-21T11:54:21.217Z"
         },
         {
           "stage": "playing-real-move",
-          "at": "2026-12-21T09:50:09.231Z"
+          "at": "2026-12-21T11:54:27.584Z"
         },
         {
           "stage": "undoing-through-console",
-          "at": "2026-12-21T09:50:12.919Z"
+          "at": "2026-12-21T11:54:31.936Z"
         },
         {
           "stage": "resetting-through-console",
-          "at": "2026-12-21T09:50:13.906Z"
+          "at": "2026-12-21T11:54:33.279Z"
+        },
+        {
+          "stage": "testing-brightness-popup-idle",
+          "at": "2026-12-21T11:54:38.633Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-21T09:50:18.143Z"
+          "at": "2026-12-21T11:54:45.965Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-21T09:50:18.259Z"
+          "at": "2026-12-21T11:54:46.130Z"
         }
       ],
       "navigationStatus": 200,
@@ -1541,15 +1989,15 @@
         "serviceWorker": true,
         "controller": false,
         "workerStatus": 200,
-        "workerVersion": "5e8bfabb7856fb72",
+        "workerVersion": "d1b621b87a6482c5",
         "skipWaiting": true
       },
       "defaultScreenshot": "preview-webkit-portrait-default.png",
       "dom": {
         "title": "Reversi",
-        "bodyText": "REVERSI\n\nDin tur · 4 möjliga drag\n\nÅngra senaste dragetNytt spelSvårighetsgrad",
+        "bodyText": "REVERSI\n\nDin tur · 4 möjliga drag\n\nÅngra senaste dragetNytt spelSvårighetsgradRummets ljusstyrka",
         "rootChildElementCount": 1,
-        "rootText": "REVERSIDin tur · 4 möjliga dragÅngra senaste dragetNytt spelSvårighetsgradFri kamera",
+        "rootText": "REVERSIDin tur · 4 möjliga dragÅngra senaste dragetNytt spelSvårighetsgradRummets ljusstyrkaFri kamera",
         "canvasCount": 1,
         "canvasBounds": {
           "width": 390,
@@ -1568,6 +2016,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -1579,38 +2029,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.88912,
+          "y": 0.89284,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.88912,
+            "y": 0.89284,
             "visible": true
           },
           "undo": {
-            "x": 0.25908,
-            "y": 0.93674,
+            "x": 0.26108,
+            "y": 0.9401,
             "visible": true
           },
           "reset": {
-            "x": 0.74092,
-            "y": 0.93674,
+            "x": 0.73892,
+            "y": 0.9401,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.83797,
+            "x": 0.46655,
+            "y": 0.84207,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.53345,
+            "y": 0.84207,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -1708,12 +2166,12 @@
       "reducedMotion": true,
       "reducedMotionDom": "true",
       "performance": {
-        "medianMs": 974,
-        "p95Ms": 1317,
-        "sampleCount": 3,
-        "totalFrames": 3,
-        "calls": 200,
-        "triangles": 136336,
+        "medianMs": 553,
+        "p95Ms": 1753,
+        "sampleCount": 5,
+        "totalFrames": 5,
+        "calls": 78,
+        "triangles": 52618,
         "geometries": 31,
         "textures": 26,
         "pixelRatio": 2,
@@ -1725,7 +2183,7 @@
         "start": 5,
         "end": 5,
         "renderedFrames": 0,
-        "observationMs": 803
+        "observationMs": 804
       },
       "cameraWake": {
         "start": 5,
@@ -1736,7 +2194,7 @@
         "start": 6,
         "end": 6,
         "renderedFrames": 0,
-        "observationMs": 804
+        "observationMs": 811
       },
       "normalMotionNavigationStatus": 200,
       "normalMotionReducedMotion": false,
@@ -1744,7 +2202,7 @@
         "start": 5,
         "end": 5,
         "renderedFrames": 0,
-        "observationMs": 803
+        "observationMs": 807
       },
       "consoleNavigationStatus": 200,
       "consoleTexture": {
@@ -1752,7 +2210,7 @@
         "context": true,
         "width": 1024,
         "height": 512,
-        "brightPixels": 16401,
+        "brightPixels": 17864,
         "opaquePixels": 524288,
         "semiTransparentPixels": 0,
         "transparentPixels": 0
@@ -1761,6 +2219,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -1772,38 +2232,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": true,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -1846,6 +2314,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": true,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -1857,73 +2327,81 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 4,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.70981,
+          "y": 0.71764,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.70981,
+            "y": 0.71764,
             "visible": true
           },
           "easy": {
-            "x": 0.41775,
-            "y": 0.69875,
+            "x": 0.41859,
+            "y": 0.70668,
             "visible": true
           },
           "normal": {
-            "x": 0.58225,
-            "y": 0.69875,
+            "x": 0.58141,
+            "y": 0.70668,
             "visible": true
           },
           "hard": {
-            "x": 0.41722,
-            "y": 0.72857,
+            "x": 0.41808,
+            "y": 0.73624,
             "visible": true
           },
           "expert": {
-            "x": 0.58278,
-            "y": 0.72857,
+            "x": 0.58192,
+            "y": 0.73624,
             "visible": true
           },
           "closeDifficulty": {
-            "x": 0.6272,
-            "y": 0.67859,
+            "x": 0.6259,
+            "y": 0.68668,
             "visible": true
           }
         },
+        "popupKind": "difficulty",
         "validMoves": [
           {
             "index": 20,
@@ -1966,18 +2444,18 @@
         "context": true,
         "width": 1024,
         "height": 512,
-        "brightPixels": 12022,
-        "opaquePixels": 521220,
-        "semiTransparentPixels": 502821,
-        "transparentPixels": 3068
+        "brightPixels": 12060,
+        "opaquePixels": 524288,
+        "semiTransparentPixels": 0,
+        "transparentPixels": 0
       },
       "consolePopupScreenshot": "preview-webkit-portrait-console-difficulty.jpg",
       "consolePopupImagePixels": {
-        "brightPixels": 71,
-        "accentPixels": 115,
-        "hash": "982b3994",
-        "width": 103,
-        "height": 71
+        "brightPixels": 99,
+        "accentPixels": 194,
+        "hash": "10db9076",
+        "width": 101,
+        "height": 70
       },
       "consolePopupOutsideMove": {
         "index": 20,
@@ -1990,6 +2468,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": true,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -2001,73 +2481,81 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 4,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.70981,
+          "y": 0.71764,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.70981,
+            "y": 0.71764,
             "visible": true
           },
           "easy": {
-            "x": 0.41775,
-            "y": 0.69875,
+            "x": 0.41859,
+            "y": 0.70668,
             "visible": true
           },
           "normal": {
-            "x": 0.58225,
-            "y": 0.69875,
+            "x": 0.58141,
+            "y": 0.70668,
             "visible": true
           },
           "hard": {
-            "x": 0.41722,
-            "y": 0.72857,
+            "x": 0.41808,
+            "y": 0.73624,
             "visible": true
           },
           "expert": {
-            "x": 0.58278,
-            "y": 0.72857,
+            "x": 0.58192,
+            "y": 0.73624,
             "visible": true
           },
           "closeDifficulty": {
-            "x": 0.6272,
-            "y": 0.67859,
+            "x": 0.6259,
+            "y": 0.68668,
             "visible": true
           }
         },
+        "popupKind": "difficulty",
         "validMoves": [
           {
             "index": 20,
@@ -2109,6 +2597,8 @@
         "mode": "cpu",
         "difficulty": "normal",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -2120,73 +2610,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
-        "popupCenter": {
-          "x": 0.5,
-          "y": 0.70981,
-          "visible": true
-        },
-        "popupActions": {
-          "center": {
-            "x": 0.5,
-            "y": 0.70981,
-            "visible": true
-          },
-          "easy": {
-            "x": 0.41775,
-            "y": 0.69875,
-            "visible": true
-          },
-          "normal": {
-            "x": 0.58225,
-            "y": 0.69875,
-            "visible": true
-          },
-          "hard": {
-            "x": 0.41722,
-            "y": 0.72857,
-            "visible": true
-          },
-          "expert": {
-            "x": 0.58278,
-            "y": 0.72857,
-            "visible": true
-          },
-          "closeDifficulty": {
-            "x": 0.6272,
-            "y": 0.67859,
-            "visible": true
-          }
-        },
+        "popupCenter": null,
+        "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -2228,6 +2691,8 @@
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": true,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -2239,73 +2704,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 4,
+        "brightnessButtons": 0,
         "expertPressed": true,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
-        "popupCenter": {
-          "x": 0.5,
-          "y": 0.70981,
-          "visible": true
-        },
-        "popupActions": {
-          "center": {
-            "x": 0.5,
-            "y": 0.70981,
-            "visible": true
-          },
-          "easy": {
-            "x": 0.41775,
-            "y": 0.69875,
-            "visible": true
-          },
-          "normal": {
-            "x": 0.58225,
-            "y": 0.69875,
-            "visible": true
-          },
-          "hard": {
-            "x": 0.41722,
-            "y": 0.72857,
-            "visible": true
-          },
-          "expert": {
-            "x": 0.58278,
-            "y": 0.72857,
-            "visible": true
-          },
-          "closeDifficulty": {
-            "x": 0.6272,
-            "y": 0.67859,
-            "visible": true
-          }
-        },
+        "popupCenter": null,
+        "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -2343,13 +2781,369 @@
           "height": 844
         }
       },
+      "brightnessNormalScreenshot": "preview-webkit-portrait-brightness-normal.png",
+      "brightnessNormalPixels": {
+        "meanLuma": 48.874640175577184,
+        "hash": "1216d221",
+        "width": 390,
+        "height": 844
+      },
+      "consoleBrightnessPopup": {
+        "mode": "cpu",
+        "difficulty": "expert",
+        "difficultyOpen": false,
+        "brightnessOpen": true,
+        "roomBrightness": 1,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "brightnessButtons": 4,
+        "expertPressed": false,
+        "brightnessNormalPressed": true,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.71765,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.71765,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.3682,
+            "y": 0.74278,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.6318,
+            "y": 0.74278,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
+            "visible": true
+          }
+        },
+        "popupCenter": {
+          "x": 0.5,
+          "y": 0.71764,
+          "visible": true
+        },
+        "popupActions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.71764,
+            "visible": true
+          },
+          "brightnessDim": {
+            "x": 0.41859,
+            "y": 0.70668,
+            "visible": true
+          },
+          "brightnessNormal": {
+            "x": 0.58141,
+            "y": 0.70668,
+            "visible": true
+          },
+          "brightnessBright": {
+            "x": 0.41808,
+            "y": 0.73624,
+            "visible": true
+          },
+          "brightnessMax": {
+            "x": 0.58192,
+            "y": 0.73624,
+            "visible": true
+          },
+          "closeBrightness": {
+            "x": 0.6259,
+            "y": 0.68668,
+            "visible": true
+          }
+        },
+        "popupKind": "brightness",
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.54817,
+            "y": 0.39785,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.64697,
+            "y": 0.43851,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.3505,
+            "y": 0.48056,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.4493,
+            "y": 0.52409,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 64,
+          "width": 390,
+          "height": 780
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "brightnessTexture": {
+        "found": true,
+        "context": true,
+        "width": 1024,
+        "height": 512,
+        "brightPixels": 12004,
+        "opaquePixels": 524288,
+        "semiTransparentPixels": 0,
+        "transparentPixels": 0
+      },
+      "consoleBrightnessScreenshot": "preview-webkit-portrait-console-brightness.jpg",
+      "consoleBrightnessImagePixels": {
+        "brightPixels": 103,
+        "accentPixels": 150,
+        "hash": "6ef0978e",
+        "width": 101,
+        "height": 70
+      },
+      "consoleBrightnessBright": {
+        "mode": "cpu",
+        "difficulty": "expert",
+        "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1.4,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "brightnessButtons": 0,
+        "expertPressed": false,
+        "brightnessNormalPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.71765,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.71765,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.3682,
+            "y": 0.74278,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.6318,
+            "y": 0.74278,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
+            "visible": true
+          }
+        },
+        "popupCenter": null,
+        "popupActions": {},
+        "popupKind": null,
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.54817,
+            "y": 0.39785,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.64697,
+            "y": 0.43851,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.3505,
+            "y": 0.48056,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.4493,
+            "y": 0.52409,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 64,
+          "width": 390,
+          "height": 780
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "brightnessBrightScreenshot": "preview-webkit-portrait-brightness-bright.png",
+      "brightnessBrightPixels": {
+        "meanLuma": 72.07353926596164,
+        "hash": "5395cc31",
+        "width": 390,
+        "height": 844
+      },
+      "consoleBrightnessReset": {
+        "mode": "cpu",
+        "difficulty": "expert",
+        "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "brightnessButtons": 0,
+        "expertPressed": false,
+        "brightnessNormalPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.71765,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.71765,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.3682,
+            "y": 0.74278,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.6318,
+            "y": 0.74278,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
+            "visible": true
+          }
+        },
+        "popupCenter": null,
+        "popupActions": {},
+        "popupKind": null,
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.54817,
+            "y": 0.39785,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.64697,
+            "y": 0.43851,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.3505,
+            "y": 0.48056,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.4493,
+            "y": 0.52409,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 64,
+          "width": 390,
+          "height": 780
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "brightnessResetScreenshot": "preview-webkit-portrait-brightness-reset.png",
+      "brightnessResetPixels": {
+        "meanLuma": 48.874640175577184,
+        "hash": "1216d221",
+        "width": 390,
+        "height": 844
+      },
       "consoleScreenshot": "preview-webkit-portrait-console.jpg",
       "consoleImagePixels": {
-        "brightPixels": 184,
-        "accentPixels": 4,
-        "hash": "3e70c212",
+        "brightPixels": 194,
+        "accentPixels": 7,
+        "hash": "63dff3ec",
         "width": 132,
-        "height": 81
+        "height": 80
       },
       "playedMove": {
         "index": 20,
@@ -2362,6 +3156,8 @@
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 2,
         "lightScore": "3",
@@ -2373,38 +3169,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": true,
         "headerOpacity": 0.42,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 22,
@@ -2444,16 +3248,18 @@
       },
       "consoleActiveScreenshot": "preview-webkit-portrait-console-active.jpg",
       "consoleActiveImagePixels": {
-        "brightPixels": 199,
+        "brightPixels": 206,
         "accentPixels": 7,
-        "hash": "bc55227e",
+        "hash": "394ae58e",
         "width": 132,
-        "height": 81
+        "height": 80
       },
       "consoleUndo": {
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -2465,38 +3271,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -2545,6 +3359,8 @@
         "mode": "cpu",
         "difficulty": "expert",
         "difficultyOpen": false,
+        "brightnessOpen": false,
+        "roomBrightness": 1,
         "current": "light",
         "moveNumber": 0,
         "lightScore": "2",
@@ -2556,38 +3372,46 @@
         "console3d": true,
         "sceneReady": true,
         "difficultyButtons": 0,
+        "brightnessButtons": 0,
         "expertPressed": false,
+        "brightnessNormalPressed": false,
         "headerDimmed": false,
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.7148,
+          "y": 0.71765,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.7148,
+            "y": 0.71765,
             "visible": true
           },
           "undo": {
-            "x": 0.3676,
-            "y": 0.74003,
+            "x": 0.3682,
+            "y": 0.74278,
             "visible": true
           },
           "reset": {
-            "x": 0.6324,
-            "y": 0.74003,
+            "x": 0.6318,
+            "y": 0.74278,
             "visible": true
           },
           "difficulty": {
-            "x": 0.5,
-            "y": 0.68745,
+            "x": 0.48138,
+            "y": 0.69041,
+            "visible": true
+          },
+          "brightness": {
+            "x": 0.51862,
+            "y": 0.69041,
             "visible": true
           }
         },
         "popupCenter": null,
         "popupActions": {},
+        "popupKind": null,
         "validMoves": [
           {
             "index": 20,
@@ -2624,6 +3448,13 @@
           "width": 390,
           "height": 844
         }
+      },
+      "brightnessPerformanceNavigationStatus": 200,
+      "brightnessPopupIdle": {
+        "start": 6,
+        "end": 6,
+        "renderedFrames": 0,
+        "observationMs": 803
       },
       "failed": false
     }
