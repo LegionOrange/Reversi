@@ -146,7 +146,7 @@ jobs:
           tail -n 160 preview-capture.txt
           exit "$status"
         env:
-          TEST_URL: http://127.0.0.1:4173/Reversi/?no-bump=1
+          TEST_URL: http://127.0.0.1:4173/Reversi/?no-shadow=1
           RESULT_FILE: preview-results.json
           BROWSERS: webkit-portrait
 
