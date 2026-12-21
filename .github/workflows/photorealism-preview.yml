@@ -212,7 +212,11 @@ jobs:
                 }
                 if (!result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
                     !result.fullMotionIdle || result.fullMotionIdle.renderedFrames !== 0 ||
-                    !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0) {
+                    !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0 ||
+                    (result.target === "chromium-desktop" && (
+                      !result.hoverWake || result.hoverWake.renderedFrames < 1 ||
+                      !result.hoverIdle || result.hoverIdle.renderedFrames !== 0
+                    ))) {
                   console.error(`Idle WebGL rendering did not stop for ${result.target}`);
                   failed = true;
                 }

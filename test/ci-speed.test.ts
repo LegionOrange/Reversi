@@ -32,6 +32,8 @@ test("image CI waits for rendered scenes instead of fixed initialization delays"
   assert.match(capture, /cameraWake/);
   assert.match(capture, /postCameraIdle/);
   assert.match(capture, /fullMotionIdle/);
+  assert.match(capture, /hoverWake/);
+  assert.match(capture, /hoverIdle/);
   assert.match(capture, /waitForHeaderOpacity/);
 });
 

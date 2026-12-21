@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   CAMERA_DAMPING_FACTOR,
   DISC_FLIP_LAMBDA,
-  GHOST_BOB_FREQUENCY,
-  GHOST_YAW_SPEED,
+  GHOST_HOVER_LIFT,
+  GHOST_HOVER_YAW,
+  GHOST_MOTION_LAMBDA,
+  GHOST_REST_Y,
   INTRODUCTION_DURATION_SECONDS,
   MARKER_MOTION_LAMBDA,
   TURN_TOKEN_FLIP_LAMBDA,
@@ -12,8 +14,6 @@ import {
   dampMotionToRest,
   discNeedsNextFrame,
   flipLift,
-  ghostHeight,
-  ghostYaw,
   introductionEase,
   motionNeedsNextFrame,
   resetDemandClock,
@@ -56,19 +56,30 @@ test("reduced motion reaches functional end states without introductory or conti
   assert.equal(dampMotion(0.2, Math.PI, 9, 1 / 60, true), Math.PI);
   assert.equal(introductionEase(0, true), 1);
   assert.equal(flipLift(0, Math.PI, true, 0.38), 0);
-  assert.equal(ghostHeight(1, true), ghostHeight(9, true));
-  assert.equal(ghostYaw(1, true), ghostYaw(9, true));
-  assert.equal(ghostHeight(1, true), 0.43);
-  assert.equal(ghostYaw(1, true), 0);
+  assert.equal(dampMotionToRest(GHOST_REST_Y + GHOST_HOVER_LIFT, GHOST_REST_Y, GHOST_MOTION_LAMBDA, 1 / 60, true), GHOST_REST_Y);
+  assert.equal(dampMotionToRest(GHOST_HOVER_YAW, 0, GHOST_MOTION_LAMBDA, 1 / 60, true), 0);
+  assert.equal(GHOST_REST_Y, 0.43);
 });
 
-test("full-motion introduction and ghost use the slower timing", () => {
+test("full-motion introduction keeps its timing and ghost hover has a bounded impulse", () => {
   assert.equal(INTRODUCTION_DURATION_SECONDS, 0.56);
   assert.equal(introductionEase(0, false), 0);
   assert.equal(introductionEase(INTRODUCTION_DURATION_SECONDS, false), 1);
   assert.equal(introductionEase(2, false), 1);
-  assert.notEqual(ghostHeight(0, false), ghostHeight(0.5, false));
-  assert.notEqual(ghostYaw(0, false), ghostYaw(0.5, false));
+  assert.ok(GHOST_HOVER_LIFT > 0);
+  assert.ok(GHOST_HOVER_YAW > 0);
+
+  let y = GHOST_REST_Y + GHOST_HOVER_LIFT;
+  let yaw = GHOST_HOVER_YAW;
+  let frames = 0;
+  while ((motionNeedsNextFrame(y, GHOST_REST_Y) || motionNeedsNextFrame(yaw, 0)) && frames < 240) {
+    y = dampMotionToRest(y, GHOST_REST_Y, GHOST_MOTION_LAMBDA, 1 / 60, false);
+    yaw = dampMotionToRest(yaw, 0, GHOST_MOTION_LAMBDA, 1 / 60, false);
+    frames += 1;
+  }
+  assert.equal(y, GHOST_REST_Y);
+  assert.equal(yaw, 0);
+  assert.ok(frames > 10 && frames < 180, `Ghost hover should settle in bounded time, got ${frames} frames`);
 });
 
 test("gameplay animation defaults are modestly slower than the previous version", () => {
@@ -76,8 +87,9 @@ test("gameplay animation defaults are modestly slower than the previous version"
   assert.ok(TURN_TOKEN_FLIP_LAMBDA < 8);
   assert.ok(MARKER_MOTION_LAMBDA < 12);
   assert.ok(CAMERA_DAMPING_FACTOR < 0.08);
-  assert.ok(GHOST_BOB_FREQUENCY < 3);
-  assert.ok(GHOST_YAW_SPEED < 0.35);
+  assert.ok(GHOST_MOTION_LAMBDA > 0 && GHOST_MOTION_LAMBDA < 12);
+  assert.ok(GHOST_HOVER_LIFT <= 0.035);
+  assert.ok(GHOST_HOVER_YAW <= 0.35);
   assert.ok(INTRODUCTION_DURATION_SECONDS > 0.42);
 
   const delta = 1 / 60;

@@ -58,8 +58,10 @@ import {
   flipProgress,
   flipPulseDelay,
   flipWaveAxis,
-  ghostHeight,
-  ghostYaw,
+  GHOST_HOVER_LIFT,
+  GHOST_HOVER_YAW,
+  GHOST_MOTION_LAMBDA,
+  GHOST_REST_Y,
   introductionEase,
   motionNeedsNextFrame,
 } from "./visuals/motion";
@@ -733,18 +735,28 @@ function GhostDisc({ index, color, resources }: { index: number; color: Player; 
   const invalidate = useThree((state) => state.invalidate);
   const group = useRef<Group | null>(null);
 
-  useEffect(() => { invalidate(); }, [color, index, invalidate, reducedMotion, resources]);
+  useEffect(() => {
+    const object = group.current;
+    if (!object) return;
+    // A new hover gets one short impulse. It must not keep the demand loop
+    // alive forever when the pointer rests over a valid move.
+    object.position.y = reducedMotion ? GHOST_REST_Y : GHOST_REST_Y + GHOST_HOVER_LIFT;
+    object.rotation.y = reducedMotion ? 0 : GHOST_HOVER_YAW;
+    invalidate();
+  }, [color, index, invalidate, reducedMotion, resources]);
 
-  useFrame((state) => {
-    if (!group.current) return;
-    group.current.position.y = ghostHeight(state.clock.elapsedTime, reducedMotion);
-    group.current.rotation.y = ghostYaw(state.clock.elapsedTime, reducedMotion);
-    // A hovered ghost is intentionally animated; it does not exist at idle.
-    if (!reducedMotion) invalidate();
+  useFrame((_, delta) => {
+    const object = group.current;
+    if (!object) return;
+    const y = dampMotionToRest(object.position.y, GHOST_REST_Y, GHOST_MOTION_LAMBDA, delta, reducedMotion);
+    const yaw = dampMotionToRest(object.rotation.y, 0, GHOST_MOTION_LAMBDA, delta, reducedMotion);
+    object.position.y = y;
+    object.rotation.y = yaw;
+    if (motionNeedsNextFrame(y, GHOST_REST_Y) || motionNeedsNextFrame(yaw, 0)) invalidate();
   });
 
   return (
-    <group ref={group} position={[squareX(index), 0.43, squareZ(index)]}>
+    <group ref={group} position={[squareX(index), GHOST_REST_Y, squareZ(index)]}>
       <mesh geometry={resources.geometries[discVariant(index)].high}>
         <meshPhysicalMaterial
           color={color === "light" ? "#f4f5f0" : "#111514"}

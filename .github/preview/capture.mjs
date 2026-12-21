@@ -590,6 +590,38 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     await page.mouse.move(0, 0);
     result.fullMotionIdle = await measurePerfIdle(page, 800, 30000);
 
+    // Edge's idle case can leave the pointer over a valid move. Prove that
+    // hover wakes demand rendering once, then settles to zero frames too.
+    if (target.key === 'chromium-desktop') {
+      const hoverMove = await page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        try {
+          return JSON.parse(canvas.dataset.validMoves || '[]').find((move) => move.visible) || null;
+        } catch { return null; }
+      });
+      const hoverBounds = await page.locator('canvas').first().boundingBox();
+      if (!hoverMove || !hoverBounds) throw new Error('No visible valid move for the hover-idle check');
+      const hoverStart = await readPerfFrames(page);
+      await page.mouse.move(
+        hoverBounds.x + hoverMove.x * hoverBounds.width,
+        hoverBounds.y + hoverMove.y * hoverBounds.height,
+      );
+      await page.waitForFunction((start) => {
+        const value = Number(document.querySelector('canvas')?.getAttribute('data-perf-frames'));
+        return Number.isInteger(value) && value > start;
+      }, hoverStart, { timeout: 15000 });
+      const hoverEnd = await readPerfFrames(page);
+      result.hoverWake = {
+        index: hoverMove.index,
+        start: hoverStart,
+        end: hoverEnd,
+        renderedFrames: hoverEnd - hoverStart,
+      };
+      result.hoverIdle = await measurePerfIdle(page, 800, 30000);
+      await page.mouse.move(0, 0);
+    }
+
     mark(result, 'testing-console-gui');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript(() => {
@@ -794,6 +826,10 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       !result.normalMotionNavigationStatus || result.normalMotionNavigationStatus >= 400 ||
       result.normalMotionReducedMotion !== false ||
       !result.fullMotionIdle || result.fullMotionIdle.renderedFrames !== 0 ||
+      (target.key === 'chromium-desktop' && (
+        !result.hoverWake || result.hoverWake.renderedFrames < 1 ||
+        !result.hoverIdle || result.hoverIdle.renderedFrames !== 0
+      )) ||
       !result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
       !result.cameraWake || result.cameraWake.renderedFrames < 1 ||
       !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0 ||
