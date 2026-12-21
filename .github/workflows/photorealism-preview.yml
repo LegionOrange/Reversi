@@ -141,13 +141,14 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          timeout --kill-after=15s 900s node .github/preview/capture.mjs > preview-capture.txt 2>&1
+          timeout --kill-after=15s 180s node .github/preview/capture.mjs > preview-capture.txt 2>&1
           status=$?
           tail -n 160 preview-capture.txt
           exit "$status"
         env:
           TEST_URL: http://127.0.0.1:4173/Reversi/
           RESULT_FILE: preview-results.json
+          BROWSERS: webkit-portrait
 
       - name: Stop loopback preview
         if: always()

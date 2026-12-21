@@ -73,7 +73,7 @@ const measurePerfIdle = async (page, observationMs = 800, timeoutMs = 20000) => 
 };
 
 const waitForSceneReady = async (page) => {
-  await page.waitForFunction(() => document.querySelector('canvas')?.dataset.sceneReady === 'true', null, { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector('canvas')?.dataset.sceneReady === 'true', null, { timeout: 20000, polling: 100 });
   await settleFrames(page);
 };
 

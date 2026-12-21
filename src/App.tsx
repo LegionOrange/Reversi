@@ -1185,10 +1185,15 @@ function GameScene({
     gl.toneMappingExposure = visualSettings.exposure * visualSettings.roomBrightness;
     invalidate();
   }, [gl, invalidate, visualSettings.exposure, visualSettings.roomBrightness]);
-  const felt = useMemo(
-    () => createFeltTextures(512, Math.min(8, gl.capabilities.getMaxAnisotropy())),
-    [gl],
-  );
+  const felt = useMemo(() => {
+    const startedAt = performance.now();
+    console.warn("[napped-cloth] texture start");
+    const result = createFeltTextures(512, Math.min(8, gl.capabilities.getMaxAnisotropy()));
+    const elapsed = performance.now() - startedAt;
+    gl.domElement.dataset.feltTextureMs = elapsed.toFixed(1);
+    console.warn(`[napped-cloth] texture ready ${elapsed.toFixed(1)} ms`);
+    return result;
+  }, [gl]);
   const feltSettings = useMemo<FeltMaterialSettings>(() => ({
     bump: visualSettings.feltBump,
     sheen: visualSettings.feltSheen,
