@@ -139,6 +139,7 @@ jobs:
         if: steps.server.outcome == 'success'
         id: capture
         continue-on-error: true
+        timeout-minutes: 6
         run: |
           set +e
           overall=0
@@ -146,11 +147,8 @@ jobs:
           for spec in \
             'minimal|?felt-probe=minimal' \
             'solid|?felt-probe=solid' \
-            'solid-large|?felt-probe=solid-large' \
             'copy|?felt-probe=copy' \
-            'data|?felt-probe=data' \
-            'tiny|?felt-probe=tiny' \
-            'basic|?felt-probe=basic'
+            'data|?felt-probe=data'
           do
             name="${spec%%|*}"
             query="${spec#*|}"
