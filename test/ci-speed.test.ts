@@ -28,6 +28,9 @@ test("image CI waits for rendered scenes instead of fixed initialization delays"
   assert.match(capture, /settleFrames\(page\)/);
   assert.doesNotMatch(capture, /waitForTimeout\((20000|15000|8000)\)/);
   assert.match(capture, /waitForTimeout\(1400\)/, "The CPU move and directed flip still get time to settle");
+  assert.match(capture, /idlePerformance/);
+  assert.match(capture, /cameraWake/);
+  assert.match(capture, /postCameraIdle/);
 });
 
 test("image CI avoids debug actionability stalls and scales console accent checks", () => {

@@ -276,7 +276,7 @@ function DifficultyPopup({
   layout: TableConsoleLayout;
   pickPlaneRef: React.RefObject<Mesh | null>;
 }) {
-  const { gl } = useThree();
+  const { gl, invalidate } = useThree();
   const canvas = useMemo(() => createTextureCanvas("difficulty-popup"), []);
   const texture = useMemo(() => {
     const result = new CanvasTexture(canvas);
@@ -290,7 +290,8 @@ function DifficultyPopup({
     if (!context) return;
     drawDifficultyPopup(context, state);
     texture.needsUpdate = true;
-  }, [canvas, state, texture]);
+    invalidate();
+  }, [canvas, invalidate, state, texture]);
   useEffect(() => () => texture.dispose(), [texture]);
 
   return (
@@ -323,7 +324,7 @@ export function TableConsole({
   pickPlaneRef: React.RefObject<Mesh | null>;
   popupPickPlaneRef: React.RefObject<Mesh | null>;
 }) {
-  const { camera, gl, size } = useThree();
+  const { camera, gl, size, invalidate } = useThree();
   const layout = useMemo(
     () => getTableConsoleLayout(size.width / Math.max(1, size.height)),
     [size.width, size.height],
@@ -342,8 +343,10 @@ export function TableConsole({
     if (!context) return;
     drawTableConsole(context, state);
     texture.needsUpdate = true;
-  }, [canvas, state, texture]);
+    invalidate();
+  }, [canvas, invalidate, state, texture]);
   useEffect(() => () => texture.dispose(), [texture]);
+  useEffect(() => { invalidate(); }, [invalidate, layout]);
 
   useEffect(() => {
     const element = gl.domElement;

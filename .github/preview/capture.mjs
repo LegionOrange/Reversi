@@ -25,6 +25,35 @@ const settleFrames = async (page) => {
   }));
 };
 
+const readPerfFrames = async (page) => {
+  const raw = await page.locator('canvas').first().getAttribute('data-perf-frames');
+  const value = Number(raw);
+  if (raw === null || !Number.isInteger(value) || value < 0) {
+    throw new Error(`Invalid performance frame counter: ${raw}`);
+  }
+  return value;
+};
+
+const measurePerfIdle = async (page, observationMs = 800, timeoutMs = 20000) => {
+  const startedAt = Date.now();
+  let start = await readPerfFrames(page);
+  let end = start;
+  let lastChangeAt = startedAt;
+  while (Date.now() - startedAt <= timeoutMs) {
+    await page.waitForTimeout(200);
+    end = await readPerfFrames(page);
+    const now = Date.now();
+    if (end !== start) {
+      start = end;
+      lastChangeAt = now;
+    }
+    if (now - lastChangeAt >= observationMs) {
+      return { start, end, renderedFrames: end - start, observationMs: now - lastChangeAt };
+    }
+  }
+  throw new Error(`WebGL rendering did not stop within ${timeoutMs} ms`);
+};
+
 const waitForSceneReady = async (page) => {
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.sceneReady === 'true', null, { timeout: 60000 });
   await settleFrames(page);
@@ -490,6 +519,30 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     result.performanceScreenshot = `preview-${target.key}-performance.jpg`;
     await page.screenshot({ path: result.performanceScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
 
+    // Demand mode must stop WebGL completely at idle, then wake for camera input.
+    result.idlePerformance = await measurePerfIdle(page);
+    const cameraBounds = await page.locator('canvas').first().boundingBox();
+    if (!cameraBounds) throw new Error('Canvas has no bounds for the demand-camera check');
+    const cameraStart = await readPerfFrames(page);
+    await page.evaluate(({ x, y }) => {
+      const canvas = document.querySelector('canvas');
+      if (!canvas) throw new Error('Canvas disappeared before the demand-camera check');
+      canvas.dispatchEvent(new WheelEvent('wheel', {
+        deltaY: -500,
+        clientX: x,
+        clientY: y,
+        bubbles: true,
+        cancelable: true,
+      }));
+    }, { x: cameraBounds.x + cameraBounds.width / 2, y: cameraBounds.y + cameraBounds.height / 2 });
+    await page.waitForFunction((start) => {
+      const value = Number(document.querySelector('canvas')?.getAttribute('data-perf-frames'));
+      return Number.isInteger(value) && value > start;
+    }, cameraStart, { timeout: 15000 });
+    const cameraEnd = await readPerfFrames(page);
+    result.cameraWake = { start: cameraStart, end: cameraEnd, renderedFrames: cameraEnd - cameraStart };
+    result.postCameraIdle = await measurePerfIdle(page);
+
     mark(result, 'testing-console-gui');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript(() => {
@@ -687,6 +740,9 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||
       !result.performance || result.performance.sampleCount < 2 ||
+      !result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
+      !result.cameraWake || result.cameraWake.renderedFrames < 1 ||
+      !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0 ||
       (target.closeUp && (
         !result.macroNavigationStatus || result.macroNavigationStatus >= 400 ||
         !result.discNavigationStatus || result.discNavigationStatus >= 400 ||

@@ -22,6 +22,43 @@ export function dampMotion(
   return current + (target - current) * blend;
 }
 
+export const MOTION_REST_EPSILON = 0.0001;
+
+/** Demand rendering stops only after motion has reached an exact rest state. */
+export function motionNeedsNextFrame(current: number, target: number): boolean {
+  return Math.abs(target - current) > MOTION_REST_EPSILON;
+}
+
+export function dampMotionToRest(
+  current: number,
+  target: number,
+  lambda: number,
+  delta: number,
+  reducedMotion: boolean,
+): number {
+  if (reducedMotion || !motionNeedsNextFrame(current, target)) return target;
+  const next = dampMotion(current, target, lambda, delta, reducedMotion);
+  return motionNeedsNextFrame(next, target) ? next : target;
+}
+
+export function discNeedsNextFrame(
+  introductionActive: boolean,
+  elapsedSeconds: number,
+  flipStart: number | null,
+  rotation: number,
+  target: number,
+  reducedMotion: boolean,
+): boolean {
+  if (reducedMotion) return false;
+  return introductionActive
+    || (flipStart !== null && elapsedSeconds < flipStart)
+    || motionNeedsNextFrame(rotation, target);
+}
+
+export function resetDemandClock(clock: { oldTime: number }, timestamp: number) {
+  if (Number.isFinite(timestamp)) clock.oldTime = timestamp;
+}
+
 export function introductionEase(ageSeconds: number, reducedMotion: boolean): number {
   if (reducedMotion) return 1;
   const t = Math.min(1, Math.max(0, ageSeconds / INTRODUCTION_DURATION_SECONDS));

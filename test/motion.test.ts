@@ -9,10 +9,14 @@ import {
   MARKER_MOTION_LAMBDA,
   TURN_TOKEN_FLIP_LAMBDA,
   dampMotion,
+  dampMotionToRest,
+  discNeedsNextFrame,
   flipLift,
   ghostHeight,
   ghostYaw,
   introductionEase,
+  motionNeedsNextFrame,
+  resetDemandClock,
 } from "../src/visuals/motion.ts";
 
 const originalDamp = (current: number, target: number, lambda: number, delta: number) => {
@@ -80,4 +84,34 @@ test("gameplay animation defaults are modestly slower than the previous version"
   const previous = dampMotion(0, Math.PI, 9, delta, false);
   const current = dampMotion(0, Math.PI, DISC_FLIP_LAMBDA, delta, false);
   assert.ok(current < previous, "A flip covers less angular distance in the first frame");
+});
+
+test("demand motion reaches an exact rest state in bounded time", () => {
+  let rotation = 0;
+  const target = Math.PI;
+  let frames = 0;
+  while (motionNeedsNextFrame(rotation, target) && frames < 240) {
+    rotation = dampMotionToRest(rotation, target, DISC_FLIP_LAMBDA, 1 / 60, false);
+    frames += 1;
+  }
+  assert.equal(rotation, target);
+  assert.equal(motionNeedsNextFrame(rotation, target), false);
+  assert.ok(frames > 30 && frames < 180, `Flip should settle smoothly in bounded time, got ${frames} frames`);
+  assert.equal(dampMotionToRest(0, target, DISC_FLIP_LAMBDA, 1 / 60, true), target);
+});
+
+test("disc frame requests cover introduction, directed delay, rotation and rest", () => {
+  assert.equal(discNeedsNextFrame(true, 0, null, 0, 0, false), true);
+  assert.equal(discNeedsNextFrame(false, 1, 1.2, 0, Math.PI, false), true);
+  assert.equal(discNeedsNextFrame(false, 1.3, 1.2, 0.2, Math.PI, false), true);
+  assert.equal(discNeedsNextFrame(false, 2, 1.2, Math.PI, Math.PI, false), false);
+  assert.equal(discNeedsNextFrame(true, 0, null, 0, Math.PI, true), false);
+});
+
+test("demand clock discards idle time and ignores invalid timestamps", () => {
+  const clock = { oldTime: 10 };
+  resetDemandClock(clock, 1000);
+  assert.equal(clock.oldTime, 1000);
+  resetDemandClock(clock, Number.NaN);
+  assert.equal(clock.oldTime, 1000);
 });

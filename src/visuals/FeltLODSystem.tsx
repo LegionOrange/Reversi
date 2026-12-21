@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   BufferGeometry,
   Color,
@@ -225,7 +225,9 @@ export function FeltFiberLOD({
     () => createFeltFiberSystem(boardTopY, { density }),
     [boardTopY, density],
   );
+  const invalidate = useThree((state) => state.invalidate);
   useFrame(({ camera }) => updateFeltFiberLOD(system, camera.position, distance));
+  useEffect(() => { invalidate(); }, [distance, invalidate, system]);
   useEffect(() => () => disposeFeltFiberSystem(system), [system]);
   return <primitive object={system.group} />;
 }

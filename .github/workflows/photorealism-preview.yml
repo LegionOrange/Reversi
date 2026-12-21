@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa, vibe/console-macro-feedback]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa, vibe/console-macro-feedback, vibe/demand-idle-performance]
     paths:
       - src/**
       - public/**
@@ -208,6 +208,15 @@ jobs:
                 }
                 if (!result.performance || result.performance.sampleCount < 2) {
                   console.error(`Missing performance samples for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
+                    !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0) {
+                  console.error(`Idle WebGL rendering did not stop for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.cameraWake || result.cameraWake.renderedFrames < 1) {
+                  console.error(`Camera input did not wake demand rendering for ${result.target}`);
                   failed = true;
                 }
                 if (result.reducedMotion !== true || result.reducedMotionDom !== "true") {

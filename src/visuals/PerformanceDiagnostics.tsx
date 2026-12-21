@@ -10,6 +10,14 @@ export function PerformanceRecorder({ target }: { target: PerformanceSampleTarge
   const gl = useThree((state) => state.gl);
   const sampler = useMemo(() => new FrameTimeSampler(), []);
   const lastPublishedAt = useRef(0);
+  const renderedFrames = useRef(0);
+
+  useEffect(() => {
+    const element = gl.domElement;
+    renderedFrames.current = 0;
+    element.dataset.perfFrames = "0";
+    return () => { delete element.dataset.perfFrames; };
+  }, [gl]);
 
   useEffect(() => {
     const previousAutoReset = gl.info.autoReset;
@@ -19,6 +27,8 @@ export function PerformanceRecorder({ target }: { target: PerformanceSampleTarge
   }, [gl]);
 
   useFrame((state, delta) => {
+    renderedFrames.current += 1;
+    gl.domElement.dataset.perfFrames = String(renderedFrames.current);
     sampler.add(delta * 1000);
     const info = gl.info;
     const calls = info.render.calls;
@@ -29,7 +39,8 @@ export function PerformanceRecorder({ target }: { target: PerformanceSampleTarge
     info.reset();
 
     const now = state.clock.elapsedTime * 1000;
-    if (now - lastPublishedAt.current < 500) return;
+    // Publish the initial demand frames even when reduced motion stops at once.
+    if (renderedFrames.current > 3 && now - lastPublishedAt.current < 500) return;
     lastPublishedAt.current = now;
 
     target.current = {
