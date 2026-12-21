@@ -15,6 +15,7 @@ export const FELT_TEXTURE_REPEAT = 8;
 export const FELT_FIBER_COUNT = 12000;
 
 const FELT_SEED = 20261221;
+const DIAGNOSTIC_PARAMS = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
 
 export type FeltTextureSet = {
   albedo: Texture;
@@ -148,11 +149,14 @@ export function createFeltMaterial(
 ) {
   const bumpMultiplier = settings.bump ?? 1;
   const sheenMultiplier = settings.sheen ?? 1;
+  const withoutTextures = DIAGNOSTIC_PARAMS?.has("no-textures") ?? false;
   const common = {
-    map: textures.albedo,
-    bumpMap: textures.bump,
-    bumpScale: 0.015 * bumpMultiplier,
-    roughnessMap: textures.roughness,
+    ...(withoutTextures ? {} : { map: textures.albedo }),
+    ...((withoutTextures || DIAGNOSTIC_PARAMS?.has("no-bump")) ? {} : {
+      bumpMap: textures.bump,
+      bumpScale: 0.015 * bumpMultiplier,
+    }),
+    ...((withoutTextures || DIAGNOSTIC_PARAMS?.has("no-roughness")) ? {} : { roughnessMap: textures.roughness }),
     color: "#ffffff",
     roughness: 1,
     metalness: 0,
@@ -164,7 +168,7 @@ export function createFeltMaterial(
   return new MeshPhysicalMaterial({
     ...common,
     clearcoat: 0,
-    sheen: (detail === "high" ? 1.0 : 0.76) * sheenMultiplier,
+    sheen: (detail === "high" ? 1.0 : 0.76) * sheenMultiplier * (DIAGNOSTIC_PARAMS?.has("no-sheen") ? 0 : 1),
     sheenColor: "#52c478",
     sheenRoughness: 0.65,
   });
