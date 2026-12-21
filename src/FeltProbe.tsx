@@ -29,6 +29,7 @@ export type ProbeKind =
   | "solid-large"
   | "copy"
   | "data"
+  | "data-direct"
   | "canvas-default"
   | "canvas-srgb"
   | "canvas-repeat"
@@ -86,7 +87,7 @@ function configureProbeMap(map: Texture, anisotropy: number) {
 function ProbeScene({ kind }: { kind: SceneKind }) {
   const { gl } = useThree();
   const textures = useMemo<FeltTextureSet | null>(() => {
-    if (kind === "minimal" || kind === "tiny" || kind === "solid" || kind === "solid-large") return null;
+    if (kind === "minimal" || kind === "tiny" || kind === "solid" || kind === "solid-large" || kind === "data-direct") return null;
     const startedAt = performance.now();
     const result = createFeltTextures(512, Math.min(8, gl.capabilities.getMaxAnisotropy()));
     console.warn(`[felt-probe] ${kind} textures ${(performance.now() - startedAt).toFixed(1)} ms`);
@@ -120,6 +121,22 @@ function ProbeScene({ kind }: { kind: SceneKind }) {
       const pixels = image.getContext("2d")!.getImageData(0, 0, 512, 512);
       console.warn("[felt-probe] data read ready");
       const map = new DataTexture(pixels.data, 512, 512, RGBAFormat, UnsignedByteType);
+      map.flipY = true;
+      configureProbeMap(map, Math.min(8, gl.capabilities.getMaxAnisotropy()));
+      result = new MeshBasicMaterial({ map });
+    } else if (kind === "data-direct") {
+      const pixels = new Uint8Array(512 * 512 * 4);
+      let value = 20261221;
+      for (let index = 0; index < 512 * 512; index += 1) {
+        value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+        const n = value / 4294967296;
+        const offset = index * 4;
+        pixels[offset] = 10 + n * 18;
+        pixels[offset + 1] = 78 + n * 42;
+        pixels[offset + 2] = 34 + n * 20;
+        pixels[offset + 3] = 255;
+      }
+      const map = new DataTexture(pixels, 512, 512, RGBAFormat, UnsignedByteType);
       map.flipY = true;
       configureProbeMap(map, Math.min(8, gl.capabilities.getMaxAnisotropy()));
       result = new MeshBasicMaterial({ map });

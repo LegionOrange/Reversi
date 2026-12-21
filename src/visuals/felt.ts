@@ -16,6 +16,7 @@ export const FELT_FIBER_COUNT = 12000;
 
 const FELT_SEED = 20261221;
 const DIAGNOSTIC_PARAMS = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
+const CONTEXT_SETTINGS = DIAGNOSTIC_PARAMS?.has("cpu-canvas") ? { willReadFrequently: true } : undefined;
 
 export type FeltTextureSet = {
   albedo: Texture;
@@ -72,9 +73,9 @@ export function createFeltTextures(size = FELT_TEXTURE_SIZE, maxAnisotropy = 8):
   const colorCanvas = createCanvas(size);
   const bumpCanvas = createCanvas(size);
   const roughCanvas = createCanvas(size);
-  const cCtx = colorCanvas.getContext("2d");
-  const bCtx = bumpCanvas.getContext("2d");
-  const rCtx = roughCanvas.getContext("2d");
+  const cCtx = colorCanvas.getContext("2d", CONTEXT_SETTINGS);
+  const bCtx = bumpCanvas.getContext("2d", CONTEXT_SETTINGS);
+  const rCtx = roughCanvas.getContext("2d", CONTEXT_SETTINGS);
   if (!cCtx || !bCtx || !rCtx) throw new Error("Canvas 2D är inte tillgängligt för napped cloth.");
 
   const cImg = cCtx.createImageData(size, size);

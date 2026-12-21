@@ -146,9 +146,9 @@ jobs:
           : > preview-capture.txt
           for spec in \
             'minimal|?felt-probe=minimal' \
-            'solid|?felt-probe=solid' \
-            'copy|?felt-probe=copy' \
-            'data|?felt-probe=data'
+            'cpu|?felt-probe=basic&cpu-canvas=1' \
+            'cpu-data|?felt-probe=data&cpu-canvas=1' \
+            'data-direct|?felt-probe=data-direct'
           do
             name="${spec%%|*}"
             query="${spec#*|}"
