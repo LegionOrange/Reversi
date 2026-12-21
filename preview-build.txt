@@ -7,160 +7,160 @@ TAP version 13
 # Subtest: small portrait cameras stay close and wide framing includes the table console
 ok 1 - small portrait cameras stay close and wide framing includes the table console
   ---
-  duration_ms: 1.043036
+  duration_ms: 2.483869
   type: 'test'
   ...
 # Subtest: camera distance experiment scales around the target without changing FOV
 ok 2 - camera distance experiment scales around the target without changing FOV
   ---
-  duration_ms: 1.36061
+  duration_ms: 0.607672
   type: 'test'
   ...
 # {"cameraPoses":8,"minDistance":2.8,"minimumCameraY":0.20623938345804801,"status":"camera checks passed"}
 # Subtest: test/camera.test.ts
 ok 2 - test/camera.test.ts
   ---
-  duration_ms: 88.218495
+  duration_ms: 112.339176
   type: 'test'
   ...
 # Subtest: main deploy prepares generated assets once and reuses the npm cache
 ok 4 - main deploy prepares generated assets once and reuses the npm cache
   ---
-  duration_ms: 1.03876
+  duration_ms: 1.228462
   type: 'test'
   ...
 # Subtest: image CI waits for rendered scenes instead of fixed initialization delays
 ok 5 - image CI waits for rendered scenes instead of fixed initialization delays
   ---
-  duration_ms: 0.322792
+  duration_ms: 0.406333
   type: 'test'
   ...
 # Subtest: image CI avoids debug actionability stalls and scales console accent checks
 ok 6 - image CI avoids debug actionability stalls and scales console accent checks
   ---
-  duration_ms: 0.305235
+  duration_ms: 0.477839
   type: 'test'
   ...
 # Subtest: image CI caches pinned browsers and publishes only failures before final diagnostics
 ok 7 - image CI caches pinned browsers and publishes only failures before final diagnostics
   ---
-  duration_ms: 0.381309
+  duration_ms: 0.44544
   type: 'test'
   ...
 # Subtest: Vite rewrites assets for the Reversi project Pages path
 ok 8 - Vite rewrites assets for the Reversi project Pages path
   ---
-  duration_ms: 3.969372
+  duration_ms: 1.213644
   type: 'test'
   ...
 # Subtest: Pages receives the production dist build after tests and build
 ok 9 - Pages receives the production dist build after tests and build
   ---
-  duration_ms: 0.287499
+  duration_ms: 0.450306
   type: 'test'
   ...
 # Subtest: Pages deployment has the required permissions and never runs for pull requests
 ok 10 - Pages deployment has the required permissions and never runs for pull requests
   ---
-  duration_ms: 0.310874
+  duration_ms: 0.442674
   type: 'test'
   ...
 # Subtest: generator documentation matches constants and manifest statistics
 ok 11 - generator documentation matches constants and manifest statistics
   ---
-  duration_ms: 1.311376
+  duration_ms: 1.626802
   type: 'test'
   ...
 # Subtest: material and fiber documentation matches executable values
 ok 12 - material and fiber documentation matches executable values
   ---
-  duration_ms: 0.306036
+  duration_ms: 0.396527
   type: 'test'
   ...
 # Subtest: encoded normal-map documentation matches the actual chunk set
 ok 13 - encoded normal-map documentation matches the actual chunk set
   ---
-  duration_ms: 0.452936
+  duration_ms: 0.509252
   type: 'test'
   ...
 # Subtest: interaction feedback documentation matches the executable defaults
 ok 14 - interaction feedback documentation matches the executable defaults
   ---
-  duration_ms: 0.892632
+  duration_ms: 1.154115
   type: 'test'
   ...
 # Subtest: fiber LOD has a bounded deterministic 4x4 instance budget
 ok 15 - fiber LOD has a bounded deterministic 4x4 instance budget
   ---
-  duration_ms: 358.229402
+  duration_ms: 1126.803232
   type: 'test'
   ...
 # Subtest: fiber LOD is absent at overview and fades in only near the camera
 ok 16 - fiber LOD is absent at overview and fades in only near the camera
   ---
-  duration_ms: 175.943324
+  duration_ms: 343.872356
   type: 'test'
   ...
 # Subtest: fiber resources are disposed with their shared owners
 ok 17 - fiber resources are disposed with their shared owners
   ---
-  duration_ms: 89.128238
+  duration_ms: 138.419441
   type: 'test'
   ...
 # {"test":"static seamless PBR felt","size":1024,"repeat":3,"shortFibers":240000,"longFibers":600,"albedoGreenStd":1.1892904043197632,"heightStd":4.836762428283691,"normalBlueMean":249.66886615753174,"normalPartCount":7,"albedoSeamRatio":0.9776229858398438,"heightSeamRatio":1.0575886964797974,"status":"passed"}
 # Subtest: production felt assets are complete, deterministic and seamless
 ok 18 - production felt assets are complete, deterministic and seamless
   ---
-  duration_ms: 32.27133
+  duration_ms: 39.154648
   type: 'test'
   ...
 # Subtest: production felt configuration shares one repeat and separates color from data maps
 ok 19 - production felt configuration shares one repeat and separates color from data maps
   ---
-  duration_ms: 15.518875
+  duration_ms: 14.569146
   type: 'test'
   ...
 # {"test":"actual first-move component lifecycle without LOD.dispose","initialMarkers":4,"nextMarkers":3,"placedDisc":"light","moveNumber":1,"lodDisposeMethod":false,"status":"passed"}
 # Subtest: test/first-move-lifecycle.test.ts
 ok 8 - test/first-move-lifecycle.test.ts
   ---
-  duration_ms: 96.449296
+  duration_ms: 123.15086
   type: 'test'
   ...
 # Subtest: the flip wave follows Chebyshev distance along the move line
 ok 21 - the flip wave follows Chebyshev distance along the move line
   ---
-  duration_ms: 1.03186
+  duration_ms: 1.337692
   type: 'test'
   ...
 # Subtest: each disc rotates around the directed axis without snapping between moves
 ok 22 - each disc rotates around the directed axis without snapping between moves
   ---
-  duration_ms: 0.467788
+  duration_ms: 0.649577
   type: 'test'
   ...
 # Subtest: relative flip progress is stable at rest, during a wave and at completion
 ok 23 - relative flip progress is stable at rest, during a wave and at completion
   ---
-  duration_ms: 0.194631
+  duration_ms: 0.427631
   type: 'test'
   ...
 # Subtest: flip pulse delay is removed for reduced motion and non-move updates
 ok 24 - flip pulse delay is removed for reduced motion and non-move updates
   ---
-  duration_ms: 0.122192
+  duration_ms: 0.17793
   type: 'test'
   ...
 # Subtest: discs wait for their directed start time without rotation or lift
 ok 25 - discs wait for their directed start time without rotation or lift
   ---
-  duration_ms: 0.284615
+  duration_ms: 0.444926
   type: 'test'
   ...
 # Subtest: last move and move number are wired through the scene to every disc
 ok 26 - last move and move number are wired through the scene to every disc
   ---
-  duration_ms: 0.268821
+  duration_ms: 0.378732
   type: 'test'
   ...
 # {"initialMoves":[20,29,34,43],"cpuLevels":4,"completedGames":40,"observedPasses":16,"status":"all checks passed"}
@@ -170,273 +170,273 @@ ok 26 - last move and move number are wired through the scene to every disc
 # Subtest: test/game-logic.test.ts
 ok 10 - test/game-logic.test.ts
   ---
-  duration_ms: 243.709073
+  duration_ms: 255.278891
   type: 'test'
   ...
 # Subtest: one media-query preference drives every 3D animation and camera damping
 ok 28 - one media-query preference drives every 3D animation and camera damping
   ---
-  duration_ms: 1.109926
+  duration_ms: 1.504345
   type: 'test'
   ...
 # Subtest: performance diagnostics are opt-in and read renderer information without quality thresholds
 ok 29 - performance diagnostics are opt-in and read renderer information without quality thresholds
   ---
-  duration_ms: 0.388961
+  duration_ms: 0.579288
   type: 'test'
   ...
 # Subtest: loopback CI records reduced motion and performance without deploying
 ok 30 - loopback CI records reduced motion and performance without deploying
   ---
-  duration_ms: 3.531158
+  duration_ms: 0.674358
   type: 'test'
   ...
 # Subtest: visual experiments have unchanged defaults and remain query-only
 ok 31 - visual experiments have unchanged defaults and remain query-only
   ---
-  duration_ms: 0.193659
+  duration_ms: 0.250105
   type: 'test'
   ...
 # Subtest: full-motion damping and flip lift preserve the mathematical frame sequence
 ok 32 - full-motion damping and flip lift preserve the mathematical frame sequence
   ---
-  duration_ms: 1.157167
+  duration_ms: 1.412428
   type: 'test'
   ...
 # Subtest: reduced motion reaches functional end states without introductory or continuous movement
 ok 33 - reduced motion reaches functional end states without introductory or continuous movement
   ---
-  duration_ms: 0.215552
+  duration_ms: 0.326601
   type: 'test'
   ...
 # Subtest: full-motion introduction and ghost use the slower timing
 ok 34 - full-motion introduction and ghost use the slower timing
   ---
-  duration_ms: 0.185317
+  duration_ms: 0.231095
   type: 'test'
   ...
 # Subtest: gameplay animation defaults are modestly slower than the previous version
 ok 35 - gameplay animation defaults are modestly slower than the previous version
   ---
-  duration_ms: 0.208331
+  duration_ms: 0.275514
   type: 'test'
   ...
 # Subtest: compressed offer and answer codes round-trip through the actual source
 ok 36 - compressed offer and answer codes round-trip through the actual source
   ---
-  duration_ms: 58.206631
+  duration_ms: 55.89324
   type: 'test'
   ...
 # Subtest: uncompressed fallback round-trips without changing global objects
 ok 37 - uncompressed fallback round-trips without changing global objects
   ---
-  duration_ms: 0.370383
+  duration_ms: 0.397699
   type: 'test'
   ...
 # Subtest: malformed and unsupported signal codes are rejected
 ok 38 - malformed and unsupported signal codes are rejected
   ---
-  duration_ms: 0.700515
+  duration_ms: 0.876769
   type: 'test'
   ...
 # Subtest: ICE gathering resolves on completion and removes its listener
 ok 39 - ICE gathering resolves on completion and removes its listener
   ---
-  duration_ms: 0.419957
+  duration_ms: 0.506361
   type: 'test'
   ...
 # Subtest: network snapshots are strictly validated
 ok 40 - network snapshots are strictly validated
   ---
-  duration_ms: 0.317754
+  duration_ms: 0.33789
   type: 'test'
   ...
 # Subtest: host rejects wrong turn, stale and illegal moves but accepts a valid guest move
 ok 41 - host rejects wrong turn, stale and illegal moves but accepts a valid guest move
   ---
-  duration_ms: 5.905341
+  duration_ms: 4.749718
   type: 'test'
   ...
 # Subtest: a complete simulated P2P game keeps host and guest identical after every move
 ok 42 - a complete simulated P2P game keeps host and guest identical after every move
   ---
-  duration_ms: 14.935304
+  duration_ms: 15.483872
   type: 'test'
   ...
 # Subtest: React menu and WebRTC handlers are connected
 ok 43 - React menu and WebRTC handlers are connected
   ---
-  duration_ms: 0.32193
+  duration_ms: 0.403241
   type: 'test'
   ...
 # Subtest: frame-time sampler handles empty and invalid input
 ok 44 - frame-time sampler handles empty and invalid input
   ---
-  duration_ms: 1.508941
+  duration_ms: 1.934638
   type: 'test'
   ...
 # Subtest: median and nearest-rank p95 are calculated from actual samples
 ok 45 - median and nearest-rank p95 are calculated from actual samples
   ---
-  duration_ms: 0.294219
+  duration_ms: 0.315805
   type: 'test'
   ...
 # Subtest: rolling storage keeps the latest bounded window and the total frame count
 ok 46 - rolling storage keeps the latest bounded window and the total frame count
   ---
-  duration_ms: 0.42209
+  duration_ms: 0.511366
   type: 'test'
   ...
-# {"test":"LOD, shared geometry and contact-shadow performance","discTriangles":[5760,2880,1440],"markerTriangles":[448,224,112],"fullGameHigh":368640,"fullGameMedium":184320,"fullGameLow":92160,"savedTriangles":276480,"sharedMoldVariants":4,"contactOccluderDrawCalls":1,"fiberInstances":32768,"fiberTriangles":327680,"fiberChunkDrawCalls":16,"status":"passed"}
+# {"test":"LOD, shared geometry and contact-shadow performance","discTriangles":[5760,2880,1440],"markerTriangles":[448,224,112],"fullGameHigh":368640,"fullGameMedium":184320,"fullGameLow":92160,"savedTriangles":276480,"sharedMoldVariants":4,"contactOccluderDrawCalls":1,"fiberInstances":65536,"fiberTriangles":393216,"fiberChunkDrawCalls":16,"status":"passed"}
 # Subtest: test/performance.test.ts
 ok 15 - test/performance.test.ts
   ---
-  duration_ms: 138.124076
+  duration_ms: 168.255838
   type: 'test'
   ...
 # {"test":"production injection-molded plastic textures","size":64,"mapsPerMaterial":3,"deterministic":true,"circularScratches":34,"equatorialScuffs":18,"lightColorMean":230.5458984375,"darkMean":23.1259765625,"heightRange":71,"roughnessMean":219.66943359375,"roughnessRange":58,"status":"passed"}
 # Subtest: test/plastic-texture.test.ts
 ok 16 - test/plastic-texture.test.ts
   ---
-  duration_ms: 281.538941
+  duration_ms: 341.488896
   type: 'test'
   ...
 # Subtest: the web app manifest and generated PNG icons meet home-screen install requirements
 ok 49 - the web app manifest and generated PNG icons meet home-screen install requirements
   ---
-  duration_ms: 2.013354
+  duration_ms: 2.377573
   type: 'test'
   ...
 # Subtest: production registers a versioned worker and reloads only on controller changes
 ok 50 - production registers a versioned worker and reloads only on controller changes
   ---
-  duration_ms: 0.233739
+  duration_ms: 0.369915
   type: 'test'
   ...
 # Subtest: first installation does not claim clients or cause a reload
 ok 51 - first installation does not claim clients or cause a reload
   ---
-  duration_ms: 30.445145
+  duration_ms: 32.603357
   type: 'test'
   ...
 # Subtest: a later version removes the old cache, claims clients and triggers reload
 ok 52 - a later version removes the old cache, claims clients and triggers reload
   ---
-  duration_ms: 1.139991
+  duration_ms: 1.460843
   type: 'test'
   ...
 # Subtest: loopback CI checks the actual manifest, icons and service worker
 ok 53 - loopback CI checks the actual manifest, icons and service worker
   ---
-  duration_ms: 0.198286
+  duration_ms: 0.236538
   type: 'test'
   ...
 # Subtest: public name is Reversi everywhere
 ok 54 - public name is Reversi everywhere
   ---
-  duration_ms: 1.133031
+  duration_ms: 1.397614
   type: 'test'
   ...
 # Subtest: first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
 ok 55 - first-move lifecycle cannot call LOD dispose and shared resources have distinct owners
   ---
-  duration_ms: 0.46925
+  duration_ms: 0.650087
   type: 'test'
   ...
 # Subtest: felt is one continuous surface with static seamless PBR maps at every LOD
 ok 56 - felt is one continuous surface with static seamless PBR maps at every LOD
   ---
-  duration_ms: 0.553466
+  duration_ms: 0.77258
   type: 'test'
   ...
 # Subtest: close-up fiber ribbons are integrated with bounded query-only controls
 ok 57 - close-up fiber ribbons are integrated with bounded query-only controls
   ---
-  duration_ms: 0.228501
+  duration_ms: 0.288256
   type: 'test'
   ...
 # Subtest: plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
 ok 58 - plastic pieces use molded geometry, circular micro-wear and dielectric satin reflections
   ---
-  duration_ms: 0.411565
+  duration_ms: 0.49672
   type: 'test'
   ...
 # Subtest: studio lighting, contact occlusion and debug controls are modular and query-only
 ok 59 - studio lighting, contact occlusion and debug controls are modular and query-only
   ---
-  duration_ms: 0.255852
+  duration_ms: 0.356932
   type: 'test'
   ...
 # Subtest: portrait LOD distances preserve detail and preview requires true macro captures
 ok 60 - portrait LOD distances preserve detail and preview requires true macro captures
   ---
-  duration_ms: 0.232257
+  duration_ms: 0.272605
   type: 'test'
   ...
 # Subtest: previous PWA is linked to its verified archive
 ok 61 - previous PWA is linked to its verified archive
   ---
-  duration_ms: 0.129434
+  duration_ms: 0.154511
   type: 'test'
   ...
 # Subtest: four shared CPU levels include a deeper expert minimax search
 ok 62 - four shared CPU levels include a deeper expert minimax search
   ---
-  duration_ms: 1.276044
+  duration_ms: 2.040582
   type: 'test'
   ...
 # Subtest: the compact physical console is 40 percent as large and tilts its back edge upward
 ok 63 - the compact physical console is 40 percent as large and tilts its back edge upward
   ---
-  duration_ms: 0.983828
+  duration_ms: 1.33242
   type: 'test'
   ...
 # Subtest: main and popup UV regions match their drawn controls and game mode
 ok 64 - main and popup UV regions match their drawn controls and game mode
   ---
-  duration_ms: 0.580386
+  duration_ms: 0.625136
   type: 'test'
   ...
 # Subtest: the clean canvas textures, transparent popup and projected controls use real state
 ok 65 - the clean canvas textures, transparent popup and projected controls use real state
   ---
-  duration_ms: 0.480257
+  duration_ms: 0.969949
   type: 'test'
   ...
 # Subtest: keyboard alternatives remain available and camera and menu stay outside
 ok 66 - keyboard alternatives remain available and camera and menu stay outside
   ---
-  duration_ms: 0.589499
+  duration_ms: 0.795181
   type: 'test'
   ...
 # Subtest: browser CI clicks projected main and popup controls plus real board moves
 ok 67 - browser CI clicks projected main and popup controls plus real board moves
   ---
-  duration_ms: 0.366958
+  duration_ms: 0.533577
   type: 'test'
   ...
 # Subtest: the studio background keeps its charcoal stone, light pool and reflective frame
 ok 68 - the studio background keeps its charcoal stone, light pool and reflective frame
   ---
-  duration_ms: 0.266358
+  duration_ms: 0.402901
   type: 'test'
   ...
 # Subtest: Safari cannot select or callout the board while text inputs remain selectable
 ok 69 - Safari cannot select or callout the board while text inputs remain selectable
   ---
-  duration_ms: 1.028374
+  duration_ms: 1.403222
   type: 'test'
   ...
 # Subtest: the complete tone-mapped scene uses a modestly brighter default exposure
 ok 70 - the complete tone-mapped scene uses a modestly brighter default exposure
   ---
-  duration_ms: 0.190434
+  duration_ms: 0.24982
   type: 'test'
   ...
 # Subtest: the four intersection dots are flat grid ink rather than separate plastic props
 ok 71 - the four intersection dots are flat grid ink rather than separate plastic props
   ---
-  duration_ms: 0.359527
+  duration_ms: 0.68362
   type: 'test'
   ...
 # {"test":"production grid instances","instances":18,"width":0.02,"status":"passed"}
@@ -446,7 +446,7 @@ ok 71 - the four intersection dots are flat grid ink rather than separate plasti
 # Subtest: test/visual-resources.test.ts
 ok 21 - test/visual-resources.test.ts
   ---
-  duration_ms: 166.607174
+  duration_ms: 273.810791
   type: 'test'
   ...
 1..72
@@ -457,7 +457,7 @@ ok 21 - test/visual-resources.test.ts
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1351.247336
+# duration_ms 2003.336181
 
 > reversi@2.0.0 build
 > tsc --noEmit && vite build
@@ -470,10 +470,10 @@ computing gzip size...
 [2mdist/[22m[32mindex.html                 [39m[1m[2m    1.15 kB[22m[1m[22m[2m │ gzip:   0.52 kB[22m
 [2mdist/[22m[32msw.js                      [39m[1m[2m    2.30 kB[22m[1m[22m
 [2mdist/[22m[2massets/[22m[35mindex-SAk3SfAD.css  [39m[1m[2m   17.34 kB[22m[1m[22m[2m │ gzip:   4.39 kB[22m
-[2mdist/[22m[2massets/[22m[36mindex-DdhDvsWa.js   [39m[1m[33m1,319.15 kB[39m[22m[2m │ gzip: 373.56 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-DHmuU88O.js   [39m[1m[33m1,319.20 kB[39m[22m[2m │ gzip: 373.51 kB[22m
 [33m
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[32m✓ built in 4.49s[39m
+[32m✓ built in 5.01s[39m
