@@ -16,7 +16,7 @@ export const FELT_FIBER_COUNT = 12000;
 
 const FELT_SEED = 20261221;
 const DIAGNOSTIC_PARAMS = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
-const CONTEXT_SETTINGS = DIAGNOSTIC_PARAMS?.has("cpu-canvas") ? { willReadFrequently: true } : undefined;
+const CONTEXT_SETTINGS = { willReadFrequently: DIAGNOSTIC_PARAMS?.has("cpu-canvas") ?? false };
 
 export type FeltTextureSet = {
   albedo: Texture;
