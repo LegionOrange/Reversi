@@ -111,7 +111,7 @@ function ProbeScene({ kind }: { kind: SceneKind }) {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 512;
       const context = canvas.getContext("2d")!;
-      context.drawImage(textures!.albedo.image, 0, 0);
+      context.drawImage(textures!.albedo.image as HTMLCanvasElement, 0, 0);
       const map = configureProbeMap(new CanvasTexture(canvas), Math.min(8, gl.capabilities.getMaxAnisotropy()));
       result = new MeshBasicMaterial({ map });
     } else if (kind === "data") {
