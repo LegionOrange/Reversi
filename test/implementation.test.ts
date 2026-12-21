@@ -53,6 +53,7 @@ test("loopback CI records reduced motion and performance without deploying", () 
   assert.match(workflow, /vibe\/flip-pulse/);
   assert.match(workflow, /vibe\/table-console/);
   assert.match(workflow, /vibe\/compact-console-pwa/);
+  assert.match(workflow, /vibe\/napped-cloth/);
   assert.match(capture, /testing-console-gui/);
   assert.match(capture, /clickConsoleAction\('difficulty'\)/);
   assert.match(capture, /clickDifficultyAction\('expert'\)/);
@@ -69,7 +70,7 @@ test("loopback CI records reduced motion and performance without deploying", () 
   assert.match(workflow, /Expected five single-variable captures/);
   assert.match(workflow, /timeout --kill-after=15s 900s node \.github\/preview\/capture\.mjs/);
   assert.match(workflow, /Deliberately no GitHub Pages or other deployment step/);
-  for (const name of ["felt-normal", "disc-roughness", "disc-wear", "light-fill", "camera-distance"]) {
+  for (const name of ["felt-bump", "disc-roughness", "disc-wear", "light-fill", "camera-distance"]) {
     assert.ok(capture.includes(`captureVariant('${name}'`), `Missing CI variant ${name}`);
   }
 });
@@ -82,10 +83,13 @@ test("visual experiments have unchanged defaults and remain query-only", () => {
   assert.match(debug, /Kamera · avstånd/);
   assert.match(debug, /Dölj/);
   assert.match(scene, /fillLight = 1/);
-  assert.match(scene, /intensity=\{0\.18 \* fillLight \* roomBrightness\}/);
-  assert.match(scene, /0\.38 \* fillLight \* roomBrightness/);
-  assert.match(scene, /intensity=\{1\.85 \* roomBrightness\}/);
-  assert.match(scene, /intensity=\{8 \* roomBrightness\}/);
+  assert.match(scene, /intensity=\{0\.35 \* fillLight \* roomBrightness\}/);
+  assert.match(scene, /intensity=\{18 \* roomBrightness\}/);
+  assert.match(scene, /position=\{\[2, 5, -2\]\}/);
+  assert.match(scene, /angle=\{Math\.PI \/ 4\}/);
+  assert.match(scene, /color="#fff8e7"/);
+  assert.match(scene, /penumbra=\{0\.4\}/);
+  assert.doesNotMatch(scene, /<hemisphereLight/);
   assert.match(app, /<FreeCamera resetKey=\{cameraResetKey\} distanceScale=\{visualSettings\.cameraDistance\} \/>/);
   assert.match(app, /getCameraPose\(size\.width \/ Math\.max\(1, size\.height\), distanceScale\)/);
   assert.match(app, /\{debugMaterials && <MaterialDebugPanel/);

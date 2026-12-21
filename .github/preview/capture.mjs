@@ -570,7 +570,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     }
 
     // One variable per candidate keeps the visual comparison interpretable.
-    await captureVariant('felt-normal', 'macro', 'Filt · normaler', 0.75);
+    await captureVariant('felt-bump', 'macro', 'Filt · bump', 0.75);
     await captureVariant('disc-roughness', 'disc', 'Plast · roughness', 0.38);
     await captureVariant('disc-wear', 'disc', 'Plast · slitage', 1.35);
     await captureVariant('light-fill', null, 'Ljus · fyllnad', 1.35);

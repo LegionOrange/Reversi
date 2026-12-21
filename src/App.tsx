@@ -1,6 +1,6 @@
 import React, { memo, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, OrbitControls, RoundedBox, useTexture } from "@react-three/drei";
+import { ContactShadows, OrbitControls, RoundedBox } from "@react-three/drei";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
@@ -25,7 +25,7 @@ import {
   Vector3,
 } from "three";
 import type { PerspectiveCamera } from "three";
-import { configureFeltTextures, createFeltMaterial } from "./visuals/felt";
+import { createFeltMaterial, createFeltTextures } from "./visuals/felt";
 import type { FeltMaterialSettings, FeltTextureSet } from "./visuals/felt";
 import { FeltFiberLOD } from "./visuals/FeltLODSystem";
 import { createPlasticTexture, disposePlasticTexture } from "./visuals/plastic";
@@ -117,11 +117,6 @@ type BoardLodResources = {
 };
 
 const HUMAN_PLAYER: Player = "light";
-const FELT_TEXTURE_URLS = {
-  albedo: `${import.meta.env.BASE_URL}materials/felt/felt-albedo.jpg`,
-  normal: `${import.meta.env.BASE_URL}materials/felt/felt-normal.webp`,
-  roughness: `${import.meta.env.BASE_URL}materials/felt/felt-roughness.jpg`,
-};
 const DIRECTIONS = [
   [-1, -1], [-1, 0], [-1, 1],
   [0, -1], [0, 1],
@@ -1190,15 +1185,14 @@ function GameScene({
     gl.toneMappingExposure = visualSettings.exposure * visualSettings.roomBrightness;
     invalidate();
   }, [gl, invalidate, visualSettings.exposure, visualSettings.roomBrightness]);
-  const loadedFelt = useTexture(FELT_TEXTURE_URLS);
   const felt = useMemo(
-    () => configureFeltTextures(loadedFelt, Math.min(16, gl.capabilities.getMaxAnisotropy())),
-    [gl, loadedFelt.albedo, loadedFelt.normal, loadedFelt.roughness],
+    () => createFeltTextures(512, Math.min(8, gl.capabilities.getMaxAnisotropy())),
+    [gl],
   );
   const feltSettings = useMemo<FeltMaterialSettings>(() => ({
-    normal: visualSettings.feltNormal,
+    bump: visualSettings.feltBump,
     sheen: visualSettings.feltSheen,
-  }), [visualSettings.feltNormal, visualSettings.feltSheen]);
+  }), [visualSettings.feltBump, visualSettings.feltSheen]);
   const textures = useMemo(() => {
     const result = {
       graphite: createPlasticTexture("#252d29", "#101613", "#4b5650", 139, { size: 256, wear: 0.35 }),

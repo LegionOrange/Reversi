@@ -63,25 +63,26 @@ export function StudioLighting({
         <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 4, 7]} scale={[5, 1.5, 1]} rotation={[0, Math.PI, 0]} />
       </Environment>
 
-      <ambientLight intensity={0.18 * fillLight * roomBrightness} color="#f4f7f5" />
-      <hemisphereLight args={["#e8eef5", "#101713", 0.38 * fillLight * roomBrightness]} />
+      <ambientLight intensity={0.35 * fillLight * roomBrightness} />
       <directionalLight
-        position={[-4, 9, 5]}
-        intensity={1.85 * roomBrightness}
-        color="#fff0d8"
+        position={[-3, 2, 3]}
+        intensity={0.35 * fillLight * roomBrightness}
+        color="#cfe8d4"
+      />
+      <spotLight
+        position={[2, 5, -2]}
+        intensity={18 * roomBrightness}
+        angle={Math.PI / 4}
+        color="#fff8e7"
+        penumbra={0.4}
         castShadow
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
-        shadow-camera-left={-8.5}
-        shadow-camera-right={8.5}
-        shadow-camera-top={8.5}
-        shadow-camera-bottom={-8.5}
-        shadow-camera-near={1}
+        shadow-camera-near={0.5}
         shadow-camera-far={30}
         shadow-bias={-0.00005}
         shadow-normalBias={0.006}
         shadow-radius={4}
       />
-      <spotLight position={[6, 7, -4]} intensity={8 * roomBrightness} angle={0.55} penumbra={1} color="#dce8ff" />
     </>
   );
 }

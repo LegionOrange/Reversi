@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 export type VisualSettings = {
-  feltNormal: number;
+  feltBump: number;
   feltSheen: number;
   fiberDensity: number;
   fiberDistance: number;
@@ -15,14 +15,14 @@ export type VisualSettings = {
 };
 
 export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
-  feltNormal: 1,
+  feltBump: 1,
   feltSheen: 1,
-  fiberDensity: 1,
+  fiberDensity: 0,
   fiberDistance: 8,
   plasticRoughness: 0.3,
   plasticClearcoat: 0.5,
   plasticWear: 1,
-  exposure: 1.20,
+  exposure: 1.10,
   lightFill: 1,
   roomBrightness: 1,
   cameraDistance: 1,
@@ -84,7 +84,7 @@ export function MaterialDebugPanel({
         </div>
       </div>
       <div className="space-y-3">
-        <Slider label="Filt · normaler" value={settings.feltNormal} min={0} max={2.5} step={0.05} onChange={update("feltNormal")} />
+        <Slider label="Filt · bump" value={settings.feltBump} min={0} max={2.5} step={0.05} onChange={update("feltBump")} />
         <Slider label="Filt · sheen" value={settings.feltSheen} min={0} max={1.5} step={0.05} onChange={update("feltSheen")} />
         <Slider label="Fibrer · densitet" value={settings.fiberDensity} min={0} max={2} step={0.05} onChange={update("fiberDensity")} />
         <Slider label="Fibrer · LOD-avstånd" value={settings.fiberDistance} min={4} max={14} step={0.5} onChange={update("fiberDistance")} />
@@ -96,7 +96,7 @@ export function MaterialDebugPanel({
         <Slider label="Rum · ljusstyrka" value={settings.roomBrightness} min={0.5} max={1.8} step={0.05} onChange={update("roomBrightness")} />
         <Slider label="Kamera · avstånd" value={settings.cameraDistance} min={0.85} max={1.15} step={0.01} onChange={update("cameraDistance")} />
       </div>
-      <p className="mt-3 border-t border-[#72c495]/10 pt-2 text-[9px] leading-relaxed text-[#899a90]">Reglagen är experiment och ändrar inga sparade standardvärden. Dölj panelen före bildjämförelse. Fiberband aktiveras bara nära kameran.</p>
+      <p className="mt-3 border-t border-[#72c495]/10 pt-2 text-[9px] leading-relaxed text-[#899a90]">Reglagen är experiment och ändrar inga sparade standardvärden. Dölj panelen före bildjämförelse. Extra fiberband är avstängda som standard och aktiveras bara nära kameran.</p>
     </aside>
   );
 }

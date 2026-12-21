@@ -5,38 +5,38 @@ import { readFileSync, readdirSync } from "node:fs";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const readme = read("README.md");
 const materialDoc = read("docs/material-model.md");
-const generator = read("scripts/materials/generate_felt.py");
 const encoder = read("scripts/materials/encode-textures.mjs");
 const felt = read("src/visuals/felt.ts");
 const fibers = read("src/visuals/FeltLODSystem.tsx");
-const manifest = JSON.parse(read("public/materials/felt/felt-manifest.json"));
 const documentation = `${readme}\n${materialDoc}`;
 const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-const swedishDecimal = (value: number) => value.toFixed(2).replace(".", ",");
 
-test("generator documentation matches constants and manifest statistics", () => {
-  assert.match(generator, /SHORT_FIBERS = 240000/);
-  assert.match(generator, /LONG_FIBERS = 600/);
-  assert.match(generator, /NEPS = 700/);
-  assert.match(generator, /float\(rng\.random\(\)\) < 0\.98/);
-  assert.equal(manifest.shortFibers, 240000);
-  assert.equal(manifest.longFibers, 600);
-  assert.equal(manifest.neps, 700);
-
-  for (const value of [manifest.shortFibers, manifest.longFibers, manifest.neps]) {
+test("napped cloth documentation matches the executable example constants", () => {
+  assert.match(felt, /NAP = Math\.PI \* 0\.25/);
+  assert.match(felt, /FELT_TEXTURE_SIZE = 512/);
+  assert.match(felt, /FELT_TEXTURE_REPEAT = 8/);
+  assert.match(felt, /FELT_FIBER_COUNT = 12000/);
+  assert.match(felt, /random\(\) < 0\.8/);
+  assert.match(felt, /NAP \+ \(random\(\) - 0\.5\) \* 1\.2/);
+  for (const value of [512, 8, 12000]) {
     assert.ok(documentation.includes(grouped(value)), `Documentation includes ${grouped(value)}`);
   }
-  assert.match(materialDoc, /98 % upphöjda/);
-  assert.ok(materialDoc.includes(swedishDecimal(manifest.albedoGreen.std)));
-  assert.ok(materialDoc.includes(swedishDecimal(manifest.height.std)));
-  assert.ok(materialDoc.includes(swedishDecimal(manifest.normalBlueMean)));
+  assert.match(materialDoc, /45°/);
+  assert.match(materialDoc, /80 %/);
+  assert.match(materialDoc, /20 %/);
+  assert.match(materialDoc, /0,015/);
+  assert.match(materialDoc, /deterministisk/);
 });
 
-test("material and fiber documentation matches executable values", () => {
-  assert.match(felt, /detail === "high" \? 1\.8 : detail === "medium" \? 1\.35 : 0\.7/);
+test("material and optional fiber documentation matches executable values", () => {
+  assert.match(felt, /bumpScale: 0\.015 \* bumpMultiplier/);
   assert.match(felt, /detail === "high" \? 1\.0 : 0\.76/);
-  assert.match(materialDoc, /1,8 \/ 1,35 \/ 0,7/);
+  assert.match(felt, /sheenColor: "#52c478"/);
+  assert.match(felt, /sheenRoughness: 0\.65/);
   assert.match(materialDoc, /1,0 \/ 0,76/);
+  assert.match(materialDoc, /#52c478/);
+  assert.match(materialDoc, /0,65/);
+  assert.match(materialDoc, /avstängda som standard/);
 
   const chunks = Number(fibers.match(/FELT_FIBER_CHUNK_COUNT = (\d+)/)?.[1]);
   const perChunk = Number(fibers.match(/FELT_FIBERS_PER_CHUNK = (\d+)/)?.[1]);
@@ -53,7 +53,8 @@ test("material and fiber documentation matches executable values", () => {
   assert.match(materialDoc, /7,8 % per instans/);
 });
 
-test("encoded normal-map documentation matches the actual chunk set", () => {
+test("legacy encoded maps remain archived but are not loaded by the app", () => {
+  const app = read("src/App.tsx");
   const directory = new URL("../scripts/materials/encoded/", import.meta.url);
   const parts = readdirSync(directory)
     .filter((name) => /^felt-normal\.webp\.b64\.\d{3}$/.test(name))
@@ -61,8 +62,9 @@ test("encoded normal-map documentation matches the actual chunk set", () => {
   assert.equal(parts.length, 7);
   assert.match(encoder, /NORMAL_CHUNK_BYTES = 240000/);
   assert.match(encoder, /CHUNK_BYTES = 720000/);
-  assert.match(readme, /sju numrerade block om högst 240 000 binära byte/);
-  assert.match(materialDoc, /aktuella filen använder sju block/);
+  assert.doesNotMatch(app, /FELT_TEXTURE_URLS|useTexture\(|felt-normal\.webp/);
+  assert.match(materialDoc, /Arkiverade texturfiler/);
+  assert.match(materialDoc, /används inte av den nya filten/);
 
   for (const stale of [
     "120 000 korta",
@@ -82,8 +84,8 @@ test("interaction feedback documentation matches the executable defaults", () =>
   const app = read("src/App.tsx");
   const debug = read("src/visuals/MaterialDebugPanel.tsx");
   const motion = read("src/visuals/motion.ts");
-  assert.match(debug, /exposure: 1\.20/);
-  assert.ok(documentation.includes("1,20"));
+  assert.match(debug, /exposure: 1\.10/);
+  assert.ok(documentation.includes("1,10"));
   assert.match(app, /aspect < 0\.85 \? 0\.92 : 1/);
   assert.ok(documentation.includes("8 %"));
   assert.match(motion, /INTRODUCTION_DURATION_SECONDS = 0\.56/);
@@ -94,5 +96,5 @@ test("interaction feedback documentation matches the executable defaults", () =>
   assert.match(app, /flipPulseDelay\(index, isNewMove \? lastMove : null, reducedMotion\)/);
   assert.match(materialDoc, /samma `MeshBasicMaterial`-instans/);
   assert.match(materialDoc, /utan att brickan eller kanten byter färg/);
-  assert.doesNotMatch(materialDoc, /standardexponering 1,05|Kanten byter material|tidigare positionerna exakt/);
+  assert.doesNotMatch(materialDoc, /standardexponering 1,05|standardexponering 1,20|Kanten byter material|tidigare positionerna exakt/);
 });

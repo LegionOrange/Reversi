@@ -1,168 +1,209 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 import { createContext, runInContext } from "node:vm";
 
-const directory = new URL("../public/materials/felt/", import.meta.url);
-const encodedDirectory = new URL("../scripts/materials/encoded/", import.meta.url);
-const manifest = JSON.parse(readFileSync(new URL("felt-manifest.json", directory), "utf8"));
-let normalPartCount = 0;
+class CanvasTexture {
+  canvas: unknown;
+  wrapS = "";
+  wrapT = "";
+  repeat = { x: 1, y: 1, set(x: number, y: number) { this.x = x; this.y = y; } };
+  anisotropy = 0;
+  generateMipmaps = false;
+  minFilter = "";
+  needsUpdate = false;
+  colorSpace = "";
 
-function readEncoded(name: string) {
-  const single = new URL(`${name}.b64`, encodedDirectory);
-  const prefix = `${name}.b64.`;
-  const parts = readdirSync(encodedDirectory)
-    .filter((entry) => entry.startsWith(prefix) && /^\d{3}$/.test(entry.slice(prefix.length)))
-    .sort();
-  assert.equal(parts.length > 0 && existsSync(single), false, `${name} must not mix single and chunked sources`);
-  const sources = parts.length ? parts : [`${name}.b64`];
-  const binaries = sources.map((source) => Buffer.from(readFileSync(new URL(source, encodedDirectory), "utf8").replace(/\s/g, ""), "base64"));
-  return { binary: Buffer.concat(binaries), parts: sources };
+  constructor(canvas: unknown) {
+    this.canvas = canvas;
+  }
 }
 
-function pngSize(buffer: Buffer) {
-  assert.equal(buffer.subarray(1, 4).toString("ascii"), "PNG");
-  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+class MeshStandardMaterial {
+  constructor(parameters: Record<string, unknown>) {
+    Object.assign(this, parameters);
+  }
+}
+class MeshPhysicalMaterial extends MeshStandardMaterial {}
+
+function createCanvasContext(canvas: unknown) {
+  return {
+    canvas,
+    images: [] as any[],
+    strokes: [] as any[],
+    currentPoints: [] as { x: number; y: number }[],
+    lineWidth: 1,
+    strokeStyle: "",
+    createImageData(width: number, height: number) {
+      return { width, height, data: new Uint8ClampedArray(width * height * 4) };
+    },
+    putImageData(image: unknown, x: number, y: number) {
+      this.images.push({ image, x, y });
+    },
+    beginPath() {
+      this.currentPoints = [];
+    },
+    moveTo(x: number, y: number) {
+      this.currentPoints.push({ x, y });
+    },
+    lineTo(x: number, y: number) {
+      this.currentPoints.push({ x, y });
+    },
+    stroke() {
+      this.strokes.push({
+        points: this.currentPoints.map((point) => ({ ...point })),
+        style: this.strokeStyle,
+        lineWidth: this.lineWidth,
+      });
+    },
+  };
 }
 
-function jpegSize(buffer: Buffer) {
-  assert.equal(buffer.readUInt16BE(0), 0xffd8);
-  const startOfFrame = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
-  let offset = 2;
-  while (offset + 9 < buffer.length) {
-    if (buffer[offset] !== 0xff) {
-      offset += 1;
-      continue;
-    }
-    const marker = buffer[offset + 1];
-    offset += 2;
-    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) continue;
-    const length = buffer.readUInt16BE(offset);
-    if (startOfFrame.has(marker)) {
-      return { width: buffer.readUInt16BE(offset + 5), height: buffer.readUInt16BE(offset + 3) };
-    }
-    offset += length;
-  }
-  throw new Error("JPEG dimensions not found");
-}
+const canvases: { canvas: any; context: any }[] = [];
+const document = {
+  createElement(tag: string) {
+    assert.equal(tag, "canvas");
+    const canvas: any = { width: 0, height: 0 };
+    const context = createCanvasContext(canvas);
+    canvas.getContext = (kind: string) => kind === "2d" ? context : null;
+    canvases.push({ canvas, context });
+    return canvas;
+  },
+};
 
-function webpSize(buffer: Buffer) {
-  assert.equal(buffer.subarray(0, 4).toString("ascii"), "RIFF");
-  assert.equal(buffer.subarray(8, 12).toString("ascii"), "WEBP");
-  const chunk = buffer.subarray(12, 16).toString("ascii");
-  if (chunk === "VP8X") {
-    return {
-      width: 1 + buffer.readUIntLE(24, 3),
-      height: 1 + buffer.readUIntLE(27, 3),
-    };
-  }
-  if (chunk === "VP8L") {
-    assert.equal(buffer[20], 0x2f);
-    const packed = buffer.readUInt32LE(21);
-    return { width: (packed & 0x3fff) + 1, height: ((packed >>> 14) & 0x3fff) + 1 };
-  }
-  if (chunk === "VP8 ") {
-    assert.equal(buffer.readUIntLE(23, 3), 0x9d012a);
-    return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
-  }
-  throw new Error(`Unsupported WebP chunk ${chunk}`);
-}
+const moduleSource = readFileSync(new URL("../src/visuals/felt.ts", import.meta.url), "utf8")
+  .replace(/^import[\s\S]*?from\s*["'][^"']+["'];\s*/gm, "")
+  .replaceAll("export ", "");
+const sandbox: Record<string, unknown> = {
+  document,
+  CanvasTexture,
+  MeshStandardMaterial,
+  MeshPhysicalMaterial,
+  RepeatWrapping: "repeat",
+  SRGBColorSpace: "srgb",
+  NoColorSpace: "linear",
+  LinearMipmapLinearFilter: "linear-mipmap-linear",
+};
+createContext(sandbox);
+runInContext(`${stripTypeScriptTypes(moduleSource, { mode: "transform" })}\nthis.api = {
+  NAP, FELT_TEXTURE_SIZE, FELT_TEXTURE_REPEAT, FELT_FIBER_COUNT,
+  createFeltTextures, configureFeltTextures, createFeltMaterial,
+};`, sandbox);
+const api = (sandbox as unknown as { api: any }).api;
 
-test("production felt assets are complete, deterministic and seamless", () => {
-  assert.equal(manifest.model, "seamless non-woven crimped-fiber felt");
-  assert.equal(manifest.size, 1024);
-  assert.equal(manifest.repeat, 3);
-  assert.equal(manifest.shortFibers, 240000);
-  assert.equal(manifest.longFibers, 600);
-  assert.equal(manifest.neps, 700);
-  const generator = readFileSync(new URL("../scripts/materials/generate_felt.py", import.meta.url), "utf8");
-  assert.match(generator, /ImageDraw\.Draw\(color_image, "RGBA"\)/, "Each color fiber blends into the accumulated pile");
-  assert.match(generator, /ImageDraw\.Draw\(height_image, "RGBA"\)/, "Each height fiber blends into the accumulated pile");
-  assert.doesNotMatch(generator, /alpha_composite/, "Overlapping fibers must not be flattened through one final overlay");
+test("runtime napped cloth draws the example fibers with deterministic 45 degree nap", () => {
+  assert.equal(api.NAP, Math.PI * 0.25);
+  assert.equal(api.FELT_TEXTURE_SIZE, 512);
+  assert.equal(api.FELT_TEXTURE_REPEAT, 8);
+  assert.equal(api.FELT_FIBER_COUNT, 12000);
 
-  for (const [name, expected] of Object.entries(manifest.files) as [string, { bytes: number; sha256: string }][]) {
-    const encoded = readEncoded(name);
-    const buffer = encoded.binary;
-    if (name === "felt-normal.webp") {
-      normalPartCount = encoded.parts.length;
-      assert(normalPartCount > 1, "Large lossless normal data uses connector-sized chunks");
-      for (const part of encoded.parts) {
-        assert(statSync(new URL(part, encodedDirectory)).size < 1000000, `${part} remains below one million text bytes`);
-      }
-    }
-    assert.equal(buffer.length, expected.bytes, `${name} byte length`);
-    assert.equal(createHash("sha256").update(buffer).digest("hex"), expected.sha256, `${name} hash`);
-    const size = name.endsWith(".png") ? pngSize(buffer) : name.endsWith(".webp") ? webpSize(buffer) : jpegSize(buffer);
-    assert.deepEqual(size, { width: 1024, height: 1024 }, `${name} dimensions`);
-    const productionFile = new URL(name, directory);
-    if (existsSync(productionFile)) assert(readFileSync(productionFile).equals(buffer), `${name} decoded production bytes`);
+  const first = api.createFeltTextures(32, 8);
+  assert.equal(canvases.length, 3);
+  const [color, bump, rough] = canvases;
+  assert.equal(color.canvas.width, 32);
+  assert.equal(color.canvas.height, 32);
+  assert.equal(first.albedo.canvas, color.canvas);
+  assert.equal(first.bump.canvas, bump.canvas);
+  assert.equal(first.roughness.canvas, rough.canvas);
+
+  for (const texture of Object.values(first) as any[]) {
+    assert.equal(texture.wrapS, "repeat");
+    assert.equal(texture.wrapT, "repeat");
+    assert.equal(texture.repeat.x, 8);
+    assert.equal(texture.repeat.y, 8);
+    assert.equal(texture.anisotropy, 8);
+    assert.equal(texture.generateMipmaps, true);
+    assert.equal(texture.minFilter, "linear-mipmap-linear");
+    assert.equal(texture.needsUpdate, true);
+  }
+  assert.equal(first.albedo.colorSpace, "srgb");
+  assert.equal(first.bump.colorSpace, "linear");
+  assert.equal(first.roughness.colorSpace, "linear");
+
+  const colorPixels = color.context.images[0].image.data as Uint8ClampedArray;
+  const bumpPixels = bump.context.images[0].image.data as Uint8ClampedArray;
+  const roughPixels = rough.context.images[0].image.data as Uint8ClampedArray;
+  assert.equal(colorPixels.length, 32 * 32 * 4);
+  for (let index = 0; index < colorPixels.length; index += 4) {
+    assert.equal(colorPixels[index + 3], 255);
+    assert.equal(bumpPixels[index + 3], 255);
+    assert.equal(roughPixels[index + 3], 255);
+    assert(colorPixels[index + 1] > colorPixels[index], "The base remains billiard green");
+    assert(roughPixels[index] >= 210 && roughPixels[index] <= 255, "Example roughness range");
   }
 
-  // Color stays quiet; relief comes from the height-derived normal map instead.
-  assert(manifest.albedoGreen.std > 0.5 && manifest.albedoGreen.std < 2.5, "No marble-like albedo clouds");
-  assert(manifest.albedoGreen.max - manifest.albedoGreen.min < 24, "Restrained fiber color range");
-  assert(manifest.height.std > 1.5 && manifest.height.std < 6, "Shallow fiber height will not read as cracked stone");
-  assert(manifest.roughness.mean > 215 && manifest.roughness.mean < 235, "Almost fully rough dielectric cloth");
-  assert(manifest.normalBlueMean > 245 && manifest.normalBlueMean < 255, "Soft base relief stays predominantly upward; macro ribbons add silhouette");
-  assert(manifest.albedoSeamRatio > 0.75 && manifest.albedoSeamRatio < 1.25, "Albedo wraps without a seam");
-  assert(manifest.heightSeamRatio > 0.75 && manifest.heightSeamRatio < 1.25, "Height wraps without a seam");
+  assert.equal(color.context.strokes.length, 12000);
+  assert.equal(bump.context.strokes.length, 12000);
+  assert.equal(rough.context.strokes.length, 0);
+  let directed = 0;
+  for (let index = 0; index < color.context.strokes.length; index += 1) {
+    const colorStroke = color.context.strokes[index];
+    const bumpStroke = bump.context.strokes[index];
+    assert.deepEqual(colorStroke.points, bumpStroke.points, "Color and bump share every fiber");
+    const [start, end] = colorStroke.points;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const length = Math.hypot(dx, dy);
+    assert(length >= 1.5 - 1e-9 && length <= 5 + 1e-9, "Example fiber length");
+    const angle = Math.atan2(dy, dx);
+    const delta = Math.atan2(Math.sin(angle - api.NAP), Math.cos(angle - api.NAP));
+    if (Math.abs(delta) <= 0.6000001) directed += 1;
+  }
+  assert(directed / 12000 > 0.78 && directed < 12000, "80 percent follow nap and 20 percent are random");
+
+  const second = api.createFeltTextures(32, 8);
+  assert.equal(canvases.length, 6);
+  assert.deepEqual(
+    Array.from(canvases[3].context.images[0].image.data as Uint8ClampedArray),
+    Array.from(colorPixels),
+    "A fixed seed makes captures reproducible",
+  );
+  assert.deepEqual(canvases[3].context.strokes.slice(0, 25), color.context.strokes.slice(0, 25));
+  assert.equal(second.albedo.repeat.x, 8);
+
   console.log(JSON.stringify({
-    test: "static seamless PBR felt",
-    size: manifest.size,
-    repeat: manifest.repeat,
-    shortFibers: manifest.shortFibers,
-    longFibers: manifest.longFibers,
-    albedoGreenStd: manifest.albedoGreen.std,
-    heightStd: manifest.height.std,
-    normalBlueMean: manifest.normalBlueMean,
-    normalPartCount,
-    albedoSeamRatio: manifest.albedoSeamRatio,
-    heightSeamRatio: manifest.heightSeamRatio,
+    test: "runtime napped cloth",
+    size: api.FELT_TEXTURE_SIZE,
+    repeat: api.FELT_TEXTURE_REPEAT,
+    fibers: api.FELT_FIBER_COUNT,
+    directedRatio: directed / 12000,
+    deterministic: true,
     status: "passed",
   }));
 });
 
-test("production felt configuration shares one repeat and separates color from data maps", () => {
-  const moduleSource = readFileSync(new URL("../src/visuals/felt.ts", import.meta.url), "utf8");
-  const repeat = moduleSource.match(/export const FELT_TEXTURE_REPEAT = \d+;/)?.[0];
-  const start = moduleSource.indexOf("export function configureFeltTextures");
-  const end = moduleSource.indexOf("\n}\n", start) + 3;
-  assert(repeat && start >= 0 && end > start, "Production felt configuration is present");
-  const source = `${repeat}\n${moduleSource.slice(start, end)}`.replaceAll("export ", "");
-  const sandbox = {
-    RepeatWrapping: "repeat",
-    SRGBColorSpace: "srgb",
-    NoColorSpace: "linear",
-    LinearMipmapLinearFilter: "linear-mipmap-linear",
+test("napped cloth material uses example bump, roughness and velvet sheen", () => {
+  const textures = {
+    albedo: { name: "albedo" },
+    bump: { name: "bump" },
+    roughness: { name: "roughness" },
   };
-  createContext(sandbox);
-  runInContext(`${stripTypeScriptTypes(source, { mode: "transform" })}\nthis.configure = configureFeltTextures;`, sandbox);
+  const high = api.createFeltMaterial(textures, "high");
+  const medium = api.createFeltMaterial(textures, "medium");
+  const low = api.createFeltMaterial(textures, "low");
+  assert(high instanceof MeshPhysicalMaterial);
+  assert(medium instanceof MeshPhysicalMaterial);
+  assert(low instanceof MeshStandardMaterial && !(low instanceof MeshPhysicalMaterial));
 
-  const texture = () => ({
-    wrapS: "",
-    wrapT: "",
-    repeat: { x: 1, y: 1, set(x, y) { this.x = x; this.y = y; } },
-    anisotropy: 0,
-    generateMipmaps: false,
-    minFilter: "",
-    needsUpdate: false,
-    colorSpace: "",
-  });
-  const maps = { albedo: texture(), normal: texture(), roughness: texture() };
-  sandbox.configure(maps);
-  for (const map of Object.values(maps)) {
-    assert.equal(map.wrapS, "repeat");
-    assert.equal(map.wrapT, "repeat");
-    assert.equal(map.repeat.x, 3);
-    assert.equal(map.repeat.y, 3);
-    assert.equal(map.anisotropy, 8);
-    assert.equal(map.generateMipmaps, true);
-    assert.equal(map.minFilter, "linear-mipmap-linear");
-    assert.equal(map.needsUpdate, true);
+  for (const material of [high, medium, low]) {
+    assert.equal(material.map, textures.albedo);
+    assert.equal(material.bumpMap, textures.bump);
+    assert.equal(material.roughnessMap, textures.roughness);
+    assert.equal(material.bumpScale, 0.015);
+    assert.equal(material.roughness, 1);
+    assert.equal(material.metalness, 0);
+    assert.equal(material.envMapIntensity, 0);
+    assert.equal(material.normalMap, undefined);
   }
-  assert.equal(maps.albedo.colorSpace, "srgb");
-  assert.equal(maps.normal.colorSpace, "linear");
-  assert.equal(maps.roughness.colorSpace, "linear");
+  assert.equal(high.sheen, 1.0);
+  assert.equal(medium.sheen, 0.76);
+  assert.equal(high.sheenColor, "#52c478");
+  assert.equal(high.sheenRoughness, 0.65);
+  assert.equal(high.clearcoat, 0);
+  assert.equal(low.sheen, undefined);
+
+  const adjusted = api.createFeltMaterial(textures, "high", { bump: 2, sheen: 0.5 });
+  assert.equal(adjusted.bumpScale, 0.03);
+  assert.equal(adjusted.sheen, 0.5);
 });

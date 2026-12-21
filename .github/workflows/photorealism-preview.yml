@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa, vibe/console-macro-feedback, vibe/demand-idle-performance, vibe/console-screen-feedback]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa, vibe/console-macro-feedback, vibe/demand-idle-performance, vibe/console-screen-feedback, vibe/napped-cloth]
     paths:
       - src/**
       - public/**

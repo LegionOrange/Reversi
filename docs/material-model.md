@@ -2,53 +2,51 @@
 
 ## Visuellt mål och avgränsning
 
-Ytan ska läsas som tät, nålfiltad ull och pjäserna som använda, formsprutade ABS-/thermosetbrickor. Det är en visuell modell, inte en atom- eller fiberfysiksimulering. Spelregler, CPU, lokal multiplayer, WebRTC P2P, gränssnitt och kamerabeteende ska inte påverkas av materialarbetet.
+Ytan ska återskapa det medskickade exempelts napped cloth: tät biljardgrön filt, korta luddfibrer med en tydlig 45°-riktning, matt dielektrisk yta och mjuk sammetssheen i släpljus. Pjäserna behåller sin använda, formsprutade plast. Det är en visuell modell, inte en atom- eller fiberfysiksimulering. Spelregler, CPU, lokal multiplayer, WebRTC P2P, gränssnitt och kamerabeteende påverkas inte.
 
-För mobilversionen är 6–8 shell-fuzzlager och transmissiv SSS medvetet bortvalda eftersom de ger stor overdraw och extra renderpassar. Macro-detaljen kommer i stället från en liten, budgeterad samling verkliga fiberband ovanpå den mjuka PBR-basen. Pjäsernas djup kommer från verklig geometri, dielektriska material och kontaktocklusion.
+Shell-fuzz och transmissiv SSS är fortfarande bortvalda. Standardfilten använder ett enda runtime-genererat canvas-texturpaket. Det tidigare lagret med verkliga fiberband finns kvar för felsökning men är avstängt som standard, så att standardresultatet inte får två konkurrerande fibersystem.
 
-## Filt: från fysisk yta till digitala mappar
+## Filt: napped cloth från exemplet
 
-Brädet är 8×8 världsenheter. Den sömlösa texturen repeteras 3×3, så en textur täcker 8/3 världsenheter. Om en spelruta motsvarar ungefär 30 mm blir en textur ungefär 80 mm bred och en 1024 px-textur cirka 0,078 mm per pixel. Fiberskalan är en visuell skala som ska överleva minifiering, inte ett mätningsanspråk.
+Brädet är 8×8 världsenheter. Tre canvas i 512×512 pixlar genereras en gång när scenen skapas: albedo, bump och roughness. Texturerna repeteras 8×8, vilket ger samma texturskala som exemplet på brädet. `NAP = Math.PI * 0.25` anger 45° luggriktning.
 
-Generatorn arbetar i 2048×2048 och downsamplar till 1024×1024. Den bygger en icke-vävd bädd av:
+Texturgeneratorn ritar 12 000 korta fibrer:
 
-- 240 000 korta, krusade fibrer i slumpmässiga riktningar
-- 600 längre fibrer med låg kontrast
-- 700 mycket små fibernepsar
-- periodiska brusfält och fiberstämplar som wrap:ar över texturkanterna
+- 80 % ligger inom ±0,6 radianer från nap-riktningen, ungefär ±35°.
+- 20 % får en helt slumpvis riktning.
+- Längden är 1,5–5 canvas-pixlar och varje fiber ritas i både färg- och bump-canvas.
+- Färgfibrerna växlar mellan `rgba(45, 145, 75, …)` och `rgba(5, 45, 18, …)`.
+- Baspixlarna använder exempellets gröna färgintervall, bump 0–255 och roughness 210–255.
 
-Fiberstämplarna är medvetet grunda och till 98 % upphöjda. Djupa mörka stämplar gav en sprucken stenliknande macrobild och används därför inte. Den verkliga fibersilhuetten tillhör det separata LOD-lagret nedan.
+En deterministisk slumpgenerator med frö `20261221` ger samma fördelning och utseende men reproducerbara Chromium- och WebKit-bilder. Ingen slump eller texturgenerering sker i renderloopen.
 
-Basfärgen är `#114b2b`. Samma höjdmodell används för att härleda normaler med wrap-medvetna derivator. Därför beskriver färg, höjd, normaler och grovhet samma yta i stället för att vara oberoende effekter. Normalkartan sparas som förlustfri WebP eftersom förlustkomprimering gav mätbara artefakter i normaldata.
-
-| Mapp | Fil | Tolkning i Three.js |
+| Mapp | Källa | Tolkning i Three.js |
 | --- | --- | --- |
-| Albedo | `felt-albedo.jpg` | sRGB. Låg färgvariation och inga avsiktliga marmorfläckar. |
-| Normal | `felt-normal.webp` | Förlustfria linjära normaldata, `NoColorSpace`. Härledd från fiberhöjden. |
-| Roughness | `felt-roughness.jpg` | Linjära data, `NoColorSpace`. Medel cirka 230/255, alltså mycket matt. |
-| Höjd | `felt-height.png` | Referens och felsökning. Den laddas inte av appen. |
-
-Den aktuella generationen har grön albedo med standardavvikelse cirka 1,19, höjd med standardavvikelse cirka 4,84 och normalernas blåkanal i medel cirka 249,67. Den mjuka basen är avsiktlig: macrofibrerna nedan står för den synliga silhuetten. Värdena är diagnostik, inte ensamma ett visuellt godkännande.
+| Albedo | 512 px canvas | sRGB och basens gröna mikrovariation samt 12 000 färgfibrer. |
+| Bump | 512 px canvas | Linjära data, `NoColorSpace`. Samma fiberpositioner som albedo. |
+| Roughness | 512 px canvas | Linjära data, `NoColorSpace`. Matt basvariation enligt exemplet. |
 
 ## Filt: material och LOD
 
 `src/visuals/felt.ts` samlar inställningarna för alla LOD-nivåer:
 
-- Normalstyrka 1,8 / 1,35 / 0,7 för hög, medel och låg detaljnivå, multiplicerad med debug-reglaget. Den mjuka höjdmodellen och de LOD-anpassade styrkorna ska begränsa sprick- och sandpappersartefakter i närbild, men effekten kräver fortfarande bildgranskning.
+- `bumpMap` med `bumpScale = 0,015`, multiplicerad med debug-reglaget.
 - `metalness = 0`, `roughness = 1` multiplicerat med roughness-mappen och `clearcoat = 0`.
-- Dielektrisk spegling med `specularIntensity = 0,18` och `ior = 1,45`.
-- Sheen `#52c478`, styrka 1,0 / 0,76 på hög och medel LOD samt `sheenRoughness = 0,65`. Velvet-napped-cloth: mjukare och starkare sammetstyg i släpljus.
-- Låg LOD använder `MeshStandardMaterial`; hög och medel använder `MeshPhysicalMaterial` för sheen.
-- Samma albedo-, normal- och roughness-mapp på desktop, mobil och alla LOD-nivåer.
-- `generateMipmaps = true`, `LinearMipmapLinearFilter` och anisotropi upp till min(16, hårdvarans max) på alla tre mapparna.
+- `envMapIntensity = 0` på filten. Scenens studioenvironment behålls för brickor och ram men tvättar inte ut exempellets filt- och sheenrespons.
+- Sheen `#52c478`, styrka 1,0 / 0,76 på hög och medel LOD samt `sheenRoughness = 0,65`.
+- Låg LOD använder `MeshStandardMaterial` utan sheen; hög och medel använder `MeshPhysicalMaterial`.
+- Samma albedo-, bump- och roughness-mappar på desktop, mobil och alla LOD-nivåer.
+- `generateMipmaps = true`, `LinearMipmapLinearFilter`, repeat 8 och anisotropi upp till min(8, hårdvarans max).
 
-Brädets yta är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå. Gridlinjerna är 18 instanserade plan med bredden 0,020, den enhetliga färgen `#101713`, `transparent = false` och `opacity = 1` på alla LOD-nivåer. De fyra prickarna är platta `CircleGeometry`-instanser med radie 0,058 på exakt samma Y-koordinat som linjerna. Prickarna och linjerna delar samma `MeshBasicMaterial`-instans på varje LOD-nivå, så prickarna är släta med ytan och kan inte kasta plastskuggor. Det ogenomskinliga materialet förhindrar att överlappande transparenta linjer och prickar blir mörkare i korsningarna och att färgen skiljer sig mellan LOD-nivåerna. Ett belyst standardmaterial fick en stark Fresnel-reflex i macro och gjorde markeringen ljus i stället för mörk. En separat procedurell alfamapp dämpar filtens kant mjukt nära ramen. Falloff är breddad till 0,12 och den effektiva maxalpha är cirka 0,074 i stället för 0,31, så att hörnen inte får mörka, onaturliga fläckar. Brickornas separata kontaktskuggor behålls.
+Brädets yta är en enda `BoxGeometry(8, 0.12, 8)` på varje LOD-nivå. Gridlinjerna är 18 instanserade plan med bredden 0,020, den enhetliga färgen `#101713`, `transparent = false` och `opacity = 1` på alla LOD-nivåer. De fyra prickarna är platta `CircleGeometry`-instanser med radie 0,058 på exakt samma Y-koordinat som linjerna. Prickarna och linjerna delar samma `MeshBasicMaterial`-instans på varje LOD-nivå, så prickarna är släta med ytan och kan inte kasta plastskuggor. Det ogenomskinliga materialet förhindrar att överlappande transparenta linjer och prickar blir mörkare i korsningarna och att färgen skiljer sig mellan LOD-nivåerna. En separat procedurell alfamapp dämpar filtens kant mjukt nära ramen. Falloff är breddad till 0,12 och den effektiva maxalpha är cirka 0,074, så att hörnen inte får mörka fläckar. Brickornas separata kontaktskuggor behålls.
 
-## Filt: macrofibrer och dynamisk LOD
+## Filt: valfria macrofibrer och dynamisk LOD
 
-`src/visuals/FeltLODSystem.tsx` delar brädet i 4×4 chunks, var och en med 2×2 spelrutor. Varje chunk har 2 304 deterministiskt placerade fiberband, alltså högst 36 864 instanser. Sex delade geometrier med fyra segment ger åtta trianglar per band och högst 294 912 trianglar totalt. Slumpen ger långa strån med sannolikheten 0,002, alltså 0,2 % per instans. `lengthClass` mellan 0,002 och 0,08 ger medellånga strån med sannolikheten 7,8 % per instans, medan resten är korta. Det är sannolikheter, inte garanterat exakta antal i varje chunk. Fibrerna är smalare än i den första feedbackversionen och har kortare långa strån, varierad längd, bredd, böjning och färg för en finare närbild utan breda bladformer. Banden är avsmalnande, lätt böjda och förankrade nära filtytan; de är inte transparenta shell-lager.
+`src/visuals/FeltLODSystem.tsx` är det tidigare fiberlagret och är avstängt som standard med `fiberDensity: 0`. Det kan aktiveras tillfälligt via `?debug=1` för jämförelse, men ingår inte i standardresultatet från napped cloth-exemplet.
 
-I översikten är alla fiber-mesh osynliga och har `count = 0`, så lagret kostar inga fiber-draw calls. Nära kameran fasas chunkarnas instansantal och opacitet mjukt in. `frustumCulled = true` låter Three.js hoppa över chunks utanför kameran. Inga matris- eller vektorobjekt allokeras i renderloopen. Debug-reglagen styr densitet och det avstånd där lagret har fasats ut helt.
+När lagret aktiveras delas brädet i 4×4 chunks, var och en med 2×2 spelrutor. Varje chunk har 2 304 deterministiskt placerade fiberband, alltså högst 36 864 instanser. Sex delade geometrier med fyra segment ger åtta trianglar per band och högst 294 912 trianglar totalt. Slumpen ger långa strån med sannolikheten 0,002, alltså 0,2 % per instans. `lengthClass` mellan 0,002 och 0,08 ger medellånga strån med sannolikheten 7,8 % per instans, medan resten är korta. Banden är avsmalnande, lätt böjda och förankrade nära filtytan.
+
+I översikten är alla fiber-mesh osynliga och har `count = 0`. Nära kameran fasas chunkarnas instansantal och opacitet mjukt in när debug-lagret är aktiverat. `frustumCulled = true` låter Three.js hoppa över chunks utanför kameran. Inga matris- eller vektorobjekt allokeras i renderloopen.
 
 ## Pjäser: formsprutad geometri
 
@@ -81,15 +79,15 @@ Transmission, thickness och attenuation är avstängda. Det håller brickorna op
 
 ## Studio, skuggor och kontakt
 
-`src/visuals/SceneSetup.tsx` innehåller en procedurell `Environment` med upplösning 256, `frames = 1` och fyra Lightformers. Inga externa HDRI-länkar behövs. Scenen har dessutom:
+`src/visuals/SceneSetup.tsx` behåller en procedurell `Environment` med upplösning 256, `frames = 1` och fyra Lightformers för brickornas och ramens reflexer. Filten har `envMapIntensity = 0` och följer i stället exemplets direkta ljus:
 
-- Varm riktningsljuskälla med intensitet 1,85 som huvudljus och en kall spot med intensitet 8 som kant-/fyllljus
-- Ambient 0,18 och hemisfär 0,38 multiplicerade med debug-reglagets fyllnadsfaktor, som har standardvärdet 1. Lightformers behåller intensiteterna 3,4 / 4,0 / 2,4 / 1,2 och påverkas inte av fyllnadsreglaget
-- `ACESFilmicToneMapping` och standardexponering 1,20 för en något ljusare scen
-- `PCFShadowMap`, shadow radius 4, normalBias 0,006 och bias −0,00005
-- Shadow map 2048 på smal mobilviewport och 4096 på desktop
+- Ambient 0,35 och ett milt grönt fyllnadsljus med intensitet 0,35 från `[-3, 2, 3]`, färg `#cfe8d4`.
+- Varmt släpljus med intensitet 18 från `[2, 5, -2]`, färg `#fff8e7`, vinkel π/4 och penumbra 0,4. Spotljuset kastar skuggor och lyfter fram fibrerna och sheen-effekten.
+- `ACESFilmicToneMapping` och standardexponering 1,10.
+- `PCFShadowMap`, shadow radius 4, normalBias 0,006 och bias −0,00005.
+- Shadow map 2048 på smal mobilviewport och 4096 på desktop.
 
-Brickornas kontaktocklusion är en radial gradient i en enda `InstancedMesh` med plats för 64 celler. Den ligger precis ovanför filten och uppdateras när brädet ändras. Ramen behåller en separat statisk `ContactShadows`-pass. Depth of field och bloom är inte aktiverade eftersom de skulle minska läsbarheten och kosta mobilprestanda.
+Brickornas kontaktocklusion är en radial gradient i en enda `InstancedMesh` med plats för 64 celler. Den ligger precis ovanför filten och uppdateras när brädet ändras. Ramen behåller en separat statisk `ContactShadows`-pass. Depth of field och bloom är inte aktiverade.
 
 ## Bakgrund, ram och 3D-konsol
 
@@ -103,13 +101,13 @@ De två separata poängplattorna är borttagna. `TableConsole.tsx` bygger en kom
 
 Konsolen visar poäng, aktiv spelare, status och dragnummer. **Ångra** och **Nytt spel** har tydliga, separata ikoner och text. Svårighetsgrad och rumsbelysning har egna ikoner på skärmen; kameran och spelmenyn stannar utanför displayen. Båda menyerna är ogenomskinliga och delar exakt skärmens bredd, djup och centrum. Deras plan ligger på `CONSOLE_SCREEN_LOCAL_Y + 0,001` med z-offset 0, vilket endast förhindrar z-fighting. Egna `CanvasTexture`- och UV-träffzoner ger fyra val samt en explicit **Stäng**-knapp. Menyerna är ömsesidigt uteslutande och modala: tryck utanför ignoreras och lägger inget drag bakom dem. Ett val, **Stäng**, Escape eller HTML-reglaget stänger menyn. Samma state och callbacks används som i resten av spelet. Ångra är inaktiv utan historik och i P2P, medan nivåvalet är inaktivt utanför CPU-läge. En diskret HTML-panel finns för tangentbord och skärmläsare och expanderas vid `focus-within`.
 
-Ljusstyrkan har nivåerna 0,6, 1,0, 1,4 och 1,8. Den skalar ambient-, hemisfär-, directional- och spotljus samt `gl.toneMappingExposure = visualSettings.exposure * visualSettings.roomBrightness`. Konsolens material behåller `toneMapped={false}` så att texten inte bleks eller mörknar med rummet. Webbläsar-CI klickar på de projicerade huvud- och popupkontrollerna, kontrollerar modal/opacitet, väljer Expert, ändrar ljusstyrkan till 1,4 och återställer 1,0. Fullskärmsbildernas hash och genomsnittliga luma måste ändras och återställas. Körningen spelar även ett riktigt drag, kontrollerar header-dimning, ångra och nytt spel samt sparar konsol-, meny- och ljusstyrkebilderna och alla tre texturerna.
+Ljusstyrkan har nivåerna 0,6, 1,0, 1,4 och 1,8. Den skalar ambient-, directional- och spotljus samt `gl.toneMappingExposure = visualSettings.exposure * visualSettings.roomBrightness`. Konsolens material behåller `toneMapped={false}` så att texten inte bleks eller mörknar med rummet. Webbläsar-CI klickar på de projicerade huvud- och popupkontrollerna, kontrollerar modal/opacitet, väljer Expert, ändrar ljusstyrkan till 1,4 och återställer 1,0. Fullskärmsbildernas hash och genomsnittliga luma måste ändras och återställas. Körningen spelar även ett riktigt drag, kontrollerar header-dimning, ångra och nytt spel samt sparar konsol-, meny- och ljusstyrkebilderna och alla tre texturerna.
 
 ## Debugg och resurslivscykel
 
-`?debug=1` visar reglage för filtnormaler, sheen, fiberdensitet, fiber-LOD, plastroughness, clearcoat, slitage, exponering, fyllnadsljus och kameraavstånd. Fyllnadsljus och kameraavstånd har standardvärdet 1, vilket motsvarar den aktuella standardscenen och den responsiva standardkameran. Panelen kan döljas utan att nollställa experimentvärdena. Ingen `lil-gui`-dependens krävs. Filtmaterial, plastmappar, pjäsmaterial och geometrier har separata cleanup-effekter så att ett debug-reglage inte disposar texturer som fortfarande delas. Brickans fyra fasta material disposas en gång vardera.
+`?debug=1` visar reglage för filt-bump, sheen, valfri fiberdensitet och fiber-LOD, plastroughness, clearcoat, slitage, exponering, fyllnadsljus och kameraavstånd. De extra fiberbanden är avstängda som standard. Fyllnadsljus och kameraavstånd har standardvärdet 1. Panelen kan döljas utan att nollställa experimentvärdena. Ingen `lil-gui`-dependens krävs. Filtmaterial, plastmappar, pjäsmaterial och geometrier har separata cleanup-effekter så att ett debug-reglage inte disposar texturer som fortfarande delas.
 
-Kamerans avståndsreglage skalar standardkamerans position kring ett oförändrat mål och ändrar varken FOV eller zoomgränser. Vid bildförhållande under 0,85 ligger standardkameran 8 % närmare målet för att brädet ska bli större på små porträttskärmar. Desktop, kvadratiska vyer och bredare porträttvyer behåller de tidigare basposerna. De uttryckliga kameralägena `capture=macro` och `capture=disc` går inte genom skalningen. Debug-reglagets standardvärde 1 behåller den nya responsiva standardposen exakt.
+Kamerans avståndsreglage skalar standardkamerans position kring ett oförändrat mål och ändrar varken FOV eller zoomgränser. Vid bildförhållande under 0,85 ligger standardkameran 8 % närmare målet. Desktop, kvadratiska vyer och bredare porträttvyer behåller basposerna. De uttryckliga kameralägena `capture=macro` och `capture=disc` går inte genom skalningen.
 
 ## Animation och mätning
 
@@ -123,16 +121,10 @@ Canvas använder `frameloop="demand"`. React-state, OrbitControls, konsolens tex
 
 `?perf=1` aktiverar `PerformanceDiagnostics.tsx`. `performance.ts` behåller högst 240 giltiga R3F-delta i ett fast rullande fält och beräknar median samt nearest-rank p95 först när värdena publiceras. Panelen uppdateras var 500:e ms i egen React-komponent, medan mätaren läser `renderer.info` och buffertdata utan att ändra pixelratio, skuggor eller kvalitetsinställningar. De första tre demand-ramarna publiceras direkt så att reduced motion kan mätas även när loopen därefter stoppas. Canvas-attributet `data-perf-frames` räknar faktiska R3F-ramar för webbläsar-CI. Efter en inställningsperiod mäts ett fast fönster, så att enstaka ramar inte kan döljas genom att flytta mätningens startpunkt. CI kontrollerar noll ramar i både reduced motion och normalt rörelseläge efter introduktionen. Chromium desktop kontrollerar dessutom att hover väcker en ram och att renderingen sedan stoppas medan pekaren ligger kvar på draget. Mätvärdena har inga automatiska gränsvärden och ska inte förväxlas med isolerad GPU-tid, CPU-procent eller fysiska enhetstester.
 
-## Återskapa och granska filt
+## Återskapa och granska napped cloth
 
-Generatorn kräver Python med NumPy, SciPy och Pillow:
+Den aktuella filten kräver inga Python-paket eller externa bildfiler. `createFeltTextures()` ritar de tre canvas-texturerna lokalt en gång med ett fast frö, och scene cleanup disposar dem med övriga filtresurser. Testerna kör den faktiska generatorn med en canvas-attrapp och kontrollerar 12 000 fibrer, fiberlängder, 45°-fördelningen, determinism, färgrymder, repeat, bump och sheen.
 
-```bash
-python scripts/materials/generate_felt.py
-node scripts/materials/encode-textures.mjs
-node scripts/materials/decode-textures.mjs
-```
+**Arkiverade texturfiler:** `scripts/materials/generate_felt.py`, `public/materials/felt/` och `scripts/materials/encoded/` tillhör den tidigare PBR-modellen med 1024 px-mappar och normalkarta. De används inte av den nya filten och finns kvar som historiskt referensmaterial. Appen laddar inte längre `felt-normal.webp` eller de andra arkiverade filtmapparna.
 
-Generatorn skriver produktionsfilerna till `public/materials/felt/` och granskningsbilder till `.work/felt-preview/`. De binära filerna är genererade och ignoreras av Git. Deras exakta innehåll lagras som text i `scripts/materials/encoded/`. Normalkartan delas före base64-kodning i numrerade block om högst 240 000 binära byte; den aktuella filen använder sju block, så att den befintliga numrerade källuppsättningen kan ersättas utan obsoleta block. Övriga filer använder högst 720 000 byte per block. Varje textkälla kan därför överföras separat. `decode-textures.mjs` sätter ihop blocken och hashverifierar hela filen automatiskt före dev, test, build och preview. En filt får inte ha både en gammal enskild källa och numrerade block samtidigt.
-
-Manifestet innehåller frön, fiberantal, bildstatistik, sömlöshetsmått och SHA-256-hashar. Tester kontrollerar filintegritet, materialkoppling, geometrins stängda söm, LOD, fiberbudget och resursägande. Det slutliga godkännandet måste göras på standardbild, närbild, filt-macro, pjäs-macro samt 3D-konsol-, meny- och ljusstyrkebilderna före och under pågående spel i både Chromium och WebKit. Filtmacrot använder `?capture=macro` med mål i en tom rutas mitt och en kamera 0,32 / 0,48 enheter ovanför och framför målet vid 30° FOV. Pjäsmacrot använder `?capture=disc` mot den första ljusa brickans framkant med offset 0,12 / 0,24 / 0,40 och 32° FOV. Ingen av query-poserna ändrar den vanliga kamerans `minDistance = 2,8`. WebKit-profilen är inte ett fysiskt iPhone- eller iOS-versionstest. Photorealism-workflowen deployar inte till GitHub Pages.
+Det slutliga godkännandet ska göras på standardbild, närbild, filt-macro, pjäs-macro samt 3D-konsol-, meny- och ljusstyrkebilderna i både Chromium och WebKit. Filtmacrot använder `?capture=macro` och pjäsmacrot `?capture=disc`. WebKit-profilen är inte ett fysiskt iPhone- eller iOS-versionstest. Photorealism-workflowen deployar inte till GitHub Pages.

@@ -34,24 +34,30 @@ test("first-move lifecycle cannot call LOD dispose and shared resources have dis
   assert.match(app, /\}, \[discMaterials\]\);/);
 });
 
-test("felt is one continuous surface with static seamless PBR maps at every LOD", () => {
-  assert.match(felt, /FELT_TEXTURE_REPEAT = 3/);
+test("felt matches the supplied napped cloth example at every LOD", () => {
+  assert.match(felt, /NAP = Math\.PI \* 0\.25/);
+  assert.match(felt, /FELT_TEXTURE_SIZE = 512/);
+  assert.match(felt, /FELT_TEXTURE_REPEAT = 8/);
+  assert.match(felt, /FELT_FIBER_COUNT = 12000/);
+  assert.match(felt, /random\(\) < 0\.8/);
+  assert.match(felt, /NAP \+ \(random\(\) - 0\.5\) \* 1\.2/);
   assert.match(felt, /texture\.wrapS = RepeatWrapping/);
   assert.match(felt, /texture\.wrapT = RepeatWrapping/);
   assert.match(felt, /texture\.repeat\.set\(FELT_TEXTURE_REPEAT, FELT_TEXTURE_REPEAT\)/);
   assert.match(felt, /texture\.generateMipmaps = true/);
   assert.match(felt, /texture\.minFilter = LinearMipmapLinearFilter/);
   assert.match(felt, /textures\.albedo\.colorSpace = SRGBColorSpace/);
-  assert.match(felt, /textures\.normal\.colorSpace = NoColorSpace/);
+  assert.match(felt, /textures\.bump\.colorSpace = NoColorSpace/);
   assert.match(felt, /textures\.roughness\.colorSpace = NoColorSpace/);
-  assert.match(felt, /normalMap: textures\.normal/);
+  assert.match(felt, /bumpMap: textures\.bump/);
+  assert.match(felt, /bumpScale: 0\.015 \* bumpMultiplier/);
   assert.match(felt, /roughnessMap: textures\.roughness/);
   assert.match(felt, /sheenColor: "#52c478"/);
   assert.match(felt, /sheenRoughness: 0\.65/);
   assert.match(felt, /clearcoat: 0/);
-  assert.doesNotMatch(app, /function createFeltTexture|18000|6000 knots/);
-  assert.match(app, /useTexture\(FELT_TEXTURE_URLS\)/);
-  assert.match(app, /materials\/felt\/felt-normal\.webp/);
+  assert.match(felt, /envMapIntensity: 0/);
+  assert.doesNotMatch(app, /useTexture\(FELT_TEXTURE_URLS\)|felt-normal\.webp/);
+  assert.ok(app.includes("createFeltTextures(512, Math.min(8, gl.capabilities.getMaxAnisotropy())"));
   assert.match(app, /<Suspense fallback=\{null\}>/);
   assert.match(app, /new BoxGeometry\(8, 0\.12, 8\)/);
   assert.match(app, /new CircleGeometry\(INTERSECTION_MARKER_RADIUS, 32\)/);
@@ -63,10 +69,10 @@ test("felt is one continuous surface with static seamless PBR maps at every LOD"
   assert.match(app, /createFeltMaterial\(felt, "low", settings\)/);
 });
 
-test("close-up fiber ribbons are integrated with bounded query-only controls", () => {
+test("legacy close-up fiber ribbons remain optional and are disabled for the example default", () => {
   assert.match(app, /import \{ FeltFiberLOD \} from "\.\/visuals\/FeltLODSystem"/);
   assert.match(app, /<FeltFiberLOD[\s\S]*?density=\{visualSettings\.fiberDensity\}[\s\S]*?distance=\{visualSettings\.fiberDistance\}/);
-  assert.match(debug, /fiberDensity: 1/);
+  assert.match(debug, /fiberDensity: 0/);
   assert.match(debug, /fiberDistance: 8/);
   assert.match(debug, /Fibrer · densitet/);
   assert.match(debug, /Fibrer · LOD-avstånd/);
@@ -116,7 +122,7 @@ test("studio lighting, contact occlusion and debug controls are modular and quer
   assert.match(app, /ACESFilmicToneMapping/);
   assert.match(app, /new URLSearchParams\(window\.location\.search\)\.get\("debug"\) === "1"/);
   assert.match(debug, /type="range"/);
-  assert.match(debug, /feltNormal/);
+  assert.match(debug, /feltBump/);
   assert.match(debug, /plasticClearcoat/);
   assert.doesNotMatch(packageJson, /lil-gui/);
 });

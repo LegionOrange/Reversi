@@ -23,8 +23,8 @@ test("Safari cannot select or callout the board while text inputs remain selecta
   assert.match(styles, /\.game-surface input,[\s\S]*?user-select: text/);
 });
 
-test("the complete tone-mapped scene uses a modestly brighter default exposure", () => {
-  assert.match(debug, /exposure: 1\.20/);
+test("the complete tone-mapped scene uses the example exposure", () => {
+  assert.match(debug, /exposure: 1\.10/);
   assert.match(app, /gl\.toneMappingExposure = visualSettings\.exposure \* visualSettings\.roomBrightness/);
   assert.match(app, /gl\.toneMappingExposure = DEFAULT_VISUAL_SETTINGS\.exposure/);
 });
