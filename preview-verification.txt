@@ -1,7 +1,6 @@
 BUILD_OUTCOME: success
 BROWSERS_OUTCOME: success
 SERVER_OUTCOME: success
-CAPTURE_OUTCOME: failure
+CAPTURE_OUTCOME: success
 chromium-desktop: PASS
-webkit-portrait: FAIL
-Console undo failed for webkit-portrait
+webkit-portrait: PASS
