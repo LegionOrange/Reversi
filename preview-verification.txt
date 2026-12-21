@@ -1,6 +1,20 @@
 BUILD_OUTCOME: success
 BROWSERS_OUTCOME: success
 SERVER_OUTCOME: success
-CAPTURE_OUTCOME: success
+CAPTURE_OUTCOME: failure
 chromium-desktop: PASS
-webkit-portrait: PASS
+webkit-portrait: FAIL
+Missing performance samples for webkit-portrait
+Reduced motion was not active for webkit-portrait
+Missing performance screenshot for webkit-portrait
+Missing 3D console screenshot for webkit-portrait
+Missing active-game 3D console screenshot for webkit-portrait
+Missing transparent difficulty popup screenshot for webkit-portrait
+Blank or unreadable 3D console texture for webkit-portrait
+Console GUI is not visibly rendered and updated for webkit-portrait
+3D console GUI interaction failed for webkit-portrait
+Popup outside click or explicit close failed for webkit-portrait
+Active-game console or header dimming failed for webkit-portrait
+Console undo failed for webkit-portrait
+Console reset failed for webkit-portrait
+Expected five single-variable captures for webkit-portrait
