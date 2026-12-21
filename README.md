@@ -11,10 +11,10 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Kompakt, lutad 3D-konsol framför brädet med poäng, turstatus, Ångra, Nytt spel och transparent nivåpopup
 - Fri orbitkamera och spelmeny utanför displayen; toppmenyn dimmas under pågående spel men återställs vid hover, fokus och öppen meny
 - Installerbar PWA för hemskärmen med offlinecache och automatisk omladdning när en senare version aktiveras
-- Sammanhängande grön filtmatta med tunna, mörkgröna gridlinjer, fyra platta prickar i exakt samma material och kantocklusion
+- Sammanhängande grön filtmatta med enhetliga, ogenomskinliga mörka gridlinjer, fyra platta prickar i exakt samma material och kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 240 000 korta krusade fibrer, 600 längre fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
-- 4×4 chunkade 3D-fiberband med högst 32 768 instanser, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
+- 4×4 chunkade 3D-fiberband med högst 65 536 instanser, sex geometrivarianter, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
 - Fysiskt tvåsidiga brickor med fast ljus och mörk sida, 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
 - Riktad vändningsvåg från den lagda brickan med 0,12 s startfördröjning, 0,075 s per draglinjeavstånd och rotationsaxel längs varje vändriktning
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
@@ -28,11 +28,11 @@ Standardexponeringen är 1,20 för en något ljusare scen. Små porträttskärma
 
 ## 3D-konsol och CPU-nivåer
 
-De två tidigare poängplattorna är ersatta av en kompakt konsol som är en fysisk del av 3D-scenen framför brädet. Dess linjära mått är 40 % av den tidigare konsolen, alltså 60 % mindre. Ett stöd håller skärmens mitt 0,20 enheter ovanför spelplanens yta, och den bortre kanten mot brädet är lyft 12°. Rundad grafitram, mörk skärmyta och CanvasTexture ger ett rent uttryck utan synlig produkttext, scanlines eller glöd. Konsolen följer kamerans perspektiv som en del av bordet. Query-styrda macro- och disc-bilder monterar den inte.
+De två tidigare poängplattorna är ersatta av en kompakt konsol som är en fysisk del av 3D-scenen framför brädet. Dess linjära mått är 40 % av den tidigare konsolen, alltså 60 % mindre. Ett kortare stöd håller skärmens mitt 0,16 enheter ovanför spelplanens yta, och den bortre kanten mot brädet är lyft 12°. Den fysiska grafitramen är rundad, medan knappar och popup på skärmen använder raka, kantiga rektanglar. Mörk skärmyta och CanvasTexture ger ett rent uttryck utan synlig produkttext, scanlines eller glöd. Konsolen följer kamerans perspektiv som en del av bordet. Query-styrda macro- och disc-bilder monterar den inte.
 
 Konsolens klickzoner raycastas mot skärmens UV-koordinater. **Ångra** och **Nytt spel** är mindre ikoner på displayen. Ångra tar ett steg i lokalt läge och två steg mot CPU, och är avstängt i P2P. Kamerans reset och spelmenyn stannar utanför displayen. En diskret HTML-panel finns kvar för tangentbord och skärmläsare och visas endast när den får tangentbordsfokus.
 
-Svårighetsgraden har en ikon i skärmens övre mitt. Den öppnar en transparent 3D-ruta ovanför displayen med fyra nivåval, och stängs efter val, med tryck utanför eller med Escape. **Lätt** väljer ett slumpmässigt giltigt drag, **Normal** använder positionsvärdering med lätt slumpvariation, **Svår** använder minimax med alfa-beta-beskärning på djup 3 och **Expert** på djup 4. CPU:ns betänketid är oförändrad 700 ms. Nivåvalet är inaktivt i lokalt och P2P-läge.
+Svårighetsgraden har en ikon i skärmens övre mitt. Den öppnar en transparent 3D-ruta ovanför displayen med fyra nivåval och en explicit **Stäng**-knapp. Tryck utanför rutan stänger den inte och lägger inte heller ett drag bakom den. Den stängs efter nivåval, med **Stäng**, Escape eller det tillgängliga HTML-reglaget. **Lätt** väljer ett slumpmässigt giltigt drag, **Normal** använder positionsvärdering med lätt slumpvariation, **Svår** använder minimax med alfa-beta-beskärning på djup 3 och **Expert** på djup 4. CPU:ns betänketid är oförändrad 700 ms. Nivåvalet är inaktivt i lokalt och P2P-läge.
 
 Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: den aktuella normalkartan använder sju numrerade block om högst 240 000 binära byte och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
 

@@ -405,7 +405,7 @@ board.lod.levels.forEach((level, index) => {
   verifyIntersectionMesh(level.object.children[2], board.lineMaterials[index]);
   assert(board.lineMaterials[index].polygonOffset && board.lineMaterials[index].polygonOffsetFactor === -2, "Grid anti-z-fighting");
   assert(board.lineMaterials[index] instanceof MeshBasicMaterial, "Unlit ink cannot turn white from grazing-angle Fresnel");
-  assert(board.lineMaterials[index].color === "#0a3524" && board.lineMaterials[index].depthWrite === false, "Thin dark green worn grid material");
+  assert(board.lineMaterials[index].color === "#101713" && board.lineMaterials[index].transparent === false && board.lineMaterials[index].opacity === 1 && board.lineMaterials[index].depthWrite === false, "Opaque uniform ink cannot compound into different colors at crossings or across LOD levels");
 });
 for (const [distance, expected] of [[5, 0], [35, 1], [59, 2]]) {
   board.lod.update(new Vector3(distance, 0, 0));

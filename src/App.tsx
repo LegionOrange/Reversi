@@ -794,7 +794,6 @@ function RaycastController({
 
     const pickConsole = (clientX: number, clientY: number): {
       action: ConsoleAction | null;
-      dismiss: boolean;
     } | null => {
       if (!consoleState) return null;
       setRay(clientX, clientY);
@@ -803,15 +802,17 @@ function RaycastController({
         if (popup) {
           popup.updateWorldMatrix(true, false);
           const hit = raycaster.intersectObject(popup, false)[0];
-          if (hit) return { action: hit.uv ? difficultyActionFromUv(hit.uv) : null, dismiss: false };
+          if (hit) return { action: hit.uv ? difficultyActionFromUv(hit.uv) : null };
         }
-        return { action: "closeDifficulty", dismiss: true };
+        // The popup is modal on the virtual screen. Outside clicks are ignored,
+        // never treated as a close gesture or as a move on the board behind it.
+        return { action: null };
       }
       const plane = consolePickPlane.current;
       if (!plane) return null;
       plane.updateWorldMatrix(true, false);
       const hit = raycaster.intersectObject(plane, false)[0];
-      return hit ? { action: hit.uv ? consoleActionFromUv(hit.uv) : null, dismiss: false } : null;
+      return hit ? { action: hit.uv ? consoleActionFromUv(hit.uv) : null } : null;
     };
 
     const pick = (clientX: number, clientY: number) => {
@@ -852,7 +853,7 @@ function RaycastController({
       if (consoleHit) {
         const enabled = consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!);
         setHovered(null);
-        element.style.cursor = consoleHit.dismiss ? "default" : enabled ? "pointer" : "grab";
+        element.style.cursor = enabled ? "pointer" : "grab";
         return;
       }
       if (!interactive) {
@@ -888,9 +889,7 @@ function RaycastController({
 
       const consoleHit = pickConsole(event.clientX, event.clientY);
       if (consoleHit) {
-        if (consoleHit.dismiss) {
-          onConsoleAction("closeDifficulty");
-        } else if (consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!)) {
+        if (consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!)) {
           onConsoleAction(consoleHit.action);
         }
         setHovered(null);
@@ -1006,21 +1005,22 @@ function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {
     createFeltMaterial(felt, "medium", settings),
     createFeltMaterial(felt, "low", settings),
   ];
-  // Ink must stay dark at grazing angles. A lit standard material develops a
-  // strong Fresnel reflection in macro view and makes the grid look white.
+  // Unlit, opaque ink keeps every line, crossing and intersection dot the same
+  // color. Transparent overlaps previously compounded into darker green blobs,
+  // while a lit standard material developed a white Fresnel reflection in macro.
   const lineParameters = {
-    color: "#0a3524",
-    transparent: true,
-    opacity: 0.62,
+    color: "#101713",
+    transparent: false,
+    opacity: 1,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
     depthWrite: false,
   };
   const lineMaterials: BoardLodResources["lineMaterials"] = [
-    new MeshBasicMaterial(lineParameters),
-    new MeshBasicMaterial({ ...lineParameters, opacity: 0.58 }),
-    new MeshBasicMaterial({ ...lineParameters, opacity: 0.5 }),
+    new MeshBasicMaterial({ ...lineParameters }),
+    new MeshBasicMaterial({ ...lineParameters }),
+    new MeshBasicMaterial({ ...lineParameters }),
   ];
   const lod = new LOD();
   lod.name = "felt-board-lod";
@@ -2439,6 +2439,15 @@ export default function App() {
                 {option.label}
               </button>
             ))}
+            {difficultyOpen && (
+              <button
+                type="button"
+                data-testid="console-close-difficulty-accessible"
+                onClick={() => selectConsoleAction("closeDifficulty")}
+              >
+                Stäng svårighetsgrad
+              </button>
+            )}
           </div>
         )}
         {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}

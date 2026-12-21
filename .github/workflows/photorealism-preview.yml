@@ -269,9 +269,14 @@ jobs:
                     ["undo", "reset", "difficulty"].some((action) => !projectedActions[action]?.visible) ||
                     !popup || popup.difficultyOpen !== true || popup.difficulty !== "normal" || popup.difficultyButtons !== 4 ||
                     !popup.popupCenter?.visible ||
-                    ["easy", "normal", "hard", "expert"].some((action) => !projectedPopupActions[action]?.visible) ||
+                    ["easy", "normal", "hard", "expert", "closeDifficulty"].some((action) => !projectedPopupActions[action]?.visible) ||
                     !popupExpert || popupExpert.difficultyOpen !== true || popupExpert.difficulty !== "expert" || popupExpert.expertPressed !== true) {
                   console.error(`3D console GUI interaction failed for ${result.target}`);
+                  failed = true;
+                }
+                if (result.consolePopupOutside?.difficultyOpen !== true || result.consolePopupOutside?.moveNumber !== 0 ||
+                    result.consolePopupClosed?.difficultyOpen !== false) {
+                  console.error(`Popup outside click or explicit close failed for ${result.target}`);
                   failed = true;
                 }
                 const active = result.consoleActive;

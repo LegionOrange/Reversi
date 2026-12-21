@@ -50,7 +50,7 @@ const consoleImageRegion = (state) => {
 
 const consolePopupImageRegion = (state) => {
   if (!state?.popupCenter || !state.canvasBounds) return null;
-  const points = [state.popupCenter, ...['easy', 'normal', 'hard', 'expert'].map((action) => state.popupActions?.[action])]
+  const points = [state.popupCenter, ...['easy', 'normal', 'hard', 'expert', 'closeDifficulty'].map((action) => state.popupActions?.[action])]
     .filter((point) => point?.visible);
   if (points.length < 5) return null;
   const bounds = state.canvasBounds;
@@ -530,7 +530,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       if (!root || !canvas || root.getAttribute('data-difficulty-open') !== 'true') return false;
       try {
         const actions = JSON.parse(canvas.dataset.consolePopupActions || '{}');
-        return actions.center?.visible && ['easy', 'normal', 'hard', 'expert'].every((action) => actions[action]?.visible) &&
+        return actions.center?.visible && ['easy', 'normal', 'hard', 'expert', 'closeDifficulty'].every((action) => actions[action]?.visible) &&
           document.querySelectorAll('[data-accessible-difficulty]').length === 4;
       } catch { return false; }
     }, null, { timeout: 60000 });
@@ -545,6 +545,29 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     const popupImage = await page.screenshot({ path: result.consolePopupScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
     result.consolePopupImagePixels = await measureConsoleImage(page, popupImage, consolePopupImageRegion(result.consolePopup));
 
+    // Click a real, valid board move outside the popup. The click must be
+    // swallowed by the modal console state, not close the popup or play behind it.
+    result.consolePopupOutsideMove = await clickValidMove();
+    await settleFrames(page);
+    result.consolePopupOutside = await readGameState();
+
+    await clickDifficultyAction('closeDifficulty');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      return root?.getAttribute('data-difficulty-open') === 'false';
+    }, null, { timeout: 60000 });
+    result.consolePopupClosed = await readGameState();
+
+    await clickConsoleAction('difficulty');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      const canvas = document.querySelector('canvas');
+      if (!root || !canvas || root.getAttribute('data-difficulty-open') !== 'true') return false;
+      try {
+        const actions = JSON.parse(canvas.dataset.consolePopupActions || '{}');
+        return actions.closeDifficulty?.visible === true;
+      } catch { return false; }
+    }, null, { timeout: 60000 });
     await clickDifficultyAction('expert');
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
@@ -622,9 +645,11 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       ['undo', 'reset', 'difficulty'].some((action) => !projectedActions[action]?.visible) ||
       !popup || popup.difficultyOpen !== true || popup.difficulty !== 'normal' || popup.difficultyButtons !== 4 ||
       !popup.popupCenter?.visible ||
-      ['easy', 'normal', 'hard', 'expert'].some((action) => !projectedPopupActions[action]?.visible) ||
+      ['easy', 'normal', 'hard', 'expert', 'closeDifficulty'].some((action) => !projectedPopupActions[action]?.visible) ||
       !popupExpert || popupExpert.difficultyOpen !== true || popupExpert.difficulty !== 'expert' || popupExpert.expertPressed !== true ||
       !result.consolePopupScreenshot;
+    const popupDismissalFailed = result.consolePopupOutside?.difficultyOpen !== true ||
+      result.consolePopupOutside?.moveNumber !== 0 || result.consolePopupClosed?.difficultyOpen !== false;
     const active = result.consoleActive;
     const undone = result.consoleUndo;
     const reset = result.consoleReset;
@@ -657,7 +682,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       pwa.iconStatuses.some((icon) => icon.status !== 200);
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
-      variantsFailed || consoleFailed || interactionFailed || textureFailed || imageFailed || pwaFailed ||
+      variantsFailed || consoleFailed || popupDismissalFailed || interactionFailed || textureFailed || imageFailed || pwaFailed ||
       !result.consoleNavigationStatus || result.consoleNavigationStatus >= 400 || !result.consoleScreenshot ||
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||

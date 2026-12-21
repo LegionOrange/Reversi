@@ -1,7 +1,8 @@
 import type { Difficulty, GameMode, Player } from "../gameTypes";
 
 export type MainConsoleAction = "undo" | "reset" | "difficulty";
-export type ConsoleAction = MainConsoleAction | Difficulty | "closeDifficulty";
+export type PopupConsoleAction = Difficulty | "closeDifficulty";
+export type ConsoleAction = MainConsoleAction | PopupConsoleAction;
 
 export type TableConsoleState = {
   lightScore: number;
@@ -40,7 +41,7 @@ export const CONSOLE_BEZEL_RADIUS = 0.016 * CONSOLE_SCALE;
 export const CONSOLE_FRAME_INSET = 0.18 * CONSOLE_SCALE;
 export const CONSOLE_BEZEL_LOCAL_Y = CONSOLE_BODY_HEIGHT / 2 + 0.004 + CONSOLE_BEZEL_HEIGHT / 2;
 export const CONSOLE_SCREEN_LOCAL_Y = CONSOLE_BEZEL_LOCAL_Y + CONSOLE_BEZEL_HEIGHT / 2 + 0.004;
-export const CONSOLE_SCREEN_Y = 0.26;
+export const CONSOLE_SCREEN_Y = 0.22;
 export const CONSOLE_CENTER_Y = CONSOLE_SCREEN_Y - CONSOLE_SCREEN_LOCAL_Y * Math.cos(CONSOLE_TILT_RADIANS);
 export const CONSOLE_POPUP_LOCAL_Y = CONSOLE_SCREEN_LOCAL_Y + 0.18;
 export const CONSOLE_POPUP_LOCAL_Z = -0.06;
@@ -76,8 +77,14 @@ export const DIFFICULTY_BUTTON_RECTS: Readonly<Record<Difficulty, ConsoleButtonR
   expert: { x: 530, y: 292, width: 452, height: 174 },
 };
 
+export const POPUP_BUTTON_RECTS: Readonly<Record<PopupConsoleAction, ConsoleButtonRect>> = {
+  ...DIFFICULTY_BUTTON_RECTS,
+  closeDifficulty: { x: 800, y: 20, width: 182, height: 58 },
+};
+
 export const CONSOLE_ACTIONS: ReadonlyArray<MainConsoleAction> = ["undo", "reset", "difficulty"];
 export const DIFFICULTY_ACTIONS: ReadonlyArray<Difficulty> = DIFFICULTY_OPTIONS.map((option) => option.value);
+export const POPUP_ACTIONS: ReadonlyArray<PopupConsoleAction> = [...DIFFICULTY_ACTIONS, "closeDifficulty"];
 
 export function getTableConsoleLayout(aspect: number): TableConsoleLayout {
   const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6;
@@ -108,8 +115,8 @@ export function getConsoleActionCenter(action: MainConsoleAction) {
   return getRectCenter(CONSOLE_BUTTON_RECTS[action]);
 }
 
-export function getDifficultyActionCenter(action: Difficulty) {
-  return getRectCenter(DIFFICULTY_BUTTON_RECTS[action]);
+export function getDifficultyActionCenter(action: PopupConsoleAction) {
+  return getRectCenter(POPUP_BUTTON_RECTS[action]);
 }
 
 function actionFromUv<T extends string>(
@@ -133,8 +140,8 @@ export function consoleActionFromUv(uv: { x: number; y: number } | null | undefi
   return actionFromUv(uv, CONSOLE_ACTIONS, CONSOLE_BUTTON_RECTS);
 }
 
-export function difficultyActionFromUv(uv: { x: number; y: number } | null | undefined): Difficulty | null {
-  return actionFromUv(uv, DIFFICULTY_ACTIONS, DIFFICULTY_BUTTON_RECTS);
+export function difficultyActionFromUv(uv: { x: number; y: number } | null | undefined): PopupConsoleAction | null {
+  return actionFromUv(uv, POPUP_ACTIONS, POPUP_BUTTON_RECTS);
 }
 
 export function isConsoleActionEnabled(action: ConsoleAction, state: TableConsoleState) {
@@ -178,7 +185,7 @@ export function getConsoleActionWorldPoint(
 }
 
 export function getDifficultyActionWorldPoint(
-  action: Difficulty,
+  action: PopupConsoleAction,
   layout: TableConsoleLayout,
 ): [number, number, number] {
   const { u, v } = getDifficultyActionCenter(action);
