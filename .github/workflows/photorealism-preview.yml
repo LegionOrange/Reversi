@@ -135,20 +135,33 @@ jobs:
             exit 1
           fi
 
-      - name: Capture desktop and portrait WebKit previews
+      - name: Isolate the WebKit felt mount and shader stages
         if: steps.server.outcome == 'success'
         id: capture
         continue-on-error: true
         run: |
           set +e
-          timeout --kill-after=15s 300s node .github/preview/capture.mjs > preview-capture.txt 2>&1
-          status=$?
-          tail -n 160 preview-capture.txt
-          exit "$status"
-        env:
-          TEST_URL: http://127.0.0.1:4173/Reversi/
-          RESULT_FILE: preview-results.json
-          BROWSERS: webkit-portrait
+          overall=0
+          : > preview-capture.txt
+          for spec in \
+            'basic|?felt-probe=basic' \
+            'minimal|?felt-probe=minimal' \
+            'standard|?felt-probe=standard' \
+            'physical|?felt-probe=physical' \
+            'studio-noshadow|?felt-probe=studio-noshadow&no-shadow=1' \
+            'studio|?felt-probe=studio'
+          do
+            name="${spec%%|*}"
+            query="${spec#*|}"
+            printf '\n=== %s ===\n' "$name" | tee -a preview-capture.txt
+            PROBE_URL="http://127.0.0.1:4173/Reversi/$query" \
+              PROBE_SCREENSHOT="preview-probe-$name.png" \
+              timeout --kill-after=5s 35s node .github/preview/felt-probe.mjs >> preview-capture.txt 2>&1
+            status=$?
+            printf 'PROBE_STATUS %s %s\n' "$name" "$status" | tee -a preview-capture.txt
+            if [ "$status" -ne 0 ]; then overall=1; fi
+          done
+          exit "$overall"
 
       - name: Stop loopback preview
         if: always()

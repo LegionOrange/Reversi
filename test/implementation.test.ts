@@ -68,7 +68,7 @@ test("loopback CI records reduced motion and performance without deploying", () 
   assert.match(workflow, /preview-verification\.txt/);
   assert.match(workflow, /Publish verification diagnostics/);
   assert.match(workflow, /Expected five single-variable captures/);
-  assert.match(workflow, /timeout --kill-after=15s 300s node \.github\/preview\/capture\.mjs/);
+  assert.match(workflow, /node \.github\/preview\/felt-probe\.mjs/);
   assert.match(workflow, /Deliberately no GitHub Pages or other deployment step/);
   for (const name of ["felt-bump", "disc-roughness", "disc-wear", "light-fill", "camera-distance"]) {
     assert.ok(capture.includes(`captureVariant('${name}'`), `Missing CI variant ${name}`);
