@@ -1,10 +1,7 @@
-BUILD_OUTCOME: failure
-BROWSERS_OUTCOME: skipped
-SERVER_OUTCOME: skipped
-CAPTURE_OUTCOME: skipped
+BUILD_OUTCOME: success
+BROWSERS_OUTCOME: success
+SERVER_OUTCOME: success
+CAPTURE_OUTCOME: failure
 chromium-desktop: PASS
-Idle WebGL rendering did not stop for chromium-desktop
-Camera input did not wake demand rendering for chromium-desktop
-webkit-portrait: PASS
-Idle WebGL rendering did not stop for webkit-portrait
-Camera input did not wake demand rendering for webkit-portrait
+webkit-portrait: FAIL
+Console undo failed for webkit-portrait
