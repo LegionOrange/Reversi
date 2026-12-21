@@ -32,6 +32,9 @@ test("the four intersection dots are flat grid ink rather than separate plastic 
   assert.match(app, /matrix\.setPosition\(x, GRID_LINE_Y, z\)/);
   assert.match(app, /createIntersectionMarkerMesh\(intersectionGeometry, lineMaterials\[index\]\)/);
   assert.match(app, /group\.add\(board, lines, intersections\)/);
+  assert.match(app, /color: "#101713"/);
+  assert.match(app, /transparent: false,\n\s*opacity: 1/);
+  assert.doesNotMatch(app, /opacity: 0\.62|opacity: 0\.58|opacity: 0\.5/);
   assert.match(app, /resources\.intersectionGeometry\.dispose\(\)/);
   assert.doesNotMatch(app, /intersectionMaterial|intersection-plastic-marker|createMarkerGeometries\(0\.058/);
 });

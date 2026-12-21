@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa, vibe/console-macro-feedback, vibe/demand-idle-performance]
     paths:
       - src/**
       - public/**
@@ -210,8 +210,26 @@ jobs:
                   console.error(`Missing performance samples for ${result.target}`);
                   failed = true;
                 }
+                if (!result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
+                    !result.fullMotionIdle || result.fullMotionIdle.renderedFrames !== 0 ||
+                    !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0 ||
+                    (result.target === "chromium-desktop" && (
+                      !result.hoverWake || result.hoverWake.renderedFrames < 1 ||
+                      !result.hoverIdle || result.hoverIdle.renderedFrames !== 0
+                    ))) {
+                  console.error(`Idle WebGL rendering did not stop for ${result.target}`);
+                  failed = true;
+                }
+                if (!result.cameraWake || result.cameraWake.renderedFrames < 1) {
+                  console.error(`Camera input did not wake demand rendering for ${result.target}`);
+                  failed = true;
+                }
                 if (result.reducedMotion !== true || result.reducedMotionDom !== "true") {
                   console.error(`Reduced motion was not active for ${result.target}`);
+                  failed = true;
+                }
+                if (result.normalMotionReducedMotion !== false) {
+                  console.error(`Normal motion was not active for ${result.target}`);
                   failed = true;
                 }
                 if (!result.performanceScreenshot || !existsSync(result.performanceScreenshot)) {
@@ -269,9 +287,14 @@ jobs:
                     ["undo", "reset", "difficulty"].some((action) => !projectedActions[action]?.visible) ||
                     !popup || popup.difficultyOpen !== true || popup.difficulty !== "normal" || popup.difficultyButtons !== 4 ||
                     !popup.popupCenter?.visible ||
-                    ["easy", "normal", "hard", "expert"].some((action) => !projectedPopupActions[action]?.visible) ||
+                    ["easy", "normal", "hard", "expert", "closeDifficulty"].some((action) => !projectedPopupActions[action]?.visible) ||
                     !popupExpert || popupExpert.difficultyOpen !== true || popupExpert.difficulty !== "expert" || popupExpert.expertPressed !== true) {
                   console.error(`3D console GUI interaction failed for ${result.target}`);
+                  failed = true;
+                }
+                if (result.consolePopupOutside?.difficultyOpen !== true || result.consolePopupOutside?.moveNumber !== 0 ||
+                    result.consolePopupClosed?.difficultyOpen !== false) {
+                  console.error(`Popup outside click or explicit close failed for ${result.target}`);
                   failed = true;
                 }
                 const active = result.consoleActive;

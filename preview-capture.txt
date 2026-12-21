@@ -14,6 +14,7 @@
 [chromium-desktop] capturing-variant-light-fill
 [chromium-desktop] capturing-variant-camera-distance
 [chromium-desktop] capturing-performance-reduced-motion
+[chromium-desktop] capturing-performance-normal-motion
 [chromium-desktop] testing-console-gui
 [chromium-desktop] opening-difficulty-popup
 [chromium-desktop] playing-real-move
@@ -37,6 +38,7 @@
 [webkit-portrait] capturing-variant-light-fill
 [webkit-portrait] capturing-variant-camera-distance
 [webkit-portrait] capturing-performance-reduced-motion
+[webkit-portrait] capturing-performance-normal-motion
 [webkit-portrait] testing-console-gui
 [webkit-portrait] opening-difficulty-popup
 [webkit-portrait] playing-real-move
@@ -49,176 +51,185 @@
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-20T22:49:27.090Z",
+      "startedAt": "2026-12-21T09:45:35.810Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 348
+          "elapsedMs": 299
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x112c00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 430
+          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 374
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x112c00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 442
+          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 5248
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x112c00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 657
+          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 8944
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x112c00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 667
-        },
-        {
-          "type": "warning",
-          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 73530
+          "text": "[.WebGL-0x2abc0031ec00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 10365
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 99069
+          "elapsedMs": 29829
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 137030
+          "elapsedMs": 38751
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 200412
+          "elapsedMs": 49966
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 297638
+          "elapsedMs": 63329
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 394738
+          "elapsedMs": 80027
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 438702
+          "elapsedMs": 96896
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 485916
+          "elapsedMs": 107659
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 526649
+          "elapsedMs": 118642
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 133041
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 152024
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-20T23:01:03.208Z",
+      "updatedAt": "2026-12-21T09:49:00.406Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-20T22:49:27.090Z"
+          "at": "2026-12-21T09:45:35.810Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-20T22:49:27.143Z"
+          "at": "2026-12-21T09:45:35.865Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-20T22:49:27.225Z"
+          "at": "2026-12-21T09:45:35.912Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-20T22:49:27.413Z"
+          "at": "2026-12-21T09:45:36.080Z"
         },
         {
           "stage": "checking-pwa",
-          "at": "2026-12-20T22:49:40.979Z"
+          "at": "2026-12-21T09:45:47.472Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-20T22:49:55.583Z"
+          "at": "2026-12-21T09:45:47.491Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-20T22:50:02.326Z"
+          "at": "2026-12-21T09:45:47.754Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-20T22:50:03.450Z"
+          "at": "2026-12-21T09:45:47.756Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-20T22:50:38.864Z"
+          "at": "2026-12-21T09:46:05.487Z"
         },
         {
           "stage": "capturing-disc-macro",
-          "at": "2026-12-20T22:51:04.362Z"
+          "at": "2026-12-21T09:46:14.410Z"
         },
         {
           "stage": "capturing-variant-felt-normal",
-          "at": "2026-12-20T22:51:41.305Z"
+          "at": "2026-12-21T09:46:25.657Z"
         },
         {
           "stage": "capturing-variant-disc-roughness",
-          "at": "2026-12-20T22:52:45.698Z"
+          "at": "2026-12-21T09:46:39.026Z"
         },
         {
           "stage": "capturing-variant-disc-wear",
-          "at": "2026-12-20T22:54:21.881Z"
+          "at": "2026-12-21T09:46:55.708Z"
         },
         {
           "stage": "capturing-variant-light-fill",
-          "at": "2026-12-20T22:55:59.027Z"
+          "at": "2026-12-21T09:47:12.573Z"
         },
         {
           "stage": "capturing-variant-camera-distance",
-          "at": "2026-12-20T22:56:44.556Z"
+          "at": "2026-12-21T09:47:23.340Z"
         },
         {
           "stage": "capturing-performance-reduced-motion",
-          "at": "2026-12-20T22:57:30.469Z"
+          "at": "2026-12-21T09:47:34.322Z"
+        },
+        {
+          "stage": "capturing-performance-normal-motion",
+          "at": "2026-12-21T09:47:44.924Z"
         },
         {
           "stage": "testing-console-gui",
-          "at": "2026-12-20T22:58:07.771Z"
+          "at": "2026-12-21T09:48:02.915Z"
         },
         {
           "stage": "opening-difficulty-popup",
-          "at": "2026-12-20T22:58:25.013Z"
+          "at": "2026-12-21T09:48:14.836Z"
         },
         {
           "stage": "playing-real-move",
-          "at": "2026-12-20T22:59:40.309Z"
+          "at": "2026-12-21T09:48:37.062Z"
         },
         {
           "stage": "undoing-through-console",
-          "at": "2026-12-20T23:00:12.604Z"
+          "at": "2026-12-21T09:48:46.889Z"
         },
         {
           "stage": "resetting-through-console",
-          "at": "2026-12-20T23:00:27.561Z"
+          "at": "2026-12-21T09:48:50.717Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-20T23:01:03.130Z"
+          "at": "2026-12-21T09:49:00.349Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-20T23:01:03.208Z"
+          "at": "2026-12-21T09:49:00.406Z"
         }
       ],
       "navigationStatus": 200,
@@ -245,7 +256,7 @@
         "serviceWorker": true,
         "controller": false,
         "workerStatus": 200,
-        "workerVersion": "dbc5f7f4a74de5e3",
+        "workerVersion": "5e8bfabb7856fb72",
         "skipWaiting": true
       },
       "defaultScreenshot": "preview-chromium-desktop-default.png",
@@ -288,28 +299,28 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.919,
+          "y": 0.92163,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.919,
+            "y": 0.92163,
             "visible": true
           },
           "undo": {
-            "x": 0.39415,
-            "y": 0.98662,
+            "x": 0.39469,
+            "y": 0.98895,
             "visible": true
           },
           "reset": {
-            "x": 0.60585,
-            "y": 0.98662,
+            "x": 0.60531,
+            "y": 0.98895,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.84757,
+            "y": 0.85049,
             "visible": true
           }
         },
@@ -412,10 +423,10 @@
       "reducedMotion": true,
       "reducedMotionDom": "true",
       "performance": {
-        "medianMs": 1102.0499877929688,
-        "p95Ms": 1188.9000244140625,
-        "sampleCount": 26,
-        "totalFrames": 26,
+        "medianMs": 673.1999740600586,
+        "p95Ms": 4358.89990234375,
+        "sampleCount": 4,
+        "totalFrames": 4,
         "calls": 78,
         "triangles": 83210,
         "geometries": 28,
@@ -425,6 +436,43 @@
         "bufferHeight": 820
       },
       "performanceScreenshot": "preview-chromium-desktop-performance.jpg",
+      "idlePerformance": {
+        "start": 4,
+        "end": 4,
+        "renderedFrames": 0,
+        "observationMs": 802
+      },
+      "cameraWake": {
+        "start": 4,
+        "end": 5,
+        "renderedFrames": 1
+      },
+      "postCameraIdle": {
+        "start": 5,
+        "end": 5,
+        "renderedFrames": 0,
+        "observationMs": 803
+      },
+      "normalMotionNavigationStatus": 200,
+      "normalMotionReducedMotion": false,
+      "fullMotionIdle": {
+        "start": 4,
+        "end": 4,
+        "renderedFrames": 0,
+        "observationMs": 803
+      },
+      "hoverWake": {
+        "index": 20,
+        "start": 4,
+        "end": 6,
+        "renderedFrames": 2
+      },
+      "hoverIdle": {
+        "start": 6,
+        "end": 6,
+        "renderedFrames": 0,
+        "observationMs": 803
+      },
       "consoleNavigationStatus": 200,
       "consoleTexture": {
         "found": true,
@@ -432,9 +480,9 @@
         "width": 1024,
         "height": 512,
         "brightPixels": 16533,
-        "opaquePixels": 520654,
-        "semiTransparentPixels": 206,
-        "transparentPixels": 3634
+        "opaquePixels": 524288,
+        "semiTransparentPixels": 0,
+        "transparentPixels": 0
       },
       "consoleGui": {
         "mode": "cpu",
@@ -456,28 +504,28 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72323,
+          "y": 0.72515,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72323,
+            "y": 0.72515,
             "visible": true
           },
           "undo": {
-            "x": 0.44408,
-            "y": 0.75708,
+            "x": 0.44423,
+            "y": 0.75894,
             "visible": true
           },
           "reset": {
-            "x": 0.55592,
-            "y": 0.75708,
+            "x": 0.55577,
+            "y": 0.75894,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.68683,
+            "y": 0.68884,
             "visible": true
           }
         },
@@ -541,60 +589,65 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72323,
+          "y": 0.72515,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72323,
+            "y": 0.72515,
             "visible": true
           },
           "undo": {
-            "x": 0.44408,
-            "y": 0.75708,
+            "x": 0.44423,
+            "y": 0.75894,
             "visible": true
           },
           "reset": {
-            "x": 0.55592,
-            "y": 0.75708,
+            "x": 0.55577,
+            "y": 0.75894,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.68683,
+            "y": 0.68884,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.7118,
+          "y": 0.71378,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.7118,
+            "y": 0.71378,
             "visible": true
           },
           "easy": {
-            "x": 0.46526,
-            "y": 0.69698,
+            "x": 0.46535,
+            "y": 0.699,
             "visible": true
           },
           "normal": {
-            "x": 0.53474,
-            "y": 0.69698,
+            "x": 0.53465,
+            "y": 0.699,
             "visible": true
           },
           "hard": {
-            "x": 0.46486,
-            "y": 0.73704,
+            "x": 0.46496,
+            "y": 0.73897,
             "visible": true
           },
           "expert": {
-            "x": 0.53514,
-            "y": 0.73704,
+            "x": 0.53504,
+            "y": 0.73897,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.55341,
+            "y": 0.67218,
             "visible": true
           }
         },
@@ -640,18 +693,263 @@
         "context": true,
         "width": 1024,
         "height": 512,
-        "brightPixels": 11571,
-        "opaquePixels": 517293,
-        "semiTransparentPixels": 499068,
-        "transparentPixels": 6995
+        "brightPixels": 12220,
+        "opaquePixels": 521220,
+        "semiTransparentPixels": 493316,
+        "transparentPixels": 3068
       },
       "consolePopupScreenshot": "preview-chromium-desktop-console-difficulty.jpg",
       "consolePopupImagePixels": {
-        "brightPixels": 223,
-        "accentPixels": 244,
-        "hash": "8240f0e7",
-        "width": 154,
-        "height": 66
+        "brightPixels": 251,
+        "accentPixels": 243,
+        "hash": "227557f0",
+        "width": 178,
+        "height": 89
+      },
+      "consolePopupOutsideMove": {
+        "index": 20,
+        "point": {
+          "x": 674.752,
+          "y": 250.9946
+        }
+      },
+      "consolePopupOutside": {
+        "mode": "cpu",
+        "difficulty": "normal",
+        "difficultyOpen": true,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 4,
+        "expertPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.72515,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.72515,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.44423,
+            "y": 0.75894,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.55577,
+            "y": 0.75894,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.5,
+            "y": 0.68884,
+            "visible": true
+          }
+        },
+        "popupCenter": {
+          "x": 0.5,
+          "y": 0.71378,
+          "visible": true
+        },
+        "popupActions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.71378,
+            "visible": true
+          },
+          "easy": {
+            "x": 0.46535,
+            "y": 0.699,
+            "visible": true
+          },
+          "normal": {
+            "x": 0.53465,
+            "y": 0.699,
+            "visible": true
+          },
+          "hard": {
+            "x": 0.46496,
+            "y": 0.73897,
+            "visible": true
+          },
+          "expert": {
+            "x": 0.53504,
+            "y": 0.73897,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.55341,
+            "y": 0.67218,
+            "visible": true
+          }
+        },
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.52715,
+            "y": 0.20853,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.58438,
+            "y": 0.27043,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.41245,
+            "y": 0.33698,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.46968,
+            "y": 0.40871,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 80,
+          "width": 1280,
+          "height": 820
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "consolePopupClosed": {
+        "mode": "cpu",
+        "difficulty": "normal",
+        "difficultyOpen": false,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "expertPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.72515,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.72515,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.44423,
+            "y": 0.75894,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.55577,
+            "y": 0.75894,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.5,
+            "y": 0.68884,
+            "visible": true
+          }
+        },
+        "popupCenter": {
+          "x": 0.5,
+          "y": 0.71378,
+          "visible": true
+        },
+        "popupActions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.71378,
+            "visible": true
+          },
+          "easy": {
+            "x": 0.46535,
+            "y": 0.699,
+            "visible": true
+          },
+          "normal": {
+            "x": 0.53465,
+            "y": 0.699,
+            "visible": true
+          },
+          "hard": {
+            "x": 0.46496,
+            "y": 0.73897,
+            "visible": true
+          },
+          "expert": {
+            "x": 0.53504,
+            "y": 0.73897,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.55341,
+            "y": 0.67218,
+            "visible": true
+          }
+        },
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.52715,
+            "y": 0.20853,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.58438,
+            "y": 0.27043,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.41245,
+            "y": 0.33698,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.46968,
+            "y": 0.40871,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 80,
+          "width": 1280,
+          "height": 820
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
       },
       "consolePopupExpert": {
         "mode": "cpu",
@@ -673,60 +971,65 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72323,
+          "y": 0.72515,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72323,
+            "y": 0.72515,
             "visible": true
           },
           "undo": {
-            "x": 0.44408,
-            "y": 0.75708,
+            "x": 0.44423,
+            "y": 0.75894,
             "visible": true
           },
           "reset": {
-            "x": 0.55592,
-            "y": 0.75708,
+            "x": 0.55577,
+            "y": 0.75894,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.68683,
+            "y": 0.68884,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.7118,
+          "y": 0.71378,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.7118,
+            "y": 0.71378,
             "visible": true
           },
           "easy": {
-            "x": 0.46526,
-            "y": 0.69698,
+            "x": 0.46535,
+            "y": 0.699,
             "visible": true
           },
           "normal": {
-            "x": 0.53474,
-            "y": 0.69698,
+            "x": 0.53465,
+            "y": 0.699,
             "visible": true
           },
           "hard": {
-            "x": 0.46486,
-            "y": 0.73704,
+            "x": 0.46496,
+            "y": 0.73897,
             "visible": true
           },
           "expert": {
-            "x": 0.53514,
-            "y": 0.73704,
+            "x": 0.53504,
+            "y": 0.73897,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.55341,
+            "y": 0.67218,
             "visible": true
           }
         },
@@ -769,11 +1072,11 @@
       },
       "consoleScreenshot": "preview-chromium-desktop-console.jpg",
       "consoleImagePixels": {
-        "brightPixels": 378,
-        "accentPixels": 31,
-        "hash": "5a06acb",
+        "brightPixels": 363,
+        "accentPixels": 47,
+        "hash": "46504921",
         "width": 234,
-        "height": 100
+        "height": 99
       },
       "playedMove": {
         "index": 20,
@@ -802,28 +1105,28 @@
         "headerOpacity": 0.42,
         "center": {
           "x": 0.5,
-          "y": 0.72323,
+          "y": 0.72515,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72323,
+            "y": 0.72515,
             "visible": true
           },
           "undo": {
-            "x": 0.44408,
-            "y": 0.75708,
+            "x": 0.44423,
+            "y": 0.75894,
             "visible": true
           },
           "reset": {
-            "x": 0.55592,
-            "y": 0.75708,
+            "x": 0.55577,
+            "y": 0.75894,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.68683,
+            "y": 0.68884,
             "visible": true
           }
         },
@@ -868,11 +1171,11 @@
       },
       "consoleActiveScreenshot": "preview-chromium-desktop-console-active.jpg",
       "consoleActiveImagePixels": {
-        "brightPixels": 405,
-        "accentPixels": 27,
-        "hash": "c97d5894",
+        "brightPixels": 397,
+        "accentPixels": 50,
+        "hash": "408aecb4",
         "width": 234,
-        "height": 100
+        "height": 99
       },
       "consoleUndo": {
         "mode": "cpu",
@@ -891,31 +1194,31 @@
         "difficultyButtons": 0,
         "expertPressed": false,
         "headerDimmed": false,
-        "headerOpacity": 1,
+        "headerOpacity": 0.990403,
         "center": {
           "x": 0.5,
-          "y": 0.72323,
+          "y": 0.72515,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72323,
+            "y": 0.72515,
             "visible": true
           },
           "undo": {
-            "x": 0.44408,
-            "y": 0.75708,
+            "x": 0.44423,
+            "y": 0.75894,
             "visible": true
           },
           "reset": {
-            "x": 0.55592,
-            "y": 0.75708,
+            "x": 0.55577,
+            "y": 0.75894,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.68683,
+            "y": 0.68884,
             "visible": true
           }
         },
@@ -985,28 +1288,28 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.72323,
+          "y": 0.72515,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.72323,
+            "y": 0.72515,
             "visible": true
           },
           "undo": {
-            "x": 0.44408,
-            "y": 0.75708,
+            "x": 0.44423,
+            "y": 0.75894,
             "visible": true
           },
           "reset": {
-            "x": 0.55592,
-            "y": 0.75708,
+            "x": 0.55577,
+            "y": 0.75894,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.68683,
+            "y": 0.68884,
             "visible": true
           }
         },
@@ -1053,156 +1356,165 @@
     },
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-20T23:01:03.209Z",
+      "startedAt": "2026-12-21T09:49:00.407Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 2925
+          "elapsedMs": 1191
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 21551
+          "elapsedMs": 15679
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 26778
+          "elapsedMs": 19771
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 32391
+          "elapsedMs": 23548
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 38708
+          "elapsedMs": 28266
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 46794
+          "elapsedMs": 33084
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 54687
+          "elapsedMs": 38059
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 61905
+          "elapsedMs": 42627
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 69040
+          "elapsedMs": 47291
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 75124
+          "elapsedMs": 54643
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 59201
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-20T23:02:50.172Z",
+      "updatedAt": "2026-12-21T09:50:18.259Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-20T23:01:03.209Z"
+          "at": "2026-12-21T09:49:00.407Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-20T23:01:03.624Z"
+          "at": "2026-12-21T09:49:00.750Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-20T23:01:05.760Z"
+          "at": "2026-12-21T09:49:01.407Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-20T23:01:05.906Z"
+          "at": "2026-12-21T09:49:01.556Z"
         },
         {
           "stage": "checking-pwa",
-          "at": "2026-12-20T23:01:13.643Z"
+          "at": "2026-12-21T09:49:08.316Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-20T23:01:14.798Z"
+          "at": "2026-12-21T09:49:08.329Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-20T23:01:15.345Z"
+          "at": "2026-12-21T09:49:08.490Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-20T23:01:15.347Z"
+          "at": "2026-12-21T09:49:08.493Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-20T23:01:24.575Z"
+          "at": "2026-12-21T09:49:15.951Z"
         },
         {
           "stage": "capturing-disc-macro",
-          "at": "2026-12-20T23:01:29.500Z"
+          "at": "2026-12-21T09:49:20.051Z"
         },
         {
           "stage": "capturing-variant-felt-normal",
-          "at": "2026-12-20T23:01:35.459Z"
+          "at": "2026-12-21T09:49:23.832Z"
         },
         {
           "stage": "capturing-variant-disc-roughness",
-          "at": "2026-12-20T23:01:41.745Z"
+          "at": "2026-12-21T09:49:28.547Z"
         },
         {
           "stage": "capturing-variant-disc-wear",
-          "at": "2026-12-20T23:01:49.834Z"
+          "at": "2026-12-21T09:49:33.358Z"
         },
         {
           "stage": "capturing-variant-light-fill",
-          "at": "2026-12-20T23:01:57.680Z"
+          "at": "2026-12-21T09:49:38.285Z"
         },
         {
           "stage": "capturing-variant-camera-distance",
-          "at": "2026-12-20T23:02:04.597Z"
+          "at": "2026-12-21T09:49:42.913Z"
         },
         {
           "stage": "capturing-performance-reduced-motion",
-          "at": "2026-12-20T23:02:12.013Z"
+          "at": "2026-12-21T09:49:47.510Z"
+        },
+        {
+          "stage": "capturing-performance-normal-motion",
+          "at": "2026-12-21T09:49:53.922Z"
         },
         {
           "stage": "testing-console-gui",
-          "at": "2026-12-20T23:02:18.149Z"
+          "at": "2026-12-21T09:49:59.484Z"
         },
         {
           "stage": "opening-difficulty-popup",
-          "at": "2026-12-20T23:02:23.233Z"
+          "at": "2026-12-21T09:50:02.949Z"
         },
         {
           "stage": "playing-real-move",
-          "at": "2026-12-20T23:02:33.709Z"
+          "at": "2026-12-21T09:50:09.231Z"
         },
         {
           "stage": "undoing-through-console",
-          "at": "2026-12-20T23:02:40.309Z"
+          "at": "2026-12-21T09:50:12.919Z"
         },
         {
           "stage": "resetting-through-console",
-          "at": "2026-12-20T23:02:43.385Z"
+          "at": "2026-12-21T09:50:13.906Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-20T23:02:49.679Z"
+          "at": "2026-12-21T09:50:18.143Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-20T23:02:50.172Z"
+          "at": "2026-12-21T09:50:18.259Z"
         }
       ],
       "navigationStatus": 200,
@@ -1229,7 +1541,7 @@
         "serviceWorker": true,
         "controller": false,
         "workerStatus": 200,
-        "workerVersion": "dbc5f7f4a74de5e3",
+        "workerVersion": "5e8bfabb7856fb72",
         "skipWaiting": true
       },
       "defaultScreenshot": "preview-webkit-portrait-default.png",
@@ -1272,28 +1584,28 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.88805,
+          "y": 0.88912,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.88805,
+            "y": 0.88912,
             "visible": true
           },
           "undo": {
-            "x": 0.25851,
-            "y": 0.93577,
+            "x": 0.25908,
+            "y": 0.93674,
             "visible": true
           },
           "reset": {
-            "x": 0.74149,
-            "y": 0.93577,
+            "x": 0.74092,
+            "y": 0.93674,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.83679,
+            "y": 0.83797,
             "visible": true
           }
         },
@@ -1396,12 +1708,12 @@
       "reducedMotion": true,
       "reducedMotionDom": "true",
       "performance": {
-        "medianMs": 401,
-        "p95Ms": 1269,
-        "sampleCount": 11,
-        "totalFrames": 11,
-        "calls": 78,
-        "triangles": 52618,
+        "medianMs": 974,
+        "p95Ms": 1317,
+        "sampleCount": 3,
+        "totalFrames": 3,
+        "calls": 200,
+        "triangles": 136336,
         "geometries": 31,
         "textures": 26,
         "pixelRatio": 2,
@@ -1409,6 +1721,31 @@
         "bufferHeight": 1560
       },
       "performanceScreenshot": "preview-webkit-portrait-performance.jpg",
+      "idlePerformance": {
+        "start": 5,
+        "end": 5,
+        "renderedFrames": 0,
+        "observationMs": 803
+      },
+      "cameraWake": {
+        "start": 5,
+        "end": 6,
+        "renderedFrames": 1
+      },
+      "postCameraIdle": {
+        "start": 6,
+        "end": 6,
+        "renderedFrames": 0,
+        "observationMs": 804
+      },
+      "normalMotionNavigationStatus": 200,
+      "normalMotionReducedMotion": false,
+      "fullMotionIdle": {
+        "start": 5,
+        "end": 5,
+        "renderedFrames": 0,
+        "observationMs": 803
+      },
       "consoleNavigationStatus": 200,
       "consoleTexture": {
         "found": true,
@@ -1416,9 +1753,9 @@
         "width": 1024,
         "height": 512,
         "brightPixels": 16401,
-        "opaquePixels": 520634,
-        "semiTransparentPixels": 180,
-        "transparentPixels": 3654
+        "opaquePixels": 524288,
+        "semiTransparentPixels": 0,
+        "transparentPixels": 0
       },
       "consoleGui": {
         "mode": "cpu",
@@ -1440,28 +1777,28 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.71398,
+          "y": 0.7148,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.71398,
+            "y": 0.7148,
             "visible": true
           },
           "undo": {
-            "x": 0.36742,
-            "y": 0.73923,
+            "x": 0.3676,
+            "y": 0.74003,
             "visible": true
           },
           "reset": {
-            "x": 0.63258,
-            "y": 0.73923,
+            "x": 0.6324,
+            "y": 0.74003,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.6866,
+            "y": 0.68745,
             "visible": true
           }
         },
@@ -1525,60 +1862,65 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.71398,
+          "y": 0.7148,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.71398,
+            "y": 0.7148,
             "visible": true
           },
           "undo": {
-            "x": 0.36742,
-            "y": 0.73923,
+            "x": 0.3676,
+            "y": 0.74003,
             "visible": true
           },
           "reset": {
-            "x": 0.63258,
-            "y": 0.73923,
+            "x": 0.6324,
+            "y": 0.74003,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.6866,
+            "y": 0.68745,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.70898,
+          "y": 0.70981,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.70898,
+            "y": 0.70981,
             "visible": true
           },
           "easy": {
-            "x": 0.41764,
-            "y": 0.69791,
+            "x": 0.41775,
+            "y": 0.69875,
             "visible": true
           },
           "normal": {
-            "x": 0.58236,
-            "y": 0.69791,
+            "x": 0.58225,
+            "y": 0.69875,
             "visible": true
           },
           "hard": {
-            "x": 0.41711,
-            "y": 0.72776,
+            "x": 0.41722,
+            "y": 0.72857,
             "visible": true
           },
           "expert": {
-            "x": 0.58289,
-            "y": 0.72776,
+            "x": 0.58278,
+            "y": 0.72857,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.6272,
+            "y": 0.67859,
             "visible": true
           }
         },
@@ -1624,18 +1966,263 @@
         "context": true,
         "width": 1024,
         "height": 512,
-        "brightPixels": 11378,
-        "opaquePixels": 517240,
-        "semiTransparentPixels": 499360,
-        "transparentPixels": 7048
+        "brightPixels": 12022,
+        "opaquePixels": 521220,
+        "semiTransparentPixels": 502821,
+        "transparentPixels": 3068
       },
       "consolePopupScreenshot": "preview-webkit-portrait-console-difficulty.jpg",
       "consolePopupImagePixels": {
-        "brightPixels": 72,
-        "accentPixels": 88,
-        "hash": "a44e155c",
-        "width": 86,
-        "height": 56
+        "brightPixels": 71,
+        "accentPixels": 115,
+        "hash": "982b3994",
+        "width": 103,
+        "height": 71
+      },
+      "consolePopupOutsideMove": {
+        "index": 20,
+        "point": {
+          "x": 213.7863,
+          "y": 374.323
+        }
+      },
+      "consolePopupOutside": {
+        "mode": "cpu",
+        "difficulty": "normal",
+        "difficultyOpen": true,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 4,
+        "expertPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.7148,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.7148,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.3676,
+            "y": 0.74003,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.6324,
+            "y": 0.74003,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.5,
+            "y": 0.68745,
+            "visible": true
+          }
+        },
+        "popupCenter": {
+          "x": 0.5,
+          "y": 0.70981,
+          "visible": true
+        },
+        "popupActions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.70981,
+            "visible": true
+          },
+          "easy": {
+            "x": 0.41775,
+            "y": 0.69875,
+            "visible": true
+          },
+          "normal": {
+            "x": 0.58225,
+            "y": 0.69875,
+            "visible": true
+          },
+          "hard": {
+            "x": 0.41722,
+            "y": 0.72857,
+            "visible": true
+          },
+          "expert": {
+            "x": 0.58278,
+            "y": 0.72857,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.6272,
+            "y": 0.67859,
+            "visible": true
+          }
+        },
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.54817,
+            "y": 0.39785,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.64697,
+            "y": 0.43851,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.3505,
+            "y": 0.48056,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.4493,
+            "y": 0.52409,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 64,
+          "width": 390,
+          "height": 780
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "consolePopupClosed": {
+        "mode": "cpu",
+        "difficulty": "normal",
+        "difficultyOpen": false,
+        "current": "light",
+        "moveNumber": 0,
+        "lightScore": "2",
+        "darkScore": "2",
+        "undoDisabled": true,
+        "resetDisabled": false,
+        "consoleMounted": true,
+        "consoleKind": "3d",
+        "console3d": true,
+        "sceneReady": true,
+        "difficultyButtons": 0,
+        "expertPressed": false,
+        "headerDimmed": false,
+        "headerOpacity": 1,
+        "center": {
+          "x": 0.5,
+          "y": 0.7148,
+          "visible": true
+        },
+        "actions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.7148,
+            "visible": true
+          },
+          "undo": {
+            "x": 0.3676,
+            "y": 0.74003,
+            "visible": true
+          },
+          "reset": {
+            "x": 0.6324,
+            "y": 0.74003,
+            "visible": true
+          },
+          "difficulty": {
+            "x": 0.5,
+            "y": 0.68745,
+            "visible": true
+          }
+        },
+        "popupCenter": {
+          "x": 0.5,
+          "y": 0.70981,
+          "visible": true
+        },
+        "popupActions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.70981,
+            "visible": true
+          },
+          "easy": {
+            "x": 0.41775,
+            "y": 0.69875,
+            "visible": true
+          },
+          "normal": {
+            "x": 0.58225,
+            "y": 0.69875,
+            "visible": true
+          },
+          "hard": {
+            "x": 0.41722,
+            "y": 0.72857,
+            "visible": true
+          },
+          "expert": {
+            "x": 0.58278,
+            "y": 0.72857,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.6272,
+            "y": 0.67859,
+            "visible": true
+          }
+        },
+        "validMoves": [
+          {
+            "index": 20,
+            "x": 0.54817,
+            "y": 0.39785,
+            "visible": true
+          },
+          {
+            "index": 29,
+            "x": 0.64697,
+            "y": 0.43851,
+            "visible": true
+          },
+          {
+            "index": 34,
+            "x": 0.3505,
+            "y": 0.48056,
+            "visible": true
+          },
+          {
+            "index": 43,
+            "x": 0.4493,
+            "y": 0.52409,
+            "visible": true
+          }
+        ],
+        "canvasBounds": {
+          "left": 0,
+          "top": 64,
+          "width": 390,
+          "height": 780
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
       },
       "consolePopupExpert": {
         "mode": "cpu",
@@ -1657,60 +2244,65 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.71398,
+          "y": 0.7148,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.71398,
+            "y": 0.7148,
             "visible": true
           },
           "undo": {
-            "x": 0.36742,
-            "y": 0.73923,
+            "x": 0.3676,
+            "y": 0.74003,
             "visible": true
           },
           "reset": {
-            "x": 0.63258,
-            "y": 0.73923,
+            "x": 0.6324,
+            "y": 0.74003,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.6866,
+            "y": 0.68745,
             "visible": true
           }
         },
         "popupCenter": {
           "x": 0.5,
-          "y": 0.70898,
+          "y": 0.70981,
           "visible": true
         },
         "popupActions": {
           "center": {
             "x": 0.5,
-            "y": 0.70898,
+            "y": 0.70981,
             "visible": true
           },
           "easy": {
-            "x": 0.41764,
-            "y": 0.69791,
+            "x": 0.41775,
+            "y": 0.69875,
             "visible": true
           },
           "normal": {
-            "x": 0.58236,
-            "y": 0.69791,
+            "x": 0.58225,
+            "y": 0.69875,
             "visible": true
           },
           "hard": {
-            "x": 0.41711,
-            "y": 0.72776,
+            "x": 0.41722,
+            "y": 0.72857,
             "visible": true
           },
           "expert": {
-            "x": 0.58289,
-            "y": 0.72776,
+            "x": 0.58278,
+            "y": 0.72857,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.6272,
+            "y": 0.67859,
             "visible": true
           }
         },
@@ -1753,9 +2345,9 @@
       },
       "consoleScreenshot": "preview-webkit-portrait-console.jpg",
       "consoleImagePixels": {
-        "brightPixels": 180,
+        "brightPixels": 184,
         "accentPixels": 4,
-        "hash": "b01a8fa8",
+        "hash": "3e70c212",
         "width": 132,
         "height": 81
       },
@@ -1786,28 +2378,28 @@
         "headerOpacity": 0.42,
         "center": {
           "x": 0.5,
-          "y": 0.71398,
+          "y": 0.7148,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.71398,
+            "y": 0.7148,
             "visible": true
           },
           "undo": {
-            "x": 0.36742,
-            "y": 0.73923,
+            "x": 0.3676,
+            "y": 0.74003,
             "visible": true
           },
           "reset": {
-            "x": 0.63258,
-            "y": 0.73923,
+            "x": 0.6324,
+            "y": 0.74003,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.6866,
+            "y": 0.68745,
             "visible": true
           }
         },
@@ -1852,9 +2444,9 @@
       },
       "consoleActiveScreenshot": "preview-webkit-portrait-console-active.jpg",
       "consoleActiveImagePixels": {
-        "brightPixels": 194,
-        "accentPixels": 3,
-        "hash": "e43f0b74",
+        "brightPixels": 199,
+        "accentPixels": 7,
+        "hash": "bc55227e",
         "width": 132,
         "height": 81
       },
@@ -1878,28 +2470,28 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.71398,
+          "y": 0.7148,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.71398,
+            "y": 0.7148,
             "visible": true
           },
           "undo": {
-            "x": 0.36742,
-            "y": 0.73923,
+            "x": 0.3676,
+            "y": 0.74003,
             "visible": true
           },
           "reset": {
-            "x": 0.63258,
-            "y": 0.73923,
+            "x": 0.6324,
+            "y": 0.74003,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.6866,
+            "y": 0.68745,
             "visible": true
           }
         },
@@ -1969,28 +2561,28 @@
         "headerOpacity": 1,
         "center": {
           "x": 0.5,
-          "y": 0.71398,
+          "y": 0.7148,
           "visible": true
         },
         "actions": {
           "center": {
             "x": 0.5,
-            "y": 0.71398,
+            "y": 0.7148,
             "visible": true
           },
           "undo": {
-            "x": 0.36742,
-            "y": 0.73923,
+            "x": 0.3676,
+            "y": 0.74003,
             "visible": true
           },
           "reset": {
-            "x": 0.63258,
-            "y": 0.73923,
+            "x": 0.6324,
+            "y": 0.74003,
             "visible": true
           },
           "difficulty": {
             "x": 0.5,
-            "y": 0.6866,
+            "y": 0.68745,
             "visible": true
           }
         },

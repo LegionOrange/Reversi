@@ -49,18 +49,24 @@ import { MotionPreferenceContext, usePrefersReducedMotion } from "./visuals/Moti
 import {
   CAMERA_DAMPING_FACTOR,
   DISC_FLIP_LAMBDA,
+  INTRODUCTION_DURATION_SECONDS,
   MARKER_MOTION_LAMBDA,
   TURN_TOKEN_FLIP_LAMBDA,
-  dampMotion,
+  dampMotionToRest,
+  discNeedsNextFrame,
   flipLift,
   flipProgress,
   flipPulseDelay,
   flipWaveAxis,
-  ghostHeight,
-  ghostYaw,
+  GHOST_HOVER_LIFT,
+  GHOST_HOVER_YAW,
+  GHOST_MOTION_LAMBDA,
+  GHOST_REST_Y,
   introductionEase,
+  motionNeedsNextFrame,
 } from "./visuals/motion";
 import { PerformancePanel, PerformanceRecorder } from "./visuals/PerformanceDiagnostics";
+import { DemandClock } from "./visuals/DemandClock";
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
 import { TableConsole } from "./TableConsole";
@@ -483,7 +489,7 @@ function getCameraPose(aspect: number, distanceScale = 1) {
 
 function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceScale: number }) {
   const reducedMotion = React.useContext(MotionPreferenceContext);
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls> | null>(null);
   // Endast CI:s uttryckliga macro-URL:er får närgångna poser. Spelaren behåller
   // samma zoomgränser; små porträttskärmar har en något närmare standardpose.
@@ -533,7 +539,8 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
     instance.update();
     instance.saveState();
     instance.enableDamping = damping;
-  }, [camera, captureDisc, captureMacro, distanceScale, size.width, size.height]);
+    invalidate();
+  }, [camera, captureDisc, captureMacro, distanceScale, invalidate, size.width, size.height]);
 
   useEffect(() => applyPose(), [applyPose, resetKey]);
 
@@ -544,6 +551,7 @@ function FreeCamera({ resetKey, distanceScale }: { resetKey: number; distanceSca
       enablePan
       enableDamping={!reducedMotion}
       dampingFactor={CAMERA_DAMPING_FACTOR}
+      onChange={() => invalidate()}
       rotateSpeed={0.65}
       panSpeed={0.75}
       zoomSpeed={0.85}
@@ -570,6 +578,7 @@ const Disc = memo(function Disc({
   moveNumber: number;
 }) {
   const reducedMotion = React.useContext(MotionPreferenceContext);
+  const invalidate = useThree((state) => state.invalidate);
   const group = useRef<Group | null>(null);
   const flipAxis = useRef(new Vector3(1, 0, 0));
   const flipDelta = useRef(new Quaternion());
@@ -584,6 +593,7 @@ const Disc = memo(function Disc({
   const previousMoveNumber = useRef(moveNumber);
   const flipStart = useRef<number | null>(null);
   const born = useRef<number | null>(null);
+  const introductionComplete = useRef(reducedMotion);
   const geometries = resources.geometries[discVariant(index)];
   // Samma fasta tvåsidiga material används före, under och efter vändningen.
   const lod = useMemo(() => createLatheLod(
@@ -591,6 +601,8 @@ const Disc = memo(function Disc({
     resources.materials,
     DISC_LOD_DISTANCES,
   ), [geometries, resources]);
+
+  useEffect(() => { invalidate(); }, [color, invalidate, lastMove, moveNumber, reducedMotion, resources]);
 
   useFrame((state, delta) => {
     const object = group.current;
@@ -615,17 +627,27 @@ const Disc = memo(function Disc({
     // Väntande brickor står still tills vågen följer draglinjen till dem.
     const flipStarted = reducedMotion || flipStart.current === null || state.clock.elapsedTime >= flipStart.current;
     if (flipStarted) {
-      rotation.current = dampMotion(rotation.current, target.current, DISC_FLIP_LAMBDA, delta, reducedMotion);
+      rotation.current = dampMotionToRest(rotation.current, target.current, DISC_FLIP_LAMBDA, delta, reducedMotion);
     }
     const progress = flipProgress(rotation.current, target.current);
     object.quaternion.copy(flipFrom.current).slerp(flipTo.current, progress);
 
     const age = state.clock.elapsedTime - (born.current ?? state.clock.elapsedTime);
-    const ease = introductionEase(age, reducedMotion);
+    if (reducedMotion || age >= INTRODUCTION_DURATION_SECONDS) introductionComplete.current = true;
+    const ease = introductionComplete.current ? 1 : introductionEase(age, reducedMotion);
     const lift = flipStarted ? flipLift(rotation.current, target.current, reducedMotion, 0.38) : 0;
 
     object.position.y = DISC_REST_Y + (1 - ease) * 1.25 + lift;
     object.scale.setScalar(Math.max(0.001, ease));
+
+    if (discNeedsNextFrame(
+      !introductionComplete.current,
+      state.clock.elapsedTime,
+      flipStart.current,
+      rotation.current,
+      target.current,
+      reducedMotion,
+    )) invalidate();
   });
 
   return (
@@ -639,6 +661,7 @@ const Disc = memo(function Disc({
 
 function TurnToken({ current, resources, position }: { current: Player; resources: DiscResources; position: [number, number, number] }) {
   const reducedMotion = React.useContext(MotionPreferenceContext);
+  const invalidate = useThree((state) => state.invalidate);
   const group = useRef<Group | null>(null);
   const rotation = useRef(current === "dark" ? Math.PI : 0);
   const target = useRef(rotation.current);
@@ -650,6 +673,8 @@ function TurnToken({ current, resources, position }: { current: Player; resource
     DISC_LOD_DISTANCES,
   ), [resources]);
 
+  useEffect(() => { invalidate(); }, [current, invalidate, reducedMotion, resources]);
+
   useFrame((_, delta) => {
     const object = group.current;
     if (!object) return;
@@ -659,9 +684,10 @@ function TurnToken({ current, resources, position }: { current: Player; resource
       previousColor.current = current;
     }
 
-    rotation.current = dampMotion(rotation.current, target.current, TURN_TOKEN_FLIP_LAMBDA, delta, reducedMotion);
+    rotation.current = dampMotionToRest(rotation.current, target.current, TURN_TOKEN_FLIP_LAMBDA, delta, reducedMotion);
     object.rotation.x = rotation.current;
     object.position.y = position[1] + flipLift(rotation.current, target.current, reducedMotion, 0.12);
+    if (motionNeedsNextFrame(rotation.current, target.current)) invalidate();
   });
 
   return (
@@ -673,6 +699,7 @@ function TurnToken({ current, resources, position }: { current: Player; resource
 
 const MoveMarker = memo(function MoveMarker({ index, active, resources }: { index: number; active: boolean; resources: MarkerResources }) {
   const reducedMotion = React.useContext(MotionPreferenceContext);
+  const invalidate = useThree((state) => state.invalidate);
   const group = useRef<Group | null>(null);
   const lod = useMemo(() => createLatheLod(resources.geometries, resources.material, MARKER_LOD_DISTANCES), [resources]);
 
@@ -681,14 +708,19 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
     lod.levels.forEach((level) => {
       (level.object as Mesh).material = material;
     });
-  }, [active, lod, resources]);
+    invalidate();
+  }, [active, invalidate, lod, resources]);
 
   useFrame((_, delta) => {
     const object = group.current;
     if (!object) return;
-    const scale = dampMotion(object.scale.x, active ? 1.16 : 1, MARKER_MOTION_LAMBDA, delta, reducedMotion);
+    const targetScale = active ? 1.16 : 1;
+    const targetY = active ? 0.088 : 0.074;
+    const scale = dampMotionToRest(object.scale.x, targetScale, MARKER_MOTION_LAMBDA, delta, reducedMotion);
+    const y = dampMotionToRest(object.position.y, targetY, MARKER_MOTION_LAMBDA, delta, reducedMotion);
     object.scale.setScalar(scale);
-    object.position.y = dampMotion(object.position.y, active ? 0.088 : 0.074, MARKER_MOTION_LAMBDA, delta, reducedMotion);
+    object.position.y = y;
+    if (motionNeedsNextFrame(scale, targetScale) || motionNeedsNextFrame(y, targetY)) invalidate();
   });
 
   return (
@@ -700,16 +732,31 @@ const MoveMarker = memo(function MoveMarker({ index, active, resources }: { inde
 
 function GhostDisc({ index, color, resources }: { index: number; color: Player; resources: DiscResources }) {
   const reducedMotion = React.useContext(MotionPreferenceContext);
+  const invalidate = useThree((state) => state.invalidate);
   const group = useRef<Group | null>(null);
 
-  useFrame((state) => {
-    if (!group.current) return;
-    group.current.position.y = ghostHeight(state.clock.elapsedTime, reducedMotion);
-    group.current.rotation.y = ghostYaw(state.clock.elapsedTime, reducedMotion);
+  useEffect(() => {
+    const object = group.current;
+    if (!object) return;
+    // A new hover gets one short impulse. It must not keep the demand loop
+    // alive forever when the pointer rests over a valid move.
+    object.position.y = reducedMotion ? GHOST_REST_Y : GHOST_REST_Y + GHOST_HOVER_LIFT;
+    object.rotation.y = reducedMotion ? 0 : GHOST_HOVER_YAW;
+    invalidate();
+  }, [color, index, invalidate, reducedMotion, resources]);
+
+  useFrame((_, delta) => {
+    const object = group.current;
+    if (!object) return;
+    const y = dampMotionToRest(object.position.y, GHOST_REST_Y, GHOST_MOTION_LAMBDA, delta, reducedMotion);
+    const yaw = dampMotionToRest(object.rotation.y, 0, GHOST_MOTION_LAMBDA, delta, reducedMotion);
+    object.position.y = y;
+    object.rotation.y = yaw;
+    if (motionNeedsNextFrame(y, GHOST_REST_Y) || motionNeedsNextFrame(yaw, 0)) invalidate();
   });
 
   return (
-    <group ref={group} position={[squareX(index), 0.43, squareZ(index)]}>
+    <group ref={group} position={[squareX(index), GHOST_REST_Y, squareZ(index)]}>
       <mesh geometry={resources.geometries[discVariant(index)].high}>
         <meshPhysicalMaterial
           color={color === "light" ? "#f4f5f0" : "#111514"}
@@ -794,7 +841,6 @@ function RaycastController({
 
     const pickConsole = (clientX: number, clientY: number): {
       action: ConsoleAction | null;
-      dismiss: boolean;
     } | null => {
       if (!consoleState) return null;
       setRay(clientX, clientY);
@@ -803,15 +849,17 @@ function RaycastController({
         if (popup) {
           popup.updateWorldMatrix(true, false);
           const hit = raycaster.intersectObject(popup, false)[0];
-          if (hit) return { action: hit.uv ? difficultyActionFromUv(hit.uv) : null, dismiss: false };
+          if (hit) return { action: hit.uv ? difficultyActionFromUv(hit.uv) : null };
         }
-        return { action: "closeDifficulty", dismiss: true };
+        // The popup is modal on the virtual screen. Outside clicks are ignored,
+        // never treated as a close gesture or as a move on the board behind it.
+        return { action: null };
       }
       const plane = consolePickPlane.current;
       if (!plane) return null;
       plane.updateWorldMatrix(true, false);
       const hit = raycaster.intersectObject(plane, false)[0];
-      return hit ? { action: hit.uv ? consoleActionFromUv(hit.uv) : null, dismiss: false } : null;
+      return hit ? { action: hit.uv ? consoleActionFromUv(hit.uv) : null } : null;
     };
 
     const pick = (clientX: number, clientY: number) => {
@@ -852,7 +900,7 @@ function RaycastController({
       if (consoleHit) {
         const enabled = consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!);
         setHovered(null);
-        element.style.cursor = consoleHit.dismiss ? "default" : enabled ? "pointer" : "grab";
+        element.style.cursor = enabled ? "pointer" : "grab";
         return;
       }
       if (!interactive) {
@@ -888,9 +936,7 @@ function RaycastController({
 
       const consoleHit = pickConsole(event.clientX, event.clientY);
       if (consoleHit) {
-        if (consoleHit.dismiss) {
-          onConsoleAction("closeDifficulty");
-        } else if (consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!)) {
+        if (consoleHit.action && isConsoleActionEnabled(consoleHit.action, consoleState!)) {
           onConsoleAction(consoleHit.action);
         }
         setHovered(null);
@@ -1006,21 +1052,22 @@ function createBoardLod(felt: FeltTextureSet, settings: FeltMaterialSettings = {
     createFeltMaterial(felt, "medium", settings),
     createFeltMaterial(felt, "low", settings),
   ];
-  // Ink must stay dark at grazing angles. A lit standard material develops a
-  // strong Fresnel reflection in macro view and makes the grid look white.
+  // Unlit, opaque ink keeps every line, crossing and intersection dot the same
+  // color. Transparent overlaps previously compounded into darker green blobs,
+  // while a lit standard material developed a white Fresnel reflection in macro.
   const lineParameters = {
-    color: "#0a3524",
-    transparent: true,
-    opacity: 0.62,
+    color: "#101713",
+    transparent: false,
+    opacity: 1,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
     depthWrite: false,
   };
   const lineMaterials: BoardLodResources["lineMaterials"] = [
-    new MeshBasicMaterial(lineParameters),
-    new MeshBasicMaterial({ ...lineParameters, opacity: 0.58 }),
-    new MeshBasicMaterial({ ...lineParameters, opacity: 0.5 }),
+    new MeshBasicMaterial({ ...lineParameters }),
+    new MeshBasicMaterial({ ...lineParameters }),
+    new MeshBasicMaterial({ ...lineParameters }),
   ];
   const lod = new LOD();
   lod.name = "felt-board-lod";
@@ -1089,7 +1136,7 @@ function GameScene({
   consoleState: TableConsoleState | null;
   onConsoleAction: (action: ConsoleAction) => void;
 }) {
-  const { size, gl } = useThree();
+  const { size, gl, invalidate } = useThree();
   const consolePickPlane = useRef<Mesh | null>(null);
   const consolePopupPickPlane = useRef<Mesh | null>(null);
   const readyFrames = useRef(0);
@@ -1098,16 +1145,35 @@ function GameScene({
   useEffect(() => {
     readyFrames.current = 0;
     delete gl.domElement.dataset.sceneReady;
+    invalidate();
     return () => {
       delete gl.domElement.dataset.sceneReady;
     };
-  }, [gl]);
+  }, [gl, invalidate]);
 
   useFrame(() => {
     if (readyFrames.current >= 3) return;
     readyFrames.current += 1;
     if (readyFrames.current === 3) gl.domElement.dataset.sceneReady = "true";
+    else invalidate();
   });
+
+  // React mutations outside the render loop must explicitly wake demand mode.
+  useEffect(() => { invalidate(); }, [
+    board,
+    cameraResetKey,
+    consoleState,
+    current,
+    hovered,
+    interactive,
+    invalidate,
+    lastMove,
+    moveNumber,
+    size.height,
+    size.width,
+    validMoves,
+    visualSettings,
+  ]);
   useEffect(() => {
     gl.toneMappingExposure = visualSettings.exposure;
   }, [gl, visualSettings.exposure]);
@@ -2367,6 +2433,7 @@ export default function App() {
       <main className="game-surface relative min-h-0 flex-1">
         <Canvas
           className="absolute inset-0"
+          frameloop="demand"
           shadows
           dpr={[1, 2]}
           camera={{ position: [0, 15.5, 9.5], fov: 38, near: 0.1, far: 120 }}
@@ -2379,6 +2446,7 @@ export default function App() {
           }}
         >
           <MotionPreferenceContext.Provider value={reducedMotion}>
+            <DemandClock />
             {performanceDiagnostics && <PerformanceRecorder target={performanceTarget} />}
             <Suspense fallback={null}>
               <GameScene
@@ -2439,6 +2507,15 @@ export default function App() {
                 {option.label}
               </button>
             ))}
+            {difficultyOpen && (
+              <button
+                type="button"
+                data-testid="console-close-difficulty-accessible"
+                onClick={() => selectConsoleAction("closeDifficulty")}
+              >
+                Stäng svårighetsgrad
+              </button>
+            )}
           </div>
         )}
         {debugMaterials && <MaterialDebugPanel settings={visualSettings} onChange={setVisualSettings} />}

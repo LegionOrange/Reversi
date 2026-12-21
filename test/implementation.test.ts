@@ -37,7 +37,8 @@ test("performance diagnostics are opt-in and read renderer information without q
   assert.match(diagnostics, /info\.memory\.textures/);
   assert.match(diagnostics, /gl\.getPixelRatio\(\)/);
   assert.match(diagnostics, /data-testid="performance-panel"/);
-  assert.doesNotMatch(app, /frameloop="demand"/);
+  assert.match(app, /frameloop="demand"/);
+  assert.match(diagnostics, /dataset\.perfFrames/);
   assert.doesNotMatch(diagnostics, /setPixelRatio|setSize\(|shadowMapSize\s*=/);
 });
 

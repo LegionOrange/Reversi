@@ -41,14 +41,16 @@ test("material and fiber documentation matches executable values", () => {
   const chunks = Number(fibers.match(/FELT_FIBER_CHUNK_COUNT = (\d+)/)?.[1]);
   const perChunk = Number(fibers.match(/FELT_FIBERS_PER_CHUNK = (\d+)/)?.[1]);
   const instances = chunks * chunks * perChunk;
-  const triangles = instances * 10;
-  assert.equal(instances, 32768);
-  assert.equal(triangles, 327680);
+  const triangles = instances * 8;
+  assert.equal(instances, 36864);
+  assert.equal(triangles, 294912);
   assert.ok(documentation.includes(grouped(perChunk)));
   assert.ok(documentation.includes(grouped(instances)));
   assert.ok(materialDoc.includes(grouped(triangles)));
-  assert.match(fibers, /random\(\) < 0\.002/);
+  assert.match(fibers, /lengthClass < 0\.002/);
+  assert.match(fibers, /lengthClass < 0\.08/);
   assert.match(materialDoc, /0,2 % per instans/);
+  assert.match(materialDoc, /7,8 % per instans/);
 });
 
 test("encoded normal-map documentation matches the actual chunk set", () => {

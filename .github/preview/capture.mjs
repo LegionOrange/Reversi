@@ -25,6 +25,53 @@ const settleFrames = async (page) => {
   }));
 };
 
+const readPerfFrames = async (page) => {
+  const raw = await page.locator('canvas').first().getAttribute('data-perf-frames');
+  const value = Number(raw);
+  if (raw === null || !Number.isInteger(value) || value < 0) {
+    throw new Error(`Invalid performance frame counter: ${raw}`);
+  }
+  return value;
+};
+
+const measurePerfIdle = async (page, observationMs = 800, timeoutMs = 20000) => {
+  const startedAt = Date.now();
+  let previous = await readPerfFrames(page);
+  let lastChangeAt = startedAt;
+  let settled = false;
+
+  // Wait for active introduction/camera motion to finish first. The actual
+  // measurement is a fixed window, so intermittent frames cannot be hidden by
+  // repeatedly moving the start of the observation window.
+  while (Date.now() - startedAt <= timeoutMs) {
+    await page.waitForTimeout(100);
+    const current = await readPerfFrames(page);
+    const now = Date.now();
+    if (current !== previous) {
+      previous = current;
+      lastChangeAt = now;
+    }
+    if (now - lastChangeAt >= 300) {
+      settled = true;
+      break;
+    }
+  }
+  if (!settled) {
+    throw new Error(`WebGL rendering did not settle within ${timeoutMs} ms`);
+  }
+
+  const start = await readPerfFrames(page);
+  const measurementStartedAt = Date.now();
+  await page.waitForTimeout(observationMs);
+  const end = await readPerfFrames(page);
+  return {
+    start,
+    end,
+    renderedFrames: end - start,
+    observationMs: Date.now() - measurementStartedAt,
+  };
+};
+
 const waitForSceneReady = async (page) => {
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.sceneReady === 'true', null, { timeout: 60000 });
   await settleFrames(page);
@@ -50,7 +97,7 @@ const consoleImageRegion = (state) => {
 
 const consolePopupImageRegion = (state) => {
   if (!state?.popupCenter || !state.canvasBounds) return null;
-  const points = [state.popupCenter, ...['easy', 'normal', 'hard', 'expert'].map((action) => state.popupActions?.[action])]
+  const points = [state.popupCenter, ...['easy', 'normal', 'hard', 'expert', 'closeDifficulty'].map((action) => state.popupActions?.[action])]
     .filter((point) => point?.visible);
   if (points.length < 5) return null;
   const bounds = state.canvasBounds;
@@ -248,6 +295,17 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
         viewport: { width: window.innerWidth, height: window.innerHeight },
       };
     });
+
+    const waitForHeaderOpacity = async (dimmed) => {
+      await page.waitForFunction((expectedDimmed) => {
+        const header = document.querySelector('header');
+        if (!header) return false;
+        const opacity = Number(getComputedStyle(header).opacity);
+        const actualDimmed = header.classList.contains('game-header-dimmed');
+        return actualDimmed === expectedDimmed &&
+          (expectedDimmed ? Math.abs(opacity - 0.42) <= 0.02 : opacity >= 0.99);
+      }, dimmed, { timeout: 20000 });
+    };
 
     const clickNormalizedPoint = async (point, label) => {
       if (!point || !point.visible) throw new Error(`${label} is not visible in the 3D viewport`);
@@ -490,6 +548,80 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     result.performanceScreenshot = `preview-${target.key}-performance.jpg`;
     await page.screenshot({ path: result.performanceScreenshot, type: 'jpeg', quality: 88, fullPage: false, timeout: 30000, scale: 'css' });
 
+    // Demand mode must stop WebGL completely at idle, then wake for camera input.
+    result.idlePerformance = await measurePerfIdle(page);
+    const cameraBounds = await page.locator('canvas').first().boundingBox();
+    if (!cameraBounds) throw new Error('Canvas has no bounds for the demand-camera check');
+    const cameraStart = await readPerfFrames(page);
+    await page.evaluate(({ x, y }) => {
+      const canvas = document.querySelector('canvas');
+      if (!canvas) throw new Error('Canvas disappeared before the demand-camera check');
+      canvas.dispatchEvent(new WheelEvent('wheel', {
+        deltaY: -500,
+        clientX: x,
+        clientY: y,
+        bubbles: true,
+        cancelable: true,
+      }));
+    }, { x: cameraBounds.x + cameraBounds.width / 2, y: cameraBounds.y + cameraBounds.height / 2 });
+    await page.waitForFunction((start) => {
+      const value = Number(document.querySelector('canvas')?.getAttribute('data-perf-frames'));
+      return Number.isInteger(value) && value > start;
+    }, cameraStart, { timeout: 15000 });
+    const cameraEnd = await readPerfFrames(page);
+    result.cameraWake = { start: cameraStart, end: cameraEnd, renderedFrames: cameraEnd - cameraStart };
+    result.postCameraIdle = await measurePerfIdle(page);
+
+    // Reduced motion is useful for deterministic captures, but it must not be
+    // the only idle proof. Reload with normal motion, keep the pointer outside
+    // the canvas, and wait for the introduction and camera damping to settle.
+    mark(result, 'capturing-performance-normal-motion');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.mouse.move(0, 0);
+    const normalMotionResponse = await page.goto(performanceUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
+    result.normalMotionNavigationStatus = normalMotionResponse ? normalMotionResponse.status() : null;
+    await waitForSceneReady(page);
+    await page.waitForSelector('[data-testid="performance-panel"]', { timeout: 60000 });
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('[data-testid="performance-panel"]');
+      return Number(panel ? panel.getAttribute('data-sample-count') : 0) >= 2;
+    }, null, { timeout: 30000 });
+    result.normalMotionReducedMotion = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    await page.mouse.move(0, 0);
+    result.fullMotionIdle = await measurePerfIdle(page, 800, 30000);
+
+    // Edge's idle case can leave the pointer over a valid move. Prove that
+    // hover wakes demand rendering once, then settles to zero frames too.
+    if (target.key === 'chromium-desktop') {
+      const hoverMove = await page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        try {
+          return JSON.parse(canvas.dataset.validMoves || '[]').find((move) => move.visible) || null;
+        } catch { return null; }
+      });
+      const hoverBounds = await page.locator('canvas').first().boundingBox();
+      if (!hoverMove || !hoverBounds) throw new Error('No visible valid move for the hover-idle check');
+      const hoverStart = await readPerfFrames(page);
+      await page.mouse.move(
+        hoverBounds.x + hoverMove.x * hoverBounds.width,
+        hoverBounds.y + hoverMove.y * hoverBounds.height,
+      );
+      await page.waitForFunction((start) => {
+        const value = Number(document.querySelector('canvas')?.getAttribute('data-perf-frames'));
+        return Number.isInteger(value) && value > start;
+      }, hoverStart, { timeout: 15000 });
+      const hoverEnd = await readPerfFrames(page);
+      result.hoverWake = {
+        index: hoverMove.index,
+        start: hoverStart,
+        end: hoverEnd,
+        renderedFrames: hoverEnd - hoverStart,
+      };
+      result.hoverIdle = await measurePerfIdle(page, 800, 30000);
+      await page.mouse.move(0, 0);
+    }
+
     mark(result, 'testing-console-gui');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript(() => {
@@ -530,7 +662,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       if (!root || !canvas || root.getAttribute('data-difficulty-open') !== 'true') return false;
       try {
         const actions = JSON.parse(canvas.dataset.consolePopupActions || '{}');
-        return actions.center?.visible && ['easy', 'normal', 'hard', 'expert'].every((action) => actions[action]?.visible) &&
+        return actions.center?.visible && ['easy', 'normal', 'hard', 'expert', 'closeDifficulty'].every((action) => actions[action]?.visible) &&
           document.querySelectorAll('[data-accessible-difficulty]').length === 4;
       } catch { return false; }
     }, null, { timeout: 60000 });
@@ -545,6 +677,29 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
     const popupImage = await page.screenshot({ path: result.consolePopupScreenshot, type: 'jpeg', quality: 94, fullPage: false, timeout: 30000, scale: 'css' });
     result.consolePopupImagePixels = await measureConsoleImage(page, popupImage, consolePopupImageRegion(result.consolePopup));
 
+    // Click a real, valid board move outside the popup. The click must be
+    // swallowed by the modal console state, not close the popup or play behind it.
+    result.consolePopupOutsideMove = await clickValidMove();
+    await settleFrames(page);
+    result.consolePopupOutside = await readGameState();
+
+    await clickDifficultyAction('closeDifficulty');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      return root?.getAttribute('data-difficulty-open') === 'false';
+    }, null, { timeout: 60000 });
+    result.consolePopupClosed = await readGameState();
+
+    await clickConsoleAction('difficulty');
+    await page.waitForFunction(() => {
+      const root = document.querySelector('[data-testid="game-state"]');
+      const canvas = document.querySelector('canvas');
+      if (!root || !canvas || root.getAttribute('data-difficulty-open') !== 'true') return false;
+      try {
+        const actions = JSON.parse(canvas.dataset.consolePopupActions || '{}');
+        return actions.closeDifficulty?.visible === true;
+      } catch { return false; }
+    }, null, { timeout: 60000 });
     await clickDifficultyAction('expert');
     await page.waitForFunction(() => {
       const root = document.querySelector('[data-testid="game-state"]');
@@ -586,7 +741,10 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       const root = document.querySelector('[data-testid="game-state"]');
       return root?.getAttribute('data-move-number') === '0';
     }, null, { timeout: 60000 });
-    await page.waitForTimeout(350);
+    // The state can update before the CSS opacity transition has finished,
+    // especially on a loaded software-WebKit runner. Wait for the actual
+    // computed style instead of weakening the opacity assertion.
+    await waitForHeaderOpacity(false);
     result.consoleUndo = await readGameState();
 
     mark(result, 'resetting-through-console');
@@ -600,6 +758,7 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       const root = document.querySelector('[data-testid="game-state"]');
       return root?.getAttribute('data-move-number') === '0';
     }, null, { timeout: 60000 });
+    await waitForHeaderOpacity(false);
     await settleFrames(page);
     result.consoleReset = await readGameState();
     saveResults();
@@ -622,9 +781,11 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       ['undo', 'reset', 'difficulty'].some((action) => !projectedActions[action]?.visible) ||
       !popup || popup.difficultyOpen !== true || popup.difficulty !== 'normal' || popup.difficultyButtons !== 4 ||
       !popup.popupCenter?.visible ||
-      ['easy', 'normal', 'hard', 'expert'].some((action) => !projectedPopupActions[action]?.visible) ||
+      ['easy', 'normal', 'hard', 'expert', 'closeDifficulty'].some((action) => !projectedPopupActions[action]?.visible) ||
       !popupExpert || popupExpert.difficultyOpen !== true || popupExpert.difficulty !== 'expert' || popupExpert.expertPressed !== true ||
       !result.consolePopupScreenshot;
+    const popupDismissalFailed = result.consolePopupOutside?.difficultyOpen !== true ||
+      result.consolePopupOutside?.moveNumber !== 0 || result.consolePopupClosed?.difficultyOpen !== false;
     const active = result.consoleActive;
     const undone = result.consoleUndo;
     const reset = result.consoleReset;
@@ -657,11 +818,21 @@ for (const target of targets.filter((item) => selected.has(item.key))) {
       pwa.iconStatuses.some((icon) => icon.status !== 200);
     result.failed = Boolean(
       !result.navigationStatus || result.navigationStatus >= 400 ||
-      variantsFailed || consoleFailed || interactionFailed || textureFailed || imageFailed || pwaFailed ||
+      variantsFailed || consoleFailed || popupDismissalFailed || interactionFailed || textureFailed || imageFailed || pwaFailed ||
       !result.consoleNavigationStatus || result.consoleNavigationStatus >= 400 || !result.consoleScreenshot ||
       !result.performanceNavigationStatus || result.performanceNavigationStatus >= 400 ||
       result.reducedMotion !== true || result.reducedMotionDom !== 'true' ||
       !result.performance || result.performance.sampleCount < 2 ||
+      !result.normalMotionNavigationStatus || result.normalMotionNavigationStatus >= 400 ||
+      result.normalMotionReducedMotion !== false ||
+      !result.fullMotionIdle || result.fullMotionIdle.renderedFrames !== 0 ||
+      (target.key === 'chromium-desktop' && (
+        !result.hoverWake || result.hoverWake.renderedFrames < 1 ||
+        !result.hoverIdle || result.hoverIdle.renderedFrames !== 0
+      )) ||
+      !result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
+      !result.cameraWake || result.cameraWake.renderedFrames < 1 ||
+      !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0 ||
       (target.closeUp && (
         !result.macroNavigationStatus || result.macroNavigationStatus >= 400 ||
         !result.discNavigationStatus || result.discNavigationStatus >= 400 ||

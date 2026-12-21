@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   BufferGeometry,
   Color,
@@ -14,8 +14,8 @@ import {
 } from "three";
 
 export const FELT_FIBER_CHUNK_COUNT = 4;
-export const FELT_FIBERS_PER_CHUNK = 2048;
-export const FELT_FIBER_GEOMETRY_VARIANTS = 4;
+export const FELT_FIBERS_PER_CHUNK = 2304;
+export const FELT_FIBER_GEOMETRY_VARIANTS = 6;
 
 const BOARD_SIZE = 8;
 const UP = new Vector3(0, 1, 0);
@@ -60,7 +60,7 @@ function createRandom(seed: number) {
  * the silhouette organic when the macro camera looks across the felt.
  */
 function createFiberGeometry(variant: number) {
-  const segments = 5;
+  const segments = 4;
   const positions: number[] = [];
   const indices: number[] = [];
   const phase = variant * 1.37;
@@ -69,11 +69,11 @@ function createFiberGeometry(variant: number) {
     const t = step / segments;
     const envelope = Math.sin(Math.PI * t);
     const taper = 0.12 + 0.88 * envelope;
-    const curve = Math.sin(t * Math.PI * 2 * frequency + phase) * envelope * 0.08;
+    const curve = Math.sin(t * Math.PI * 2 * frequency + phase) * envelope * 0.1;
     const arch = envelope * (0.78 + variant * 0.07)
       + Math.sin(t * Math.PI * 4 + phase) * envelope * 0.12;
     for (const side of [-1, 1]) {
-      positions.push(t - 0.5, arch, curve + side * taper * 0.026);
+      positions.push(t - 0.5, arch, curve + side * taper * 0.018);
     }
   }
   for (let step = 0; step < segments; step += 1) {
@@ -145,13 +145,16 @@ export function createFeltFiberSystem(
       const scale = new Vector3();
       const color = new Color();
       for (let index = 0; index < capacity; index += 1) {
-        // The dense PBR bed carries the pile. These short ribbons add soft
-        // silhouette, while only 0.2 percent are longer stray fibers.
-        const length = random() < 0.002
-          ? 0.07 + random() * 0.03
-          : 0.018 + random() * 0.026;
-        const height = 0.0008 + random() * 0.0012;
-        const widthFactor = 0.85 + random() * 0.5;
+        // Three length classes and six crimp variants break up the repetitive
+        // macro pattern without adding work to the ordinary overview.
+        const lengthClass = random();
+        const length = lengthClass < 0.002
+          ? 0.055 + random() * 0.025
+          : lengthClass < 0.08
+            ? 0.032 + random() * 0.02
+            : 0.014 + random() * 0.024;
+        const height = 0.0006 + random() * 0.0014;
+        const widthFactor = 0.65 + random() * 0.65;
         position.set(
           center.x + (random() - 0.5) * chunkSize * 0.96,
           boardTopY + 0.00012 + random() * 0.00028,
@@ -161,7 +164,7 @@ export function createFeltFiberSystem(
         scale.set(length, height, length * widthFactor);
         matrix.compose(position, quaternion, scale);
         mesh.setMatrixAt(index, matrix);
-        color.copy(FIBER_DARK).lerp(FIBER_LIGHT, random() * 0.82);
+        color.copy(FIBER_DARK).lerp(FIBER_LIGHT, random() * 0.86);
         mesh.setColorAt(index, color);
       }
       mesh.instanceMatrix.needsUpdate = true;
@@ -199,7 +202,7 @@ export function updateFeltFiberLOD(
     const count = Math.floor(chunk.capacity * fade);
     chunk.mesh.count = count;
     chunk.mesh.visible = count > 0 && fade > 0.001;
-    chunk.material.opacity = fade * 0.78;
+    chunk.material.opacity = fade * 0.8;
   }
 }
 
@@ -222,7 +225,9 @@ export function FeltFiberLOD({
     () => createFeltFiberSystem(boardTopY, { density }),
     [boardTopY, density],
   );
+  const invalidate = useThree((state) => state.invalidate);
   useFrame(({ camera }) => updateFeltFiberLOD(system, camera.position, distance));
+  useEffect(() => { invalidate(); }, [distance, invalidate, system]);
   useEffect(() => () => disposeFeltFiberSystem(system), [system]);
   return <primitive object={system.group} />;
 }

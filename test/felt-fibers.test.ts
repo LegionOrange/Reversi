@@ -85,9 +85,18 @@ class InstancedMesh {
     this.material = material;
     this.count = capacity;
   }
-  setMatrixAt(index: number, matrix: Matrix4) { this.matrices[index] = matrix; }
+  setMatrixAt(index: number, matrix: Matrix4) {
+    // Real InstancedMesh copies into its instance buffer instead of retaining
+    // the reusable matrix object passed by the caller.
+    this.matrices[index] = {
+      ...matrix,
+      position: { ...matrix.position! },
+      quaternion: { ...matrix.quaternion! },
+      scale: { ...matrix.scale! },
+    } as Matrix4;
+  }
   setColorAt(index: number, color: Color) {
-    this.colors[index] = color;
+    this.colors[index] = { ...color } as Color;
     this.instanceColor ||= { needsUpdate: false };
   }
   computeBoundingSphere() { this.boundingSphereComputed = true; }
@@ -119,21 +128,25 @@ const api = (sandbox as unknown as { api: any }).api;
 test("fiber LOD has a bounded deterministic 4x4 instance budget", () => {
   const system = api.createFeltFiberSystem(0.06, { density: 1 });
   assert.equal(api.FELT_FIBER_CHUNK_COUNT, 4);
-  assert.equal(api.FELT_FIBERS_PER_CHUNK, 2048);
+  assert.equal(api.FELT_FIBERS_PER_CHUNK, 2304);
+  assert.equal(api.FELT_FIBER_GEOMETRY_VARIANTS, 6);
   assert.equal(system.chunks.length, 16);
   assert.equal(system.group.children.length, 16);
-  assert.equal(system.geometries.length, 4);
-  assert.equal(system.chunks.reduce((sum: number, chunk: any) => sum + chunk.capacity, 0), 32768);
+  assert.equal(system.geometries.length, 6);
+  assert.equal(system.chunks.reduce((sum: number, chunk: any) => sum + chunk.capacity, 0), 36864);
   for (const chunk of system.chunks) {
-    assert.equal(chunk.capacity, 2048);
-    assert.equal(chunk.mesh.matrices.length, 2048);
-    assert.equal(chunk.mesh.colors.length, 2048);
+    assert.equal(chunk.capacity, 2304);
+    assert.equal(chunk.mesh.matrices.length, 2304);
+    assert.equal(chunk.mesh.colors.length, 2304);
     assert.equal(chunk.mesh.count, 0);
     assert.equal(chunk.mesh.visible, false);
     assert.equal(chunk.mesh.frustumCulled, true);
     assert.equal(chunk.mesh.boundingSphereComputed, true);
-    assert.equal(chunk.mesh.geometry.index.length, 30, "Five segments make ten triangles per ribbon");
+    assert.equal(chunk.mesh.geometry.index.length, 24, "Four segments make eight triangles per ribbon");
   }
+  const lengths = system.chunks[0].mesh.matrices.map((matrix: Matrix4) => matrix.scale?.x || 0);
+  assert(Math.min(...lengths) < 0.02 && Math.max(...lengths) > 0.055, "Short and long fibers enrich the macro layer");
+  assert(lengths.some((length: number) => length >= 0.032 && length <= 0.052), "Medium fibers add length variation");
   const repeated = api.createFeltFiberSystem(0.06, { density: 1 });
   assert.deepEqual(system.chunks[0].mesh.matrices[0], repeated.chunks[0].mesh.matrices[0], "Fiber placement is deterministic");
   api.disposeFeltFiberSystem(system);

@@ -21,6 +21,8 @@ import {
   DIFFICULTY_ACTIONS,
   DIFFICULTY_BUTTON_RECTS,
   DIFFICULTY_OPTIONS,
+  POPUP_ACTIONS,
+  POPUP_BUTTON_RECTS,
   TABLE_SURFACE_Y,
   getConsoleActionWorldPoint,
   getConsoleCenterWorldPoint,
@@ -34,19 +36,10 @@ import type { MainConsoleAction, TableConsoleLayout, TableConsoleState } from ".
 type CanvasContext = CanvasRenderingContext2D;
 type ButtonRect = { x: number; y: number; width: number; height: number };
 
-function roundedRectPath(context: CanvasContext, rect: ButtonRect, radius: number) {
+function rectPath(context: CanvasContext, rect: ButtonRect) {
   const { x, y, width, height } = rect;
-  const r = Math.min(radius, width / 2, height / 2);
   context.beginPath();
-  context.moveTo(x + r, y);
-  context.lineTo(x + width - r, y);
-  context.quadraticCurveTo(x + width, y, x + width, y + r);
-  context.lineTo(x + width, y + height - r);
-  context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-  context.lineTo(x + r, y + height);
-  context.quadraticCurveTo(x, y + height, x, y + height - r);
-  context.lineTo(x, y + r);
-  context.quadraticCurveTo(x, y, x + r, y);
+  context.rect(x, y, width, height);
   context.closePath();
 }
 
@@ -116,7 +109,7 @@ function drawDifficultyIcon(context: CanvasContext, x: number, y: number, state:
   }
   for (let index = 0; index < 4; index += 1) {
     context.globalAlpha = enabled && index <= selected ? 1 : 0.25;
-    roundedRectPath(context, { x: x - 30 + index * 17, y: y + 34, width: 11, height: 6 }, 3);
+    rectPath(context, { x: x - 30 + index * 17, y: y + 34, width: 11, height: 6 });
     context.fill();
   }
   context.restore();
@@ -132,7 +125,7 @@ function drawMainAction(
   const x = rect.x + rect.width / 2;
   context.save();
   context.globalAlpha = enabled ? 1 : 0.3;
-  roundedRectPath(context, rect, 26);
+  rectPath(context, rect);
   context.fillStyle = "#17221c";
   context.fill();
   context.lineWidth = 2;
@@ -157,7 +150,7 @@ export function drawTableConsole(context: CanvasContext, state: TableConsoleStat
   const background = context.createLinearGradient(0, 0, 0, height);
   background.addColorStop(0, "#151d19");
   background.addColorStop(1, "#0d1210");
-  roundedRectPath(context, { x: 2, y: 2, width: width - 4, height: height - 4 }, 30);
+  rectPath(context, { x: 1, y: 1, width: width - 2, height: height - 2 });
   context.fillStyle = background;
   context.fill();
   context.lineWidth = 2;
@@ -186,7 +179,7 @@ export function drawTableConsole(context: CanvasContext, state: TableConsoleStat
     context.fillStyle = score.active ? "#f2f6f3" : "#9aa9a0";
     context.font = "600 112px Inter, system-ui, sans-serif";
     context.fillText(String(score.value).padStart(2, "0"), score.x, 264);
-    roundedRectPath(context, { x: score.x - (score.active ? 44 : 22), y: 322, width: score.active ? 88 : 44, height: 5 }, 2.5);
+    rectPath(context, { x: score.x - (score.active ? 44 : 22), y: 322, width: score.active ? 88 : 44, height: 5 });
     context.fillStyle = score.active ? "#72c495" : "#2d3b33";
     context.fill();
   }
@@ -210,11 +203,11 @@ export function drawDifficultyPopup(context: CanvasContext, state: TableConsoleS
   const width = CONSOLE_TEXTURE_WIDTH;
   const height = CONSOLE_TEXTURE_HEIGHT;
   context.clearRect(0, 0, width, height);
-  roundedRectPath(context, { x: 4, y: 4, width: width - 8, height: height - 8 }, 34);
+  rectPath(context, { x: 2, y: 2, width: width - 4, height: height - 4 });
   context.fillStyle = "rgba(13, 18, 16, 0.82)";
   context.fill();
-  context.lineWidth = 3;
-  context.strokeStyle = "rgba(114, 196, 149, 0.72)";
+  context.lineWidth = 2;
+  context.strokeStyle = "rgba(107, 137, 119, 0.55)";
   context.stroke();
 
   context.textAlign = "left";
@@ -222,16 +215,23 @@ export function drawDifficultyPopup(context: CanvasContext, state: TableConsoleS
   context.fillStyle = "#b8c8bd";
   context.font = "600 25px Inter, system-ui, sans-serif";
   context.fillText("SVÅRIGHETSGRAD", 42, 52);
-  context.textAlign = "right";
-  context.fillStyle = "#72c495";
-  context.font = "500 21px Inter, system-ui, sans-serif";
-  context.fillText("TRYCK UTANFÖR FÖR ATT STÄNGA", 982, 52);
+  const closeRect = POPUP_BUTTON_RECTS.closeDifficulty;
+  rectPath(context, closeRect);
+  context.fillStyle = "rgba(23, 34, 28, 0.88)";
+  context.fill();
+  context.lineWidth = 2;
+  context.strokeStyle = "rgba(107, 137, 119, 0.65)";
+  context.stroke();
+  context.textAlign = "center";
+  context.fillStyle = "#d5dfd8";
+  context.font = "600 22px Inter, system-ui, sans-serif";
+  context.fillText("STÄNG", closeRect.x + closeRect.width / 2, closeRect.y + closeRect.height / 2 + 1);
 
   for (const option of DIFFICULTY_OPTIONS) {
     const rect = DIFFICULTY_BUTTON_RECTS[option.value];
     const selected = state.difficulty === option.value;
     context.save();
-    roundedRectPath(context, rect, 24);
+    rectPath(context, rect);
     context.fillStyle = selected ? "rgba(114, 196, 149, 0.28)" : "rgba(23, 34, 28, 0.72)";
     context.fill();
     context.lineWidth = selected ? 4 : 2;
@@ -276,7 +276,7 @@ function DifficultyPopup({
   layout: TableConsoleLayout;
   pickPlaneRef: React.RefObject<Mesh | null>;
 }) {
-  const { gl } = useThree();
+  const { gl, invalidate } = useThree();
   const canvas = useMemo(() => createTextureCanvas("difficulty-popup"), []);
   const texture = useMemo(() => {
     const result = new CanvasTexture(canvas);
@@ -290,7 +290,8 @@ function DifficultyPopup({
     if (!context) return;
     drawDifficultyPopup(context, state);
     texture.needsUpdate = true;
-  }, [canvas, state, texture]);
+    invalidate();
+  }, [canvas, invalidate, state, texture]);
   useEffect(() => () => texture.dispose(), [texture]);
 
   return (
@@ -323,7 +324,7 @@ export function TableConsole({
   pickPlaneRef: React.RefObject<Mesh | null>;
   popupPickPlaneRef: React.RefObject<Mesh | null>;
 }) {
-  const { camera, gl, size } = useThree();
+  const { camera, gl, size, invalidate } = useThree();
   const layout = useMemo(
     () => getTableConsoleLayout(size.width / Math.max(1, size.height)),
     [size.width, size.height],
@@ -342,8 +343,10 @@ export function TableConsole({
     if (!context) return;
     drawTableConsole(context, state);
     texture.needsUpdate = true;
-  }, [canvas, state, texture]);
+    invalidate();
+  }, [canvas, invalidate, state, texture]);
   useEffect(() => () => texture.dispose(), [texture]);
+  useEffect(() => { invalidate(); }, [invalidate, layout]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -372,7 +375,7 @@ export function TableConsole({
       const popupPayload: Record<string, unknown> = {
         center: projectedPoint(projection, getDifficultyPopupCenterWorldPoint(layout), camera),
       };
-      for (const action of DIFFICULTY_ACTIONS) {
+      for (const action of POPUP_ACTIONS) {
         popupPayload[action] = projectedPoint(projection, getDifficultyActionWorldPoint(action, layout), camera);
       }
       gl.domElement.dataset.consolePopupActions = JSON.stringify(popupPayload);

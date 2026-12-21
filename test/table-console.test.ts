@@ -11,8 +11,8 @@ import {
   CONSOLE_SUPPORT_HEIGHT,
   CONSOLE_TILT_DEGREES,
   CONSOLE_TILT_RADIANS,
-  DIFFICULTY_ACTIONS,
   DIFFICULTY_OPTIONS,
+  POPUP_ACTIONS,
   consoleActionFromUv,
   difficultyActionFromUv,
   getConsoleActionCenter,
@@ -75,6 +75,7 @@ test("the compact physical console is 40 percent as large and tilts its back edg
   close(portrait.width, 8.2 * 0.4);
   close(portrait.depth, 3.9 * 0.4);
   assert.equal(CONSOLE_TILT_DEGREES, 12);
+  close(CONSOLE_SCREEN_Y, 0.22);
   close(CONSOLE_TILT_RADIANS, 12 * Math.PI / 180);
   assert.ok(wide.z - wide.depth / 2 * Math.cos(CONSOLE_TILT_RADIANS) > 4.5);
   assert.ok(portrait.z - portrait.depth / 2 * Math.cos(CONSOLE_TILT_RADIANS) > 4.5);
@@ -102,7 +103,7 @@ test("main and popup UV regions match their drawn controls and game mode", () =>
     const point = getConsoleActionWorldPoint(action, layout);
     assert.ok(point.every(Number.isFinite));
   }
-  for (const action of DIFFICULTY_ACTIONS) {
+  for (const action of POPUP_ACTIONS) {
     const center = getDifficultyActionCenter(action);
     assert.equal(difficultyActionFromUv({ x: center.u, y: center.v }), action);
     const point = getDifficultyActionWorldPoint(action, layout);
@@ -134,6 +135,10 @@ test("the clean canvas textures, transparent popup and projected controls use re
   assert.match(consoleSource, /dataset\.reversiTexture = kind/);
   assert.match(consoleSource, /drawTableConsole\(context, state\)/);
   assert.match(consoleSource, /drawDifficultyPopup\(context, state\)/);
+  assert.match(consoleSource, /context\.rect\(x, y, width, height\)/);
+  assert.match(consoleSource, /fillText\("STÄNG"/);
+  assert.match(consoleSource, /for \(const action of POPUP_ACTIONS\)/);
+  assert.doesNotMatch(consoleSource, /roundedRectPath|TRYCK UTANFÖR/);
   assert.match(consoleSource, /rotation=\{\[CONSOLE_TILT_RADIANS, 0, 0\]\}/);
   assert.match(consoleSource, /#72c495/);
   assert.match(consoleSource, /#151d19/);
@@ -145,6 +150,8 @@ test("the clean canvas textures, transparent popup and projected controls use re
   assert.match(app, /consoleState=\{diagnosticCapture \? null : consoleState\}/);
   assert.match(app, /onConsoleAction=\{selectConsoleAction\}/);
   assert.match(app, /difficultyActionFromUv\(hit\.uv\)/);
+  assert.match(app, /Outside clicks are ignored/);
+  assert.doesNotMatch(app, /consoleHit\.dismiss|TRYCK UTANFÖR/);
 });
 
 test("keyboard alternatives remain available and camera and menu stay outside", () => {
@@ -159,6 +166,7 @@ test("keyboard alternatives remain available and camera and menu stay outside", 
   assert.match(app, /aria-expanded=\{difficultyOpen\}/);
   assert.match(app, /difficultyOpen && DIFFICULTY_OPTIONS\.map/);
   assert.match(app, /data-accessible-difficulty=\{option\.value\}/);
+  assert.match(app, /data-testid="console-close-difficulty-accessible"/);
   assert.match(app, /<IconButton label="Återställ kamera"/);
   assert.doesNotMatch(app, /id="difficulty"|<select/);
   assert.match(styles, /\.game-header-dimmed \{[\s\S]*?opacity: 0\.42/);
@@ -173,6 +181,9 @@ test("browser CI clicks projected main and popup controls plus real board moves"
   assert.match(capture, /dataset\.validMoves/);
   assert.match(capture, /clickConsoleAction\('difficulty'\)/);
   assert.match(capture, /clickDifficultyAction\('expert'\)/);
+  assert.match(capture, /clickDifficultyAction\('closeDifficulty'\)/);
+  assert.match(capture, /consolePopupOutside/);
+  assert.match(capture, /popupDismissalFailed/);
   assert.match(capture, /clickConsoleAction\('undo'\)/);
   assert.match(capture, /clickConsoleAction\('reset'\)/);
   assert.match(capture, /result\.consoleActiveScreenshot/);
@@ -187,6 +198,7 @@ test("browser CI clicks projected main and popup controls plus real board moves"
   assert.match(capture, /undone\.headerDimmed !== false/);
   assert.match(capture, /result\.macroConsoleMounted !== 'false' \|\| result\.discConsoleMounted !== 'false'/);
   assert.match(workflow, /3D console GUI interaction failed/);
+  assert.match(workflow, /Popup outside click or explicit close failed/);
   assert.match(workflow, /Active-game console or header dimming failed/);
   assert.match(workflow, /Console undo failed/);
   assert.match(workflow, /Console reset failed/);
