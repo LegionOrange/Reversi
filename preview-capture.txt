@@ -5,61 +5,61 @@
 [webkit-portrait] error
 [webkit-portrait] failed
 {
-  "url": "http://127.0.0.1:4173/Reversi/?no-textures=1",
+  "url": "http://127.0.0.1:4173/Reversi/?no-sheen=1",
   "results": [
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-21T20:05:20.102Z",
+      "startedAt": "2026-12-21T20:13:11.631Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 3223
+          "elapsedMs": 8516
         },
         {
           "type": "warning",
           "text": "[napped-cloth] texture start",
-          "elapsedMs": 3267
+          "elapsedMs": 8553
         },
         {
           "type": "warning",
-          "text": "[napped-cloth] texture ready 369.0 ms",
-          "elapsedMs": 3637
+          "text": "[napped-cloth] texture ready 279.0 ms",
+          "elapsedMs": 8833
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "failed",
-      "updatedAt": "2026-12-21T20:10:19.739Z",
+      "updatedAt": "2026-12-21T20:18:11.346Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-21T20:05:20.102Z"
+          "at": "2026-12-21T20:13:11.631Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-21T20:05:20.613Z"
+          "at": "2026-12-21T20:13:12.310Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-21T20:05:22.998Z"
+          "at": "2026-12-21T20:13:19.522Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-21T20:05:23.203Z"
+          "at": "2026-12-21T20:13:19.802Z"
         },
         {
           "stage": "error",
-          "at": "2026-12-21T20:10:19.697Z"
+          "at": "2026-12-21T20:18:11.313Z"
         },
         {
           "stage": "failed",
-          "at": "2026-12-21T20:10:19.739Z"
+          "at": "2026-12-21T20:18:11.346Z"
         }
       ],
       "navigationStatus": 200,
-      "finalUrl": "http://127.0.0.1:4173/Reversi/?no-textures=1",
+      "finalUrl": "http://127.0.0.1:4173/Reversi/?no-sheen=1",
       "failed": true,
       "runnerError": "page.waitForFunction: Timeout 20000ms exceeded.\n    at waitForSceneReady (/home/runner/work/Reversi/Reversi/.github/preview/capture.mjs:76:14)\n    at /home/runner/work/Reversi/Reversi/.github/preview/capture.mjs:457:11"
     }
