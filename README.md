@@ -14,7 +14,7 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Sammanhängande grön filtmatta med enhetliga, ogenomskinliga mörka gridlinjer, fyra platta prickar i exakt samma material och kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 240 000 korta krusade fibrer, 600 längre fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
-- 4×4 chunkade 3D-fiberband med högst 65 536 instanser, sex geometrivarianter, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
+- 4×4 chunkade 3D-fiberband med högst 36 864 instanser, sex geometrivarianter, mjuk distans-LOD och frustum culling; översikten har noll fiber-draw calls
 - Fysiskt tvåsidiga brickor med fast ljus och mörk sida, 31 punkters formsprutad profil, försänkt formring, rundad kant och mikroskopisk delningslinje
 - Riktad vändningsvåg från den lagda brickan med 0,12 s startfördröjning, 0,075 s per draglinjeavstånd och rotationsaxel längs varje vändriktning
 - Fyra delade, deterministiskt mikroformade gjutformar och stabil slumpmässig rotation per spelruta
