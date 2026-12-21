@@ -1160,6 +1160,7 @@ function GameScene({
 
   useFrame(() => {
     if (readyFrames.current >= 3) return;
+    console.warn(`[napped-cloth] frame ${readyFrames.current + 1}`);
     readyFrames.current += 1;
     if (readyFrames.current === 3) gl.domElement.dataset.sceneReady = "true";
     else invalidate();

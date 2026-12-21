@@ -68,6 +68,17 @@ export function StudioLighting({
         position={[-3, 2, 3]}
         intensity={0.35 * fillLight * roomBrightness}
         color="#cfe8d4"
+        castShadow
+        shadow-mapSize={[shadowMapSize, shadowMapSize]}
+        shadow-camera-left={-8.5}
+        shadow-camera-right={8.5}
+        shadow-camera-top={8.5}
+        shadow-camera-bottom={-8.5}
+        shadow-camera-near={0.5}
+        shadow-camera-far={30}
+        shadow-bias={-0.00005}
+        shadow-normalBias={0.006}
+        shadow-radius={4}
       />
       <spotLight
         position={[2, 5, -2]}
@@ -75,7 +86,7 @@ export function StudioLighting({
         angle={Math.PI / 4}
         color="#fff8e7"
         penumbra={0.4}
-        castShadow
+        castShadow={false}
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-camera-near={0.5}
         shadow-camera-far={30}
