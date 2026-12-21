@@ -43,182 +43,182 @@
 [webkit-portrait] undoing-through-console
 [webkit-portrait] resetting-through-console
 [webkit-portrait] closing
-[webkit-portrait] complete
+[webkit-portrait] failed
 {
   "url": "http://127.0.0.1:4173/Reversi/",
   "results": [
     {
       "target": "chromium-desktop",
-      "startedAt": "2026-12-21T07:30:39.433Z",
+      "startedAt": "2026-12-21T09:13:04.085Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 442
+          "elapsedMs": 372
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x8cc00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 492
+          "text": "[.WebGL-0x24dc00320400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 464
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x8cc00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 497
+          "text": "[.WebGL-0x24dc00320400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 6835
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x8cc00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-          "elapsedMs": 670
+          "text": "[.WebGL-0x24dc00320400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "elapsedMs": 12986
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x8cc00321000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-          "elapsedMs": 675
-        },
-        {
-          "type": "warning",
-          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 53621
+          "text": "[.WebGL-0x24dc00320400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "elapsedMs": 14820
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 73236
+          "elapsedMs": 38154
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 103191
+          "elapsedMs": 49437
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 151301
+          "elapsedMs": 63960
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 227547
+          "elapsedMs": 81057
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 303961
+          "elapsedMs": 108241
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 336381
+          "elapsedMs": 135858
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 371163
+          "elapsedMs": 149683
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 401324
+          "elapsedMs": 168351
+        },
+        {
+          "type": "warning",
+          "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+          "elapsedMs": 190399
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
       "stage": "complete",
-      "updatedAt": "2026-12-21T07:39:57.774Z",
+      "updatedAt": "2026-12-21T09:17:23.207Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-21T07:30:39.433Z"
+          "at": "2026-12-21T09:13:04.085Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-21T07:30:39.567Z"
+          "at": "2026-12-21T09:13:04.168Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-21T07:30:39.666Z"
+          "at": "2026-12-21T09:13:04.234Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-21T07:30:39.830Z"
+          "at": "2026-12-21T09:13:04.444Z"
         },
         {
           "stage": "checking-pwa",
-          "at": "2026-12-21T07:30:48.190Z"
+          "at": "2026-12-21T09:13:20.706Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-21T07:30:59.654Z"
+          "at": "2026-12-21T09:13:20.722Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-21T07:31:04.508Z"
+          "at": "2026-12-21T09:13:20.970Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-21T07:31:05.335Z"
+          "at": "2026-12-21T09:13:20.973Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-21T07:31:31.797Z"
+          "at": "2026-12-21T09:13:42.065Z"
         },
         {
           "stage": "capturing-disc-macro",
-          "at": "2026-12-21T07:31:51.282Z"
+          "at": "2026-12-21T09:13:53.348Z"
         },
         {
           "stage": "capturing-variant-felt-normal",
-          "at": "2026-12-21T07:32:20.422Z"
+          "at": "2026-12-21T09:14:07.895Z"
         },
         {
           "stage": "capturing-variant-disc-roughness",
-          "at": "2026-12-21T07:33:09.380Z"
+          "at": "2026-12-21T09:14:24.996Z"
         },
         {
           "stage": "capturing-variant-disc-wear",
-          "at": "2026-12-21T07:34:24.781Z"
+          "at": "2026-12-21T09:14:52.193Z"
         },
         {
           "stage": "capturing-variant-light-fill",
-          "at": "2026-12-21T07:35:41.183Z"
+          "at": "2026-12-21T09:15:19.809Z"
         },
         {
           "stage": "capturing-variant-camera-distance",
-          "at": "2026-12-21T07:36:14.909Z"
+          "at": "2026-12-21T09:15:33.626Z"
         },
         {
           "stage": "capturing-performance-reduced-motion",
-          "at": "2026-12-21T07:36:48.712Z"
+          "at": "2026-12-21T09:15:52.308Z"
         },
         {
           "stage": "testing-console-gui",
-          "at": "2026-12-21T07:37:16.131Z"
+          "at": "2026-12-21T09:16:09.461Z"
         },
         {
           "stage": "opening-difficulty-popup",
-          "at": "2026-12-21T07:37:29.482Z"
+          "at": "2026-12-21T09:16:23.265Z"
         },
         {
           "stage": "playing-real-move",
-          "at": "2026-12-21T07:38:56.024Z"
+          "at": "2026-12-21T09:16:52.517Z"
         },
         {
           "stage": "undoing-through-console",
-          "at": "2026-12-21T07:39:19.924Z"
+          "at": "2026-12-21T09:17:05.484Z"
         },
         {
           "stage": "resetting-through-console",
-          "at": "2026-12-21T07:39:31.105Z"
+          "at": "2026-12-21T09:17:10.650Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-21T07:39:57.734Z"
+          "at": "2026-12-21T09:17:23.148Z"
         },
         {
           "stage": "complete",
-          "at": "2026-12-21T07:39:57.774Z"
+          "at": "2026-12-21T09:17:23.207Z"
         }
       ],
       "navigationStatus": 200,
@@ -245,7 +245,7 @@
         "serviceWorker": true,
         "controller": false,
         "workerStatus": 200,
-        "workerVersion": "fe3a82aa893bf8a6",
+        "workerVersion": "e75f4dd0e4dabc09",
         "skipWaiting": true
       },
       "defaultScreenshot": "preview-chromium-desktop-default.png",
@@ -412,10 +412,10 @@
       "reducedMotion": true,
       "reducedMotionDom": "true",
       "performance": {
-        "medianMs": 795,
-        "p95Ms": 874.9000244140625,
-        "sampleCount": 30,
-        "totalFrames": 30,
+        "medianMs": 1468.199951171875,
+        "p95Ms": 5496.5,
+        "sampleCount": 5,
+        "totalFrames": 5,
         "calls": 78,
         "triangles": 83210,
         "geometries": 28,
@@ -425,6 +425,23 @@
         "bufferHeight": 820
       },
       "performanceScreenshot": "preview-chromium-desktop-performance.jpg",
+      "idlePerformance": {
+        "start": 5,
+        "end": 5,
+        "renderedFrames": 0,
+        "observationMs": 813
+      },
+      "cameraWake": {
+        "start": 5,
+        "end": 6,
+        "renderedFrames": 1
+      },
+      "postCameraIdle": {
+        "start": 6,
+        "end": 6,
+        "renderedFrames": 0,
+        "observationMs": 811
+      },
       "consoleNavigationStatus": 200,
       "consoleTexture": {
         "found": true,
@@ -829,8 +846,43 @@
             "visible": true
           }
         },
-        "popupCenter": null,
-        "popupActions": {},
+        "popupCenter": {
+          "x": 0.5,
+          "y": 0.71378,
+          "visible": true
+        },
+        "popupActions": {
+          "center": {
+            "x": 0.5,
+            "y": 0.71378,
+            "visible": true
+          },
+          "easy": {
+            "x": 0.46535,
+            "y": 0.699,
+            "visible": true
+          },
+          "normal": {
+            "x": 0.53465,
+            "y": 0.699,
+            "visible": true
+          },
+          "hard": {
+            "x": 0.46496,
+            "y": 0.73897,
+            "visible": true
+          },
+          "expert": {
+            "x": 0.53504,
+            "y": 0.73897,
+            "visible": true
+          },
+          "closeDifficulty": {
+            "x": 0.55341,
+            "y": 0.67218,
+            "visible": true
+          }
+        },
         "validMoves": [
           {
             "index": 20,
@@ -1273,156 +1325,156 @@
     },
     {
       "target": "webkit-portrait",
-      "startedAt": "2026-12-21T07:39:57.774Z",
+      "startedAt": "2026-12-21T09:17:23.208Z",
       "consoleMessages": [
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 7800
+          "elapsedMs": 4355
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 25063
+          "elapsedMs": 22993
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 29837
+          "elapsedMs": 27907
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 35309
+          "elapsedMs": 32952
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 41912
+          "elapsedMs": 39694
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 49424
+          "elapsedMs": 46269
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 58058
+          "elapsedMs": 52986
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 65225
+          "elapsedMs": 59070
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 73754
+          "elapsedMs": 66657
         },
         {
           "type": "warning",
           "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-          "elapsedMs": 79698
+          "elapsedMs": 73816
         }
       ],
       "pageErrors": [],
       "requestFailures": [],
       "httpErrors": [],
-      "stage": "complete",
-      "updatedAt": "2026-12-21T07:41:54.155Z",
+      "stage": "failed",
+      "updatedAt": "2026-12-21T09:19:01.712Z",
       "stageHistory": [
         {
           "stage": "launching",
-          "at": "2026-12-21T07:39:57.774Z"
+          "at": "2026-12-21T09:17:23.208Z"
         },
         {
           "stage": "creating-context",
-          "at": "2026-12-21T07:39:58.427Z"
+          "at": "2026-12-21T09:17:23.835Z"
         },
         {
           "stage": "navigating",
-          "at": "2026-12-21T07:40:05.339Z"
+          "at": "2026-12-21T09:17:27.276Z"
         },
         {
           "stage": "waiting-for-first-frame",
-          "at": "2026-12-21T07:40:05.471Z"
+          "at": "2026-12-21T09:17:27.462Z"
         },
         {
           "stage": "checking-pwa",
-          "at": "2026-12-21T07:40:12.360Z"
+          "at": "2026-12-21T09:17:36.576Z"
         },
         {
           "stage": "capturing-default-before-dom",
-          "at": "2026-12-21T07:40:13.084Z"
+          "at": "2026-12-21T09:17:36.593Z"
         },
         {
           "stage": "reading-dom",
-          "at": "2026-12-21T07:40:13.944Z"
+          "at": "2026-12-21T09:17:36.790Z"
         },
         {
           "stage": "capturing-close-up",
-          "at": "2026-12-21T07:40:13.947Z"
+          "at": "2026-12-21T09:17:36.792Z"
         },
         {
           "stage": "capturing-macro",
-          "at": "2026-12-21T07:40:22.676Z"
+          "at": "2026-12-21T09:17:46.049Z"
         },
         {
           "stage": "capturing-disc-macro",
-          "at": "2026-12-21T07:40:27.443Z"
+          "at": "2026-12-21T09:17:50.975Z"
         },
         {
           "stage": "capturing-variant-felt-normal",
-          "at": "2026-12-21T07:40:32.950Z"
+          "at": "2026-12-21T09:17:56.002Z"
         },
         {
           "stage": "capturing-variant-disc-roughness",
-          "at": "2026-12-21T07:40:39.502Z"
+          "at": "2026-12-21T09:18:02.753Z"
         },
         {
           "stage": "capturing-variant-disc-wear",
-          "at": "2026-12-21T07:40:47.061Z"
+          "at": "2026-12-21T09:18:09.326Z"
         },
         {
           "stage": "capturing-variant-light-fill",
-          "at": "2026-12-21T07:40:55.221Z"
+          "at": "2026-12-21T09:18:16.022Z"
         },
         {
           "stage": "capturing-variant-camera-distance",
-          "at": "2026-12-21T07:41:02.504Z"
+          "at": "2026-12-21T09:18:22.140Z"
         },
         {
           "stage": "capturing-performance-reduced-motion",
-          "at": "2026-12-21T07:41:10.260Z"
+          "at": "2026-12-21T09:18:28.303Z"
         },
         {
           "stage": "testing-console-gui",
-          "at": "2026-12-21T07:41:17.305Z"
+          "at": "2026-12-21T09:18:36.850Z"
         },
         {
           "stage": "opening-difficulty-popup",
-          "at": "2026-12-21T07:41:22.300Z"
+          "at": "2026-12-21T09:18:41.488Z"
         },
         {
           "stage": "playing-real-move",
-          "at": "2026-12-21T07:41:38.614Z"
+          "at": "2026-12-21T09:18:49.962Z"
         },
         {
           "stage": "undoing-through-console",
-          "at": "2026-12-21T07:41:44.586Z"
+          "at": "2026-12-21T09:18:54.248Z"
         },
         {
           "stage": "resetting-through-console",
-          "at": "2026-12-21T07:41:47.583Z"
+          "at": "2026-12-21T09:18:55.558Z"
         },
         {
           "stage": "closing",
-          "at": "2026-12-21T07:41:53.718Z"
+          "at": "2026-12-21T09:19:01.520Z"
         },
         {
-          "stage": "complete",
-          "at": "2026-12-21T07:41:54.155Z"
+          "stage": "failed",
+          "at": "2026-12-21T09:19:01.712Z"
         }
       ],
       "navigationStatus": 200,
@@ -1449,7 +1501,7 @@
         "serviceWorker": true,
         "controller": false,
         "workerStatus": 200,
-        "workerVersion": "fe3a82aa893bf8a6",
+        "workerVersion": "e75f4dd0e4dabc09",
         "skipWaiting": true
       },
       "defaultScreenshot": "preview-webkit-portrait-default.png",
@@ -1616,10 +1668,10 @@
       "reducedMotion": true,
       "reducedMotionDom": "true",
       "performance": {
-        "medianMs": 167,
-        "p95Ms": 1294,
-        "sampleCount": 13,
-        "totalFrames": 13,
+        "medianMs": 939.5,
+        "p95Ms": 1721,
+        "sampleCount": 4,
+        "totalFrames": 4,
         "calls": 78,
         "triangles": 52618,
         "geometries": 31,
@@ -1629,6 +1681,23 @@
         "bufferHeight": 1560
       },
       "performanceScreenshot": "preview-webkit-portrait-performance.jpg",
+      "idlePerformance": {
+        "start": 5,
+        "end": 5,
+        "renderedFrames": 0,
+        "observationMs": 813
+      },
+      "cameraWake": {
+        "start": 5,
+        "end": 6,
+        "renderedFrames": 1
+      },
+      "postCameraIdle": {
+        "start": 6,
+        "end": 6,
+        "renderedFrames": 0,
+        "observationMs": 818
+      },
       "consoleNavigationStatus": 200,
       "consoleTexture": {
         "found": true,
@@ -1858,7 +1927,7 @@
       "consolePopupImagePixels": {
         "brightPixels": 71,
         "accentPixels": 115,
-        "hash": "c1617332",
+        "hash": "982b3994",
         "width": 103,
         "height": 71
       },
@@ -2193,9 +2262,9 @@
       },
       "consoleScreenshot": "preview-webkit-portrait-console.jpg",
       "consoleImagePixels": {
-        "brightPixels": 185,
+        "brightPixels": 184,
         "accentPixels": 4,
-        "hash": "56fa52e",
+        "hash": "3e70c212",
         "width": 132,
         "height": 81
       },
@@ -2292,9 +2361,9 @@
       },
       "consoleActiveScreenshot": "preview-webkit-portrait-console-active.jpg",
       "consoleActiveImagePixels": {
-        "brightPixels": 200,
+        "brightPixels": 199,
         "accentPixels": 7,
-        "hash": "bc479a7f",
+        "hash": "bc55227e",
         "width": 132,
         "height": 81
       },
@@ -2315,7 +2384,7 @@
         "difficultyButtons": 0,
         "expertPressed": false,
         "headerDimmed": false,
-        "headerOpacity": 1,
+        "headerOpacity": 0.42,
         "center": {
           "x": 0.5,
           "y": 0.7148,
@@ -2473,7 +2542,7 @@
           "height": 844
         }
       },
-      "failed": false
+      "failed": true
     }
   ]
 }
