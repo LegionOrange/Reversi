@@ -1,7 +1,7 @@
-BUILD_OUTCOME: success
-BROWSERS_OUTCOME: success
-SERVER_OUTCOME: success
-CAPTURE_OUTCOME: failure
+BUILD_OUTCOME: failure
+BROWSERS_OUTCOME: skipped
+SERVER_OUTCOME: skipped
+CAPTURE_OUTCOME: skipped
 Expected Chromium and WebKit results
 webkit-portrait: FAIL
 Missing default screenshot for webkit-portrait
