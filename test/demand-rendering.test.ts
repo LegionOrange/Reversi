@@ -25,6 +25,8 @@ test("demand rendering wakes for camera, React state, textures and active animat
   assert.match(app, /motionNeedsNextFrame\(y, GHOST_REST_Y\) \|\| motionNeedsNextFrame\(yaw, 0\)/);
   assert.doesNotMatch(app, /ghostHeight\(state\.clock\.elapsedTime/);
   assert.equal((consoleSource.match(/texture\.needsUpdate = true;\s*invalidate\(\);/g) ?? []).length, 2);
+  assert.match(consoleSource, /const popupKind = state\.difficultyOpen \? "difficulty" : state\.brightnessOpen \? "brightness" : null/);
+  assert.match(app, /gl\.toneMappingExposure = visualSettings\.exposure \* visualSettings\.roomBrightness/);
   assert.match(consoleSource, /useEffect\(\(\) => \{ invalidate\(\); \}, \[invalidate, layout\]\)/);
   assert.match(fibers, /useEffect\(\(\) => \{ invalidate\(\); \}, \[distance, invalidate, system\]\)/);
 });
@@ -44,12 +46,15 @@ test("browser CI proves zero idle frames and a camera-driven wake", () => {
   assert.match(capture, /result\.fullMotionIdle = await measurePerfIdle\(page, 800, 30000\)/);
   assert.match(capture, /result\.hoverWake = \{/);
   assert.match(capture, /result\.hoverIdle = await measurePerfIdle\(page, 800, 30000\)/);
+  assert.match(capture, /result\.brightnessPopupIdle = await measurePerfIdle\(page, 800, 30000\)/);
   assert.match(capture, /const measurementStartedAt = Date\.now\(\)/);
   assert.match(capture, /await page\.waitForTimeout\(observationMs\)/);
   assert.match(capture, /await waitForHeaderOpacity\(false\);[\s\S]*result\.consoleUndo/);
   assert.match(capture, /result\.idlePerformance\.renderedFrames !== 0/);
   assert.match(capture, /result\.fullMotionIdle\.renderedFrames !== 0/);
   assert.match(capture, /result\.hoverIdle\.renderedFrames !== 0/);
+  assert.match(capture, /result\.brightnessPopupIdle\.renderedFrames !== 0/);
+  assert.match(workflow, /result\.brightnessPopupIdle\.renderedFrames !== 0/);
   assert.match(capture, /result\.normalMotionReducedMotion !== false/);
   assert.match(capture, /result\.cameraWake\.renderedFrames < 1/);
   assert.match(capture, /result\.postCameraIdle\.renderedFrames !== 0/);

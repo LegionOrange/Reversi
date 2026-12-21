@@ -23,8 +23,8 @@ export function FeltEdgeOcclusion({ boardTopY }: { boardTopY: number }) {
         const u = x / (size - 1);
         const v = y / (size - 1);
         const edge = Math.min(u, 1 - u, v, 1 - v);
-        const t = Math.max(0, Math.min(1, 1 - edge / 0.055));
-        const alpha = t * t * (3 - 2 * t) * 0.5;
+        const t = Math.max(0, Math.min(1, 1 - edge / 0.12));
+        const alpha = t * t * (3 - 2 * t) * 0.12;
         const offset = (y * size + x) * 4;
         image.data[offset + 3] = Math.round(alpha * 255);
       }
@@ -44,7 +44,15 @@ export function FeltEdgeOcclusion({ boardTopY }: { boardTopY: number }) {
   );
 }
 
-export function StudioLighting({ shadowMapSize, fillLight = 1 }: { shadowMapSize: number; fillLight?: number }) {
+export function StudioLighting({
+  shadowMapSize,
+  fillLight = 1,
+  roomBrightness = 1,
+}: {
+  shadowMapSize: number;
+  fillLight?: number;
+  roomBrightness?: number;
+}) {
   return (
     <>
       <Environment resolution={256} frames={1}>
@@ -55,11 +63,11 @@ export function StudioLighting({ shadowMapSize, fillLight = 1 }: { shadowMapSize
         <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 4, 7]} scale={[5, 1.5, 1]} rotation={[0, Math.PI, 0]} />
       </Environment>
 
-      <ambientLight intensity={0.18 * fillLight} color="#f4f7f5" />
-      <hemisphereLight args={["#e8eef5", "#101713", 0.38 * fillLight]} />
+      <ambientLight intensity={0.18 * fillLight * roomBrightness} color="#f4f7f5" />
+      <hemisphereLight args={["#e8eef5", "#101713", 0.38 * fillLight * roomBrightness]} />
       <directionalLight
         position={[-4, 9, 5]}
-        intensity={1.85}
+        intensity={1.85 * roomBrightness}
         color="#fff0d8"
         castShadow
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
@@ -73,7 +81,7 @@ export function StudioLighting({ shadowMapSize, fillLight = 1 }: { shadowMapSize
         shadow-normalBias={0.006}
         shadow-radius={4}
       />
-      <spotLight position={[6, 7, -4]} intensity={8} angle={0.55} penumbra={1} color="#dce8ff" />
+      <spotLight position={[6, 7, -4]} intensity={8 * roomBrightness} angle={0.55} penumbra={1} color="#dce8ff" />
     </>
   );
 }

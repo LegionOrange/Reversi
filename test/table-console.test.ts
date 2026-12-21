@@ -2,22 +2,31 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  BRIGHTNESS_OPTIONS,
+  BRIGHTNESS_POPUP_ACTIONS,
   CONSOLE_ACTIONS,
   CONSOLE_BEZEL_RADIUS,
   CONSOLE_BEZEL_HEIGHT,
   CONSOLE_BODY_HEIGHT,
+  CONSOLE_POPUP_LOCAL_Y,
+  CONSOLE_POPUP_LOCAL_Z,
   CONSOLE_SCALE,
+  CONSOLE_SCREEN_LOCAL_Y,
   CONSOLE_SCREEN_Y,
   CONSOLE_SUPPORT_HEIGHT,
   CONSOLE_TILT_DEGREES,
   CONSOLE_TILT_RADIANS,
   DIFFICULTY_OPTIONS,
   POPUP_ACTIONS,
+  brightnessActionFromUv,
   consoleActionFromUv,
   difficultyActionFromUv,
+  getBrightnessActionCenter,
+  getBrightnessActionWorldPoint,
   getConsoleActionCenter,
   getConsoleActionWorldPoint,
   getConsoleCenterWorldPoint,
+  getConsolePopupCenterWorldPoint,
   getDifficultyActionCenter,
   getDifficultyActionWorldPoint,
   getTableConsoleLayout,
@@ -45,6 +54,8 @@ const initialState: TableConsoleState = {
   mode: "cpu",
   difficulty: "normal",
   difficultyOpen: false,
+  brightnessOpen: false,
+  roomBrightness: 1,
   canUndo: false,
   canReset: true,
   isGameOver: false,
@@ -75,8 +86,16 @@ test("the compact physical console is 40 percent as large and tilts its back edg
   close(portrait.width, 8.2 * 0.4);
   close(portrait.depth, 3.9 * 0.4);
   assert.equal(CONSOLE_TILT_DEGREES, 12);
-  close(CONSOLE_SCREEN_Y, 0.22);
+  close(CONSOLE_SCREEN_Y, 0.08);
   close(CONSOLE_TILT_RADIANS, 12 * Math.PI / 180);
+  close(CONSOLE_POPUP_LOCAL_Y - CONSOLE_SCREEN_LOCAL_Y, 0.001);
+  close(CONSOLE_POPUP_LOCAL_Z, 0);
+  close(wide.popupWidth, wide.screenWidth);
+  close(wide.popupDepth, wide.screenDepth);
+  close(getConsolePopupCenterWorldPoint(wide)[0], getConsoleCenterWorldPoint(wide)[0]);
+  const popupCenter = getConsolePopupCenterWorldPoint(wide);
+  const screenCenter = getConsoleCenterWorldPoint(wide);
+  assert.ok(Math.hypot(popupCenter[1] - screenCenter[1], popupCenter[2] - screenCenter[2]) < 0.00101);
   assert.ok(wide.z - wide.depth / 2 * Math.cos(CONSOLE_TILT_RADIANS) > 4.5);
   assert.ok(portrait.z - portrait.depth / 2 * Math.cos(CONSOLE_TILT_RADIANS) > 4.5);
   assert.ok(wide.width < portrait.width);
@@ -109,12 +128,24 @@ test("main and popup UV regions match their drawn controls and game mode", () =>
     const point = getDifficultyActionWorldPoint(action, layout);
     assert.ok(point.every(Number.isFinite));
   }
+  for (const action of BRIGHTNESS_POPUP_ACTIONS) {
+    const center = getBrightnessActionCenter(action);
+    assert.equal(brightnessActionFromUv({ x: center.u, y: center.v }), action);
+    const point = getBrightnessActionWorldPoint(action, layout);
+    assert.ok(point.every(Number.isFinite));
+  }
+  assert.deepEqual(BRIGHTNESS_OPTIONS.map((option) => option.brightness), [0.6, 1, 1.4, 1.8]);
   assert.equal(consoleActionFromUv({ x: 0.5, y: 0.5 }), null);
   assert.equal(consoleActionFromUv(null), null);
   assert.equal(difficultyActionFromUv({ x: 0.5, y: 0.5 }), null);
+  assert.equal(brightnessActionFromUv({ x: 0.5, y: 0.5 }), null);
+  assert.equal(brightnessActionFromUv(null), null);
   assert.equal(isConsoleActionEnabled("undo", initialState), false);
   assert.equal(isConsoleActionEnabled("reset", initialState), true);
   assert.equal(isConsoleActionEnabled("difficulty", initialState), true);
+  assert.equal(isConsoleActionEnabled("brightness", initialState), true);
+  assert.equal(isConsoleActionEnabled("brightnessBright", initialState), false);
+  assert.equal(isConsoleActionEnabled("brightnessBright", { ...initialState, brightnessOpen: true }), true);
   assert.equal(isConsoleActionEnabled("expert", initialState), false);
   assert.equal(isConsoleActionEnabled("expert", { ...initialState, difficultyOpen: true }), true);
   assert.equal(isConsoleActionEnabled("undo", { ...initialState, canUndo: true }), true);
@@ -123,18 +154,22 @@ test("main and popup UV regions match their drawn controls and game mode", () =>
   assert.equal(isConsoleActionEnabled("difficulty", { ...initialState, mode: "local" }), false);
 });
 
-test("the clean canvas textures, transparent popup and projected controls use real state", () => {
+test("the clean canvas textures, opaque screen-aligned popups and projected controls use real state", () => {
   assert.match(consoleSource, /new CanvasTexture\(canvas\)/);
   assert.match(consoleSource, /<RoundedBox/);
   assert.match(consoleSource, /name="table-console"/);
   assert.match(consoleSource, /<meshBasicMaterial map=\{texture\} toneMapped=\{false\} side=\{DoubleSide\}/);
   assert.match(consoleSource, /ref=\{pickPlaneRef\}[\s\S]*?name="table-console-screen"/);
-  assert.match(consoleSource, /name="table-console-difficulty"/);
-  assert.match(consoleSource, /transparent\n\s*opacity=\{0\.96\}\n\s*depthWrite=\{false\}/);
+  assert.ok(consoleSource.includes("name={`table-console-${kind}`}"));
+  assert.doesNotMatch(consoleSource, /transparent\n\s*opacity=\{0\.96\}\n\s*depthWrite=\{false\}/);
+  assert.match(consoleSource, /position=\{\[0, CONSOLE_POPUP_LOCAL_Y, CONSOLE_POPUP_LOCAL_Z\]\}/);
   assert.match(consoleSource, /dataset\.consolePopupActions/);
+  assert.match(consoleSource, /dataset\.consolePopupKind/);
   assert.match(consoleSource, /dataset\.reversiTexture = kind/);
   assert.match(consoleSource, /drawTableConsole\(context, state\)/);
   assert.match(consoleSource, /drawDifficultyPopup\(context, state\)/);
+  assert.match(consoleSource, /drawBrightnessPopup\(context, state\)/);
+  assert.match(consoleSource, /RUMMETS LJUSSTYRKA/);
   assert.match(consoleSource, /context\.rect\(x, y, width, height\)/);
   assert.match(consoleSource, /fillText\("STÄNG"/);
   assert.match(consoleSource, /for \(const action of POPUP_ACTIONS\)/);
@@ -147,9 +182,12 @@ test("the clean canvas textures, transparent popup and projected controls use re
   assert.match(app, /data-console-kind="3d"/);
   assert.match(app, /data-console-mounted=\{diagnosticCapture \? "false" : "true"\}/);
   assert.match(app, /data-difficulty-open=\{difficultyOpen \? "true" : "false"\}/);
+  assert.match(app, /data-brightness-open=\{brightnessOpen \? "true" : "false"\}/);
+  assert.match(app, /data-room-brightness=\{visualSettings\.roomBrightness\}/);
   assert.match(app, /consoleState=\{diagnosticCapture \? null : consoleState\}/);
   assert.match(app, /onConsoleAction=\{selectConsoleAction\}/);
   assert.match(app, /difficultyActionFromUv\(hit\.uv\)/);
+  assert.match(app, /brightnessActionFromUv\(hit\.uv\)/);
   assert.match(app, /Outside clicks are ignored/);
   assert.doesNotMatch(app, /consoleHit\.dismiss|TRYCK UTANFÖR/);
 });
@@ -167,6 +205,11 @@ test("keyboard alternatives remain available and camera and menu stay outside", 
   assert.match(app, /difficultyOpen && DIFFICULTY_OPTIONS\.map/);
   assert.match(app, /data-accessible-difficulty=\{option\.value\}/);
   assert.match(app, /data-testid="console-close-difficulty-accessible"/);
+  assert.match(app, /data-testid="console-brightness-accessible"/);
+  assert.match(app, /aria-expanded=\{brightnessOpen\}/);
+  assert.match(app, /brightnessOpen && BRIGHTNESS_OPTIONS\.map/);
+  assert.match(app, /data-accessible-brightness=\{option\.value\}/);
+  assert.match(app, /data-testid="console-close-brightness-accessible"/);
   assert.match(app, /<IconButton label="Återställ kamera"/);
   assert.doesNotMatch(app, /id="difficulty"|<select/);
   assert.match(styles, /\.game-header-dimmed \{[\s\S]*?opacity: 0\.42/);
@@ -182,6 +225,13 @@ test("browser CI clicks projected main and popup controls plus real board moves"
   assert.match(capture, /clickConsoleAction\('difficulty'\)/);
   assert.match(capture, /clickDifficultyAction\('expert'\)/);
   assert.match(capture, /clickDifficultyAction\('closeDifficulty'\)/);
+  assert.match(capture, /clickConsoleAction\('brightness'\)/);
+  assert.match(capture, /clickBrightnessAction\('brightnessBright'\)/);
+  assert.match(capture, /clickBrightnessAction\('brightnessNormal'\)/);
+  assert.match(capture, /dataset\.consolePopupKind/);
+  assert.match(capture, /brightnessNormalPixels/);
+  assert.match(capture, /brightnessBrightPixels/);
+  assert.match(capture, /brightnessResetPixels/);
   assert.match(capture, /consolePopupOutside/);
   assert.match(capture, /popupDismissalFailed/);
   assert.match(capture, /clickConsoleAction\('undo'\)/);
@@ -191,6 +241,8 @@ test("browser CI clicks projected main and popup controls plus real board moves"
   assert.match(capture, /result\.consoleActiveImagePixels/);
   assert.match(capture, /console-texture\.png/);
   assert.match(capture, /difficulty-texture\.png/);
+  assert.match(capture, /brightness-texture\.png/);
+  assert.match(capture, /console-brightness\.jpg/);
   assert.match(capture, /textureFailed \|\| imageFailed/);
   assert.match(capture, /undoing-through-console/);
   assert.match(capture, /resetting-through-console/);
@@ -202,8 +254,12 @@ test("browser CI clicks projected main and popup controls plus real board moves"
   assert.match(workflow, /Active-game console or header dimming failed/);
   assert.match(workflow, /Console undo failed/);
   assert.match(workflow, /Console reset failed/);
-  assert.match(workflow, /Blank or unreadable 3D console texture/);
+  assert.match(workflow, /Blank, transparent or unreadable 3D console texture/);
   assert.match(workflow, /Console GUI is not visibly rendered and updated/);
+  assert.match(workflow, /vibe\/console-screen-feedback/);
+  assert.match(workflow, /Room brightness menu interaction failed/);
+  assert.match(workflow, /Room brightness did not measurably change and restore/);
+  assert.match(workflow, /texture\.semiTransparentPixels !== 0/);
 });
 
 test("the studio background keeps its charcoal stone, light pool and reflective frame", () => {

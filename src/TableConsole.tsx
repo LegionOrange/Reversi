@@ -4,6 +4,9 @@ import { RoundedBox } from "@react-three/drei";
 import { CanvasTexture, DoubleSide, SRGBColorSpace, Vector3 } from "three";
 import type { Camera, Mesh } from "three";
 import {
+  BRIGHTNESS_OPTIONS,
+  BRIGHTNESS_POPUP_ACTIONS,
+  BRIGHTNESS_POPUP_BUTTON_RECTS,
   CONSOLE_ACTIONS,
   CONSOLE_BEZEL_HEIGHT,
   CONSOLE_BEZEL_LOCAL_Y,
@@ -19,15 +22,15 @@ import {
   CONSOLE_TEXTURE_WIDTH,
   CONSOLE_TILT_RADIANS,
   DIFFICULTY_ACTIONS,
-  DIFFICULTY_BUTTON_RECTS,
   DIFFICULTY_OPTIONS,
   POPUP_ACTIONS,
   POPUP_BUTTON_RECTS,
   TABLE_SURFACE_Y,
+  getBrightnessActionWorldPoint,
   getConsoleActionWorldPoint,
   getConsoleCenterWorldPoint,
+  getConsolePopupCenterWorldPoint,
   getDifficultyActionWorldPoint,
-  getDifficultyPopupCenterWorldPoint,
   getTableConsoleLayout,
   isConsoleActionEnabled,
 } from "./visuals/tableConsole";
@@ -56,17 +59,21 @@ function drawUndoIcon(context: CanvasContext, x: number, y: number, color: strin
   context.save();
   context.translate(x, y);
   context.strokeStyle = color;
+  context.fillStyle = color;
   context.lineWidth = 7;
   context.lineCap = "round";
   context.lineJoin = "round";
+  // A large curved shaft and a solid arrowhead read as "undo" even on a phone.
   context.beginPath();
-  context.moveTo(18, -20);
-  context.lineTo(-8, 0);
-  context.lineTo(18, 20);
-  context.moveTo(-8, 0);
-  context.lineTo(20, 0);
-  context.quadraticCurveTo(38, 0, 38, 24);
+  context.moveTo(24, 24);
+  context.bezierCurveTo(24, 2, 12, -10, -6, -10);
   context.stroke();
+  context.beginPath();
+  context.moveTo(-25, -10);
+  context.lineTo(-3, -27);
+  context.lineTo(-3, 7);
+  context.closePath();
+  context.fill();
   context.restore();
 }
 
@@ -74,17 +81,20 @@ function drawResetIcon(context: CanvasContext, x: number, y: number, color: stri
   context.save();
   context.translate(x, y);
   context.strokeStyle = color;
+  context.fillStyle = color;
   context.lineWidth = 7;
   context.lineCap = "round";
   context.lineJoin = "round";
+  // Restart is a nearly complete circle with a filled, unambiguous arrowhead.
   context.beginPath();
-  context.arc(0, 2, 25, -Math.PI * 0.2, Math.PI * 1.35);
+  context.arc(0, 2, 25, -Math.PI * 0.35, Math.PI * 1.35);
   context.stroke();
   context.beginPath();
-  context.moveTo(18, -25);
-  context.lineTo(30, -12);
-  context.lineTo(13, -7);
-  context.stroke();
+  context.moveTo(29, -7);
+  context.lineTo(10, -27);
+  context.lineTo(31, -29);
+  context.closePath();
+  context.fill();
   context.restore();
 }
 
@@ -115,9 +125,35 @@ function drawDifficultyIcon(context: CanvasContext, x: number, y: number, state:
   context.restore();
 }
 
+function drawBrightnessIcon(context: CanvasContext, x: number, y: number, state: TableConsoleState) {
+  context.save();
+  context.translate(x, y - 4);
+  context.strokeStyle = "#d5dfd8";
+  context.fillStyle = "#72c495";
+  context.lineWidth = 5;
+  context.lineCap = "round";
+  context.beginPath();
+  context.arc(0, -4, 13, 0, Math.PI * 2);
+  context.stroke();
+  for (let index = 0; index < 8; index += 1) {
+    const angle = index * Math.PI / 4;
+    context.beginPath();
+    context.moveTo(Math.cos(angle) * 21, -4 + Math.sin(angle) * 21);
+    context.lineTo(Math.cos(angle) * 29, -4 + Math.sin(angle) * 29);
+    context.stroke();
+  }
+  const selected = Math.max(0, Math.min(3, Math.round((state.roomBrightness - 0.6) / 0.4)));
+  for (let index = 0; index < 4; index += 1) {
+    context.globalAlpha = index <= selected ? 1 : 0.25;
+    rectPath(context, { x: -30 + index * 17, y: 36, width: 11, height: 6 });
+    context.fill();
+  }
+  context.restore();
+}
+
 function drawMainAction(
   context: CanvasContext,
-  action: Exclude<MainConsoleAction, "difficulty">,
+  action: Exclude<MainConsoleAction, "difficulty" | "brightness">,
   state: TableConsoleState,
 ) {
   const rect = CONSOLE_BUTTON_RECTS[action];
@@ -161,11 +197,20 @@ export function drawTableConsole(context: CanvasContext, state: TableConsoleStat
   context.textAlign = "left";
   context.fillStyle = "#93a69b";
   context.font = "500 23px Inter, system-ui, sans-serif";
-  context.fillText(fittedText(context, state.status.toUpperCase(), 370), 42, 70);
+  context.fillText(fittedText(context, state.status.toUpperCase(), 330), 42, 70);
   context.textAlign = "right";
   context.fillStyle = "#72c495";
   context.fillText(`DRAG ${String(state.moveNumber).padStart(2, "0")}`, 982, 70);
-  drawDifficultyIcon(context, 512, 66, state);
+  const difficultyRect = CONSOLE_BUTTON_RECTS.difficulty;
+  const brightnessRect = CONSOLE_BUTTON_RECTS.brightness;
+  drawDifficultyIcon(context, difficultyRect.x + difficultyRect.width / 2, 62, state);
+  drawBrightnessIcon(context, brightnessRect.x + brightnessRect.width / 2, 62, state);
+  context.textAlign = "center";
+  context.font = "600 15px Inter, system-ui, sans-serif";
+  context.fillStyle = state.mode === "cpu" ? "#a7b8ae" : "#526159";
+  context.fillText("SVÅRIGHET", difficultyRect.x + difficultyRect.width / 2, 116);
+  context.fillStyle = "#a7b8ae";
+  context.fillText("LJUS", brightnessRect.x + brightnessRect.width / 2, 116);
 
   const scores = [
     { x: 312, label: state.lightLabel, value: state.lightScore, active: !state.isGameOver && state.current === "light" },
@@ -199,43 +244,61 @@ export function drawTableConsole(context: CanvasContext, state: TableConsoleStat
   context.fillText(fittedText(context, state.status, 570), 512, 424);
 }
 
-export function drawDifficultyPopup(context: CanvasContext, state: TableConsoleState) {
+type ScreenPopupKind = "difficulty" | "brightness";
+
+function drawScreenPopup(context: CanvasContext, state: TableConsoleState, kind: ScreenPopupKind) {
   const width = CONSOLE_TEXTURE_WIDTH;
   const height = CONSOLE_TEXTURE_HEIGHT;
+  const brightness = kind === "brightness";
+  const options: ReadonlyArray<{ label: string; detail: string; rect: ButtonRect; selected: boolean }> = brightness
+    ? BRIGHTNESS_OPTIONS.map((option) => ({
+        label: option.label,
+        detail: option.detail,
+        rect: BRIGHTNESS_POPUP_BUTTON_RECTS[option.value],
+        selected: state.roomBrightness === option.brightness,
+      }))
+    : DIFFICULTY_OPTIONS.map((option) => ({
+        label: option.label,
+        detail: option.detail,
+        rect: POPUP_BUTTON_RECTS[option.value],
+        selected: state.difficulty === option.value,
+      }));
+  const closeRect = brightness
+    ? BRIGHTNESS_POPUP_BUTTON_RECTS.closeBrightness
+    : POPUP_BUTTON_RECTS.closeDifficulty;
   context.clearRect(0, 0, width, height);
-  rectPath(context, { x: 2, y: 2, width: width - 4, height: height - 4 });
-  context.fillStyle = "rgba(13, 18, 16, 0.82)";
+  rectPath(context, { x: 0, y: 0, width, height });
+  context.fillStyle = "#0d1210";
   context.fill();
-  context.lineWidth = 2;
-  context.strokeStyle = "rgba(107, 137, 119, 0.55)";
+  context.lineWidth = 4;
+  context.strokeStyle = "#34463b";
   context.stroke();
 
   context.textAlign = "left";
   context.textBaseline = "middle";
-  context.fillStyle = "#b8c8bd";
+  context.fillStyle = "#d5dfd8";
   context.font = "600 25px Inter, system-ui, sans-serif";
-  context.fillText("SVÅRIGHETSGRAD", 42, 52);
-  const closeRect = POPUP_BUTTON_RECTS.closeDifficulty;
+  context.fillText(brightness ? "RUMMETS LJUSSTYRKA" : "SVÅRIGHETSGRAD", 42, 52);
   rectPath(context, closeRect);
-  context.fillStyle = "rgba(23, 34, 28, 0.88)";
+  context.fillStyle = "#17221c";
   context.fill();
   context.lineWidth = 2;
-  context.strokeStyle = "rgba(107, 137, 119, 0.65)";
+  context.strokeStyle = "#6b8977";
   context.stroke();
   context.textAlign = "center";
   context.fillStyle = "#d5dfd8";
   context.font = "600 22px Inter, system-ui, sans-serif";
   context.fillText("STÄNG", closeRect.x + closeRect.width / 2, closeRect.y + closeRect.height / 2 + 1);
 
-  for (const option of DIFFICULTY_OPTIONS) {
-    const rect = DIFFICULTY_BUTTON_RECTS[option.value];
-    const selected = state.difficulty === option.value;
+  for (const option of options) {
+    const rect = option.rect;
+    const selected = option.selected;
     context.save();
     rectPath(context, rect);
-    context.fillStyle = selected ? "rgba(114, 196, 149, 0.28)" : "rgba(23, 34, 28, 0.72)";
+    context.fillStyle = selected ? "#244c38" : "#17221c";
     context.fill();
     context.lineWidth = selected ? 4 : 2;
-    context.strokeStyle = selected ? "#72c495" : "rgba(107, 137, 119, 0.55)";
+    context.strokeStyle = selected ? "#72c495" : "#6b8977";
     context.stroke();
     context.textAlign = "left";
     context.fillStyle = selected ? "#f2f6f3" : "#d5dfd8";
@@ -246,6 +309,14 @@ export function drawDifficultyPopup(context: CanvasContext, state: TableConsoleS
     context.fillText(option.detail, rect.x + 28, rect.y + 120);
     context.restore();
   }
+}
+
+export function drawDifficultyPopup(context: CanvasContext, state: TableConsoleState) {
+  drawScreenPopup(context, state, "difficulty");
+}
+
+export function drawBrightnessPopup(context: CanvasContext, state: TableConsoleState) {
+  drawScreenPopup(context, state, "brightness");
 }
 
 function projectedPoint(vector: Vector3, point: [number, number, number], camera: Camera) {
@@ -267,17 +338,19 @@ function createTextureCanvas(kind: string) {
   return element;
 }
 
-function DifficultyPopup({
+function ScreenPopup({
   state,
   layout,
   pickPlaneRef,
+  kind,
 }: {
   state: TableConsoleState;
   layout: TableConsoleLayout;
   pickPlaneRef: React.RefObject<Mesh | null>;
+  kind: ScreenPopupKind;
 }) {
   const { gl, invalidate } = useThree();
-  const canvas = useMemo(() => createTextureCanvas("difficulty-popup"), []);
+  const canvas = useMemo(() => createTextureCanvas(`${kind}-popup`), [kind]);
   const texture = useMemo(() => {
     const result = new CanvasTexture(canvas);
     result.colorSpace = SRGBColorSpace;
@@ -288,10 +361,11 @@ function DifficultyPopup({
   useEffect(() => {
     const context = canvas.getContext("2d");
     if (!context) return;
-    drawDifficultyPopup(context, state);
+    if (kind === "brightness") drawBrightnessPopup(context, state);
+    else drawDifficultyPopup(context, state);
     texture.needsUpdate = true;
     invalidate();
-  }, [canvas, invalidate, state, texture]);
+  }, [canvas, invalidate, kind, state, texture]);
   useEffect(() => () => texture.dispose(), [texture]);
 
   return (
@@ -299,18 +373,11 @@ function DifficultyPopup({
       ref={pickPlaneRef}
       position={[0, CONSOLE_POPUP_LOCAL_Y, CONSOLE_POPUP_LOCAL_Z]}
       rotation={[-Math.PI / 2, 0, 0]}
-      name="table-console-difficulty"
+      name={`table-console-${kind}`}
       renderOrder={20}
     >
       <planeGeometry args={[layout.popupWidth, layout.popupDepth]} />
-      <meshBasicMaterial
-        map={texture}
-        toneMapped={false}
-        side={DoubleSide}
-        transparent
-        opacity={0.96}
-        depthWrite={false}
-      />
+      <meshBasicMaterial map={texture} toneMapped={false} side={DoubleSide} />
     </mesh>
   );
 }
@@ -355,6 +422,7 @@ export function TableConsole({
       delete element.dataset.console3d;
       delete element.dataset.consoleActions;
       delete element.dataset.consolePopupActions;
+      delete element.dataset.consolePopupKind;
     };
   }, [gl]);
 
@@ -371,15 +439,24 @@ export function TableConsole({
       gl.domElement.dataset.consoleActions = serialized;
     }
 
-    if (state.difficultyOpen) {
+    const popupKind = state.difficultyOpen ? "difficulty" : state.brightnessOpen ? "brightness" : null;
+    if (popupKind) {
       const popupPayload: Record<string, unknown> = {
-        center: projectedPoint(projection, getDifficultyPopupCenterWorldPoint(layout), camera),
+        center: projectedPoint(projection, getConsolePopupCenterWorldPoint(layout), camera),
       };
-      for (const action of POPUP_ACTIONS) {
-        popupPayload[action] = projectedPoint(projection, getDifficultyActionWorldPoint(action, layout), camera);
+      if (popupKind === "brightness") {
+        for (const action of BRIGHTNESS_POPUP_ACTIONS) {
+          popupPayload[action] = projectedPoint(projection, getBrightnessActionWorldPoint(action, layout), camera);
+        }
+      } else {
+        for (const action of POPUP_ACTIONS) {
+          popupPayload[action] = projectedPoint(projection, getDifficultyActionWorldPoint(action, layout), camera);
+        }
       }
+      gl.domElement.dataset.consolePopupKind = popupKind;
       gl.domElement.dataset.consolePopupActions = JSON.stringify(popupPayload);
     } else {
+      delete gl.domElement.dataset.consolePopupKind;
       delete gl.domElement.dataset.consolePopupActions;
     }
   });
@@ -447,7 +524,10 @@ export function TableConsole({
           <meshBasicMaterial map={texture} toneMapped={false} side={DoubleSide} />
         </mesh>
         {state.difficultyOpen && (
-          <DifficultyPopup state={state} layout={layout} pickPlaneRef={popupPickPlaneRef} />
+          <ScreenPopup kind="difficulty" state={state} layout={layout} pickPlaneRef={popupPickPlaneRef} />
+        )}
+        {state.brightnessOpen && (
+          <ScreenPopup kind="brightness" state={state} layout={layout} pickPlaneRef={popupPickPlaneRef} />
         )}
       </group>
     </group>

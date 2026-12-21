@@ -70,7 +70,14 @@ import { DemandClock } from "./visuals/DemandClock";
 import { EMPTY_PERFORMANCE_SNAPSHOT } from "./visuals/performance";
 import type { PerformanceSnapshot } from "./visuals/performance";
 import { TableConsole } from "./TableConsole";
-import { consoleActionFromUv, difficultyActionFromUv, DIFFICULTY_OPTIONS, isConsoleActionEnabled } from "./visuals/tableConsole";
+import {
+  BRIGHTNESS_OPTIONS,
+  DIFFICULTY_OPTIONS,
+  brightnessActionFromUv,
+  consoleActionFromUv,
+  difficultyActionFromUv,
+  isConsoleActionEnabled,
+} from "./visuals/tableConsole";
 import type { ConsoleAction, TableConsoleState } from "./visuals/tableConsole";
 import type { Difficulty, GameMode, Player } from "./gameTypes";
 
@@ -844,14 +851,19 @@ function RaycastController({
     } | null => {
       if (!consoleState) return null;
       setRay(clientX, clientY);
-      if (consoleState.difficultyOpen) {
+      if (consoleState.difficultyOpen || consoleState.brightnessOpen) {
         const popup = consolePopupPickPlane.current;
         if (popup) {
           popup.updateWorldMatrix(true, false);
           const hit = raycaster.intersectObject(popup, false)[0];
-          if (hit) return { action: hit.uv ? difficultyActionFromUv(hit.uv) : null };
+          if (hit) {
+            const action = consoleState.brightnessOpen
+              ? brightnessActionFromUv(hit.uv)
+              : difficultyActionFromUv(hit.uv);
+            return { action };
+          }
         }
-        // The popup is modal on the virtual screen. Outside clicks are ignored,
+        // Popups are modal on the virtual screen. Outside clicks are ignored,
         // never treated as a close gesture or as a move on the board behind it.
         return { action: null };
       }
@@ -1175,8 +1187,9 @@ function GameScene({
     visualSettings,
   ]);
   useEffect(() => {
-    gl.toneMappingExposure = visualSettings.exposure;
-  }, [gl, visualSettings.exposure]);
+    gl.toneMappingExposure = visualSettings.exposure * visualSettings.roomBrightness;
+    invalidate();
+  }, [gl, invalidate, visualSettings.exposure, visualSettings.roomBrightness]);
   const loadedFelt = useTexture(FELT_TEXTURE_URLS);
   const felt = useMemo(
     () => configureFeltTextures(loadedFelt, Math.min(16, gl.capabilities.getMaxAnisotropy())),
@@ -1315,7 +1328,11 @@ function GameScene({
       <color attach="background" args={["#0b100f"]} />
       <fog attach="fog" args={["#0b100f", 32, 82]} />
 
-      <StudioLighting shadowMapSize={shadowMapSize} fillLight={visualSettings.lightFill} />
+      <StudioLighting
+        shadowMapSize={shadowMapSize}
+        fillLight={visualSettings.lightFill}
+        roomBrightness={visualSettings.roomBrightness}
+      />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.43, 0]} receiveShadow>
         <planeGeometry args={[80, 80]} />
@@ -1791,6 +1808,7 @@ export default function App() {
   const [mode, setMode] = useState<GameMode>("cpu");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [difficultyOpen, setDifficultyOpen] = useState(false);
+  const [brightnessOpen, setBrightnessOpen] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resultDismissed, setResultDismissed] = useState(false);
@@ -1886,13 +1904,15 @@ export default function App() {
   }, [closeMenu, menuOpen]);
 
   useEffect(() => {
-    if (!difficultyOpen) return;
+    if (!difficultyOpen && !brightnessOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDifficultyOpen(false);
+      if (event.key !== "Escape") return;
+      setDifficultyOpen(false);
+      setBrightnessOpen(false);
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [difficultyOpen]);
+  }, [brightnessOpen, difficultyOpen]);
 
   const disposePeer = useCallback(() => {
     peerGenerationRef.current += 1;
@@ -2262,6 +2282,7 @@ export default function App() {
 
   const reset = () => {
     setDifficultyOpen(false);
+    setBrightnessOpen(false);
     if (mode === "p2p") {
       if (peerStatus !== "connected") return;
       if (peerRole === "host") {
@@ -2283,6 +2304,7 @@ export default function App() {
   const changeMode = (nextMode: GameMode) => {
     if (nextMode === mode) return;
     setDifficultyOpen(false);
+    setBrightnessOpen(false);
     if (mode === "p2p") leavePeer();
     setMode(nextMode);
     const fresh = createInitialState();
@@ -2301,21 +2323,50 @@ export default function App() {
 
   const selectConsoleAction = (action: ConsoleAction) => {
     if (action === "difficulty") {
-      if (mode === "cpu") setDifficultyOpen((value) => !value);
+      if (mode === "cpu") {
+        setDifficultyOpen((value) => !value);
+        setBrightnessOpen(false);
+      }
+      return;
+    }
+    if (action === "brightness") {
+      setBrightnessOpen((value) => !value);
+      setDifficultyOpen(false);
       return;
     }
     if (action === "closeDifficulty") {
       setDifficultyOpen(false);
       return;
     }
-    setDifficultyOpen(false);
-    if (action === "undo") {
-      if (mode !== "p2p" && state.history.length > 0) undo();
-    } else if (action === "reset") {
-      if (mode !== "p2p" || peerConnected) reset();
-    } else if (mode === "cpu") {
-      setDifficulty(action);
+    if (action === "closeBrightness") {
+      setBrightnessOpen(false);
+      return;
     }
+    if (action === "undo") {
+      setDifficultyOpen(false);
+      setBrightnessOpen(false);
+      if (mode !== "p2p" && state.history.length > 0) undo();
+      return;
+    }
+    if (action === "reset") {
+      setDifficultyOpen(false);
+      setBrightnessOpen(false);
+      if (mode !== "p2p" || peerConnected) reset();
+      return;
+    }
+    const brightnessOption = BRIGHTNESS_OPTIONS.find((option) => option.value === action);
+    if (brightnessOption) {
+      if (brightnessOpen) {
+        setVisualSettings((current) => ({ ...current, roomBrightness: brightnessOption.brightness }));
+      }
+      setBrightnessOpen(false);
+      return;
+    }
+    const difficultyOption = DIFFICULTY_OPTIONS.find((option) => option.value === action);
+    if (difficultyOption && mode === "cpu" && difficultyOpen) {
+      setDifficulty(difficultyOption.value);
+    }
+    setDifficultyOpen(false);
   };
 
   const turnText = mode === "cpu"
@@ -2381,6 +2432,8 @@ export default function App() {
     mode,
     difficulty,
     difficultyOpen,
+    brightnessOpen,
+    roomBrightness: visualSettings.roomBrightness,
     canUndo: state.history.length > 0,
     canReset: mode !== "p2p" || peerConnected,
     isGameOver,
@@ -2394,6 +2447,8 @@ export default function App() {
       data-mode={mode}
       data-difficulty={difficulty}
       data-difficulty-open={difficultyOpen ? "true" : "false"}
+      data-brightness-open={brightnessOpen ? "true" : "false"}
+      data-room-brightness={visualSettings.roomBrightness}
       data-current={state.current}
       data-move-number={state.moveNumber}
       data-light-score={scores.light}
@@ -2495,6 +2550,15 @@ export default function App() {
             >
               Svårighetsgrad
             </button>
+            <button
+              type="button"
+              data-testid="console-brightness-accessible"
+              aria-expanded={brightnessOpen}
+              onClick={() => selectConsoleAction("brightness")}
+              disabled={!isConsoleActionEnabled("brightness", consoleState)}
+            >
+              Rummets ljusstyrka
+            </button>
             {difficultyOpen && DIFFICULTY_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -2514,6 +2578,27 @@ export default function App() {
                 onClick={() => selectConsoleAction("closeDifficulty")}
               >
                 Stäng svårighetsgrad
+              </button>
+            )}
+            {brightnessOpen && BRIGHTNESS_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                data-accessible-brightness={option.value}
+                aria-pressed={visualSettings.roomBrightness === option.brightness}
+                onClick={() => selectConsoleAction(option.value)}
+                disabled={!isConsoleActionEnabled(option.value, consoleState)}
+              >
+                {option.label} · {option.detail}
+              </button>
+            ))}
+            {brightnessOpen && (
+              <button
+                type="button"
+                data-testid="console-close-brightness-accessible"
+                onClick={() => selectConsoleAction("closeBrightness")}
+              >
+                Stäng ljusstyrka
               </button>
             )}
           </div>
