@@ -42,7 +42,7 @@ export function configureFeltTextures(textures: FeltTextureSet, anisotropy = 8):
 
 /**
  * Wool felt is dielectric and almost fully rough. The stronger height-derived
- * normals carry the fiber relief; restrained sheen supplies grazing-angle fuzz.
+ * normals carry the fiber relief; velvet nap sheen supplies grazing-angle fuzz.
  */
 export function createFeltMaterial(
   textures: FeltTextureSet,
@@ -69,8 +69,8 @@ export function createFeltMaterial(
     clearcoat: 0,
     ior: 1.45,
     specularIntensity: 0.18,
-    sheen: (detail === "high" ? 0.95 : 0.72) * sheenMultiplier,
-    sheenColor: "#3b8c5a",
-    sheenRoughness: 0.88,
+    sheen: (detail === "high" ? 1.0 : 0.76) * sheenMultiplier,
+    sheenColor: "#52c478",
+    sheenRoughness: 0.65,
   });
 }

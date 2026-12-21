@@ -34,9 +34,9 @@ test("generator documentation matches constants and manifest statistics", () => 
 
 test("material and fiber documentation matches executable values", () => {
   assert.match(felt, /detail === "high" \? 1\.8 : detail === "medium" \? 1\.35 : 0\.7/);
-  assert.match(felt, /detail === "high" \? 0\.95 : 0\.72/);
+  assert.match(felt, /detail === "high" \? 1\.0 : 0\.76/);
   assert.match(materialDoc, /1,8 \/ 1,35 \/ 0,7/);
-  assert.match(materialDoc, /0,95 \/ 0,72/);
+  assert.match(materialDoc, /1,0 \/ 0,76/);
 
   const chunks = Number(fibers.match(/FELT_FIBER_CHUNK_COUNT = (\d+)/)?.[1]);
   const perChunk = Number(fibers.match(/FELT_FIBERS_PER_CHUNK = (\d+)/)?.[1]);

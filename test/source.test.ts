@@ -46,8 +46,8 @@ test("felt is one continuous surface with static seamless PBR maps at every LOD"
   assert.match(felt, /textures\.roughness\.colorSpace = NoColorSpace/);
   assert.match(felt, /normalMap: textures\.normal/);
   assert.match(felt, /roughnessMap: textures\.roughness/);
-  assert.match(felt, /sheenColor: "#3b8c5a"/);
-  assert.match(felt, /sheenRoughness: 0\.88/);
+  assert.match(felt, /sheenColor: "#52c478"/);
+  assert.match(felt, /sheenRoughness: 0\.65/);
   assert.match(felt, /clearcoat: 0/);
   assert.doesNotMatch(app, /function createFeltTexture|18000|6000 knots/);
   assert.match(app, /useTexture\(FELT_TEXTURE_URLS\)/);

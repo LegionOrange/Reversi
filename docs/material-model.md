@@ -37,7 +37,7 @@ Den aktuella generationen har grön albedo med standardavvikelse cirka 1,19, hö
 - Normalstyrka 1,8 / 1,35 / 0,7 för hög, medel och låg detaljnivå, multiplicerad med debug-reglaget. Den mjuka höjdmodellen och de LOD-anpassade styrkorna ska begränsa sprick- och sandpappersartefakter i närbild, men effekten kräver fortfarande bildgranskning.
 - `metalness = 0`, `roughness = 1` multiplicerat med roughness-mappen och `clearcoat = 0`.
 - Dielektrisk spegling med `specularIntensity = 0,18` och `ior = 1,45`.
-- Sheen `#3b8c5a`, styrka 0,95 / 0,72 på hög och medel LOD samt `sheenRoughness = 0,88`.
+- Sheen `#52c478`, styrka 1,0 / 0,76 på hög och medel LOD samt `sheenRoughness = 0,65`. Velvet-napped-cloth: mjukare och starkare sammetstyg i släpljus.
 - Låg LOD använder `MeshStandardMaterial`; hög och medel använder `MeshPhysicalMaterial` för sheen.
 - Samma albedo-, normal- och roughness-mapp på desktop, mobil och alla LOD-nivåer.
 - `generateMipmaps = true`, `LinearMipmapLinearFilter` och anisotropi upp till min(16, hårdvarans max) på alla tre mapparna.
