@@ -2,7 +2,7 @@ name: Photorealism loopback preview
 
 on:
   push:
-    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa, vibe/console-macro-feedback, vibe/demand-idle-performance]
+    branches: [vibe/photorealism-mobile, vibe/graphics-implementation, vibe/graphics-feedback, vibe/flip-pulse, vibe/table-console, vibe/compact-console-pwa, vibe/console-macro-feedback, vibe/demand-idle-performance, vibe/console-screen-feedback]
     paths:
       - src/**
       - public/**
@@ -213,6 +213,7 @@ jobs:
                 if (!result.idlePerformance || result.idlePerformance.renderedFrames !== 0 ||
                     !result.fullMotionIdle || result.fullMotionIdle.renderedFrames !== 0 ||
                     !result.postCameraIdle || result.postCameraIdle.renderedFrames !== 0 ||
+                    !result.brightnessPopupIdle || result.brightnessPopupIdle.renderedFrames !== 0 ||
                     (result.target === "chromium-desktop" && (
                       !result.hoverWake || result.hoverWake.renderedFrames < 1 ||
                       !result.hoverIdle || result.hoverIdle.renderedFrames !== 0
@@ -253,14 +254,23 @@ jobs:
                   failed = true;
                 }
                 if (!result.consolePopupScreenshot || !existsSync(result.consolePopupScreenshot)) {
-                  console.error(`Missing transparent difficulty popup screenshot for ${result.target}`);
+                  console.error(`Missing screen-aligned difficulty popup screenshot for ${result.target}`);
                   failed = true;
                 }
+                if (!result.consoleBrightnessScreenshot || !existsSync(result.consoleBrightnessScreenshot) ||
+                    !result.brightnessNormalScreenshot || !existsSync(result.brightnessNormalScreenshot) ||
+                    !result.brightnessBrightScreenshot || !existsSync(result.brightnessBrightScreenshot) ||
+                    !result.brightnessResetScreenshot || !existsSync(result.brightnessResetScreenshot)) {
+                  console.error(`Missing room brightness screenshots for ${result.target}`);
+                  failed = true;
+                }
+                const popupTextures = [result.difficultyTexture, result.brightnessTexture];
                 if (result.consoleTexture?.found !== true || result.consoleTexture?.context !== true ||
                     !(result.consoleTexture?.brightPixels > 500) || !(result.consoleTexture?.opaquePixels > 100000) ||
-                    result.difficultyTexture?.found !== true || result.difficultyTexture?.context !== true ||
-                    !(result.difficultyTexture?.brightPixels > 500) || !(result.difficultyTexture?.semiTransparentPixels > 100000)) {
-                  console.error(`Blank or unreadable 3D console texture for ${result.target}`);
+                    popupTextures.some((texture) => texture?.found !== true || texture?.context !== true ||
+                      !(texture?.brightPixels > 500) || texture.opaquePixels !== texture.width * texture.height ||
+                      texture.semiTransparentPixels !== 0 || texture.transparentPixels !== 0)) {
+                  console.error(`Blank, transparent or unreadable 3D console texture for ${result.target}`);
                   failed = true;
                 }
                 const initialPixels = result.consoleImagePixels;
@@ -280,11 +290,12 @@ jobs:
                 const projectedPopupActions = popup?.popupActions || {};
                 if (!initial || initial.lightScore !== "2" || initial.darkScore !== "2" ||
                     initial.difficulty !== "normal" || initial.difficultyOpen !== false || initial.difficultyButtons !== 0 ||
+                    initial.brightnessOpen !== false || initial.roomBrightness !== 1 || initial.brightnessButtons !== 0 ||
                     initial.undoDisabled !== true || initial.resetDisabled !== false ||
                     initial.expertSelected !== true || initial.expertPressed !== true ||
                     initial.consoleMounted !== true || initial.consoleKind !== "3d" || initial.console3d !== true || initial.sceneReady !== true ||
                     !initial.center?.visible || Math.abs(initial.center.x - 0.5) > 0.02 || initial.center.y < 0.5 ||
-                    ["undo", "reset", "difficulty"].some((action) => !projectedActions[action]?.visible) ||
+                    ["undo", "reset", "difficulty", "brightness"].some((action) => !projectedActions[action]?.visible) ||
                     !popup || popup.difficultyOpen !== true || popup.difficulty !== "normal" || popup.difficultyButtons !== 4 ||
                     !popup.popupCenter?.visible ||
                     ["easy", "normal", "hard", "expert", "closeDifficulty"].some((action) => !projectedPopupActions[action]?.visible) ||
@@ -295,6 +306,35 @@ jobs:
                 if (result.consolePopupOutside?.difficultyOpen !== true || result.consolePopupOutside?.moveNumber !== 0 ||
                     result.consolePopupClosed?.difficultyOpen !== false) {
                   console.error(`Popup outside click or explicit close failed for ${result.target}`);
+                  failed = true;
+                }
+                const brightnessPopup = result.consoleBrightnessPopup;
+                const brightnessNormal = result.brightnessNormalPixels;
+                const brightnessBright = result.brightnessBrightPixels;
+                const brightnessReset = result.brightnessResetPixels;
+                if (!brightnessPopup || brightnessPopup.brightnessOpen !== true || brightnessPopup.difficultyOpen !== false ||
+                    brightnessPopup.popupKind !== "brightness" || brightnessPopup.roomBrightness !== 1 ||
+                    brightnessPopup.brightnessButtons !== 4 || brightnessPopup.brightnessNormalPressed !== true ||
+                    !brightnessPopup.popupCenter?.visible ||
+                    ["brightnessDim", "brightnessNormal", "brightnessBright", "brightnessMax", "closeBrightness"]
+                      .some((action) => !brightnessPopup.popupActions?.[action]?.visible) ||
+                    !result.consoleBrightnessBright || result.consoleBrightnessBright.roomBrightness !== 1.4 ||
+                    result.consoleBrightnessBright.brightnessOpen !== false ||
+                    !result.consoleBrightnessReset || result.consoleBrightnessReset.roomBrightness !== 1 ||
+                    result.consoleBrightnessReset.brightnessOpen !== false) {
+                  console.error(`Room brightness menu interaction failed for ${result.target}`);
+                  failed = true;
+                }
+                if (!brightnessNormal || !brightnessBright || !brightnessReset ||
+                    brightnessNormal.hash === brightnessBright.hash ||
+                    brightnessBright.meanLuma <= brightnessNormal.meanLuma + Math.max(2, brightnessNormal.meanLuma * 0.04) ||
+                    Math.abs(brightnessReset.meanLuma - brightnessNormal.meanLuma) > Math.max(2, brightnessNormal.meanLuma * 0.05)) {
+                  console.error(`Room brightness did not measurably change and restore for ${result.target}`);
+                  failed = true;
+                }
+                const brightnessPopupPixels = result.consoleBrightnessImagePixels;
+                if (!brightnessPopupPixels || !(brightnessPopupPixels.brightPixels > 50) || !(brightnessPopupPixels.accentPixels > 15)) {
+                  console.error(`Room brightness menu is not visibly rendered for ${result.target}`);
                   failed = true;
                 }
                 const active = result.consoleActive;

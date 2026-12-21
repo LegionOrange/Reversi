@@ -10,6 +10,7 @@ export type VisualSettings = {
   plasticWear: number;
   exposure: number;
   lightFill: number;
+  roomBrightness: number;
   cameraDistance: number;
 };
 
@@ -23,6 +24,7 @@ export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
   plasticWear: 1,
   exposure: 1.20,
   lightFill: 1,
+  roomBrightness: 1,
   cameraDistance: 1,
 };
 
@@ -91,6 +93,7 @@ export function MaterialDebugPanel({
         <Slider label="Plast · slitage" value={settings.plasticWear} min={0} max={2} step={0.05} onChange={update("plasticWear")} />
         <Slider label="Exponering" value={settings.exposure} min={0.6} max={1.6} step={0.05} onChange={update("exposure")} />
         <Slider label="Ljus · fyllnad" value={settings.lightFill} min={0.5} max={2} step={0.05} onChange={update("lightFill")} />
+        <Slider label="Rum · ljusstyrka" value={settings.roomBrightness} min={0.5} max={1.8} step={0.05} onChange={update("roomBrightness")} />
         <Slider label="Kamera · avstånd" value={settings.cameraDistance} min={0.85} max={1.15} step={0.01} onChange={update("cameraDistance")} />
       </div>
       <p className="mt-3 border-t border-[#72c495]/10 pt-2 text-[9px] leading-relaxed text-[#899a90]">Reglagen är experiment och ändrar inga sparade standardvärden. Dölj panelen före bildjämförelse. Fiberband aktiveras bara nära kameran.</p>

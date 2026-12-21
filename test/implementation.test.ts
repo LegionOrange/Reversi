@@ -76,13 +76,16 @@ test("loopback CI records reduced motion and performance without deploying", () 
 
 test("visual experiments have unchanged defaults and remain query-only", () => {
   assert.match(debug, /lightFill: 1/);
+  assert.match(debug, /roomBrightness: 1/);
   assert.match(debug, /cameraDistance: 1/);
   assert.match(debug, /Ljus · fyllnad/);
   assert.match(debug, /Kamera · avstånd/);
   assert.match(debug, /Dölj/);
   assert.match(scene, /fillLight = 1/);
-  assert.match(scene, /intensity=\{0\.18 \* fillLight\}/);
-  assert.match(scene, /0\.38 \* fillLight/);
+  assert.match(scene, /intensity=\{0\.18 \* fillLight \* roomBrightness\}/);
+  assert.match(scene, /0\.38 \* fillLight \* roomBrightness/);
+  assert.match(scene, /intensity=\{1\.85 \* roomBrightness\}/);
+  assert.match(scene, /intensity=\{8 \* roomBrightness\}/);
   assert.match(app, /<FreeCamera resetKey=\{cameraResetKey\} distanceScale=\{visualSettings\.cameraDistance\} \/>/);
   assert.match(app, /getCameraPose\(size\.width \/ Math\.max\(1, size\.height\), distanceScale\)/);
   assert.match(app, /\{debugMaterials && <MaterialDebugPanel/);
