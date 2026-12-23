@@ -3,6 +3,7 @@ import { RoundedBox } from "@react-three/drei";
 import { Environment, Lightformer } from "@react-three/drei";
 import {
   CanvasTexture,
+  DoubleSide,
   RepeatWrapping,
   SRGBColorSpace,
 } from "three";
@@ -268,7 +269,7 @@ function CoffeeCup({ position, map }: { position: [number, number, number]; map:
     <group position={position}>
       <mesh position={[0, 0.34, 0]} castShadow receiveShadow raycast={() => null}>
         <cylinderGeometry args={[0.4, 0.34, 0.72, 40, 1, true]} />
-        <meshPhysicalMaterial map={map} roughness={0.32} metalness={0} clearcoat={0.35} clearcoatRoughness={0.3} side={2} />
+        <meshPhysicalMaterial map={map} roughness={0.32} metalness={0} clearcoat={0.35} clearcoatRoughness={0.3} side={DoubleSide} />
       </mesh>
       <mesh position={[0, 0.03, 0]} receiveShadow raycast={() => null}>
         <cylinderGeometry args={[0.34, 0.34, 0.06, 40]} />
