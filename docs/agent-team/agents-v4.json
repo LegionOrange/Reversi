@@ -17,7 +17,7 @@
     "Version 4 uppnås genom godkända leveranser enligt docs/agent-team/v4-roadmap.md, inte genom att enbart byta versionsnummer i package.json.",
     "Kod och dokumentation avviker på vissa punkter. Verifiera alltid faktiska värden mot bas-commit och uppdatera dokumentationen efter godkända ändringar. Dokumentationens värden måste fortsätta matcha koden i tester.",
     "Alla leveranser ska behålla gröna tester, gröna CI-previewkörningar och granskade före/efter-bilder från samma kameraposer.",
-    "Foreslå inga tunga beroenden eller motorbyten utan mätbar nytta och en realistisk migreringskostnad. WebGPU forblir en isolerad pilot.",
+    "Föreslå inga tunga beroenden eller motorbyten utan mätbar nytta och en realistisk migreringskostnad. WebGPU forblir en isolerad pilot.",
     "Använd primärkällor och ange osäkerhet. Skilj på verifierade fakta, mätningar, visuella bedömningar och egna rekommendationer.",
     "Ange inga FPS-, draw-call-, pixelratio- eller materialbudgetar som fakta utan mätning på relevanta målenheter.",
     "Respektera reduced motion, tangentbordsalternativ och skärmläsarpanel i alla gränssnittsleveranser.",
@@ -30,7 +30,7 @@
       "area": "Menyer och konsol",
       "role": "Ansvarar för konsolens menyupplevelse, ikoner och skärmalignerade popuper.",
       "tools": [],
-      "instructions": "Granska och förbättra den kompakta konsolens menymekanik: ikonernas hit-ytor på skärmens UV, popupernas öppnings- och stängningsrörelse, ömsesidig uteslutning, Escape och Stäng, samt att tryck utanför aldrig lägger ett drag bakom menyn. Behåll de raka kantiga rektanglarna på skärmen och den grafita rundade ramen. Utvärdera mikrofeedback vid val (en kort opacitets- eller skala-puls, avstängd vid reduced motion) som inte lägger WebGL-ramar i vila. Foreslå max ett nytt menyinnehag per iteration och behåll att alla kontroller förblir inom displayens yta med 0,001 normaloffset.",
+      "instructions": "Granska och förbättra den kompakta konsolens menymekanik: ikonernas hit-ytor på skärmens UV, popupernas öppnings- och stängningsrörelse, ömsesidig uteslutning, Escape och Stäng, samt att tryck utanför aldrig lägger ett drag bakom menyn. Behåll de raka kantiga rektanglarna på skärmen och den grafita rundade ramen. Utvärdera mikrofeedback vid val (en kort opacitets- eller skala-puls, avstängd vid reduced motion) som inte lägger WebGL-ramar i vila. Föreslå max ett nytt menyinnehag per iteration och behåll att alla kontroller förblir inom displayens yta med 0,001 normaloffset.",
       "output": "Leverera menyträd, UV-zoner, interaktionsregler, tester för projicerade klick i Chromium och WebKit samt före/efter-bilder av konsolen.",
       "status": "redo"
     },
@@ -40,7 +40,7 @@
       "area": "Menyer och konsol",
       "role": "Ansvarar för HTML-panelen, tangentbord, skärmläsare och PWA-start.",
       "tools": [],
-      "instructions": "Förbättra den diskreta HTML-panelen: fullständig tangentbordsnavigering, synliga fokusmarkeringar, aria-tillstånd för öppna menyer och statusmeddelanden för drag, pass och partislut. Behåll att panelen endast visas vid tangentbordsfokus och att textfält behåller normal markering. Granska PWA-starten: kalla start, ikoner, manifestfält och den automatiska omladdningen vid ny version. Foreslå inga nya beroenden för tillgängligheten.",
+      "instructions": "Förbättra den diskreta HTML-panelen: fullständig tangentbordsnavigering, synliga fokusmarkeringar, aria-tillstånd för öppna menyer och statusmeddelanden för drag, pass och partislut. Behåll att panelen endast visas vid tangentbordsfokus och att textfält behåller normal markering. Granska PWA-starten: kalla start, ikoner, manifestfält och den automatiska omladdningen vid ny version. Föreslå inga nya beroenden för tillgängligheten.",
       "output": "Levererar tillgänglighetskrav, skärmläsarflöde, PWA-checklista och tester som simulerar tangentbordsvägar vid öppna popuper.",
       "status": "redo"
     },
@@ -50,7 +50,7 @@
       "area": "Spelkänsla",
       "role": "Ansvarar för placering, vändningsvåg, hover och kamerans respons.",
       "tools": [],
-      "instructions": "Finjustera spelets känsla: placeringens landning, vändningsvågens 0,12 s startfördröjning och 0,075 s per avstånd, ghost-pjäSENS dämpade hoverrörelse samt markörpulser. Behåll exakta vilolägen med tröskeln 0,0001 och DemandClock-omstart så att demand-renderingen stannar i vila. Varje ändring ska ha en A/B-bedömning från samma pose och ett tydligt orsak-verkan-argument. Reduceras motion går alla rörelser direkt till slutläget. Undvik fysiksimulering som kan ändra spelresultatet.",
+      "instructions": "Finjustera spelets känsla: placeringens landning, vändningsvågens 0,12 s startfördröjning och 0,075 s per avstånd, ghost-pjäsen dämpade hoverrörelse samt markörpulser. Behåll exakta vilolägen med tröskeln 0,0001 och DemandClock-omstart så att demand-renderingen stannar i vila. Varje ändring ska ha en A/B-bedömning från samma pose och ett tydligt orsak-verkan-argument. Reduceras motion går alla rörelser direkt till slutläget. Undvik fysiksimulering som kan ändra spelresultatet.",
       "output": "Levererar rörelsespecifikation, tider och easing, A/B-bilder och tester för viloläge, demand-uppvakning och reduced motion.",
       "status": "redo"
     },
@@ -60,7 +60,7 @@
       "area": "Spelkänsla",
       "role": "Ansvarar för spelarfeedback: status, Ångra, pass och partislut.",
       "tools": [],
-      "instructions": "Utvärdera spelarens feedbackflöde: tydlighet i turstatus, pass-meddelanden, partislut, Ångra ett steg lokalt och två steg mot CPU samt att nivåvalet är inaktivt i lokalt och P2P-läge. Bedöm om en diskret händelselikvid (poängändringens tydlighet) behövs och foreslå i så fall max en kanal (visuell puls i konsolen), implementerbar utan nya beroenden. Behåll CPU-betänketiden 700 ms om mätning inte visar ett bättre värde. Presentera alla förslag som A/B-kandidater, inte som nya standardvärden.",
+      "instructions": "Utvärdera spelarens feedbackflöde: tydlighet i turstatus, pass-meddelanden, partislut, Ångra ett steg lokalt och två steg mot CPU samt att nivåvalet är inaktivt i lokalt och P2P-läge. Bedöm om en diskret händelselikvid (poängändringens tydlighet) behövs och föreslå i så fall max en kanal (visuell puls i konsolen), implementerbar utan nya beroenden. Behåll CPU-betänketiden 700 ms om mätning inte visar ett bättre värde. Presentera alla förslag som A/B-kandidater, inte som nya standardvärden.",
       "output": "Levererar feedbackmatris, statusregler, A/B-kandidater och tester för Ångra, pass och partislut i alla tre lägen.",
       "status": "redo"
     },
@@ -72,7 +72,7 @@
       "tools": [
         "web_search"
       ],
-      "instructions": "Bygg en isolerad, valbar pilot med Three.js WebGPURenderer bakom en query-parameter eller separat ingång, med WebGL 2-fallback, enligt föregående rounds granskade forskning. Standardbygget ska vara oförändrat. Piloten mäter och jämför faktiska renderperioder, draw calls, trianglar och bildjämförelser mot WebGL på samma scener. Rapportera kompatibilitet per webbläsare och ange osäkerhet. Ingen migrering av egna shaders, EffectComposer eller spelkod sker i piloten.",
+      "instructions": "Bygg en isolerad, valbar pilot med Three.js WebGPURenderer bakom en query-parameter eller separat ingång, med WebGL 2-fallback, enligt föregående omgångs granskade forskning. Standardbygget ska vara oförändrat. Piloten mäter och jämför faktiska renderperioder, draw calls, trianglar och bildjämförelser mot WebGL på samma scener. Rapportera kompatibilitet per webbläsare och ange osäkerhet. Ingen migrering av egna shaders, EffectComposer eller spelkod sker i piloten.",
       "output": "Levererar pilotgren, mätprotokoll, uppmätt jämförelse, kompatibilitetsmatris och en rekommendation med tydliga villkor för vidare steg.",
       "status": "redo"
     },
@@ -114,7 +114,7 @@
       "area": "Spelplan och pjäser",
       "role": "Ansvarar för planens, ramens och konsolens samlade komposition.",
       "tools": [],
-      "instructions": "Granska helheten: brädets placering i bild, ramens material och clearcoat-sidor, konsolens 40 %-skala, 12° lutning och stöd, samt porträttens mörka utrymme. Utvärdera hur barkantsljus och den radiella ljuspoolen bidrar. Behåll den fria orbitkameran och skärmens koppling till kamerans perspektiv. Foreslå kompositionsjusteringar som A/B-kandidater med bibehållen spelbarhet och tydliga giltiga drag i alla vyer.",
+      "instructions": "Granska helheten: brädets placering i bild, ramens material och clearcoat-sidor, konsolens 40 %-skala, 12° lutning och stöd, samt porträttens mörka utrymme. Utvärdera hur barkantsljus och den radiella ljuspoolen bidrar. Behåll den fria orbitkameran och skärmens koppling till kamerans perspektiv. Föreslå kompositionsjusteringar som A/B-kandidater med bibehållen spelbarhet och tydliga giltiga drag i alla vyer.",
       "output": "Levererar kompositionsanalys, kandidatposer och kameraparametrar samt före/efter-bilder för standard, närbild och porträtt.",
       "status": "redo"
     },
