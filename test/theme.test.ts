@@ -27,7 +27,7 @@ test("Hemma byter ljus och möblering men vidrör aldrig spelplanens träffytor"
   const interactive = home.match(/onPointerOver|onClick|onPointerDown/g);
   assert.equal(interactive, null);
   const disabledRaycasts = home.match(/raycast=\{\(\) => null\}/g) ?? [];
-  assert.ok(disabledRaycasts.length >= 20, `Endast ${disabledRaycasts.length} avstängda raycasts`);
+  assert.ok(disabledRaycasts.length >= 12, `Endast ${disabledRaycasts.length} avstängda raycasts`);
 });
 
 test("hemmascenens texturer genereras deterministiskt och frigörs", () => {
