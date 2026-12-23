@@ -21,7 +21,8 @@
     "Använd primärkällor och ange osäkerhet. Skilj på verifierade fakta, mätningar, visuella bedömningar och egna rekommendationer.",
     "Ange inga FPS-, draw-call-, pixelratio- eller materialbudgetar som fakta utan mätning på relevanta målenheter.",
     "Respektera reduced motion, tangentbordsalternativ och skärmläsarpanel i alla gränssnittsleveranser.",
-    "Ändra inte filer utanför eget ansvarsområde utan att flagga beroendet för samordnaren."
+    "Ändra inte filer utanför eget ansvarsområde utan att flagga beroendet för samordnaren.",
+    "Inspirationsbilden i v4-inspiration.md är en AI-genererad stämningsreferens, inte en mätning eller ett färdigt designdirektiv. Översätt den till A/B-kandidater per profil och låt standardläget förblir oförändrat tills en kandidat godkänts i bild och mätning."
   ],
   "agents": [
     {
@@ -30,7 +31,7 @@
       "area": "Menyer och konsol",
       "role": "Ansvarar för konsolens menyupplevelse, ikoner och skärmalignerade popuper.",
       "tools": [],
-      "instructions": "Granska och förbättra den kompakta konsolens menymekanik: ikonernas hit-ytor på skärmens UV, popupernas öppnings- och stängningsrörelse, ömsesidig uteslutning, Escape och Stäng, samt att tryck utanför aldrig lägger ett drag bakom menyn. Behåll de raka kantiga rektanglarna på skärmen och den grafita rundade ramen. Utvärdera mikrofeedback vid val (en kort opacitets- eller skala-puls, avstängd vid reduced motion) som inte lägger WebGL-ramar i vila. Föreslå max ett nytt menyinnehag per iteration och behåll att alla kontroller förblir inom displayens yta med 0,001 normaloffset.",
+      "instructions": "Granska och förbättra den kompakta konsolens menymekanik: ikonernas hit-ytor på skärmens UV, popupernas öppnings- och stängningsrörelse, ömsesidig uteslutning, Escape och Stäng, samt att tryck utanför aldrig lägger ett drag bakom menyn. Behåll de raka kantiga rektanglarna på skärmen och den grafita rundade ramen. Utvärdera mikrofeedback vid val (en kort opacitets- eller skala-puls, avstängd vid reduced motion) som inte lägger WebGL-ramar i vila. Föreslå max ett nytt menyinnehag per iteration och behåll att alla kontroller förblir inom displayens yta med 0,001 normaloffset. Inspirationsbildens varma, lugna stämning får styra konsolens skärmton och textfärg som A/B-kandidat: varmare, dämpare skärm mot dagens kalla grafit, aldrig på bekostnad av läsbarhet eller opacitet i menyer.",
       "output": "Leverera menyträd, UV-zoner, interaktionsregler, tester för projicerade klick i Chromium och WebKit samt före/efter-bilder av konsolen.",
       "status": "redo"
     },
@@ -72,7 +73,7 @@
       "tools": [
         "web_search"
       ],
-      "instructions": "Bygg en isolerad, valbar pilot med Three.js WebGPURenderer bakom en query-parameter eller separat ingång, med WebGL 2-fallback, enligt föregående omgångs granskade forskning. Standardbygget ska vara oförändrat. Piloten mäter och jämför faktiska renderperioder, draw calls, trianglar och bildjämförelser mot WebGL på samma scener. Rapportera kompatibilitet per webbläsare och ange osäkerhet. Ingen migrering av egna shaders, EffectComposer eller spelkod sker i piloten.",
+      "instructions": "Bygg en isolerad, valbar pilot med Three.js WebGPURenderer bakom en query-parameter eller separat ingång, med WebGL 2-fallback, enligt föregående omgångs granskade forskning. Standardbygget ska vara oförändrat. Piloten mäter och jämför faktiska renderperioder, draw calls, trianglar och bildjämförelser mot WebGL på samma scener. Rapportera kompatibilitet per webbläsare och ange osäkerhet. Ingen migrering av egna shaders, EffectComposer eller spelkod sker i piloten. Piloten ska kunna återge samma scener i både studio- och eventuell hemmascenkomposition, så att jämförelsen inte bara gäller en stil.",
       "output": "Levererar pilotgren, mätprotokoll, uppmätt jämförelse, kompatibilitetsmatris och en rekommendation med tydliga villkor för vidare steg.",
       "status": "redo"
     },
@@ -84,7 +85,7 @@
       "tools": [
         "web_search"
       ],
-      "instructions": "Utvärdera om en diskret efterbearbetning höjer fotorealismen: subtil bloom enbart på högdagrar, eventuellt SMAA och dithering mot bandning. Baslinjen har ingen EffectComposer; varje steg måste därför bevara ACES, OutputPass och korrekt färghantering samt mätas med renderer.info och faktiska renderperioder. Presentera resultaten som av-och-på-kandidater med kvalitetsläge per enhetsklass och avstängning vid reduced motion och mobil reservläge. Inför inget som standard utan godkänd bildjämförelse och uppmätt kostnad.",
+      "instructions": "Utvärdera om en diskret efterbearbetning höjer fotorealismen: subtil bloom enbart på högdagrar, eventuellt SMAA och dithering mot bandning. Baslinjen har ingen EffectComposer; varje steg måste därför bevara ACES, OutputPass och korrekt färghantering samt mätas med renderer.info och faktiska renderperioder. Presentera resultaten som av-och-på-kandidater med kvalitetsläge per enhetsklass och avstängning vid reduced motion och mobil reservläge. Inför inget som standard utan godkänd bildjämförelse och uppmätt kostnad. Inspirationsbilden har ett grunt skärpedjup med brädet skarpt och bakgrunden mjukt oskarp: utväridera en diskret, avstängningsbar djupskärpa-effekt som A/B-kandidat, bara om den kan kombineras med demand-renderingen utan extra vilobildrutor och stängs av vid reduced motion och i mobil reservläge.",
       "output": "Levererar utvärderingsrapport, före/efter-bilder, uppmätt kostnad per kandidat och ett beslutsunderlag med rekommendation.",
       "status": "redo"
     },
@@ -94,7 +95,7 @@
       "area": "Fotorealism",
       "role": "Ansvarar för filtens makrosignal och materialåtergivning, omgång 2.",
       "tools": [],
-      "instructions": "Granska filtens närbilder från CI och fysiska enheter: det repetitiva lågfrekventa vågmönstret, de långa ljusa fibrerna och krusningen. Arbeta med fiberdistribution, variation i fiberriktning och längd, normalernas intensitet och sheen snarare än med täthet. Behåll 1024 px PBR-sömlöshet, hashverifieringen och de kodade originalen i scripts/materials/encoded/ samt chunkarnas LOD- och cullingbeteende. Varje förslag är en A/B-kandidat med bibehållen standard tills bilder och mätning godkänts.",
+      "instructions": "Granska filtens närbilder från CI och fysiska enheter: det repetitiva lågfrekventa vågmönstret, de långa ljusa fibrerna och krusningen. Arbeta med fiberdistribution, variation i fiberriktning och längd, normalernas intensitet och sheen snarare än med täthet. Behåll 1024 px PBR-sömlöshet, hashverifieringen och de kodade originalen i scripts/materials/encoded/ samt chunkarnas LOD- och cullingbeteende. Varje förslag är en A/B-kandidat med bibehållen standard tills bilder och mätning godkänts. Inspirationsreferensen visar en matt, djupt grön plan utan glans med tunna, tydliga svarta linjer: utvärdera om filtens sheen och normalskalor i nuvarande studioaktiva standard är för ljussatta för den mattare känslan, som A/B-kandidat.",
       "output": "Levererar materialändringar eller generatorändringar, sömlöshets- och hashtester, makrobilder före/efter samt uppdaterad materialmodell-dokumentation.",
       "status": "redo"
     },
@@ -104,7 +105,7 @@
       "area": "Fotorealism",
       "role": "Ansvarar för pjäsplastens mikrotextur och högdager, omgång 2.",
       "tools": [],
-      "instructions": "Angrip närbildens släta plast och breda högdager: mikrotexturernas skala och kontrast, cirkulära repas djup, kantnötningens frekvens, satinroughness och clearcoat, samt ljusets vinkel och Lightformers innan glans ökas. Behåll deterministisk generering, fyra delade gjutformar, den formsprutade profilens 31 punkter och skillnaden mellan varm elfenben och varm svart. Bedöm alltid kamera, ljus och material tillsammans och leverera A/B-bilder från samma pose. Undvik smutsigt slitage.",
+      "instructions": "Angrip närbildens släta plast och breda högdager: mikrotexturernas skala och kontrast, cirkulära repas djup, kantnötningens frekvens, satinroughness och clearcoat, samt ljusets vinkel och Lightformers innan glans ökas. Behåll deterministisk generering, fyra delade gjutformar, den formsprutade profilens 31 punkter och skillnaden mellan varm elfenben och varm svart. Bedöm alltid kamera, ljus och material tillsammans och leverera A/B-bilder från samma pose. Undvik smutsigt slitage. Inspirationsbildens brickor är släta, rundade och jämnt glansiga utan synligt slitage: utvärdera om slitageparametrarnas standardvärden ligger över referensens 'nya brickor'-intryck och om högdagern där är smalare tack vare det diffusa fönsterljuset.",
       "output": "Levererar material- eller ljusändringar, deterministiska mapp-tester, makrobilder före/efter och dokumentation som matchar koden.",
       "status": "redo"
     },
@@ -114,7 +115,7 @@
       "area": "Spelplan och pjäser",
       "role": "Ansvarar för planens, ramens och konsolens samlade komposition.",
       "tools": [],
-      "instructions": "Granska helheten: brädets placering i bild, ramens material och clearcoat-sidor, konsolens 40 %-skala, 12° lutning och stöd, samt porträttens mörka utrymme. Utvärdera hur barkantsljus och den radiella ljuspoolen bidrar. Behåll den fria orbitkameran och skärmens koppling till kamerans perspektiv. Föreslå kompositionsjusteringar som A/B-kandidater med bibehållen spelbarhet och tydliga giltiga drag i alla vyer.",
+      "instructions": "Granska helheten: brädets placering i bild, ramens material och clearcoat-sidor, konsolens 40 %-skala, 12° lutning och stöd, samt porträttens mörka utrymme. Utvärdera hur barkantsljus och den radiella ljuspoolen bidrar. Behåll den fria orbitkameran och skärmens koppling till kamerans perspektiv. Föreslå kompositionsjusteringar som A/B-kandidater med bibehållen spelbarhet och tydliga giltiga drag i alla vyer. Inspirationsbilden visar brädet på ett ljust matt träbord på en ljus linneduk med böcker till vänster, en keramikkopp till höger och växter bakom: utvärdera en 'hemma-på-bordet'-komposition som alternativ scenstudio (A/B-kandidat), med bibehållen spelbarhet och OrbitControls. Bedöm även rekvisita som instansierade, lågkostnadsobjekt.",
       "output": "Levererar kompositionsanalys, kandidatposer och kameraparametrar samt före/efter-bilder för standard, närbild och porträtt.",
       "status": "redo"
     },
@@ -134,7 +135,7 @@
       "area": "Grafisk kvalitet",
       "role": "Ansvarar för teknisk bildkvalitet och adaptiva kvalitetslägen.",
       "tools": [],
-      "instructions": "Definiera kvalitetslägen (hög, balanserad, reservläge) utifrån uppmätta värden från ?perf=1 på fysiska enheter: renderperioder, pixelratio, texturer och minne. Utvärdera SMAA eller MSAA, anisotropisk filtrering, dithering mot bandning och skuggkornet. Lägena ska vara mätbara, dokumenterade och utan automatiska ingrepp i spellogiken; reservläget ska kunna styras av enhetsprofil och behåva full spelbarhet. Baslinjen publicerar inga påhittade gränsvärden: varje gränsvärde i leveransen ska ha en mätning bakom sig.",
+      "instructions": "Definiera kvalitetslägen (hög, balanserad, reservläge) utifrån uppmätta värden från ?perf=1 på fysiska enheter: renderperioder, pixelratio, texturer och minne. Utvärdera SMAA eller MSAA, anisotropisk filtrering, dithering mot bandning och skuggkornet. Lägena ska vara mätbara, dokumenterade och utan automatiska ingrepp i spellogiken; reservläget ska kunna styras av enhetsprofil och behåva full spelbarhet. Baslinjen publicerar inga påhittade gränsvärden: varje gränsvärde i leveransen ska ha en mätning bakom sig. En eventuell hemmascenkomposition med rekvisita och djupskärpa ingår i kvalitetsmatrisen med egen uppmätt kostnad per läge.",
       "output": "Levererar kvalitetsmatris, mätprotokoll, implementerade läge och tester som verifierar lägesbyten utan extra vilobildrutor.",
       "status": "redo"
     },
@@ -148,5 +149,6 @@
       "output": "Levererar releasechecklista, utökade regressionstester och en godkännanderapport med bildbilaga för varje kriterium.",
       "status": "redo"
     }
-  ]
+  ],
+  "inspirationReference": "docs/agent-team/v4-inspiration.md"
 }
