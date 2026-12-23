@@ -11,7 +11,7 @@ Hur tar Reversi spelet från version 2 till version 4 med en ny agentomgång som
 
 ## Skillnad mot föregående omgång
 
-Föregående omgång (`docs/agent-team/agents.json`) skapades mot `vibe/photorealism-mobile` och commit `8546dee`. Sedan dess har main implementerat stora delar av den rundans backlog: kompakt konsol på 40 % av tidigare skala med 12° lutning, skärmalignerade menyer, riktad vändningsvåg med per-linje-rotationaxlar, reduced motion, `frameloop="demand"` med exakta vilolägen, PWA med automatisk omladdning samt kraftigt utbyggd CI-verifiering med projicerade 3D-klick.
+Föregående omgång (`docs/agent-team/agents.json`) skapades mot `vibe/photorealism-mobile` och commit `8546dee`. Sedan dess har main implementerat stora delar av den rundens backlog: kompakt konsol på 40 % av tidigare skala med 12° lutning, skärmalignerade menyer, riktad vändningsvåg med per-linje-rotationaxlar, reduced motion, `frameloop="demand"` med exakta vilolägen, PWA med automatisk omladdning samt kraftigt utbyggd CI-verifiering med projicerade 3D-klick.
 
 Denna omgång utgår därför från version 2.0.0:s faktiska kod och definierar vägen till 4.0.0. Profilerna finns i `docs/agent-team/agents-v4.json`.
 
