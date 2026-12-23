@@ -11,6 +11,7 @@ Fotorealistisk 3D Reversi byggd med React, Three.js, React Three Fiber och Vite.
 - Kompakt, lutad 3D-konsol framför brädet med poäng, turstatus, tydliga Ångra/Nytt spel-ikoner samt skärmalignerade menyer för nivå och rumsbelysning
 - Fri orbitkamera och spelmeny utanför displayen; toppmenyn dimmas under pågående spel men återställs vid hover, fokus och öppen meny
 - Installerbar PWA för hemskärmen med offlinecache och automatisk omladdning när en senare version aktiveras
+- Valbart rumstema: procedurell Studio eller Hemma med mjukt fönsterljus, ljust träbord, grovvävd linneduk, böcker, keramikkopp och krukväxter
 - Sammanhängande grön filtmatta med enhetliga, ogenomskinliga mörka gridlinjer, fyra platta prickar i exakt samma material och mjuk, nedtonad kantocklusion
 - Sömlös 1024 px PBR-filt med basfärgen `#114b2b`, 240 000 korta krusade fibrer, 600 längre fibrer, albedo, höjdderiverade normaler och roughness
 - Samma filtmappar på alla LOD-nivåer, med mipmaps och hårdvarans anisotropiska filtrering
@@ -37,6 +38,12 @@ Svårighetsgraden och rumsbelysningen har egna ikoner på skärmen. Deras ogenom
 Ljusstyrkemenyn har fyra tryckvänliga nivåer: **Dämpat** 60 %, **Normal** 100 %, **Ljust** 140 % och **Max** 180 %. Valet skalar rummets direkta ljus och `toneMappingExposure`; konsolens text är `toneMapped={false}` och förblir läsbar. Samma värde kan inspekteras med debug-reglaget och återställs till 100 % efter CI:s ljusa testläge.
 
 Filtens och pjäsernas skala, mappar, ljusrespons och prestandaval beskrivs i [materialmodellen](docs/material-model.md). Filtens genererade bildfiler återskapas och hashverifieras automatiskt före dev, test, build och preview från originalen i `scripts/materials/encoded/`. Stora förlustfria mappar lagras som base64-text i block som sätts ihop före hashverifieringen: den aktuella normalkartan använder sju numrerade block om högst 240 000 binära byte och övriga filer högst 720 000 byte per block. Plastens mikrotexturer genereras deterministiskt lokalt och kräver inga externa bildlänkar.
+
+## Rumstema
+
+Spelmenyn har en sektion för rum. **Studio** är standard och visar den procedurella studiomiljön med radiell ljuspool och charcoal-sten. **Hemma** byter till vardagsrumsmiljön från v4-arbetets inspirationsreferens: ett mjukt, varmt fönsterljus från vänster med kall dagsljusfyllning, ett emissivt fönster som motiverar ljuset i orbitvyer, ett ljust matt träbord, en grovvävd linneduk under brädet samt böcker till vänster, en keramikkopp till höger och krukväxter bakom brädet.
+
+Temat väljs i spelmenyn utanför displayen. Bytet påverkar inte spelregler, giltiga drag, konsolens kontroller, reduced motion eller P2P, och rot-elementet publicerar `data-theme` med `studio` eller `home`. Alla dekorationsytor i hemmascenen är raycast-avstängda så att endast spelplanen och konsolen kan träffas, och trä-, linne- och keramiktexturerna genereras deterministiskt lokalt utan externa bildkällor och frigörs när temat byts. Bytet väcker demand-renderingen med en ny bildruta och stannar därefter i vila. Hemma är den första A/B-kandidaten från v4-arbetet (docs/agent-team/v4-inspiration.md) och har ännu inte godkänts som ny standard.
 
 ## Materialdebugg
 

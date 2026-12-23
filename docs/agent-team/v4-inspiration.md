@@ -35,10 +35,6 @@ Alla kandidater levereras enligt enligt v4-roadmap.md: bibehållen standard till
 6. **Skärpedjup (`rendering-postprocessing`)**: diskret, avstängningsbar djupskärpa enbart på brädets bakomliggande nivåer, aldrig på spelplanens giltiga drag, avstängd vid reduced motion och i mobil reservläge.
 7. **Konsolens skärmton (`console-menus-ux`)**: varmare, dämpare skärmton som A/B-kandidat med oförändrad opacitet och läsbarhet i menyer.
 
-## Vägval att besluta av ägaren
+## Beslutade vägval (2026-12-23)
 
-- Ska hemmascenen bli ny standard, ett valbart tema eller bara en A/B-kandidat?
-- Ska inspirationsbilden lagras i repot (offentligt) eller endast hänvisas i text?
-- Ska hemmascenen kombineras med den befintliga studion som två valbara "rum" i ljusstyrkemenyn, eller ersätta den?
-
-Ingen av dessa frågor avgörs i detta dokument; profilerna leverera underlag och ägaren beslutar.
+Ägaren har beslutat: hemmascenen blir ett **valbart tema** bredvid studion, inte ny standard, och inspirationsbilden lagras inte i repot. Temat är implementerat på grenen `vibe/v4-agent-round` som rumstema Studio/Hemma i spelmenyn (src/visuals/theme.ts och src/visuals/HomeScene.tsx). Profilerna leverera underlag och ägaren beslutar om ytterligare steg.
