@@ -1331,20 +1331,25 @@ function GameScene({
         consolePickPlane={consolePickPlane}
         consolePopupPickPlane={consolePopupPickPlane}
       />
-      <color attach="background" args={[roomTheme === "home" ? "#221b12" : "#0b100f"]} />
-      <fog attach="fog" args={[roomTheme === "home" ? "#221b12" : "#0b100f", 32, 82]} />
-
       {roomTheme === "home" ? (
-        <HomeLighting
-          shadowMapSize={shadowMapSize}
-          roomBrightness={visualSettings.roomBrightness}
-        />
+        <>
+          <color attach="background" args={["#221b12"]} />
+          <fog attach="fog" args={["#221b12", 32, 82]} />
+          <HomeLighting
+            shadowMapSize={shadowMapSize}
+            roomBrightness={visualSettings.roomBrightness}
+          />
+        </>
       ) : (
-        <StudioLighting
-          shadowMapSize={shadowMapSize}
-          fillLight={visualSettings.lightFill}
-          roomBrightness={visualSettings.roomBrightness}
-        />
+        <>
+          <color attach="background" args={["#0b100f"]} />
+          <fog attach="fog" args={["#0b100f", 32, 82]} />
+          <StudioLighting
+            shadowMapSize={shadowMapSize}
+            fillLight={visualSettings.lightFill}
+            roomBrightness={visualSettings.roomBrightness}
+          />
+        </>
       )}
 
       {roomTheme === "home" ? (
