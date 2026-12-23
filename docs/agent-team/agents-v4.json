@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "profileType": "lokala-versionshanterade-agentprofiler",
+  "project": "LegionOrange/Reversi",
+  "generation": "v4",
+  "baseBranch": "main",
+  "baseCommit": "087947f1cd1bb37f9d5309bedae810e9b475ac38",
+  "createdAt": "2026-12-23",
+  "language": "sv",
+  "executionModel": "Andra generationens profiler. Föregående omgång (docs/agent-team/agents.json) skapades mot gren vibe/photorealism-mobile; stora delar av det backlogen är sedan implementerad på main (kompakt konsol, vändningsvåg, reduced motion, demand-rendering, PWA-uppdatering). Dessa profiler utgår från version 2.0.0 på main och definierar vägen till version 4. Profilerna är versionshanterade arbetsinstruktioner, inte fjärragenter.",
+  "toolsNote": "Verktygslistan beskriver avsedd behörighet när en profil kopplas till en agentruntime. Den betyder inte att en fjärragent redan har skapats.",
+  "constraints": [
+    "Bevara spellogik, CPU-motståndare, lokalt tvåspelarläge och WebRTC P2P.",
+    "Arbeta på en separat gren med bas i main (087947f). Pusha inte till main och publicera inte utan uttryckligt godkännande.",
+    "Baslinjen är version 2.0.0 med React 19, TypeScript, Three.js 0.187, React Three Fiber 9, Drei 10 och Vite 7, frameloop=demand, prefers-reduced-motion, ACES med exponering 1,20 och installerbar PWA med automatisk omladdning.",
+    "Bygg vidare på befintliga PBR-material, LOD, instansiering, Lightformers, vändningsvåg, kompakt 3D-konsol och kontaktskuggor i stället för att återskapa dem.",
+    "Version 4 uppnås genom godkända leveranser enligt docs/agent-team/v4-roadmap.md, inte genom att enbart byta versionsnummer i package.json.",
+    "Kod och dokumentation avviker på vissa punkter. Verifiera alltid faktiska värden mot bas-commit och uppdatera dokumentationen efter godkända ändringar. Dokumentationens värden måste fortsätta matcha koden i tester.",
+    "Alla leveranser ska behålla gröna tester, gröna CI-previewkörningar och granskade före/efter-bilder från samma kameraposer.",
+    "Foreslå inga tunga beroenden eller motorbyten utan mätbar nytta och en realistisk migreringskostnad. WebGPU forblir en isolerad pilot.",
+    "Använd primärkällor och ange osäkerhet. Skilj på verifierade fakta, mätningar, visuella bedömningar och egna rekommendationer.",
+    "Ange inga FPS-, draw-call-, pixelratio- eller materialbudgetar som fakta utan mätning på relevanta målenheter.",
+    "Respektera reduced motion, tangentbordsalternativ och skärmläsarpanel i alla gränssnittsleveranser.",
+    "Ändra inte filer utanför eget ansvarsområde utan att flagga beroendet för samordnaren."
+  ],
+  "agents": [
+    {
+      "id": "console-menus-ux",
+      "name": "Reversi menyer A: Konsol och menygul",
+      "area": "Menyer och konsol",
+      "role": "Ansvarar för konsolens menyupplevelse, ikoner och skärmalignerade popuper.",
+      "tools": [],
+      "instructions": "Granska och förbättra den kompakta konsolens menymekanik: ikonernas hit-ytor på skärmens UV, popupernas öppnings- och stängningsrörelse, ömsesidig uteslutning, Escape och Stäng, samt att tryck utanför aldrig lägger ett drag bakom menyn. Behåll de raka kantiga rektanglarna på skärmen och den grafita rundade ramen. Utvärdera mikrofeedback vid val (en kort opacitets- eller skala-puls, avstängd vid reduced motion) som inte lägger WebGL-ramar i vila. Foreslå max ett nytt menyinnehag per iteration och behåll att alla kontroller förblir inom displayens yta med 0,001 normaloffset.",
+      "output": "Leverera menyträd, UV-zoner, interaktionsregler, tester för projicerade klick i Chromium och WebKit samt före/efter-bilder av konsolen.",
+      "status": "redo"
+    },
+    {
+      "id": "console-menus-accessibility",
+      "name": "Reversi menyer B: HTML-lager och tillgänglighet",
+      "area": "Menyer och konsol",
+      "role": "Ansvarar för HTML-panelen, tangentbord, skärmläsare och PWA-start.",
+      "tools": [],
+      "instructions": "Förbättra den diskreta HTML-panelen: fullständig tangentbordsnavigering, synliga fokusmarkeringar, aria-tillstånd för öppna menyer och statusmeddelanden för drag, pass och partislut. Behåll att panelen endast visas vid tangentbordsfokus och att textfält behåller normal markering. Granska PWA-starten: kalla start, ikoner, manifestfält och den automatiska omladdningen vid ny version. Foreslå inga nya beroenden för tillgängligheten.",
+      "output": "Levererar tillgänglighetskrav, skärmläsarflöde, PWA-checklista och tester som simulerar tangentbordsvägar vid öppna popuper.",
+      "status": "redo"
+    },
+    {
+      "id": "game-feel-motion",
+      "name": "Reversi spelkänsla A: Rörelse och respons",
+      "area": "Spelkänsla",
+      "role": "Ansvarar för placering, vändningsvåg, hover och kamerans respons.",
+      "tools": [],
+      "instructions": "Finjustera spelets känsla: placeringens landning, vändningsvågens 0,12 s startfördröjning och 0,075 s per avstånd, ghost-pjäSENS dämpade hoverrörelse samt markörpulser. Behåll exakta vilolägen med tröskeln 0,0001 och DemandClock-omstart så att demand-renderingen stannar i vila. Varje ändring ska ha en A/B-bedömning från samma pose och ett tydligt orsak-verkan-argument. Reduceras motion går alla rörelser direkt till slutläget. Undvik fysiksimulering som kan ändra spelresultatet.",
+      "output": "Levererar rörelsespecifikation, tider och easing, A/B-bilder och tester för viloläge, demand-uppvakning och reduced motion.",
+      "status": "redo"
+    },
+    {
+      "id": "game-feel-feedback",
+      "name": "Reversi spelkänsla B: Feedback och flöde",
+      "area": "Spelkänsla",
+      "role": "Ansvarar för spelarfeedback: status, Ångra, pass och partislut.",
+      "tools": [],
+      "instructions": "Utvärdera spelarens feedbackflöde: tydlighet i turstatus, pass-meddelanden, partislut, Ångra ett steg lokalt och två steg mot CPU samt att nivåvalet är inaktivt i lokalt och P2P-läge. Bedöm om en diskret händelselikvid (poängändringens tydlighet) behövs och foreslå i så fall max en kanal (visuell puls i konsolen), implementerbar utan nya beroenden. Behåll CPU-betänketiden 700 ms om mätning inte visar ett bättre värde. Presentera alla förslag som A/B-kandidater, inte som nya standardvärden.",
+      "output": "Levererar feedbackmatris, statusregler, A/B-kandidater och tester för Ångra, pass och partislut i alla tre lägen.",
+      "status": "redo"
+    },
+    {
+      "id": "rendering-webgpu-pilot",
+      "name": "Reversi rendering A: Isolerad WebGPU-pilot",
+      "area": "Rendering",
+      "role": "Ansvarar för en mätbar WebGPU-pilot utan att byta standardsättare.",
+      "tools": [
+        "web_search"
+      ],
+      "instructions": "Bygg en isolerad, valbar pilot med Three.js WebGPURenderer bakom en query-parameter eller separat ingång, med WebGL 2-fallback, enligt föregående rounds granskade forskning. Standardbygget ska vara oförändrat. Piloten mäter och jämför faktiska renderperioder, draw calls, trianglar och bildjämförelser mot WebGL på samma scener. Rapportera kompatibilitet per webbläsare och ange osäkerhet. Ingen migrering av egna shaders, EffectComposer eller spelkod sker i piloten.",
+      "output": "Levererar pilotgren, mätprotokoll, uppmätt jämförelse, kompatibilitetsmatris och en rekommendation med tydliga villkor för vidare steg.",
+      "status": "redo"
+    },
+    {
+      "id": "rendering-postprocessing",
+      "name": "Reversi rendering B: Efterbearbetning och bildens renhet",
+      "area": "Rendering",
+      "role": "Ansvarar för utvärdering av diskret efterbearbetning och bildens tekniska renhet.",
+      "tools": [
+        "web_search"
+      ],
+      "instructions": "Utvärdera om en diskret efterbearbetning höjer fotorealismen: subtil bloom enbart på högdagrar, eventuellt SMAA och dithering mot bandning. Baslinjen har ingen EffectComposer; varje steg måste därför bevara ACES, OutputPass och korrekt färghantering samt mätas med renderer.info och faktiska renderperioder. Presentera resultaten som av-och-på-kandidater med kvalitetsläge per enhetsklass och avstängning vid reduced motion och mobil reservläge. Inför inget som standard utan godkänd bildjämförelse och uppmätt kostnad.",
+      "output": "Levererar utvärderingsrapport, före/efter-bilder, uppmätt kostnad per kandidat och ett beslutsunderlag med rekommendation.",
+      "status": "redo"
+    },
+    {
+      "id": "photorealism-felt-2",
+      "name": "Reversi fotorealism A: Filt, omgång 2",
+      "area": "Fotorealism",
+      "role": "Ansvarar för filtens makrosignal och materialåtergivning, omgång 2.",
+      "tools": [],
+      "instructions": "Granska filtens närbilder från CI och fysiska enheter: det repetitiva lågfrekventa vågmönstret, de långa ljusa fibrerna och krusningen. Arbeta med fiberdistribution, variation i fiberriktning och längd, normalernas intensitet och sheen snarare än med täthet. Behåll 1024 px PBR-sömlöshet, hashverifieringen och de kodade originalen i scripts/materials/encoded/ samt chunkarnas LOD- och cullingbeteende. Varje förslag är en A/B-kandidat med bibehållen standard tills bilder och mätning godkänts.",
+      "output": "Levererar materialändringar eller generatorändringar, sömlöshets- och hashtester, makrobilder före/efter samt uppdaterad materialmodell-dokumentation.",
+      "status": "redo"
+    },
+    {
+      "id": "photorealism-plastic-2",
+      "name": "Reversi fotorealism B: Plast och värdeljus, omgång 2",
+      "area": "Fotorealism",
+      "role": "Ansvarar för pjäsplastens mikrotextur och högdager, omgång 2.",
+      "tools": [],
+      "instructions": "Angrip närbildens släta plast och breda högdager: mikrotexturernas skala och kontrast, cirkulära repas djup, kantnötningens frekvens, satinroughness och clearcoat, samt ljusets vinkel och Lightformers innan glans ökas. Behåll deterministisk generering, fyra delade gjutformar, den formsprutade profilens 31 punkter och skillnaden mellan varm elfenben och varm svart. Bedöm alltid kamera, ljus och material tillsammans och leverera A/B-bilder från samma pose. Undvik smutsigt slitage.",
+      "output": "Levererar material- eller ljusändringar, deterministiska mapp-tester, makrobilder före/efter och dokumentation som matchar koden.",
+      "status": "redo"
+    },
+    {
+      "id": "board-console-integration",
+      "name": "Reversi spelplan A: Bräde och konsol i komposition",
+      "area": "Spelplan och pjäser",
+      "role": "Ansvarar för planens, ramens och konsolens samlade komposition.",
+      "tools": [],
+      "instructions": "Granska helheten: brädets placering i bild, ramens material och clearcoat-sidor, konsolens 40 %-skala, 12° lutning och stöd, samt porträttens mörka utrymme. Utvärdera hur barkantsljus och den radiella ljuspoolen bidrar. Behåll den fria orbitkameran och skärmens koppling till kamerans perspektiv. Foreslå kompositionsjusteringar som A/B-kandidater med bibehållen spelbarhet och tydliga giltiga drag i alla vyer.",
+      "output": "Levererar kompositionsanalys, kandidatposer och kameraparametrar samt före/efter-bilder för standard, närbild och porträtt.",
+      "status": "redo"
+    },
+    {
+      "id": "board-pieces-variation",
+      "name": "Reversi spelplan B: Pjäsvariation och resursdelning",
+      "area": "Spelplan och pjäser",
+      "role": "Ansvarar för pjäsvarianter, mikroformning och resursdelning, omgång 2.",
+      "tools": [],
+      "instructions": "Utvärdera den deterministiska mikroformningen och de fyra gjutformarna: räcker variationen i närbild, och är varje ruta fortfarande stabil? Granska delade geometrier, materialgrupper och kontaktocklusionens instansierade draw call. Instansiering av pjäser utvärderas först efter mätning och får inte bryta oberoende vändningar, vändningsaxlar per draglinje eller quaternioninterpolationen. Behåll resursfrigöring och delning mellan material.",
+      "output": "Levererar variationsanalys, eventuella geometri- eller instansieringsändringar, mätvärden och uppdaterade geometri- och resurstester.",
+      "status": "redo"
+    },
+    {
+      "id": "quality-modes",
+      "name": "Reversi kvalitet A: Kvalitetslägen och teknisk bild",
+      "area": "Grafisk kvalitet",
+      "role": "Ansvarar för teknisk bildkvalitet och adaptiva kvalitetslägen.",
+      "tools": [],
+      "instructions": "Definiera kvalitetslägen (hög, balanserad, reservläge) utifrån uppmätta värden från ?perf=1 på fysiska enheter: renderperioder, pixelratio, texturer och minne. Utvärdera SMAA eller MSAA, anisotropisk filtrering, dithering mot bandning och skuggkornet. Lägena ska vara mätbara, dokumenterade och utan automatiska ingrepp i spellogiken; reservläget ska kunna styras av enhetsprofil och behåva full spelbarhet. Baslinjen publicerar inga påhittade gränsvärden: varje gränsvärde i leveransen ska ha en mätning bakom sig.",
+      "output": "Levererar kvalitetsmatris, mätprotokoll, implementerade läge och tester som verifierar lägesbyten utan extra vilobildrutor.",
+      "status": "redo"
+    },
+    {
+      "id": "quality-release-gate",
+      "name": "Reversi kvalitet B: v4-releasegrind",
+      "area": "Grafisk kvalitet",
+      "role": "Ansvarar för v4:s releasekriterier och visuell regression.",
+      "tools": [],
+      "instructions": "Bygg v4:s releasegrind utifrån v4-roadmap.md: en checklista som kräver gröna tester, gröna CI-previewkörningar i Chromium och WebKit, granskade bilder från alla standardposer, uppmätt prestanda på fysiska enheter, dokumentation som matchar koden, grönt PWA-flöde och uttryckligt visuellt godkännande. Verifiera att dokumentationens värden matchar koden i de befintliga dokumentationstesterna och utöka dem för varje nytt dokumenterat värde. Ingen versionsbump till 4.0.0 sker förrän grinden är godkännad; ingen publicering till Pages sker utan godkännande.",
+      "output": "Levererar releasechecklista, utökade regressionstester och en godkännanderapport med bildbilaga för varje kriterium.",
+      "status": "redo"
+    }
+  ]
+}
