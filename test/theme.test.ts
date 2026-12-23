@@ -13,9 +13,11 @@ test("rumstema erbjuder Studio och Hemma med Studio som standard", () => {
   assert.match(theme, /export type RoomTheme = "studio" \| "home"/);
   assert.match(theme, /value: "studio", label: "Studio"/);
   assert.match(theme, /value: "home", label: "Hemma"/);
-  assert.match(app, /useState<RoomTheme>\("studio"\)/);
+  assert.match(app, /useState<RoomTheme>\(\(\) =>\n?\s*new URLSearchParams\(window\.location\.search\)\.get\("theme"\) === "home" \? "home" : "studio"\);/);
   assert.match(app, /data-theme=\{roomTheme\}/);
   assert.match(app, /ROOM_THEME_OPTIONS\.map/);
+  assert.match(app, /data-testid="console-theme-accessible"/);
+  assert.match(app, /aria-expanded=\{expanded\}/);
   assert.match(readme, /## Rumstema/);
 });
 
