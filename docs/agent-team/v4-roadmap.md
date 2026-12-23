@@ -38,6 +38,10 @@ Version 4.0.0 sätts i `package.json` först när releasegrinden i `quality-rele
 - `quality-modes`: kvalitetslägen baserade på uppmätt data från `?perf=1` på fysiska enheter.
 - `quality-release-gate`: releasechecklista, utökade regressionstester och versionsbump till 4.0.0 först vid fullt godkännande.
 
+## Leveransstatus
+
+- 2026-12-23: Rumstemat Hemma är implementerat på denna gren som den första leveransen från ovanstående profiler: mjukt fönsterljus från vänster, emissivt fönster, ljust matt träbord, grovvävd linneduk, bokstapel, keramikkopp och krukväxter. Temat väljs i spelmenyn (Studio förblir standard), publicerar `data-theme` och vidrör inte spelregler, konsol, reduced motion eller P2P. Lokal testkörning med Node 22: 75 av 76 tester gröna; det enda fallet (`Soft fiber sheen at LOD 0`) avviker redan på `main` (koden har sheen 1,0 / `#52c478` / 0,65, testet förväntar sig 0,95 / `#3b8c5a` / 0,88) och ska avgöras av filtmaterialets profil, inte av denna gren.
+
 ## Mätprinciper
 
 1. Alla prestandapåståenden grundas i `?perf=1` och `renderer.info` på fysiska enheter; CI:s SwiftShader- och emulerade profiler är inte en fysisk baslinje.
