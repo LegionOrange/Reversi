@@ -43,6 +43,9 @@ import {
 } from "./visuals/pieces";
 import type { DiscResources, MarkerResources } from "./visuals/pieces";
 import { DiscContactShadows, FeltEdgeOcclusion, StudioLighting } from "./visuals/SceneSetup";
+import { HomeLighting, HomeTable } from "./visuals/HomeScene";
+import { ROOM_THEME_OPTIONS } from "./visuals/theme";
+import type { RoomTheme } from "./visuals/theme";
 import { DEFAULT_VISUAL_SETTINGS, MaterialDebugPanel } from "./visuals/MaterialDebugPanel";
 import type { VisualSettings } from "./visuals/MaterialDebugPanel";
 import { MotionPreferenceContext, usePrefersReducedMotion } from "./visuals/MotionPreference";
@@ -1129,6 +1132,7 @@ function GameScene({
   onPlay,
   onOutsideBoard,
   cameraResetKey,
+  roomTheme,
   visualSettings,
   consoleState,
   onConsoleAction,
@@ -1144,6 +1148,7 @@ function GameScene({
   onPlay: (index: number) => void;
   onOutsideBoard: () => void;
   cameraResetKey: number;
+  roomTheme: RoomTheme;
   visualSettings: VisualSettings;
   consoleState: TableConsoleState | null;
   onConsoleAction: (action: ConsoleAction) => void;
@@ -1185,6 +1190,7 @@ function GameScene({
     size.width,
     validMoves,
     visualSettings,
+    roomTheme,
   ]);
   useEffect(() => {
     gl.toneMappingExposure = visualSettings.exposure * visualSettings.roomBrightness;
@@ -1325,43 +1331,56 @@ function GameScene({
         consolePickPlane={consolePickPlane}
         consolePopupPickPlane={consolePopupPickPlane}
       />
-      <color attach="background" args={["#0b100f"]} />
-      <fog attach="fog" args={["#0b100f", 32, 82]} />
+      <color attach="background" args={[roomTheme === "home" ? "#221b12" : "#0b100f"]} />
+      <fog attach="fog" args={[roomTheme === "home" ? "#221b12" : "#0b100f", 32, 82]} />
 
-      <StudioLighting
-        shadowMapSize={shadowMapSize}
-        fillLight={visualSettings.lightFill}
-        roomBrightness={visualSettings.roomBrightness}
-      />
-
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.43, 0]} receiveShadow>
-        <planeGeometry args={[80, 80]} />
-        <meshPhysicalMaterial
-          map={textures.table}
-          bumpMap={textures.table.userData.bumpMap}
-          bumpScale={0.014}
-          roughness={0.68}
-          metalness={0}
-          clearcoat={0.16}
-          clearcoatRoughness={0.55}
-          envMapIntensity={0.65}
+      {roomTheme === "home" ? (
+        <HomeLighting
+          shadowMapSize={shadowMapSize}
+          roomBrightness={visualSettings.roomBrightness}
         />
-      </mesh>
-
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, -0.428, 1.8]}
-        raycast={() => null}
-      >
-        <planeGeometry args={[28, 22]} />
-        <meshBasicMaterial
-          map={textures.studioPool}
-          transparent
-          opacity={0.5}
-          depthWrite={false}
-          toneMapped={false}
+      ) : (
+        <StudioLighting
+          shadowMapSize={shadowMapSize}
+          fillLight={visualSettings.lightFill}
+          roomBrightness={visualSettings.roomBrightness}
         />
-      </mesh>
+      )}
+
+      {roomTheme === "home" ? (
+        <HomeTable roomBrightness={visualSettings.roomBrightness} />
+      ) : (
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.43, 0]} receiveShadow>
+            <planeGeometry args={[80, 80]} />
+            <meshPhysicalMaterial
+              map={textures.table}
+              bumpMap={textures.table.userData.bumpMap}
+              bumpScale={0.014}
+              roughness={0.68}
+              metalness={0}
+              clearcoat={0.16}
+              clearcoatRoughness={0.55}
+              envMapIntensity={0.65}
+            />
+          </mesh>
+
+          <mesh
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, -0.428, 1.8]}
+            raycast={() => null}
+          >
+            <planeGeometry args={[28, 22]} />
+            <meshBasicMaterial
+              map={textures.studioPool}
+              transparent
+              opacity={0.5}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        </>
+      )}
 
       <RoundedBox
         args={[9.25, 0.36, 9.25]}
@@ -1814,6 +1833,7 @@ export default function App() {
   const [resultDismissed, setResultDismissed] = useState(false);
   const [cameraResetKey, setCameraResetKey] = useState(0);
   const [visualSettings, setVisualSettings] = useState<VisualSettings>(DEFAULT_VISUAL_SETTINGS);
+  const [roomTheme, setRoomTheme] = useState<RoomTheme>("studio");
   const [debugMaterials] = useState(() => new URLSearchParams(window.location.search).get("debug") === "1");
   const [performanceDiagnostics] = useState(() => new URLSearchParams(window.location.search).get("perf") === "1");
   const [diagnosticCapture] = useState(() => {
@@ -2457,6 +2477,7 @@ export default function App() {
       data-can-reset={consoleState.canReset ? "true" : "false"}
       data-console-mounted={diagnosticCapture ? "false" : "true"}
       data-console-kind="3d"
+      data-theme={roomTheme}
     >
       <header className={`game-header relative z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#72c495]/15 bg-[#0b100f] px-4 sm:h-20 sm:px-6${gameInProgress ? " game-header-dimmed" : ""}`}>
         <div className="min-w-0">
@@ -2517,6 +2538,7 @@ export default function App() {
                 onOutsideBoard={closeMenu}
                 cameraResetKey={cameraResetKey}
                 visualSettings={visualSettings}
+                roomTheme={roomTheme}
                 consoleState={diagnosticCapture ? null : consoleState}
                 onConsoleAction={selectConsoleAction}
               />
@@ -2683,6 +2705,23 @@ export default function App() {
             </button>
           </div>
 
+          <div className="mt-5 text-[10px] uppercase tracking-[0.2em] text-[#899a90]">Rum</div>
+          <div className="mt-2 grid grid-cols-2 rounded-full border border-[#72c495]/20 bg-[#19211d] p-1">
+            {ROOM_THEME_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={roomTheme === option.value}
+                data-room-theme={option.value}
+                title={option.detail}
+                onClick={() => setRoomTheme(option.value)}
+                className={`rounded-full px-2 py-2 text-xs transition ${roomTheme === option.value ? "bg-[#72c495] text-[#0b1810]" : "text-[#a7b8ae] hover:text-white"}`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
           {mode === "cpu" && (
             <p className="mt-3 text-xs leading-relaxed text-[#a7b8ae]">
               Välj Lätt, Normal, Svår eller Expert på 3D-konsolen framför brädet.
@@ -2719,6 +2758,7 @@ export default function App() {
               <li>De fyra gridkorsen har platta prickar i samma mörka material som rutnätet.</li>
               <li>Varje spelmark har en ljus och en mörk sida som vänds fysiskt.</li>
               <li>3D-konsolen på bordet samlar poäng, turstatus, ångra och fyra CPU-nivåer.</li>
+              <li>Rumstemet i spelmenyn byter mellan procedurell studio och Hemma med fönsterljus, ljust träbord, linneduk, böcker, kaffe och växter.</li>
               {mode === "p2p" && <li>Ångra är avstängt i P2P. Nytt spel synkas mellan båda spelarna.</li>}
             </ul>
             <p className="mt-3 text-[#a7b8ae]">Dra för att rotera, scrolla eller nyp för zoom och använd högerdrag eller två fingrar för panorama. Kameraknappen återställer vyn.</p>
