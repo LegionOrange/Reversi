@@ -25,7 +25,7 @@ Ett Reversi-parti under gång på ett ljust, matt träbord (ek eller furu) med n
 
 ## Översättning till A/B-kandidater
 
-Alla kandidater levereras enligt v4-roadmap.md: bibehållen standard tills bilden granskats och kostnaden mätts, och alltid med bevarad spelbarhet, reduced motion och demand-rendering.
+Alla kandidater levereras enligt enligt v4-roadmap.md: bibehållen standard tills bilden granskats och kostnaden mätts, och alltid med bevarad spelbarhet, reduced motion och demand-rendering.
 
 1. **Naturligt sidoljus (`board-console-integration`, `photorealism-felt-2`)**: ett mjukt fönsterliknande nyckelljus från vänster som alternativ till den radiella studioljuspoolen, med kallare dagsljusfyllning och bibehållen läsbarhet på svarta pjäser.
 2. **Bord och duk (`board-console-integration`)**: ljust matt trä och grovvävd linneduk som alternativ underlag till charcoal-stenen; spegeln i underlaget utvärderas mot den mattare känslan.
@@ -41,4 +41,4 @@ Alla kandidater levereras enligt v4-roadmap.md: bibehållen standard tills bilde
 - Ska inspirationsbilden lagras i repot (offentligt) eller endast hänvisas i text?
 - Ska hemmascenen kombineras med den befintliga studion som två valbara "rum" i ljusstyrkemenyn, eller ersätta den?
 
-Ingen av dessa frågor avgörs i detta dokument; profilerna levererar underlag och ägaren beslutar.
+Ingen av dessa frågor avgörs i detta dokument; profilerna leverera underlag och ägaren beslutar.
